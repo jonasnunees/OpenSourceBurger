@@ -1,0 +1,21 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../components/";
+
+@theme {
+  --color-brand: #e67e22;
+  --color-brand-hover: #d35400;
+  --color-page: #060a0f;
+  --color-surface: #1a1a1a;
+  --color-muted: #b3b3b3;
+  --color-danger: #ef5350;
+  --font-body: "Nunito", sans-serif;
+  --font-display: "Barlow Condensed", sans-serif;
+}
+
+@layer base {
+  body { @apply m-0 bg-page font-body text-white antialiased; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 4px; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+}

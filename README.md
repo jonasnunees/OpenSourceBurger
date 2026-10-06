@@ -1,2 +1,43 @@
 # OpenSourceBurger
 
+Migração gradual de HTML/CSS/JavaScript para React + TypeScript + Tailwind CSS, com Vite.
+
+## Desenvolvimento
+
+Requer Node.js 22.12+ (ou 24 LTS) e npm.
+
+```sh
+npm install
+npm run dev
+```
+
+O servidor abre `/base.html`, a biblioteca de componentes React. A home antiga continua em `/index.html`, e as demais telas em `/src/pages/`, disponíveis durante o desenvolvimento.
+
+```sh
+npm run typecheck
+npm run build
+npm run preview
+```
+
+Nesta etapa, `dist/` contém somente a biblioteca React; não substitui o site completo e não inclui as telas legadas. A migração das páginas e a configuração de publicação serão feitas nas próximas etapas.
+
+## Organização
+
+- `src/app/`: entrada React, página de demonstração e tema Tailwind.
+- `src/components/ui/`: Button, Input, Card e Modal, com propriedades tipadas.
+- `src/pages/`, `src/scripts/` e `src/styles/`: telas e código legado durante a migração.
+- `src/assets/`: imagens e ícones compartilhados.
+
+O tema mantém o laranja, os fundos escuros, Nunito e Barlow Condensed. As fontes são carregadas pela API do Google Fonts com `display=swap`; os arquivos locais foram removidos. Sem acesso ao Google Fonts, o navegador usa sans-serif.
+
+Os componentes têm estados de carregamento/desabilitado, associação de rótulos e mensagens de erro, e modal nativo com navegação por teclado. A página de demonstração não faz pedidos nem acessa o backend.
+
+## Próximas etapas
+
+1. Migrar cardápio e componentes de produtos, mantendo os dados existentes.
+2. Adicionar rotas e layout compartilhado ao migrar as primeiras telas.
+3. Migrar carrinho e checkout, com testes dos fluxos e regras de negócio.
+4. Migrar autenticação e área da conta.
+
+Referências: [Vite](https://vite.dev/guide/), [Tailwind com Vite](https://tailwindcss.com/docs/installation/using-vite) e [React com TypeScript](https://react.dev/learn/typescript).
+

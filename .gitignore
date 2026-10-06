@@ -5,3 +5,7 @@ supabase/sql/
 # Arquivos gerados localmente pelo Codex.
 output/pdf/
 tmp/pdfs/
+
+node_modules/
+dist/
+*.tsbuildinfo
