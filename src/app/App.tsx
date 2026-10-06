@@ -3,6 +3,7 @@ import { ComponentLibraryPage } from '../pages/component-library/ComponentLibrar
 import { HomePage } from '../pages/home/HomePage';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
+import { AppLayout } from '../components/layout/AppLayout';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -24,22 +25,7 @@ export function App() {
   }, [path, route]);
 
   return (
-    <>
-      <nav
-        aria-label="Navegação principal"
-        className="flex gap-5 border-b border-white/10 px-5 py-4"
-      >
-        {ROUTES.map((item) => (
-          <a
-            key={item.path}
-            href={`#${item.path}`}
-            aria-current={path === item.path ? 'page' : undefined}
-            className="font-bold text-brand underline"
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
+    <AppLayout path={path}>
       {path === '/' ? (
         <HomePage />
       ) : path === '/componentes' ? (
@@ -47,6 +33,6 @@ export function App() {
       ) : (
         <NotFoundPage />
       )}
-    </>
+    </AppLayout>
   );
 }
