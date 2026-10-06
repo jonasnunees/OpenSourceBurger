@@ -7,19 +7,23 @@
     "dev": "vite --open /base.html",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src vite.config.ts --max-warnings 0",
+    "lint": "eslint src server api scripts vite.config.ts --max-warnings 0",
     "lint:fix": "npm run lint -- --fix",
-    "format": "prettier --write \"src/**/*.{ts,tsx}\" src/app/styles.css vite.config.ts eslint.config.js package.json tsconfig.json .prettierrc.json docs/organizacao-react.md \"src/**/README.md\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" src/app/styles.css vite.config.ts eslint.config.js package.json tsconfig.json .prettierrc.json docs/organizacao-react.md \"src/**/README.md\"",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"server/**/*.ts\" \"api/**/*.ts\" \"scripts/**/*.ts\" src/app/styles.css vite.config.ts eslint.config.js package.json tsconfig.json .prettierrc.json docs/organizacao-react.md \"src/**/README.md\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" \"server/**/*.ts\" \"api/**/*.ts\" \"scripts/**/*.ts\" src/app/styles.css vite.config.ts eslint.config.js package.json tsconfig.json .prettierrc.json docs/organizacao-react.md \"src/**/README.md\"",
     "check": "npm run lint && npm run format:check && npm run typecheck",
     "preview": "vite preview --open /base.html",
-    "test": "node --test src/utils/shared-rules.test.ts"
+    "test": "node --test src/utils/shared-rules.test.ts server/integration.test.ts server/permissions.test.ts",
+    "dev:api": "node --env-file-if-exists=.env.local scripts/dev-api.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "1.2.0",
+    "jose": "6.2.12",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.4",

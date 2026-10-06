@@ -45,6 +45,10 @@ para servir de base à primeira tela real.
 
 ## Próximas etapas
 
+A [integração com Neon](docs/backend-neon.md) prepara as APIs do React, configurações
+de ambiente, tratamento de falhas e permissões do banco. Criar/configurar o banco
+remoto e migrar o login são pendências antes de validar o acesso real.
+
 O [inventário de funcionalidades para a migração](docs/mapa-funcionalidades.md) registra páginas, integrações, armazenamento, regras, problemas anteriores e cenários de preservação. Os [dados sintéticos de desenvolvimento](docs/fixtures/desenvolvimento.json) são exclusivos para mocks locais.
 
 1. Migrar cardápio e componentes de produtos, mantendo os dados existentes.

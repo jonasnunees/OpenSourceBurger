@@ -9,3 +9,8 @@ tmp/pdfs/
 node_modules/
 dist/
 *.tsbuildinfo
+
+# Segredos locais e configuração de hospedagem.
+.env*
+!.env.example
+.vercel/

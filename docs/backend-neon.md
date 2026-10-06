@@ -1,0 +1,122 @@
+# Integração com Neon
+
+Status: infraestrutura implementada e verificações locais disponíveis. Banco remoto,
+provedor de login e dados reais ainda precisam ser configurados. Conectar o GitHub
+ao Neon não substitui a criação de um projeto/banco.
+
+## Arquitetura e escopo
+
+React → serviços em `src/services/` → `/api/*` → `server/database.ts` → Neon PostgreSQL.
+O navegador nunca recebe a conexão PostgreSQL. As APIs usam o driver oficial do Neon,
+SQL parametrizado, TLS, limite de espera e respostas de erro padronizadas com identificação.
+
+Esta etapa prepara a integração do React. As páginas HTML antigas continuam usando
+Supabase até a migração de suas funcionalidades. Nenhum dado ou usuário do Supabase
+é transferido automaticamente. O build continua contendo somente a aplicação React.
+
+| API                | Permissão    | Resultado                                         |
+| ------------------ | ------------ | ------------------------------------------------- |
+| GET /api/products  | Público      | Produtos disponíveis; preços em centavos; até 500 |
+| GET /api/account   | JWT validado | Perfil do usuário ou null                         |
+| GET /api/addresses | JWT validado | Endereços do usuário; até 100                     |
+| GET /api/orders    | JWT validado | Pedidos do usuário; até 50 mais recentes          |
+
+As tabelas de endereços e pedidos preservam dados em JSON nesta base de integração;
+seus contratos finais, paginação e APIs de escrita serão implementados ao migrar as telas.
+Não há endpoints de checkout, cadastro, edição ou cupons nesta etapa. Não habilitar
+INSERT/UPDATE/DELETE para contornar isso. Preços, descontos, pontos e status devem
+ser validados no servidor antes de habilitar pedidos.
+
+## Configuração do banco
+
+1. Criar um projeto Neon para OpenSourceBurger e uma branch de desenvolvimento.
+2. No SQL Editor dessa branch, com o proprietário, aplicar `database/001-integration.sql`.
+   A migração cria o schema separado `osb`, quatro tabelas e o papel restrito `osb_api`.
+   Ela não usa nem altera tabelas legadas do Supabase.
+3. Definir uma senha forte para o papel criado, exclusivamente no SQL Editor:
+
+   ```sql
+   ALTER ROLE osb_api LOGIN PASSWORD '<senha-gerada-privada>';
+   ```
+
+4. Obter a conexão do Neon com o usuário `osb_api`, preferencialmente pooled, com
+   `sslmode=require`. Se o papel não aparecer no seletor, substituir usuário/senha
+   na conexão PostgreSQL pelo papel criado, mantendo host, banco e TLS.
+5. Copiar `.env.example` para `.env.local` e preencher `DATABASE_URL` com essa conexão.
+   O código rejeita a conexão do proprietário no ambiente da aplicação.
+6. Popular o catálogo com os produtos reais e seus adicionais/opções. A migração não
+   insere dados fictícios. Perfis serão provisionados pelo futuro fluxo de cadastro.
+
+O papel `osb_api` não é proprietário, não ignora RLS e só recebe SELECT. As políticas
+restringem o catálogo a produtos disponíveis e os dados privados ao identificador
+verificado no servidor. Esse identificador é definido dentro de uma transação e
+apagado ao encerrá-la, evitando vazamento de contexto entre conexões reutilizadas.
+Sem contexto, perfis, endereços e pedidos retornam zero linhas; pedidos de visitantes
+não são listáveis por clientes.
+
+## Autenticação
+
+Conectar GitHub à conta Neon autentica o desenvolvedor, não os clientes da loja.
+O login de clientes ainda precisa ser configurado e migrado.
+
+As rotas privadas exigem um token JWT assinado por um provedor confiável. A verificação
+confere assinatura, emissor, audiência, expiração e identificador. Configure
+`AUTH_JWKS_URL`, `AUTH_ISSUER` e `AUTH_AUDIENCE` com os valores oficiais do provedor
+escolhido. Não invente esses valores nem use o ID enviado pelo navegador como identidade.
+Ausência de configuração bloqueia acesso. Ao escolher Neon Auth, conferir o método
+de obtenção de token e os claims da versão habilitada; a integração de login e sessão
+do SDK ainda não está implementada. Sessões opacas não substituem JWT neste contrato.
+
+`getProfile(token)` recebe o token da futura integração de login. Nunca salve senha,
+conexão de banco ou credencial administrativa em localStorage/sessionStorage.
+
+## Ambientes e credenciais
+
+| Variável                                    | Local                          | Navegador                                       |
+| ------------------------------------------- | ------------------------------ | ----------------------------------------------- |
+| DATABASE_URL                                | Servidor, papel restrito       | Nunca                                           |
+| DATABASE_ADMIN_URL                          | Somente manutenção/verificação | Nunca; não configurar nas Functions             |
+| AUTH_JWKS_URL / AUTH_ISSUER / AUTH_AUDIENCE | Verificação no servidor        | Não são segredos, mas não precisam ser expostos |
+| API_PROXY_TARGET                            | Proxy local do Vite            | Não é segredo                                   |
+
+Nenhuma variável `VITE_*` deve conter senha, conexão PostgreSQL ou token administrativo:
+o Vite incorpora essas variáveis no código público. `.env*` e `.vercel/` são ignorados
+pelo Git, com exceção do exemplo vazio. Use conexões distintas para desenvolvimento,
+preview e produção; preview nunca deve apontar para dados reais de clientes.
+
+## Desenvolvimento e verificação
+
+Em dois terminais:
+
+```sh
+npm run dev:api
+npm run dev
+```
+
+O Vite encaminha `/api` ao servidor local em `127.0.0.1:3000`. O servidor carrega
+`.env.local`, se existir. Sem configuração, o catálogo retorna 503 e os recursos
+privados sem sessão retornam 401; isso não deve ser tratado como lista vazia.
+
+```sh
+npm run check
+npm test
+npm run build
+```
+
+Os testes de permissões executam a migração em PostgreSQL isolado em memória (PGlite),
+verificam isolamento entre dois clientes, ausência de acesso sem contexto, produtos
+indisponíveis, pedidos de visitantes, limpeza do contexto e rejeição de escritas.
+Não acessam o Neon nem comprovam que a configuração remota foi aplicada.
+
+Para concluir a etapa, executar no ambiente Neon configurado: leitura do catálogo real,
+sessão válida, rejeição de sessão inválida, leitura apenas dos registros do cliente,
+bloqueio de outro cliente e conferência do papel `osb_api` sem BYPASSRLS. Confirmar
+também que nenhuma conexão/credencial aparece nos arquivos públicos de `dist/`.
+
+Na Vercel, `/api/*.ts` usa os handlers Web do runtime Node.js. Configurar as variáveis
+secretas no projeto e escolher a mesma região do banco para as funções quando possível.
+O deploy e a publicação completa permanecem etapas posteriores.
+
+Referências: [driver Neon](https://github.com/neondatabase/serverless),
+[armazenamento na Vercel](https://vercel.com/docs/storage),
+[Functions Node.js](https://vercel.com/docs/functions/runtimes/node-js).
