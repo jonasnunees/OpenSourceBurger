@@ -7,7 +7,12 @@ DO $$ BEGIN
     CREATE ROLE osb_writer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
   END IF;
 END $$;
-ALTER ROLE osb_writer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+DO $$ BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname='osb_writer' AND
+    (rolcanlogin OR rolsuper OR rolcreatedb OR rolcreaterole OR rolinherit OR rolbypassrls)) THEN
+    RAISE EXCEPTION 'Unsafe existing osb_writer role';
+  END IF;
+END $$;
 REVOKE osb_writer FROM osb_api;
 GRANT osb_writer TO CURRENT_USER;
 GRANT USAGE, CREATE ON SCHEMA osb TO osb_writer;

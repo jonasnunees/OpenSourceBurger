@@ -1,8 +1,22 @@
 # Banco de dados do OpenSourceBurger
 
-Implementação PostgreSQL compatível com Neon, validada localmente em PGlite.
-O banco remoto ainda não foi criado pelo usuário. Nenhuma migração foi aplicada
-na conta Neon e nenhum dado do Supabase foi transferido.
+Implementação PostgreSQL aplicada e validada no Neon em 6 de outubro de 2026.
+Projeto `OpenSourceBurger` (`fragrant-smoke-49098728`), banco `neondb`, PostgreSQL 18.
+As migrações e o catálogo foram aplicados na branch `production` após validação
+na branch temporária `development`, que expira em 13 de outubro de 2026.
+Nenhum dado do Supabase foi transferido. A conexão da aplicação e o provedor de
+login ainda precisam ser configurados; `osb_api` permanece sem login/senha.
+
+A validação remota usou o papel restrito dentro de uma transação: conferiu preço
+calculado no banco, idempotência, leitura do próprio pedido, isolamento entre
+clientes/visitantes e bloqueio de escrita direta e alteração de status. A transação
+foi desfeita, sem clientes/pedidos de teste persistidos. A loja permanece fechada
+para pedidos (`accepting_orders=false`). A validação por conexão real da API fica
+pendente até configurar `DATABASE_URL` e a autenticação.
+
+Os papéis são criados sem privilégios administrativos e sem bypass de RLS.
+Papéis existentes com atributos excessivos fazem a migração falhar; não se tenta
+alterar atributos reservados a superusuário, indisponíveis ao proprietário Neon.
 
 ## Estrutura
 

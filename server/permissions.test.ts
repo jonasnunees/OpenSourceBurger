@@ -3,6 +3,21 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 
+test('migração recusa papel existente com permissões excessivas', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec('CREATE ROLE osb_api NOLOGIN INHERIT');
+    await assert.rejects(
+      db.exec(await readFile(new URL('../database/001-integration.sql', import.meta.url), 'utf8')),
+      /Unsafe existing osb_api role/,
+    );
+    await db.exec('ROLLBACK');
+    assert.equal((await db.query("SELECT FROM pg_tables WHERE schemaname='osb'")).rows.length, 0);
+  } finally {
+    await db.close();
+  }
+});
+
 test('PostgreSQL: RLS isola clientes, oculta visitantes e bloqueia escritas', async () => {
   const db = new PGlite();
   try {

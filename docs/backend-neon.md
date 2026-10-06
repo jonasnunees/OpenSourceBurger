@@ -1,8 +1,10 @@
 # Integração com Neon
 
-Status: esquema de comércio, APIs de leitura/escrita e verificações locais implementados. Banco remoto,
-provedor de login e dados reais ainda precisam ser configurados. Conectar o GitHub
-ao Neon não substitui a criação de um projeto/banco.
+Status: esquema de comércio e catálogo aplicados na branch `production` do projeto
+Neon `OpenSourceBurger` em 6 de outubro de 2026, após testes na branch temporária
+`development`. Permissões e regras de pedidos verificadas no PostgreSQL remoto.
+As APIs estão implementadas; a senha/conexão do papel restrito e o provedor de login
+ainda precisam ser configurados para validar o fluxo completo da aplicação.
 
 ## Arquitetura e escopo
 
