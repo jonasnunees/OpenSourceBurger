@@ -25,7 +25,7 @@ Nesta etapa, `dist/` contém somente a biblioteca React; não substitui o site c
 
 - `src/app/`: entrada React, composição da aplicação e tema Tailwind.
 - `src/pages/<funcionalidade>/`: páginas React; a demonstração está em `component-library/`.
-- `src/components/ui/`: Button, Input, Card e Modal, com propriedades tipadas.
+- `src/components/ui/`: componentes tipados de ações, formulários, seleção, busca, quantidade, modal e estados de conteúdo.
 - `src/services/`, `src/types/` e `src/utils/`: integrações, contratos compartilhados e funções puras.
 - `src/pages/*.html`, `src/scripts/` e `src/styles/`: telas e código **legado** durante a migração.
 - `src/assets/`: imagens e ícones compartilhados.
@@ -37,6 +37,11 @@ para formatar o código novo e `npm run check` para verificar estilo, formataç�
 O tema mantém o laranja, os fundos escuros, Nunito e Barlow Condensed. As fontes são carregadas pela API do Google Fonts com `display=swap`; os arquivos locais foram removidos. Sem acesso ao Google Fonts, o navegador usa sans-serif.
 
 Os componentes têm estados de carregamento/desabilitado, associação de rótulos e mensagens de erro, e modal nativo com navegação por teclado. A página de demonstração não faz pedidos nem acessa o backend.
+
+A [base de componentes compartilhados](docs/componentes-ui.md) documenta os contratos,
+os tokens visuais e a composição de estados. Em `/base.html#/componentes`, o exemplo
+interativo de cardápio combina busca, categoria, adicional, quantidade e total, pronto
+para servir de base à primeira tela real.
 
 ## Próximas etapas
 

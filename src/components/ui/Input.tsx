@@ -1,15 +1,16 @@
-import { useId } from 'react';
 import type { InputHTMLAttributes } from 'react';
+import { useId } from 'react';
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   error?: string;
+  warning?: string;
   hint?: string;
 };
-
 export function Input({
   label,
   error,
+  warning,
   hint,
   id,
   className = '',
@@ -17,25 +18,28 @@ export function Input({
   ...props
 }: InputProps) {
   const generatedId = useId();
-  const inputId = id ?? generatedId;
-  const message = error ?? hint;
-  const description =
-    [describedBy, message ? `${inputId}-message` : undefined].filter(Boolean).join(' ') ||
-    undefined;
+  const fieldId = id ?? generatedId;
+  const message = error || warning || hint;
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="text-sm font-semibold">
+      <label htmlFor={fieldId} className="text-sm font-semibold">
         {label}
       </label>
       <input
         {...props}
-        id={inputId}
+        id={fieldId}
         aria-invalid={error ? true : props['aria-invalid']}
-        aria-describedby={description}
-        className={`min-h-13 w-full rounded-lg border bg-[#1e2028] px-4 text-white placeholder:text-muted focus:border-brand disabled:opacity-50 ${error ? 'border-danger' : 'border-white/15'} ${className}`}
+        aria-describedby={
+          [describedBy, message ? `${fieldId}-message` : undefined].filter(Boolean).join(' ') ||
+          undefined
+        }
+        className={`ui-field ${error ? 'border-danger' : warning ? 'border-warning' : ''} ${className}`}
       />
       {message && (
-        <p id={`${inputId}-message`} className={`text-sm ${error ? 'text-danger' : 'text-muted'}`}>
+        <p
+          id={`${fieldId}-message`}
+          className={`text-sm ${error ? 'text-danger' : warning ? 'text-warning' : 'text-muted'}`}
+        >
           {message}
         </p>
       )}

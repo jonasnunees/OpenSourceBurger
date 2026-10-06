@@ -10,8 +10,25 @@
   --color-surface: #1a1a1a;
   --color-muted: #b3b3b3;
   --color-danger: #ef5350;
+  --color-warning: #ffd180;
+  --color-success: #81c784;
+  --color-field: #1e2028;
+  --color-content: #ffffff;
+  --color-line: rgb(255 255 255 / 0.15);
+  --spacing: 0.25rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
   --font-body: 'Nunito', sans-serif;
   --font-display: 'Barlow Condensed', sans-serif;
+}
+
+@layer components {
+  .ui-field {
+    @apply min-h-13 w-full rounded-lg border border-line bg-field px-4 text-content placeholder:text-muted focus:border-brand disabled:cursor-not-allowed disabled:opacity-50;
+  }
 }
 
 @layer base {
