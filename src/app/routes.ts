@@ -1,0 +1,9 @@
+export const ROUTES = [
+  { path: '/', label: 'Início' },
+  { path: '/componentes', label: 'Componentes' },
+] as const;
+
+export function getRoutePath(hash: string): string {
+  const path = hash.replace(/^#/, '').split(/[?#]/, 1)[0] || '/';
+  return path.length > 1 ? path.replace(/\/+$/, '') : path;
+}

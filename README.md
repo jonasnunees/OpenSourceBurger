@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-O servidor abre `/base.html`, a biblioteca de componentes React. A home antiga continua em `/index.html`, e as demais telas em `/src/pages/`, disponíveis durante o desenvolvimento.
+O servidor abre `/base.html`, o início da base React; a biblioteca fica em `/base.html#/componentes`. A home antiga continua em `/index.html`, e as demais telas em `/src/pages/`, disponíveis durante o desenvolvimento.
 
 ```sh
 npm run typecheck
@@ -43,9 +43,11 @@ Os componentes têm estados de carregamento/desabilitado, associação de rótul
 O [inventário de funcionalidades para a migração](docs/mapa-funcionalidades.md) registra páginas, integrações, armazenamento, regras, problemas anteriores e cenários de preservação. Os [dados sintéticos de desenvolvimento](docs/fixtures/desenvolvimento.json) são exclusivos para mocks locais.
 
 1. Migrar cardápio e componentes de produtos, mantendo os dados existentes.
-2. Adicionar rotas e layout compartilhado ao migrar as primeiras telas.
+2. Migrar as primeiras telas usando as rotas e o menu compartilhado existentes.
 3. Migrar carrinho e checkout, com testes dos fluxos e regras de negócio.
 4. Migrar autenticação e área da conta.
 
 Referências: [Vite](https://vite.dev/guide/), [Tailwind com Vite](https://tailwindcss.com/docs/installation/using-vite) e [React com TypeScript](https://react.dev/learn/typescript).
 
+
+O [plano de rotas e compatibilidade](docs/rotas.md) define os endereços ativos, a página 404, os destinos reservados para as telas antigas e os cenários de validação.

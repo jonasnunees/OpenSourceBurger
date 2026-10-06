@@ -18,7 +18,7 @@ export function ComponentLibraryPage() {
       <main className="mx-auto max-w-5xl space-y-8 px-5 py-12">
         <div className="max-w-2xl space-y-3">
           <p className="font-bold text-brand">Open Source Burger</p>
-          <h1 className="font-display text-5xl font-extrabold sm:text-6xl">
+          <h1 tabIndex={-1} className="font-display text-5xl font-extrabold sm:text-6xl">
             Uma base para o próximo pedido.
           </h1>
           <p className="text-muted">
