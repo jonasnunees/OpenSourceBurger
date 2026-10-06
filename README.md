@@ -23,10 +23,16 @@ Nesta etapa, `dist/` contém somente a biblioteca React; não substitui o site c
 
 ## Organização
 
-- `src/app/`: entrada React, página de demonstração e tema Tailwind.
+- `src/app/`: entrada React, composição da aplicação e tema Tailwind.
+- `src/pages/<funcionalidade>/`: páginas React; a demonstração está em `component-library/`.
 - `src/components/ui/`: Button, Input, Card e Modal, com propriedades tipadas.
-- `src/pages/`, `src/scripts/` e `src/styles/`: telas e código legado durante a migração.
+- `src/services/`, `src/types/` e `src/utils/`: integrações, contratos compartilhados e funções puras.
+- `src/pages/*.html`, `src/scripts/` e `src/styles/`: telas e código **legado** durante a migração.
 - `src/assets/`: imagens e ícones compartilhados.
+
+As [convenções de organização React](docs/organizacao-react.md) definem onde implementar
+cada funcionalidade, nomes, importações e limites com o legado. Use `npm run format`
+para formatar o código novo e `npm run check` para verificar estilo, formatação e tipos.
 
 O tema mantém o laranja, os fundos escuros, Nunito e Barlow Condensed. As fontes são carregadas pela API do Google Fonts com `display=swap`; os arquivos locais foram removidos. Sem acesso ao Google Fonts, o navegador usa sans-serif.
 

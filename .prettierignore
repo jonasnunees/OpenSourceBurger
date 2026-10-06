@@ -1,0 +1,11 @@
+node_modules/
+dist/
+output/
+tmp/
+package-lock.json
+# Legado: preservar durante a migração.
+index.html
+src/pages/*.html
+src/scripts/
+src/styles/
+supabase/

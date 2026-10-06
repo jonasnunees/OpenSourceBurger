@@ -7,6 +7,11 @@
     "dev": "vite --open /base.html",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
+    "lint": "eslint src vite.config.ts --max-warnings 0",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" src/app/styles.css vite.config.ts eslint.config.js package.json tsconfig.json .prettierrc.json docs/organizacao-react.md \"src/**/README.md\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" src/app/styles.css vite.config.ts eslint.config.js package.json tsconfig.json .prettierrc.json docs/organizacao-react.md \"src/**/README.md\"",
+    "check": "npm run lint && npm run format:check && npm run typecheck",
     "preview": "vite preview --open /base.html"
   },
   "dependencies": {
@@ -14,13 +19,19 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "eslint": "^10.12.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.9.9",
     "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.71.1",
     "vite": "^8.3.3"
   }
 }
