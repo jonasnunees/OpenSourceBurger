@@ -34,6 +34,8 @@ Os componentes têm estados de carregamento/desabilitado, associação de rótul
 
 ## Próximas etapas
 
+O [inventário de funcionalidades para a migração](docs/mapa-funcionalidades.md) registra páginas, integrações, armazenamento, regras, problemas anteriores e cenários de preservação. Os [dados sintéticos de desenvolvimento](docs/fixtures/desenvolvimento.json) são exclusivos para mocks locais.
+
 1. Migrar cardápio e componentes de produtos, mantendo os dados existentes.
 2. Adicionar rotas e layout compartilhado ao migrar as primeiras telas.
 3. Migrar carrinho e checkout, com testes dos fluxos e regras de negócio.

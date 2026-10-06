@@ -1,0 +1,63 @@
+{
+  "uso": "Somente mocks locais. Dados inventados; não enviar para produção ou WhatsApp.",
+  "cliente": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "name": "Cliente Exemplo",
+    "email": "cliente@example.invalid"
+  },
+  "perfil": { "nome": "Cliente Exemplo", "telefone": null, "marketing": false },
+  "visitante": { "nome": "Visitante Exemplo", "telefone": "00000000000" },
+  "enderecoCheckout": {
+    "endereco": "Rua Fictícia de Teste",
+    "numero": "0",
+    "complemento": "Endereço sintético",
+    "bairro": "Baleia",
+    "cidade": "São Pedro da Aldeia/RJ",
+    "taxa": 3
+  },
+  "modalidades": [
+    { "valor": "entrega", "label": "Entrega", "destino": "endereco-de-entrega.html" },
+    { "valor": "retirada", "label": "Retirada", "destino": "finalizar-pedido.html" },
+    { "valor": "local", "label": "Consumo no local", "destino": "finalizar-pedido.html" }
+  ],
+  "carrinho": {
+    "expiresAt": 0,
+    "items": {
+      "produto-exemplo": {
+        "nome": "Sanduíche de Exemplo",
+        "preco": "R$ 20,00",
+        "qty": 2,
+        "categoriaId": "categoria-exemplo",
+        "categoriaNome": "Sanduíches",
+        "descPersonalizacao": "Obs: sem cebola"
+      }
+    }
+  },
+  "cupomPercentual": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "code": "EXEMPLO10",
+    "discountType": "percent",
+    "discountValue": 10,
+    "maxDiscountValue": null,
+    "appliedAt": "2026-10-06T12:00:00Z"
+  },
+  "respostaRpcCupom": {
+    "valid": true,
+    "message": "Cupom de exemplo válido",
+    "coupon_id": "00000000-0000-4000-8000-000000000002",
+    "code": "EXEMPLO10",
+    "discount_type": "percent",
+    "discount_value": 10,
+    "max_discount_value": null
+  },
+  "casosFinanceiros": [
+    { "cenario": "entrega com 10%", "subtotal": 40, "taxa": 3, "desconto": 4, "total": 39 },
+    { "cenario": "retirada com 10%", "subtotal": 40, "taxa": 0, "desconto": 4, "total": 36 },
+    { "cenario": "fixo maior que subtotal", "subtotal": 40, "taxa": 3, "desconto": 40, "total": 3 },
+    { "cenario": "50% com teto 5", "subtotal": 40, "taxa": 3, "desconto": 5, "total": 38 }
+  ],
+  "pedidosParaPontos": [
+    { "status": "finalizado", "itens": [{ "categoriaNome": "Sanduíches", "preco": "R$ 20,00", "qty": 2 }], "pontosEsperados": 80 },
+    { "status": "pendente", "itens": [{ "categoriaNome": "Sanduíches", "preco": "R$ 20,00", "qty": 2 }], "pontosEsperados": 0 }
+  ]
+}
