@@ -1,6 +1,6 @@
 # Integração com Neon
 
-Status: infraestrutura implementada e verificações locais disponíveis. Banco remoto,
+Status: esquema de comércio, APIs de leitura/escrita e verificações locais implementados. Banco remoto,
 provedor de login e dados reais ainda precisam ser configurados. Conectar o GitHub
 ao Neon não substitui a criação de um projeto/banco.
 
@@ -21,17 +21,19 @@ Supabase até a migração de suas funcionalidades. Nenhum dado ou usuário do S
 | GET /api/addresses | JWT validado | Endereços do usuário; até 100                     |
 | GET /api/orders    | JWT validado | Pedidos do usuário; até 50 mais recentes          |
 
-As tabelas de endereços e pedidos preservam dados em JSON nesta base de integração;
-seus contratos finais, paginação e APIs de escrita serão implementados ao migrar as telas.
-Não há endpoints de checkout, cadastro, edição ou cupons nesta etapa. Não habilitar
-INSERT/UPDATE/DELETE para contornar isso. Preços, descontos, pontos e status devem
-ser validados no servidor antes de habilitar pedidos.
+As operações de escrita passam por funções transacionais com validação de preços,
+descontos, entrega e identidade. A migração `002-commerce.sql` acrescenta o esquema
+de comércio completo. Veja [tabelas, operações e instalação](banco-de-dados.md).
+A migração das telas e do provedor de login continua separada desta implementação.
 
 ## Configuração do banco
 
 1. Criar um projeto Neon para OpenSourceBurger e uma branch de desenvolvimento.
-2. No SQL Editor dessa branch, com o proprietário, aplicar `database/001-integration.sql`.
-   A migração cria o schema separado `osb`, quatro tabelas e o papel restrito `osb_api`.
+2. Salvar a conexão administrativa da branch como `DATABASE_ADMIN_URL` em `.env.local`
+   e executar `npm run db:migrate`, depois `npm run db:seed`. O comando de migrações
+   usa histórico, checksums, transações e trava para evitar execuções simultâneas.
+   Alternativamente aplicar os SQLs numerados na ordem pelo SQL Editor.
+   As migrações criam o schema separado `osb` e o papel restrito `osb_api`.
    Ela não usa nem altera tabelas legadas do Supabase.
 3. Definir uma senha forte para o papel criado, exclusivamente no SQL Editor:
 
@@ -44,10 +46,12 @@ ser validados no servidor antes de habilitar pedidos.
    na conexão PostgreSQL pelo papel criado, mantendo host, banco e TLS.
 5. Copiar `.env.example` para `.env.local` e preencher `DATABASE_URL` com essa conexão.
    O código rejeita a conexão do proprietário no ambiente da aplicação.
-6. Popular o catálogo com os produtos reais e seus adicionais/opções. A migração não
-   insere dados fictícios. Perfis serão provisionados pelo futuro fluxo de cadastro.
+6. Executar `npm run db:verify` com a conexão restrita para conferir o acesso remoto.
+   O seed já contém os dados versionados do catálogo, prêmios e entrega, sem clientes
+   fictícios. A loja inicia com recebimento de pedidos desabilitado até revisão operacional.
 
-O papel `osb_api` não é proprietário, não ignora RLS e só recebe SELECT. As políticas
+O papel `osb_api` não é proprietário, não ignora RLS e recebe SELECT e EXECUTE somente
+nas funções autorizadas. Ele não recebe escrita direta nas tabelas. As políticas
 restringem o catálogo a produtos disponíveis e os dados privados ao identificador
 verificado no servidor. Esse identificador é definido dentro de uma transação e
 apagado ao encerrá-la, evitando vazamento de contexto entre conexões reutilizadas.

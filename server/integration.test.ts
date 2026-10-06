@@ -4,17 +4,55 @@ import account from '../api/account.ts';
 import orders from '../api/orders.ts';
 import products from '../api/products.ts';
 import { databaseUrl } from './env.ts';
-import { handleGet } from './http.ts';
+import { handleGet, readBody } from './http.ts';
 import { ApiError } from '../src/types/api.ts';
 import { getApiData } from '../src/services/api-client.ts';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { requireUser } from './auth.ts';
+import checkout from '../api/checkout.ts';
 
 test('áreas privadas rejeitam visitantes antes de consultar o banco', async () => {
   for (const route of [account, orders]) {
     const response = await route.fetch(new Request('https://app.test/api/account?userId=other'));
     assert.equal(response.status, 401);
     assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+});
+
+test('escritas rejeitam JSON inválido e corpos grandes antes de acessar banco', async () => {
+  for (const body of ['[]', 'null', '{broken']) {
+    const response = await checkout.fetch(
+      new Request('https://app.test/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+      }),
+    );
+    assert.equal(response.status, 400);
+  }
+  await assert.rejects(
+    readBody(
+      new Request('https://app.test/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: 'x'.repeat(65537),
+      }),
+    ),
+    { status: 413 },
+  );
+});
+
+test('falhas de validação, duplicação e ausência retornam status consistente', async () => {
+  for (const [code, status] of [
+    ['22023', 400],
+    ['23505', 409],
+    ['P0002', 404],
+  ] as const) {
+    const response = await handleGet(new Request('https://app.test'), async () => {
+      throw Object.assign(new Error('Dados privados do driver'), { code });
+    });
+    assert.equal(response.status, status);
+    assert.doesNotMatch(await response.text(), /Dados privados/);
   }
 });
 

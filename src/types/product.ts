@@ -11,6 +11,7 @@ export interface ProductOption {
   id: string;
   name: string;
   price: Money;
+  exclusive?: boolean;
 }
 
 export interface ProductOptionGroup {
@@ -18,6 +19,7 @@ export interface ProductOptionGroup {
   name: string;
   minSelections: number;
   maxSelections: number;
+  replacesBasePrice?: boolean;
   options: readonly ProductOption[];
 }
 

@@ -2,7 +2,8 @@ import type { Address } from './address';
 import type { CartItem, OrderTotals } from './cart';
 import type { Money } from './money';
 
-export type Fulfillment = { type: 'pickup' } | { type: 'delivery'; address: Address };
+export type Fulfillment =
+  { type: 'pickup' } | { type: 'local' } | { type: 'delivery'; address: Address };
 
 export type Payment =
   | { method: 'cash'; changeFor?: Money }

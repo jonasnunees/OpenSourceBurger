@@ -3,12 +3,22 @@ import products from '../api/products.ts';
 import account from '../api/account.ts';
 import addresses from '../api/addresses.ts';
 import orders from '../api/orders.ts';
+import checkout from '../api/checkout.ts';
+import store from '../api/store.ts';
+import loyalty from '../api/loyalty.ts';
+import coupons from '../api/coupons.ts';
+import reviews from '../api/reviews.ts';
 
 const routes = new Map([
   ['/api/products', products],
   ['/api/account', account],
   ['/api/addresses', addresses],
   ['/api/orders', orders],
+  ['/api/checkout', checkout],
+  ['/api/store', store],
+  ['/api/loyalty', loyalty],
+  ['/api/coupons', coupons],
+  ['/api/reviews', reviews],
 ]);
 
 createServer(async (incoming, outgoing) => {
@@ -19,8 +29,26 @@ createServer(async (incoming, outgoing) => {
     for (const [key, value] of Object.entries(incoming.headers)) {
       if (value !== undefined) headers.set(key, Array.isArray(value) ? value.join(', ') : value);
     }
+    let body: string | undefined;
+    if (incoming.method !== 'GET' && incoming.method !== 'HEAD') {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      for await (const part of incoming) {
+        const chunk = Buffer.from(part);
+        size += chunk.length;
+        if (size > 65536) {
+          outgoing.writeHead(413, { 'Content-Type': 'application/json' });
+          outgoing.end(
+            JSON.stringify({ error: { code: 'INVALID_INPUT', message: 'Dados muito grandes.' } }),
+          );
+          return;
+        }
+        chunks.push(chunk);
+      }
+      body = Buffer.concat(chunks).toString('utf8');
+    }
     const response = route
-      ? await route.fetch(new Request(url, { method: incoming.method, headers }))
+      ? await route.fetch(new Request(url, { method: incoming.method, headers, body }))
       : Response.json(
           { error: { code: 'NOT_FOUND', message: 'Recurso não encontrado.' } },
           { status: 404 },

@@ -15,8 +15,8 @@ export async function readCustomerRows(
     resource === 'profiles'
       ? sql`SELECT id, name, phone, marketing FROM osb.profiles WHERE id = ${userId}`
       : resource === 'addresses'
-        ? sql`SELECT id, data FROM osb.addresses WHERE user_id = ${userId} ORDER BY created_at, id LIMIT 100`
-        : sql`SELECT id, data FROM osb.orders WHERE user_id = ${userId} ORDER BY created_at DESC, id DESC LIMIT 50`;
+        ? sql`SELECT id, data, is_primary AS "isPrimary" FROM osb.addresses WHERE user_id = ${userId} ORDER BY is_primary DESC, created_at, id LIMIT 100`
+        : sql`SELECT id, code, status, fulfillment, payment, address_snapshot AS address, data, created_at AS "createdAt" FROM osb.orders WHERE user_id = ${userId} ORDER BY created_at DESC, id DESC LIMIT 50`;
   const [, rows] = await sql.transaction(
     [sql`SELECT set_config('osb.user_id', ${userId}, true)`, query],
     { readOnly: true },
@@ -29,5 +29,54 @@ export async function readProducts() {
   return sql`SELECT id, category_id AS "categoryId", name, description,
     image_url AS "imageUrl", price_cents AS price, available,
     add_ons AS "addOns", option_groups AS "optionGroups"
-    FROM osb.products WHERE available = true ORDER BY name, id LIMIT 500`;
+    FROM osb.products WHERE available = true ORDER BY category_id, position, name, id LIMIT 500`;
+}
+
+const operations = {
+  profile: 'SELECT * FROM osb.save_profile($1,$2,$3::date,$4,$5)',
+  address: 'SELECT * FROM osb.save_address($1::uuid,$2::jsonb,$3)',
+  deleteAddress: 'SELECT osb.delete_address($1::uuid) AS deleted',
+  checkout: 'SELECT * FROM osb.place_order($1::uuid,$2::jsonb)',
+  review: 'SELECT * FROM osb.review_order($1::uuid,$2,$3)',
+  coupon: 'SELECT osb.coupon_discount($1,$2) AS discount',
+} as const;
+
+export async function writeCustomer(
+  operation: keyof typeof operations,
+  userId: string | null,
+  params: unknown[],
+) {
+  const sql = getDatabase();
+  const [, rows] = await sql.transaction([
+    sql`SELECT set_config('osb.user_id',${userId ?? ''},true)`,
+    sql.query(operations[operation], params),
+  ]);
+  return rows[0];
+}
+
+export async function readStore() {
+  const sql = getDatabase();
+  const [settings, hours, areas, categories, rewards] = await sql.transaction(
+    [
+      sql`SELECT name,time_zone AS "timeZone",accepting_orders AS "acceptingOrders",delivery_minutes AS "deliveryMinutes",pickup_minutes AS "pickupMinutes" FROM osb.store_settings`,
+      sql`SELECT weekday,opens_at AS "opensAt",closes_at AS "closesAt",enabled FROM osb.opening_hours ORDER BY weekday`,
+      sql`SELECT id,neighborhood,city,state,fee_cents AS fee FROM osb.delivery_areas WHERE available ORDER BY neighborhood`,
+      sql`SELECT id,name FROM osb.categories ORDER BY position,id`,
+      sql`SELECT id,name,required_points AS "requiredPoints" FROM osb.rewards WHERE available ORDER BY required_points,id`,
+    ],
+    { readOnly: true },
+  );
+  return { settings: settings[0], hours, areas, categories, rewards };
+}
+
+export async function readLoyalty(userId: string) {
+  const sql = getDatabase();
+  const [, rows] = await sql.transaction(
+    [
+      sql`SELECT set_config('osb.user_id',${userId},true)`,
+      sql`SELECT coalesce(sum(points),0)::integer AS balance FROM osb.loyalty_ledger WHERE user_id=${userId}`,
+    ],
+    { readOnly: true },
+  );
+  return rows[0];
 }

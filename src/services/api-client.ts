@@ -2,10 +2,12 @@ import { ApiError } from '../types/api.ts';
 import type { ApiFailure } from '../types/api.ts';
 
 // Token fornecido pela futura integração de login, mantido fora do armazenamento local.
-export async function getApiData<T>(
+async function requestApiData<T>(
   path: string,
   token?: string,
   signal?: AbortSignal,
+  method = 'GET',
+  input?: unknown,
 ): Promise<T> {
   if (!/^\/api\/[a-z-]+$/.test(path)) throw new Error('Invalid API path');
   const timeout = AbortSignal.timeout(10000);
@@ -13,7 +15,12 @@ export async function getApiData<T>(
   let response: Response;
   try {
     response = await fetch(path, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      method,
+      body: input === undefined ? undefined : JSON.stringify(input),
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(input === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
       credentials: 'same-origin',
       signal: combinedSignal,
     });
@@ -52,4 +59,18 @@ export async function getApiData<T>(
     );
   }
   return body.data as T;
+}
+
+export function getApiData<T>(path: string, token?: string, signal?: AbortSignal): Promise<T> {
+  return requestApiData<T>(path, token, signal);
+}
+
+export function sendApiData<T>(
+  path: string,
+  method: 'POST' | 'PUT' | 'DELETE',
+  input: unknown,
+  token?: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return requestApiData<T>(path, token, signal, method, input);
 }
