@@ -1,3 +1,7 @@
 # Arquivos SQL locais do Supabase.
 # Mantem scripts sensiveis fora do repositorio publico.
 supabase/sql/
+
+# Arquivos gerados localmente pelo Codex.
+output/pdf/
+tmp/pdfs/
