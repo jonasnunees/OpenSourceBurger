@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ROUTES } from '../../app/routes';
 import logo from '../../assets/images/logo.webp';
+import { StoreInformation } from './StoreInformation';
 
 type NavigationProps = { path: string; onNavigate?: () => void };
 
@@ -96,6 +97,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
           {children}
         </main>
       </div>
+      <StoreInformation />
       <dialog
         ref={dialogRef}
         id={menuId}

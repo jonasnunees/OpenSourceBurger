@@ -14,13 +14,17 @@ test('migrações e seed podem ser repetidos sem sobrescrever dados operacionais
   };
   try {
     const migrations = await Promise.all(
-      ['001-integration.sql', '002-commerce.sql'].map(async (name) => {
+      ['001-integration.sql', '002-commerce.sql', '003-store-contact.sql'].map(async (name) => {
         const sql = await readFile(new URL(`../database/${name}`, import.meta.url), 'utf8');
         return { name, sql, checksum: createHash('sha256').update(sql).digest('hex') };
       }),
     );
     await applyMigrations(client, migrations);
     await applyMigrations(client, migrations);
+    assert.deepEqual((await db.query('SELECT phone,address FROM osb.store_settings')).rows[0], {
+      phone: null,
+      address: null,
+    });
     await assert.rejects(
       applyMigrations(client, [{ ...migrations[0], checksum: 'changed' }]),
       /alterada/,

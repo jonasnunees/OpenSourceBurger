@@ -4,6 +4,7 @@ import { HomePage } from '../pages/home/HomePage';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
 import { AppLayout } from '../components/layout/AppLayout';
+import { StoreProvider } from './StoreProvider';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -25,14 +26,16 @@ export function App() {
   }, [path, route]);
 
   return (
-    <AppLayout path={path}>
-      {path === '/' ? (
-        <HomePage />
-      ) : path === '/componentes' ? (
-        <ComponentLibraryPage />
-      ) : (
-        <NotFoundPage />
-      )}
-    </AppLayout>
+    <StoreProvider>
+      <AppLayout path={path}>
+        {path === '/' ? (
+          <HomePage />
+        ) : path === '/componentes' ? (
+          <ComponentLibraryPage />
+        ) : (
+          <NotFoundPage />
+        )}
+      </AppLayout>
+    </StoreProvider>
   );
 }
