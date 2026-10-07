@@ -35,3 +35,17 @@ inválido, versões incompatíveis, IDs duplicados, campos inválidos ou overflo
 A próxima gravação bem-sucedida substitui os dados inválidos. O resumo acompanha
 alterações locais e eventos de armazenamento de outras abas, e a rota `#/carrinho`
 recupera os mesmos dados usados pelo cardápio após navegar ou atualizar a página.
+
+O checkout React atende `#/finalizar-pedido` e `#/finalizar-pedido-entrega`, a partir
+da confirmação da modalidade. Exibe itens, subtotal, taxa derivada da área atual,
+descontos e total; retirada/consumo pagam no estabelecimento, entrega aceita
+dinheiro (troco opcional), Pix, crédito e débito com bandeira.
+
+`checkout-service.ts` envia somente IDs de produtos/opções, quantidades e dados
+do pedido para `/api/checkout`. `osb.place_order` recalcula os valores, valida
+disponibilidade, cliente, endereço, pagamento e cupom e grava em uma transação.
+A chave é salva antes da requisição e reutilizada após falhas sem confirmação;
+alterações no pedido ficam bloqueadas até resolver esse envio. A confirmação
+apresenta os valores retornados pelo banco e limpa apenas os itens enviados.
+Cupons seguem a regra existente do backend: exigem sessão autenticada. O login
+React ainda não está conectado; o fluxo atual da aplicação usa visitantes.

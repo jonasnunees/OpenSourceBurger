@@ -4,6 +4,8 @@ export const ROUTES = [
   { path: '/carrinho', label: 'Meu carrinho' },
   { path: '/pedido-visitante', label: 'Pedido como visitante' },
   { path: '/modalidade', label: 'Modalidade' },
+  { path: '/finalizar-pedido', label: 'Finalizar pedido' },
+  { path: '/finalizar-pedido-entrega', label: 'Finalizar pedido com entrega' },
   { path: '/componentes', label: 'Componentes' },
 ] as const;
 

@@ -157,6 +157,25 @@ test('commerce: preços, cupons, endereços, pedidos, status e pontos são trans
       total: 0,
     };
     assert.equal((await place(delivery)).total_cents, 2500);
+    const deliveryKey = randomUUID();
+    const firstDelivery = await place(delivery, deliveryKey);
+    assert.equal((await place(delivery, deliveryKey)).id, firstDelivery.id);
+    await assert.rejects(
+      place({ ...delivery, payment: { method: 'at-store' } }),
+      /INVALID_PAYMENT/,
+    );
+    await assert.rejects(
+      place({ ...delivery, payment: { method: 'credit-card', brand: 'Unknown' } }),
+      /INVALID_PAYMENT/,
+    );
+    await assert.rejects(
+      place({ ...delivery, customer: { name: 'A', phone: '123' } }),
+      /INVALID_CUSTOMER/,
+    );
+    await assert.rejects(
+      place({ ...delivery, items: [{ productId: 'burger', quantity: 0 }] }),
+      /INVALID_QUANTITY/,
+    );
     await assert.rejects(
       place({ ...delivery, payment: { method: 'cash', changeFor: 2000 } }),
       /INVALID_CHANGE/,

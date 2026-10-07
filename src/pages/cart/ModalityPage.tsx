@@ -173,9 +173,7 @@ export function ModalityPage({ token }: { token?: string }) {
               saveFulfillment(current);
               setSelection(current);
               setError('');
-              setNotice(
-                'Modalidade e endereço confirmados. Pagamento disponível na próxima etapa da migração.',
-              );
+              window.location.hash = '/finalizar-pedido-entrega';
             } catch {
               setError('Não foi possível salvar o endereço. Tente novamente.');
             }
@@ -282,11 +280,7 @@ export function ModalityPage({ token }: { token?: string }) {
             </p>
             <Button
               disabled={!result.ready}
-              onClick={() =>
-                setNotice(
-                  'Modalidade confirmada. Pagamento disponível na próxima etapa da migração.',
-                )
-              }
+              onClick={() => (window.location.hash = '/finalizar-pedido')}
             >
               Confirmar modalidade
             </Button>

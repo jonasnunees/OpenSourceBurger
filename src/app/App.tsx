@@ -8,6 +8,7 @@ import { AppLayout } from '../components/layout/AppLayout';
 import { StoreProvider } from './StoreProvider';
 import { CartPage } from '../pages/cart/CartPage';
 import { GuestPage } from '../pages/cart/GuestPage';
+import { CheckoutPage } from '../pages/cart/CheckoutPage';
 import { ModalityPage } from '../pages/cart/ModalityPage';
 
 function subscribe(onChange: () => void) {
@@ -42,6 +43,8 @@ export function App() {
           <GuestPage />
         ) : path === '/modalidade' ? (
           <ModalityPage />
+        ) : path === '/finalizar-pedido' || path === '/finalizar-pedido-entrega' ? (
+          <CheckoutPage />
         ) : path === '/componentes' ? (
           <ComponentLibraryPage />
         ) : (
