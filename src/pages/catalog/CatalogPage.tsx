@@ -7,6 +7,7 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState, Feedback, LoadingState } from '../../components/ui/Feedback';
 import { getProducts } from '../../services/catalog-service';
 import type { Product } from '../../types/product';
+import { CartSummary } from '../../components/catalog/CartSummary';
 
 type CatalogState =
   { status: 'loading' } | { status: 'error' } | { status: 'ready'; products: Product[] };
@@ -74,6 +75,7 @@ export function CatalogPage() {
       <h1 tabIndex={-1} className="font-display text-5xl font-bold">
         Cardápio
       </h1>
+      <CartSummary />
       {state.status === 'loading' ? (
         <LoadingState label="Carregando cardápio…" />
       ) : state.status === 'error' ? (

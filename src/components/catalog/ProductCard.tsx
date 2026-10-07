@@ -2,9 +2,12 @@ import { useState } from 'react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/format-currency';
 import { money } from '../../utils/money';
+import { Button } from '../ui/Button';
+import { ProductCustomization } from './ProductCustomization';
 
 export function ProductCard({ product }: { product: Product }) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
+  const [customizing, setCustomizing] = useState(false);
   const sizes = product.optionGroups.find((group) => group.replacesBasePrice)?.options;
   const price = sizes?.length ? Math.min(...sizes.map((option) => option.price)) : product.price;
   return (
@@ -34,6 +37,12 @@ export function ProductCard({ product }: { product: Product }) {
         <p className={`text-sm ${product.available ? 'text-success' : 'text-muted'}`}>
           {product.available ? 'Disponível' : 'Indisponível'}
         </p>
+        <Button disabled={!product.available} onClick={() => setCustomizing(true)}>
+          Personalizar {product.name}
+        </Button>
+        {customizing && (
+          <ProductCustomization product={product} onClose={() => setCustomizing(false)} />
+        )}
       </div>
     </article>
   );
