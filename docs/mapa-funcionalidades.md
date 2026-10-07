@@ -184,3 +184,23 @@ Cupons, horários e checkout continuam nas etapas próprias da migração.
 
 Validação: lint, formatação, tipos, build e 23 testes automatizados aprovados,
 incluindo substituição de personalizações, isolamento entre itens e falha de persistência.
+
+## Migração React — entrega e retirada (etapa 14)
+
+`base.html#/modalidade` permite entrega, retirada e consumo no local, respeitando
+as modalidades habilitadas, loja aberta e aceitação de pedidos. O endereço manual
+exige CEP, rua, número e área atendida (bairro, cidade e UF); complemento é opcional.
+Taxas vêm da configuração atual em centavos e são recalculadas ao trocar modalidade
+ou área. Retirada/local preservam o endereço da loja, prazo de preparo, pagamento
+no estabelecimento e taxa zero. A escolha confirmada fica salva na aba em um
+contrato React separado, sem taxa persistida.
+
+A seleção de endereços da conta está implementada via `/api/addresses` quando
+`ModalityPage` recebe um token de sessão em memória. O App ainda não tem integração
+React de autenticação, portanto esse caminho não está acessível na aplicação até
+a migração de login. O formulário manual está disponível para visitantes.
+A confirmação encerra esta etapa; pagamento e envio de pedido continuam pendentes,
+sem encaminhar o carrinho React ao checkout legado.
+
+Validação automatizada cobre endereço incompleto, bairro/cidade/UF fora da área,
+loja fechada, modalidade desabilitada e troca entrega/retirada/local com totais.
