@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCartItem, readCart, removeCartItem, updateCartItem } from './cart-service.ts';
+import {
+  addCartItem,
+  readCart,
+  removeCartItem,
+  updateCartItem,
+  replaceCartItem,
+} from './cart-service.ts';
 import { money } from '../utils/money.ts';
 import { calculateOrderTotals } from '../utils/cart-calculations.ts';
 
@@ -39,6 +45,11 @@ test('cart persists separate customizations and reports storage failures', () =>
     assert.equal(readCart().items[0]?.notes, 'Sem sal');
     assert.equal(readCart().items[1]?.quantity, 2);
     assert.equal(calculateOrderTotals(readCart().items).total, 8100);
+    replaceCartItem({ ...readCart().items[0]!, selections: [] });
+    assert.equal(calculateOrderTotals(readCart().items).total, 7500);
+    assert.equal(readCart().items[1]?.id, 'two');
+    assert.throws(() => replaceCartItem({ ...item, productId: 'other' }));
+    replaceCartItem({ ...item, quantity: 3, notes: 'Sem sal' });
     for (const quantity of [0, -1, 1.5, 100, NaN, Infinity]) {
       assert.throws(() => updateCartItem('one', { quantity, notes: '' }));
     }
@@ -55,6 +66,7 @@ test('cart persists separate customizations and reports storage failures', () =>
       throw new Error('Storage unavailable');
     };
     assert.throws(() => addCartItem({ ...item, id: 'three' }), /Storage unavailable/);
+    assert.throws(() => replaceCartItem({ ...item, selections: [] }), /Storage unavailable/);
     assert.throws(() => removeCartItem('one'), /Storage unavailable/);
     assert.throws(() => updateCartItem('one', { quantity: 1, notes: '' }), /Storage unavailable/);
     assert.equal(readCart().items.length, 2);

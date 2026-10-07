@@ -168,3 +168,19 @@ Executar cada cenário no legado e na versão migrada usando mocks/ambiente de t
 - [ ] M18: menu/Escape/tabs/setas, foco, labels/erros/loading/empty e layout mobile; mapas, área/taxas e textos legais presentes; publicação inclui as rotas migradas.
 
 Etapa 2 concluída como inventário estático e lista verificável. Aprovação funcional da migração exige executar M01–M18 e confirmar os contratos de servidor pendentes; não foi declarada equivalência runtime neste levantamento.
+
+## Migração React — carrinho (etapa 13)
+
+Implementada em `base.html#/carrinho`, com itens, escolhas e preços discriminados,
+quantidade, observações, edição das personalizações e remoção por identidade.
+O estado vazio oferece retorno ao cardápio. Os valores usam centavos e refletem
+as alterações persistidas; falhas de gravação preservam o carrinho anterior.
+A edição das escolhas aplica as opções e os preços atuais do catálogo.
+
+O avanço aponta para `#/modalidade`, entrada preparada para a próxima migração;
+a escolha de entrega, retirada ou consumo no local ainda não foi migrada.
+O carrinho React não é encaminhado ao checkout legado, que usa outro contrato.
+Cupons, horários e checkout continuam nas etapas próprias da migração.
+
+Validação: lint, formatação, tipos, build e 23 testes automatizados aprovados,
+incluindo substituição de personalizações, isolamento entre itens e falha de persistência.

@@ -99,3 +99,10 @@ export function removeCartItem(id: string): void {
   if (!cart.items.some((item) => item.id === id)) throw new Error('Item não encontrado');
   saveCart(cart.items.filter((item) => item.id !== id));
 }
+
+export function replaceCartItem(item: CartItem): void {
+  const cart = readCart();
+  const previous = cart.items.find((value) => value.id === item.id);
+  if (!previous || previous.productId !== item.productId) throw new Error('Item não encontrado');
+  saveCart(cart.items.map((value) => (value.id === item.id ? item : value)));
+}

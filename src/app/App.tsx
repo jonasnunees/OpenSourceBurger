@@ -6,7 +6,8 @@ import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
 import { AppLayout } from '../components/layout/AppLayout';
 import { StoreProvider } from './StoreProvider';
-import { CartSummary } from '../components/catalog/CartSummary';
+import { CartPage } from '../pages/cart/CartPage';
+import { ModalityPage } from '../pages/cart/ModalityPage';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -35,12 +36,9 @@ export function App() {
         ) : path === '/cardapio' ? (
           <CatalogPage />
         ) : path === '/carrinho' ? (
-          <div className="space-y-6">
-            <h1 tabIndex={-1} className="font-display text-4xl font-bold">
-              Meu carrinho
-            </h1>
-            <CartSummary />
-          </div>
+          <CartPage />
+        ) : path === '/modalidade' ? (
+          <ModalityPage />
         ) : path === '/componentes' ? (
           <ComponentLibraryPage />
         ) : (

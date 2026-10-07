@@ -8,20 +8,32 @@ import { createCustomizedItem, toggleOption } from '../../utils/product-customiz
 import type { Customization } from '../../utils/product-customization';
 import { calculateItemTotal } from '../../utils/cart-calculations';
 import { formatCurrency } from '../../utils/format-currency';
-import { addCartItem } from '../../services/cart-service';
+import { addCartItem, replaceCartItem } from '../../services/cart-service';
+import type { CartItem } from '../../types/cart';
 
 export function ProductCustomization({
   product,
   onClose,
+  item,
 }: {
   product: Product;
   onClose: () => void;
+  item?: CartItem;
 }) {
   const [state, setState] = useState<Customization>({
-    groups: {},
-    addOns: [],
-    notes: '',
-    quantity: 1,
+    groups: Object.fromEntries(
+      product.optionGroups.map((group) => [
+        group.id,
+        group.options
+          .filter((option) => item?.selections.some((selection) => selection.id === option.id))
+          .map((option) => option.id),
+      ]),
+    ),
+    addOns: product.addOns
+      .filter((option) => item?.selections.some((selection) => selection.id === option.id))
+      .map((option) => option.id),
+    notes: item?.notes ?? '',
+    quantity: item?.quantity ?? 1,
   });
   const [error, setError] = useState('');
   let total = null;
@@ -38,7 +50,9 @@ export function ProductCustomization({
         onSubmit={(event) => {
           event.preventDefault();
           try {
-            addCartItem(createCustomizedItem(product, state, crypto.randomUUID()));
+            const next = createCustomizedItem(product, state, item?.id ?? crypto.randomUUID());
+            if (item) replaceCartItem(next);
+            else addCartItem(next);
             onClose();
           } catch (reason) {
             setError(
@@ -47,6 +61,12 @@ export function ProductCustomization({
           }
         }}
       >
+        {item && (
+          <p className="text-sm text-muted">
+            Confira todas as escolhas. Ao salvar, serão aplicadas as opções e os preços atuais do
+            cardápio.
+          </p>
+        )}
         {product.optionGroups.map((group) => (
           <fieldset key={group.id}>
             <legend className="font-bold">
@@ -118,7 +138,8 @@ export function ProductCustomization({
           </p>
         )}
         <Button type="submit" disabled={total === null}>
-          Adicionar ao carrinho{total !== null ? ` · ${formatCurrency(total)}` : ''}
+          {item ? 'Salvar alterações' : 'Adicionar ao carrinho'}
+          {total !== null ? ` · ${formatCurrency(total)}` : ''}
         </Button>
       </form>
     </Modal>
