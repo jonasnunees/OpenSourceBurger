@@ -10,6 +10,7 @@ import { CartPage } from '../pages/cart/CartPage';
 import { GuestPage } from '../pages/cart/GuestPage';
 import { CheckoutPage } from '../pages/cart/CheckoutPage';
 import { ModalityPage } from '../pages/cart/ModalityPage';
+import { ConfirmationPage } from '../pages/cart/ConfirmationPage';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -45,6 +46,8 @@ export function App() {
           <ModalityPage />
         ) : path === '/finalizar-pedido' || path === '/finalizar-pedido-entrega' ? (
           <CheckoutPage />
+        ) : path === '/pedido-confirmado' ? (
+          <ConfirmationPage />
         ) : path === '/componentes' ? (
           <ComponentLibraryPage />
         ) : (

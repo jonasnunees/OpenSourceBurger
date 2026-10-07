@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { paymentError, submitCheckout } from './checkout-service.ts';
+import { paymentError, submitCheckout, loadConfirmation } from './checkout-service.ts';
 import { money } from '../utils/money.ts';
 
 test('checkout validates delivery payment, card brand and change', () => {
@@ -34,6 +34,18 @@ test('lost responses reuse the request key and block changes until resolved', as
     await assert.rejects(submitCheckout(order), /conexão/);
     await assert.rejects(submitCheckout({ ...order, notes: 'changed' }), /sem confirmação/);
     assert.equal((await submitCheckout(order)).id, 'one');
+    const savedKey = values.get('osb-react-order-receipt-v1');
+    assert.equal(savedKey, requests[0]);
+    globalThis.fetch = async (url, init) => {
+      assert.equal(url, '/api/order-confirmation');
+      assert.equal(JSON.parse(String(init?.body)).requestKey, savedKey);
+      return Response.json({ data: { id: 'one', code: 'OSB-one', total_cents: 2500 } });
+    };
+    assert.equal((await loadConfirmation())?.id, 'one');
+    globalThis.fetch = async (_url, init) => {
+      requests.push(JSON.parse(String(init?.body)).requestKey);
+      return Response.json({ data: { id: 'one', code: 'OSB-one', total_cents: 2500 } });
+    };
     assert.equal(requests[0], requests[1]);
     await submitCheckout(order);
     assert.notEqual(requests[1], requests[2]);

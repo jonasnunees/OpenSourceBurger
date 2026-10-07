@@ -1,6 +1,41 @@
 import type { Payment } from '../types/order';
 import { sendApiData } from './api-client.ts';
 import { ApiError } from '../types/api.ts';
+import type { Address } from '../types/address';
+
+export interface OrderReceipt extends CheckoutResult {
+  created_at: string;
+  status: string;
+  customer_name: string;
+  fulfillment: 'pickup' | 'local' | 'delivery';
+  address_snapshot: Address | null;
+  payment: Payment;
+  notes: string;
+  coupon_code: string | null;
+  data: {
+    items: {
+      name: string;
+      quantity: number;
+      unitPrice: number;
+      selections: { name: string }[];
+      notes: string;
+    }[];
+  };
+}
+const receiptKey = 'osb-react-order-receipt-v1';
+let lastRequestKey: string | null = null;
+export function confirmationRequestKey() {
+  try {
+    return lastRequestKey ?? sessionStorage.getItem(receiptKey);
+  } catch {
+    return lastRequestKey;
+  }
+}
+export function loadConfirmation(token?: string) {
+  const requestKey = confirmationRequestKey();
+  if (!requestKey) return Promise.resolve(null);
+  return sendApiData<OrderReceipt>('/api/order-confirmation', 'POST', { requestKey }, token);
+}
 
 export interface CheckoutResult {
   id: string;
@@ -51,7 +86,11 @@ export async function submitCheckout(order: unknown, token?: string) {
       { requestKey: attempt.requestKey, order },
       token,
     );
+    if (!result?.id || !result.code)
+      throw new Error('Não foi possível confirmar o registro do pedido. Tente novamente.');
+    lastRequestKey = attempt.requestKey;
     try {
+      sessionStorage.setItem(receiptKey, attempt.requestKey);
       sessionStorage.removeItem(key);
     } catch {
       // A storage failure must not turn a committed order into a failed submission.

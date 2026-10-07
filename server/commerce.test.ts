@@ -7,7 +7,7 @@ import { PGlite } from '@electric-sql/pglite';
 test('commerce: preços, cupons, endereços, pedidos, status e pontos são transacionais', async () => {
   const db = new PGlite();
   try {
-    for (const file of ['001-integration.sql', '002-commerce.sql']) {
+    for (const file of ['001-integration.sql', '002-commerce.sql', '004-order-confirmation.sql']) {
       await db.exec(await readFile(new URL(`../database/${file}`, import.meta.url), 'utf8'));
     }
     await db.exec(`
@@ -52,6 +52,19 @@ test('commerce: preços, cupons, endereços, pedidos, status e pontos são trans
     const order = await place(payload, key);
     assert.equal(order.subtotal_cents, 4500);
     assert.equal(order.total_cents, 4050);
+    const receipt = await db.query<{
+      receipt: { id: string; total_cents: number; request_key?: string };
+    }>('SELECT osb.order_confirmation($1) AS receipt', [key]);
+    assert.equal(receipt.rows[0].receipt.id, order.id);
+    assert.equal(receipt.rows[0].receipt.total_cents, 4050);
+    assert.equal(receipt.rows[0].receipt.request_key, undefined);
+    await assert.rejects(
+      db.query('SELECT osb.order_confirmation($1)', [randomUUID()]),
+      /NOT_FOUND/,
+    );
+    await db.exec("SELECT set_config('osb.user_id','bob',false)");
+    await assert.rejects(db.query('SELECT osb.order_confirmation($1)', [key]), /NOT_FOUND/);
+    await db.exec("SELECT set_config('osb.user_id','alice',false)");
     assert.equal((await place(payload, key)).id, order.id);
     await assert.rejects(place({ ...payload, total: 2 }, key), /REQUEST_CONFLICT/);
     await assert.rejects(place(payload), /INVALID_COUPON/);
@@ -134,13 +147,23 @@ test('commerce: preços, cupons, endereços, pedidos, status e pontos são trans
       /INVALID_STATUS_TRANSITION/,
     );
     await db.exec("SET ROLE osb_api; SELECT set_config('osb.user_id','',false)");
-    const guest = await place({
-      fulfillment: 'local',
-      payment: { method: 'at-store' },
-      customer: { name: 'Guest', phone: '22999999999' },
-      items: [{ productId: 'burger', quantity: 1 }],
-    });
+    const guestKey = randomUUID();
+    const guest = await place(
+      {
+        fulfillment: 'local',
+        payment: { method: 'at-store' },
+        customer: { name: 'Guest', phone: '22999999999' },
+        items: [{ productId: 'burger', quantity: 1 }],
+      },
+      guestKey,
+    );
     assert.ok(guest.id);
+    const guestReceipt = await db.query<{ receipt: { id: string; customer_name: string } }>(
+      'SELECT osb.order_confirmation($1) AS receipt',
+      [guestKey],
+    );
+    assert.equal(guestReceipt.rows[0].receipt.id, guest.id);
+    assert.equal(guestReceipt.rows[0].receipt.customer_name, 'Guest');
     assert.equal((await db.query('SELECT * FROM osb.orders')).rows.length, 0);
     await assert.rejects(
       place({ ...payload, customer: { name: 'Guest', phone: '22999999999' } }),

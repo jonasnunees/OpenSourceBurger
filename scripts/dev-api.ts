@@ -4,6 +4,7 @@ import account from '../api/account.ts';
 import addresses from '../api/addresses.ts';
 import orders from '../api/orders.ts';
 import checkout from '../api/checkout.ts';
+import confirmation from '../api/order-confirmation.ts';
 import store from '../api/store.ts';
 import loyalty from '../api/loyalty.ts';
 import coupons from '../api/coupons.ts';
@@ -15,6 +16,7 @@ const routes = new Map([
   ['/api/addresses', addresses],
   ['/api/orders', orders],
   ['/api/checkout', checkout],
+  ['/api/order-confirmation', confirmation],
   ['/api/store', store],
   ['/api/loyalty', loyalty],
   ['/api/coupons', coupons],

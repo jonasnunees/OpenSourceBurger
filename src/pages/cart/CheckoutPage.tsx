@@ -8,7 +8,6 @@ import {
   deliveryArea,
 } from '../../services/fulfillment-service';
 import { cardBrands, paymentError, submitCheckout } from '../../services/checkout-service';
-import type { CheckoutResult } from '../../services/checkout-service';
 import type { Payment } from '../../types/order';
 import { calculateOrderTotals, calculateItemTotal } from '../../utils/cart-calculations';
 import { formatCurrency } from '../../utils/format-currency';
@@ -34,7 +33,6 @@ export function CheckoutPage({ token }: { token?: string }) {
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [error, setError] = useState('');
-  const [confirmed, setConfirmed] = useState<CheckoutResult | null>(null);
   const [cart, setCart] = useState(readCart);
   useEffect(() => {
     const refresh = () => setCart(readCart());
@@ -45,22 +43,6 @@ export function CheckoutPage({ token }: { token?: string }) {
       window.removeEventListener('storage', refresh);
     };
   }, []);
-  if (confirmed)
-    return (
-      <section className="space-y-4">
-        <h1 tabIndex={-1} className="font-display text-4xl font-bold">
-          Pedido confirmado
-        </h1>
-        <p role="status">Pedido {confirmed.code} enviado com sucesso.</p>
-        <p>Subtotal: {formatCurrency(money(confirmed.subtotal_cents))}</p>
-        <p>Entrega: {formatCurrency(money(confirmed.delivery_fee_cents))}</p>
-        <p>Desconto: {formatCurrency(money(confirmed.discount_cents))}</p>
-        <p className="text-xl font-bold">Total: {formatCurrency(money(confirmed.total_cents))}</p>
-        <a href="#/cardapio" className="text-brand underline">
-          Voltar ao cardápio
-        </a>
-      </section>
-    );
   if (store.status !== 'ready')
     return (
       <Feedback
@@ -109,7 +91,7 @@ export function CheckoutPage({ token }: { token?: string }) {
       const invalid = paymentError(payment, totals.total, delivery);
       if (invalid) throw new Error(invalid);
       if (notes.length > 300) throw new Error('Use até 300 caracteres nas observações.');
-      const result = await submitCheckout(
+      await submitCheckout(
         {
           fulfillment: selection.modality,
           customer: { name: guest.name.trim(), phone: guest.phone.replace(/\D/g, '') },
@@ -131,7 +113,6 @@ export function CheckoutPage({ token }: { token?: string }) {
         },
         token,
       );
-      setConfirmed(result);
       // Only clear the submitted lines, preserving products added in another tab.
       for (const item of cart.items) {
         try {
@@ -144,6 +125,7 @@ export function CheckoutPage({ token }: { token?: string }) {
           /* A confirmed order must remain visible even if storage is unavailable. */
         }
       }
+      window.location.hash = '/pedido-confirmado';
     } catch (reason) {
       setError(
         reason instanceof Error
