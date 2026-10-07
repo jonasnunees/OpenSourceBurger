@@ -21,3 +21,17 @@ A migração `003-store-contact.sql` adiciona telefone e endereço ao cadastro d
 Campos ainda não cadastrados são apresentados como não informados; não há fallback
 para os valores dos scripts legados. Esta integração cobre a aplicação React em
 `base.html`; as telas HTML legadas continuam como referência durante a transição.
+
+`cart-service.ts` mantém o carrinho React em `osb-react-cart-v1`, com versão do
+formato e preços em centavos. Cada adição recebe um ID próprio: itens do mesmo
+produto permanecem separados, preservando escolhas, tamanho, preço e observações.
+`updateCartItem` altera quantidade (1 a 99) e observações (até 300 caracteres);
+`removeCartItem` remove somente o ID indicado. Os preços são snapshots da adição.
+
+As operações validam o carrinho inteiro e salvam antes de emitir `osb-cart-change`.
+Falhas de gravação são exibidas pela interface sem anunciar sucesso. A leitura
+aceita o formato anterior sem versão, mas retorna um carrinho vazio para JSON
+inválido, versões incompatíveis, IDs duplicados, campos inválidos ou overflow.
+A próxima gravação bem-sucedida substitui os dados inválidos. O resumo acompanha
+alterações locais e eventos de armazenamento de outras abas, e a rota `#/carrinho`
+recupera os mesmos dados usados pelo cardápio após navegar ou atualizar a página.

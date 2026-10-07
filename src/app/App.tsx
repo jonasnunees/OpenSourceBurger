@@ -6,6 +6,7 @@ import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
 import { AppLayout } from '../components/layout/AppLayout';
 import { StoreProvider } from './StoreProvider';
+import { CartSummary } from '../components/catalog/CartSummary';
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -33,6 +34,13 @@ export function App() {
           <HomePage />
         ) : path === '/cardapio' ? (
           <CatalogPage />
+        ) : path === '/carrinho' ? (
+          <div className="space-y-6">
+            <h1 tabIndex={-1} className="font-display text-4xl font-bold">
+              Meu carrinho
+            </h1>
+            <CartSummary />
+          </div>
         ) : path === '/componentes' ? (
           <ComponentLibraryPage />
         ) : (

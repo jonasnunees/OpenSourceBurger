@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addCartItem, readCart } from './cart-service.ts';
+import { addCartItem, readCart, removeCartItem, updateCartItem } from './cart-service.ts';
 import { money } from '../utils/money.ts';
+import { calculateOrderTotals } from '../utils/cart-calculations.ts';
 
 test('cart persists separate customizations and reports storage failures', () => {
   let saved: string | null = null;
@@ -33,10 +34,58 @@ test('cart persists separate customizations and reports storage failures', () =>
     addCartItem({ ...item, id: 'two', selections: [], notes: '' });
     assert.deepEqual(readCart().items, [item, { ...item, id: 'two', selections: [], notes: '' }]);
     assert.equal(updates, 2);
+    assert.equal(calculateOrderTotals(readCart().items).total, 6400);
+    updateCartItem('one', { quantity: 3, notes: ' Sem sal ' });
+    assert.equal(readCart().items[0]?.notes, 'Sem sal');
+    assert.equal(readCart().items[1]?.quantity, 2);
+    assert.equal(calculateOrderTotals(readCart().items).total, 8100);
+    for (const quantity of [0, -1, 1.5, 100, NaN, Infinity]) {
+      assert.throws(() => updateCartItem('one', { quantity, notes: '' }));
+    }
+    assert.throws(() => addCartItem(item), /inválido/);
+    assert.throws(() => updateCartItem('missing', { quantity: 1, notes: '' }));
+    assert.throws(() => removeCartItem('missing'));
+    assert.throws(() => updateCartItem('one', { quantity: 1, notes: 'x'.repeat(301) }));
+    assert.equal(readCart().items[0]?.quantity, 3);
+    removeCartItem('one');
+    assert.equal(readCart().items[0]?.id, 'two');
+    assert.equal(calculateOrderTotals(readCart().items).total, 3000);
+    addCartItem(item);
     storage.setItem = () => {
       throw new Error('Storage unavailable');
     };
-    assert.throws(() => addCartItem(item), /Storage unavailable/);
+    assert.throws(() => addCartItem({ ...item, id: 'three' }), /Storage unavailable/);
+    assert.throws(() => removeCartItem('one'), /Storage unavailable/);
+    assert.throws(() => updateCartItem('one', { quantity: 1, notes: '' }), /Storage unavailable/);
+    assert.equal(readCart().items.length, 2);
+    const snapshot = saved;
+    for (const invalid of [
+      null,
+      [],
+      {},
+      { items: [], updatedAt: 'invalid' },
+      { version: 2, items: [item], updatedAt: new Date().toISOString() },
+      ...[
+        { quantity: 100 },
+        { quantity: '2' },
+        { basePrice: -1 },
+        { basePrice: 1.5 },
+        { selections: [null] },
+        { selections: [{ id: 'x', name: 'X', price: '200' }] },
+        { notes: null },
+        { name: null },
+        { id: '' },
+        { basePrice: Number.MAX_SAFE_INTEGER },
+      ].map((changes) => ({
+        items: [{ ...item, ...changes }],
+        updatedAt: new Date().toISOString(),
+      })),
+      { items: [item, item], updatedAt: new Date().toISOString() },
+    ]) {
+      saved = JSON.stringify(invalid);
+      assert.equal(readCart().items.length, 0);
+    }
+    saved = snapshot;
     assert.equal(readCart().items.length, 2);
     saved = 'invalid json';
     assert.equal(readCart().items.length, 0);
