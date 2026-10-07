@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { ComponentLibraryPage } from '../pages/component-library/ComponentLibraryPage';
 import { HomePage } from '../pages/home/HomePage';
+import { CatalogPage } from '../pages/catalog/CatalogPage';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
 import { AppLayout } from '../components/layout/AppLayout';
@@ -30,6 +31,8 @@ export function App() {
       <AppLayout path={path}>
         {path === '/' ? (
           <HomePage />
+        ) : path === '/cardapio' ? (
+          <CatalogPage />
         ) : path === '/componentes' ? (
           <ComponentLibraryPage />
         ) : (

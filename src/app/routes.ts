@@ -1,5 +1,6 @@
 export const ROUTES = [
   { path: '/', label: 'Início' },
+  { path: '/cardapio', label: 'Cardápio' },
   { path: '/componentes', label: 'Componentes' },
 ] as const;
 

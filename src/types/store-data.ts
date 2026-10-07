@@ -1,4 +1,5 @@
 export interface StoreData {
+  categories?: { id: string; name: string }[];
   settings: {
     name: string;
     phone: string | null;
