@@ -7,6 +7,7 @@ import { getRoutePath, ROUTES } from './routes';
 import { AppLayout } from '../components/layout/AppLayout';
 import { StoreProvider } from './StoreProvider';
 import { CartPage } from '../pages/cart/CartPage';
+import { GuestPage } from '../pages/cart/GuestPage';
 import { ModalityPage } from '../pages/cart/ModalityPage';
 
 function subscribe(onChange: () => void) {
@@ -37,6 +38,8 @@ export function App() {
           <CatalogPage />
         ) : path === '/carrinho' ? (
           <CartPage />
+        ) : path === '/pedido-visitante' ? (
+          <GuestPage />
         ) : path === '/modalidade' ? (
           <ModalityPage />
         ) : path === '/componentes' ? (

@@ -2,6 +2,7 @@ export const ROUTES = [
   { path: '/', label: 'Início' },
   { path: '/cardapio', label: 'Cardápio' },
   { path: '/carrinho', label: 'Meu carrinho' },
+  { path: '/pedido-visitante', label: 'Pedido como visitante' },
   { path: '/modalidade', label: 'Modalidade' },
   { path: '/componentes', label: 'Componentes' },
 ] as const;

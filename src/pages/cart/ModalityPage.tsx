@@ -1,3 +1,4 @@
+import { readGuest, guestErrors } from '../../services/guest-service';
 import { useEffect, useState } from 'react';
 import { useStore } from '../../app/StoreProvider';
 import { readCart } from '../../services/cart-service';
@@ -38,6 +39,8 @@ const labels: Record<Modality, string> = {
 
 export function ModalityPage({ token }: { token?: string }) {
   const store = useStore();
+  const guest = readGuest();
+  const identification = guestErrors(guest);
   const [cart, setCart] = useState(readCart);
   const [selection, setSelection] = useState(readFulfillment);
   const [address, setAddress] = useState(() => selection.address ?? blank);
@@ -127,6 +130,14 @@ export function ModalityPage({ token }: { token?: string }) {
       <h1 tabIndex={-1} className="font-display text-5xl font-bold">
         Modalidade do pedido
       </h1>
+      {!identification.name && !identification.phone && (
+        <p>
+          Pedido de {guest.name} · {guest.phone}.{' '}
+          <a href="#/pedido-visitante" className="text-brand underline">
+            Editar identificação
+          </a>
+        </p>
+      )}
       {error && <Feedback tone="error" title={error} />}
       <fieldset className="space-y-3">
         <legend className="mb-3 text-xl font-bold">Como deseja receber?</legend>

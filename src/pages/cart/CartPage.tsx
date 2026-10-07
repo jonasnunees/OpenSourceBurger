@@ -193,10 +193,10 @@ export function CartPage() {
               A taxa de entrega será definida após a escolha da modalidade e do endereço.
             </p>
             <a
-              href="#/modalidade"
+              href="#/pedido-visitante"
               className="flex min-h-12 items-center justify-center rounded-lg bg-brand px-5 py-3 text-center font-bold text-page hover:bg-brand-hover"
             >
-              Continuar para modalidade
+              Continuar como visitante
             </a>
             <a href="#/cardapio" className="block py-3 text-center text-brand underline">
               Adicionar mais produtos

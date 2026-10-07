@@ -177,8 +177,8 @@ O estado vazio oferece retorno ao cardápio. Os valores usam centavos e refletem
 as alterações persistidas; falhas de gravação preservam o carrinho anterior.
 A edição das escolhas aplica as opções e os preços atuais do catálogo.
 
-O avanço aponta para `#/modalidade`, entrada preparada para a próxima migração;
-a escolha de entrega, retirada ou consumo no local ainda não foi migrada.
+O avanço aponta para `#/pedido-visitante` e depois para `#/modalidade`;
+a escolha de entrega, retirada ou consumo no local está disponível na base React.
 O carrinho React não é encaminhado ao checkout legado, que usa outro contrato.
 Cupons, horários e checkout continuam nas etapas próprias da migração.
 
@@ -204,3 +204,19 @@ sem encaminhar o carrinho React ao checkout legado.
 
 Validação automatizada cobre endereço incompleto, bairro/cidade/UF fora da área,
 loja fechada, modalidade desabilitada e troca entrega/retirada/local com totais.
+
+### Pedido como visitante — identificação migrada
+
+`base.html#/pedido-visitante` recebe o avanço do carrinho e permite prosseguir
+para `#/modalidade` sem criar conta. Nome (mínimo de três caracteres após trim)
+e telefone com DDD (10 ou 11 dígitos) são obrigatórios, com máscara, erros por
+campo e foco no primeiro campo inválido. Rascunhos são preservados em
+sessionStorage (`osb-react-guest-v1`) a cada edição, inclusive antes do avanço;
+voltar, navegar e recarregar a aba recuperam os dados. Falhas de armazenamento
+exibem feedback e impedem o avanço. A modalidade exibe a identificação válida
+e permite editá-la. O envio e pagamento do pedido continuam na etapa seguinte
+da migração. As páginas legadas permanecem disponíveis nos caminhos originais.
+
+Verificação automatizada: validação, máscara, normalização, recuperação de
+rascunho e tratamento de armazenamento corrompido ou indisponível.
+
