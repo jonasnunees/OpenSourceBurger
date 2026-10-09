@@ -13,6 +13,7 @@ export const ROUTES = [
   { path: '/redefinir-senha', label: 'Redefinir senha' },
   { path: '/minha-conta', label: 'Minha conta' },
   { path: '/enderecos', label: 'Meus endereços' },
+  { path: '/meus-pedidos', label: 'Meus pedidos' },
   { path: '/editar-endereco', label: 'Novo ou editar endereço' },
   { path: '/componentes', label: 'Componentes' },
 ] as const;

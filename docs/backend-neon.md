@@ -63,18 +63,21 @@ não são listáveis por clientes.
 ## Autenticação
 
 Conectar GitHub à conta Neon autentica o desenvolvedor, não os clientes da loja.
-O login de clientes ainda precisa ser configurado e migrado.
+Ative Managed Auth no Neon Console e copie a Auth Base URL para `VITE_NEON_AUTH_URL`.
+O React usa `@neondatabase/auth` para cadastro, login, sessão, recuperação de senha e
+obtenção do JWT atualizado em cada chamada privada. O token não é copiado para o
+armazenamento próprio da aplicação.
 
-As rotas privadas exigem um token JWT assinado por um provedor confiável. A verificação
-confere assinatura, emissor, audiência, expiração e identificador. Configure
-`AUTH_JWKS_URL`, `AUTH_ISSUER` e `AUTH_AUDIENCE` com os valores oficiais do provedor
-escolhido. Não invente esses valores nem use o ID enviado pelo navegador como identidade.
-Ausência de configuração bloqueia acesso. Ao escolher Neon Auth, conferir o método
-de obtenção de token e os claims da versão habilitada; a integração de login e sessão
-do SDK ainda não está implementada. Sessões opacas não substituem JWT neste contrato.
+Configure `AUTH_JWKS_URL`, `AUTH_ISSUER` e `AUTH_AUDIENCE` no servidor com os valores
+oficiais apresentados para o JWT do projeto Neon Auth. A API verifica assinatura,
+emissor, audiência, expiração e identificador; não use o ID enviado pelo navegador.
+Ausência de configuração bloqueia o acesso privado. GitHub OAuth para acesso ao Neon
+não substitui a autenticação dos clientes da loja.
 
-`getProfile(token)` recebe o token da futura integração de login. Nunca salve senha,
-conexão de banco ou credencial administrativa em localStorage/sessionStorage.
+Após autenticar, o cliente completa o perfil comercial com telefone, nascimento e
+aceite dos termos. O perfil é necessário para salvar endereços e realizar pedidos
+autenticados. A recuperação de senha usa o e-mail do Neon Auth; configure o envio e o
+domínio de redirecionamento no provedor antes de publicar.
 
 ## Ambientes e credenciais
 
@@ -83,6 +86,7 @@ conexão de banco ou credencial administrativa em localStorage/sessionStorage.
 | DATABASE_URL                                | Servidor, papel restrito       | Nunca                                           |
 | DATABASE_ADMIN_URL                          | Somente manutenção/verificação | Nunca; não configurar nas Functions             |
 | AUTH_JWKS_URL / AUTH_ISSUER / AUTH_AUDIENCE | Verificação no servidor        | Não são segredos, mas não precisam ser expostos |
+| VITE_NEON_AUTH_URL                          | Auth Base URL público          | Configuração pública do SDK Neon Auth           |
 | API_PROXY_TARGET                            | Proxy local do Vite            | Não é segredo                                   |
 
 Nenhuma variável `VITE_*` deve conter senha, conexão PostgreSQL ou token administrativo:

@@ -7,8 +7,14 @@ import products from '../api/products.ts';
 import store from '../api/store.ts';
 import checkout from '../api/checkout.ts';
 import confirmation from '../api/order-confirmation.ts';
+import account from '../api/account.ts';
+import addresses from '../api/addresses.ts';
+import orders from '../api/orders.ts';
 import { getProducts } from '../src/services/catalog-service.ts';
 import { getStore } from '../src/services/store-service.ts';
+import { createProfile, getProfile } from '../src/services/account-service.ts';
+import { getAddresses, saveAddress } from '../src/services/address-service.ts';
+import { getOrders } from '../src/services/orders-service.ts';
 import {
   addCartItem,
   readCart,
@@ -26,6 +32,7 @@ import {
 import { submitCheckout, loadConfirmation } from '../src/services/checkout-service.ts';
 import { createCustomizedItem } from '../src/utils/product-customization.ts';
 import { calculateOrderTotals } from '../src/utils/cart-calculations.ts';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 
 test('pedido integrado: catálogo → carrinho → API real → banco → confirmação', async (t) => {
   const db = new PGlite();
@@ -33,6 +40,9 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
   const previousFetch = globalThis.fetch;
   const previousTransport = neonConfig.fetchFunction;
   const previousUrl = process.env.DATABASE_URL;
+  const previousAuthEnv = ['AUTH_JWKS_URL', 'AUTH_ISSUER', 'AUTH_AUDIENCE'].map(
+    (key) => process.env[key],
+  );
   const descriptors = new Map(
     ['localStorage', 'sessionStorage', 'window'].map((key) => [
       key,
@@ -71,6 +81,20 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
       INSERT INTO osb.delivery_areas(id,neighborhood,city,state,fee_cents) VALUES ('centro','Centro','São Pedro da Aldeia','RJ',500);
     `);
     process.env.DATABASE_URL = 'postgresql://osb_api:test@local.neon.tech/test?sslmode=require';
+    process.env.AUTH_JWKS_URL = 'https://auth.test/.well-known/jwks.json';
+    process.env.AUTH_ISSUER = 'https://auth.test';
+    process.env.AUTH_AUDIENCE = 'osb';
+    const { privateKey, publicKey } = await generateKeyPair('ES256');
+    const jwk = { ...(await exportJWK(publicKey)), kid: 'order-flow', alg: 'ES256' };
+    const issueToken = (userId: string, expiration = '5m') =>
+      new SignJWT({})
+        .setProtectedHeader({ alg: 'ES256', kid: 'order-flow' })
+        .setSubject(userId)
+        .setIssuedAt()
+        .setIssuer('https://auth.test')
+        .setAudience('osb')
+        .setExpirationTime(expiration)
+        .sign(privateKey);
     // Replace only the Neon HTTP transport. Production routes, queries, roles,
     // transactions and SQL functions run unchanged against the local database.
     neonConfig.fetchFunction = async (_url: RequestInfo | URL, init?: RequestInit) => {
@@ -119,9 +143,13 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
       ['/api/store', store],
       ['/api/checkout', checkout],
       ['/api/order-confirmation', confirmation],
+      ['/api/account', account],
+      ['/api/addresses', addresses],
+      ['/api/orders', orders],
     ]);
     globalThis.fetch = async (url, init) => {
       const path = String(url);
+      if (path === process.env.AUTH_JWKS_URL) return Response.json({ keys: [jwk] });
       const route = routes.get(path);
       assert.ok(route, `Rota inesperada: ${path}`);
       if (path === '/api/checkout') {
@@ -270,11 +298,66 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
         },
       );
     }
+    await t.test(
+      'cliente autenticado: perfil, endereço salvo, sessão expirada e histórico',
+      async () => {
+        const token = await issueToken('customer-1');
+        assert.equal(await getProfile(token), null);
+        await createProfile(token, {
+          name: 'Cliente Autenticado',
+          phone: '22999999999',
+          birthDate: '1990-01-01',
+          marketing: false,
+          acceptTerms: true,
+        });
+        await saveAddress(
+          token,
+          {
+            recipient: 'Cliente Autenticado',
+            postalCode: address.postalCode,
+            street: address.street,
+            number: address.number,
+            neighborhood: address.neighborhood,
+            city: address.city,
+            state: address.state,
+          },
+          { isPrimary: true },
+        );
+        const [savedAddress] = await getAddresses(token);
+        assert.ok(savedAddress);
+        assert.equal(savedAddress.data.street, address.street);
+        const selectedAddress = { ...savedAddress.data, id: savedAddress.id };
+        saveFulfillment({ modality: 'delivery', address: selectedAddress });
+        const order = payload();
+        const before = await count();
+
+        await assert.rejects(submitCheckout(order, await issueToken('customer-1', '-1s')), {
+          code: 'UNAUTHORIZED',
+          status: 401,
+        });
+        assert.equal(await count(), before);
+
+        const result = await submitCheckout(order, async () => token);
+        const receipt = await loadConfirmation(async () => token);
+        assert.equal(receipt?.id, result.id);
+        assert.equal(receipt?.customer_name, 'Cliente Autenticado');
+        assert.deepEqual(receipt?.address_snapshot, selectedAddress);
+
+        const customerOrders = await getOrders(token);
+        assert.ok(customerOrders.some((entry) => entry.id === result.id));
+        assert.deepEqual(await getOrders(await issueToken('customer-2')), []);
+        assert.deepEqual(await getAddresses(await issueToken('customer-2')), []);
+      },
+    );
   } finally {
     globalThis.fetch = previousFetch;
     neonConfig.fetchFunction = previousTransport;
     if (previousUrl === undefined) delete process.env.DATABASE_URL;
     else process.env.DATABASE_URL = previousUrl;
+    ['AUTH_JWKS_URL', 'AUTH_ISSUER', 'AUTH_AUDIENCE'].forEach((key, index) => {
+      if (previousAuthEnv[index] === undefined) delete process.env[key];
+      else process.env[key] = previousAuthEnv[index];
+    });
     for (const [key, descriptor] of descriptors) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
       else Reflect.deleteProperty(globalThis, key);

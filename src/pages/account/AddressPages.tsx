@@ -5,6 +5,7 @@ import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../app/AuthProvider';
 import { deleteAddress, getAddresses, saveAddress } from '../../services/address-service';
 import type { SavedAddress } from '../../services/address-service';
+import type { ApiToken } from '../../services/api-client';
 import type { Address } from '../../types/address';
 
 const MAX_ADDRESSES = 5;
@@ -29,7 +30,7 @@ function addressLabel(address: Omit<Address, 'id'>) {
   return `${address.street}, ${address.number} — ${address.neighborhood}, ${address.city}/${address.state}`;
 }
 
-export function AddressListPage({ token }: { token?: string }) {
+export function AddressListPage({ token }: { token?: ApiToken }) {
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
@@ -188,7 +189,7 @@ export function AddressListPage({ token }: { token?: string }) {
   );
 }
 
-export function AddressEditorPage({ token }: { token?: string }) {
+export function AddressEditorPage({ token }: { token?: ApiToken }) {
   const auth = useAuth();
   const id = addressFromHash();
   const [address, setAddress] = useState<Omit<Address, 'id'>>(emptyAddress);

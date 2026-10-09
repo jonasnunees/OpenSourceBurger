@@ -55,3 +55,48 @@ test('lost responses reuse the request key and block changes until resolved', as
     else Reflect.deleteProperty(globalThis, 'sessionStorage');
   }
 });
+
+test('checkout preserves the exact order and idempotency key after an expired session', async () => {
+  const originalFetch = globalThis.fetch;
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  const values = new Map<string, string>();
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    },
+  });
+  const keys: string[] = [];
+  const tokens = ['expired-token', 'fresh-token'];
+  globalThis.fetch = async (_url, init) => {
+    keys.push(JSON.parse(String(init?.body)).requestKey);
+    assert.equal(new Headers(init?.headers).get('Authorization'), `Bearer ${tokens.shift()}`);
+    if (keys.length === 1)
+      return Response.json(
+        { error: { code: 'UNAUTHORIZED', message: 'Sua sessão expirou.' } },
+        { status: 401 },
+      );
+    return Response.json({ data: { id: 'one', code: 'OSB-one', total_cents: 2500 } });
+  };
+  try {
+    const order = { fulfillment: 'pickup', items: [{ productId: 'burger', quantity: 1 }] };
+    const tokenProvider = async () => 'expired-token';
+    await assert.rejects(submitCheckout(order, tokenProvider), {
+      code: 'UNAUTHORIZED',
+      status: 401,
+    });
+    const pending = JSON.parse(values.get('osb-react-checkout-request-v1') ?? 'null') as {
+      payload: string;
+      requestKey: string;
+    };
+    assert.equal(pending.payload, JSON.stringify(order));
+    assert.equal((await submitCheckout(order, async () => 'fresh-token')).id, 'one');
+    assert.equal(keys[0], keys[1]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor);
+    else Reflect.deleteProperty(globalThis, 'sessionStorage');
+  }
+});

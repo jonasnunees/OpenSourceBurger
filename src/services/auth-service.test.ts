@@ -1,102 +1,64 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  clearSession,
+  getSession,
   isSessionExpired,
   login,
-  readSession,
   recoverPassword,
   register,
   resetPassword,
-  saveSession,
   sessionErrors,
+  type AuthSession,
 } from './auth-service.ts';
 
-test('auth session is restored and expires safely', () => {
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
-  const values = new Map<string, string>();
-  Object.defineProperty(globalThis, 'sessionStorage', {
-    configurable: true,
-    value: {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => values.set(key, value),
-      removeItem: (key: string) => values.delete(key),
-    },
+test('login forms validate email, password, name, and password confirmation', () => {
+  assert.ok(sessionErrors({ email: 'ana@', password: '123' }).email);
+  assert.ok(sessionErrors({ email: 'ana@example.com', password: '123' }).password);
+  assert.ok(sessionErrors({ name: 'A', email: 'ana@example.com', password: 'senha123' }).name);
+  assert.ok(
+    sessionErrors({
+      email: 'ana@example.com',
+      password: 'senha123',
+      confirmPassword: 'outra123',
+    }).confirmPassword,
+  );
+  assert.deepEqual(sessionErrors({ email: 'ana@example.com', password: 'senha123' }), {
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
   });
-  try {
-    assert.deepEqual(readSession(), null);
-    saveSession({
-      token: 'token-1',
-      userId: 'user-1',
-      name: 'Ana',
-      email: 'ana@example.com',
-      expiresAt: Date.now() + 30000,
-    });
-    assert.deepEqual(readSession(), {
-      token: 'token-1',
-      userId: 'user-1',
-      name: 'Ana',
-      email: 'ana@example.com',
-      expiresAt: readSession()?.expiresAt,
-    });
-    assert.equal(isSessionExpired(readSession()!), false);
-    clearSession();
-    assert.equal(readSession(), null);
-  } finally {
-    if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous);
-    else Reflect.deleteProperty(globalThis, 'sessionStorage');
-  }
 });
 
-test('login and registration validate input and persist a session', async () => {
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
-  const values = new Map<string, string>();
-  Object.defineProperty(globalThis, 'sessionStorage', {
-    configurable: true,
-    value: {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => values.set(key, value),
-      removeItem: (key: string) => values.delete(key),
-    },
-  });
-  try {
-    assert.ok(sessionErrors({ email: 'ana@', password: '123' }).email);
-    await assert.rejects(() => login({ email: 'ana@', password: 'senha123' }));
-    const result = await login({ email: 'ana@example.com', password: 'Senha123!' });
-    assert.equal(result.email, 'ana@example.com');
-    assert.equal(readSession()?.email, 'ana@example.com');
-    await assert.rejects(() => register({ name: 'A', email: 'a@b.com', password: '123' }));
-    const created = await register({ name: 'Ana', email: 'ana2@example.com', password: 'Senha123!' });
-    assert.equal(created.email, 'ana2@example.com');
-  } finally {
-    if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous);
-    else Reflect.deleteProperty(globalThis, 'sessionStorage');
-  }
+test('auth sessions expire without persisting the JWT in browser storage', () => {
+  const active: AuthSession = {
+    userId: 'user-1',
+    name: 'Ana',
+    email: 'ana@example.com',
+    expiresAt: Date.now() + 30000,
+  };
+  const expired = { ...active, expiresAt: Date.now() - 1 };
+  assert.equal(isSessionExpired(active), false);
+  assert.equal(isSessionExpired(expired), true);
+  assert.equal(isSessionExpired(null), true);
 });
 
-test('password recovery and reset produce the expected steps', async () => {
-  const previous = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
-  const values = new Map<string, string>();
-  Object.defineProperty(globalThis, 'sessionStorage', {
-    configurable: true,
-    value: {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => values.set(key, value),
-      removeItem: (key: string) => values.delete(key),
-    },
+test('unconfigured Neon Auth never creates a fake customer session', async () => {
+  assert.equal(await getSession(), null);
+  await assert.rejects(login({ email: 'ana@', password: 'senha123' }), /e-mail válido/);
+  await assert.rejects(login({ email: 'ana@example.com', password: 'senha123' }), {
+    code: 'UNAVAILABLE',
   });
-  try {
-    const request = await recoverPassword({ email: 'ana@example.com' });
-    assert.equal(request.email, 'ana@example.com');
-    assert.ok(request.redirectUrl.startsWith('http'));
-    const reset = await resetPassword({
+  await assert.rejects(register({ name: 'Ana', email: 'ana@example.com', password: 'senha123' }), {
+    code: 'UNAVAILABLE',
+  });
+  await assert.rejects(recoverPassword({ email: 'ana@example.com' }), { code: 'UNAVAILABLE' });
+  await assert.rejects(
+    resetPassword({
       token: 'reset-token',
-      password: 'NovaSenha123!',
-      confirmPassword: 'NovaSenha123!',
-    });
-    assert.equal(reset.ok, true);
-  } finally {
-    if (previous) Object.defineProperty(globalThis, 'sessionStorage', previous);
-    else Reflect.deleteProperty(globalThis, 'sessionStorage');
-  }
+      password: 'SenhaNova123',
+      confirmPassword: 'SenhaNova123',
+    }),
+    { code: 'UNAVAILABLE' },
+  );
 });

@@ -13,6 +13,8 @@ import { ModalityPage } from '../pages/cart/ModalityPage';
 import { ConfirmationPage } from '../pages/cart/ConfirmationPage';
 import { AuthProvider, useAuth } from './AuthProvider';
 import { AddressEditorPage, AddressListPage } from '../pages/account/AddressPages';
+import { OrdersPage } from '../pages/account/OrdersPage';
+import { Feedback } from '../components/ui/Feedback';
 import {
   AccountPage,
   LoginPage,
@@ -36,8 +38,8 @@ function AppShell() {
   const route = ROUTES.find((item) => item.path === path);
 
   useEffect(() => {
-    const protectedPaths = ['/minha-conta', '/enderecos', '/editar-endereco'];
-    if (protectedPaths.includes(path) && !auth.session) {
+    const protectedPaths = ['/minha-conta', '/enderecos', '/meus-pedidos', '/editar-endereco'];
+    if (auth.ready && protectedPaths.includes(path) && !auth.session) {
       const redirect = encodeURIComponent(path);
       window.location.hash = `/login?redirect=${redirect}`;
       return;
@@ -45,12 +47,25 @@ function AppShell() {
     document.title = `${route?.label ?? 'Página não encontrada'} — Open Source Burger`;
     document.querySelector<HTMLElement>('h1')?.focus();
     window.scrollTo(0, 0);
-  }, [auth.session, path, route]);
+  }, [auth.ready, auth.session, path, route]);
 
+  const authDependentPaths = [
+    '/minha-conta',
+    '/enderecos',
+    '/meus-pedidos',
+    '/editar-endereco',
+    '/modalidade',
+    '/finalizar-pedido',
+    '/finalizar-pedido-entrega',
+    '/pedido-confirmado',
+  ];
+  const token = auth.session ? auth.getToken : undefined;
   return (
     <StoreProvider>
       <AppLayout path={path}>
-        {path === '/' ? (
+        {!auth.ready && authDependentPaths.includes(path) ? (
+          <Feedback tone="warning" title="Verificando sua sessão…" />
+        ) : path === '/' ? (
           <HomePage />
         ) : path === '/cardapio' ? (
           <CatalogPage />
@@ -59,11 +74,11 @@ function AppShell() {
         ) : path === '/pedido-visitante' ? (
           <GuestPage />
         ) : path === '/modalidade' ? (
-          <ModalityPage token={auth.session?.token} />
+          <ModalityPage token={token} />
         ) : path === '/finalizar-pedido' || path === '/finalizar-pedido-entrega' ? (
-          <CheckoutPage token={auth.session?.token} />
+          <CheckoutPage token={token} />
         ) : path === '/pedido-confirmado' ? (
-          <ConfirmationPage token={auth.session?.token} />
+          <ConfirmationPage token={token} />
         ) : path === '/login' ? (
           <LoginPage />
         ) : path === '/cadastro' ? (
@@ -75,9 +90,11 @@ function AppShell() {
         ) : path === '/minha-conta' ? (
           <AccountPage />
         ) : path === '/enderecos' ? (
-          <AddressListPage token={auth.session?.token} />
+          <AddressListPage token={token} />
         ) : path === '/editar-endereco' ? (
-          <AddressEditorPage token={auth.session?.token} />
+          <AddressEditorPage token={token} />
+        ) : path === '/meus-pedidos' ? (
+          <OrdersPage />
         ) : path === '/componentes' ? (
           <ComponentLibraryPage />
         ) : (

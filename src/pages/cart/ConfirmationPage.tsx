@@ -5,6 +5,7 @@ import { Feedback } from '../../components/ui/Feedback';
 import { Button } from '../../components/ui/Button';
 import { formatCurrency } from '../../utils/format-currency';
 import { money } from '../../utils/money';
+import type { ApiToken } from '../../services/api-client';
 
 const statuses: Record<string, string> = {
   pending: 'Aguardando atendimento',
@@ -20,7 +21,7 @@ const payments = {
   'debit-card': 'Débito',
   'at-store': 'No estabelecimento',
 };
-export function ConfirmationPage({ token }: { token?: string }) {
+export function ConfirmationPage({ token }: { token?: ApiToken }) {
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);

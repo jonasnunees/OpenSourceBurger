@@ -13,12 +13,13 @@ import { calculateOrderTotals, calculateItemTotal } from '../../utils/cart-calcu
 import { formatCurrency } from '../../utils/format-currency';
 import { money, moneyFromReais } from '../../utils/money';
 import { sendApiData } from '../../services/api-client';
+import type { ApiToken } from '../../services/api-client';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
 import { Input } from '../../components/ui/Input';
 import { Feedback } from '../../components/ui/Feedback';
 
-export function CheckoutPage({ token }: { token?: string }) {
+export function CheckoutPage({ token }: { token?: ApiToken }) {
   const store = useStore();
   const [method, setMethod] = useState<Payment['method']>('at-store');
   const [brand, setBrand] = useState('');

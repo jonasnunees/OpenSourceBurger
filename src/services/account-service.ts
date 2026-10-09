@@ -1,4 +1,5 @@
 import { getApiData, sendApiData } from './api-client.ts';
+import type { ApiToken } from './api-client.ts';
 
 export interface Profile {
   id: string;
@@ -7,12 +8,25 @@ export interface Profile {
   marketing: boolean;
 }
 
-export function getProfile(token: string, signal?: AbortSignal): Promise<Profile | null> {
+export function getProfile(token: ApiToken, signal?: AbortSignal): Promise<Profile | null> {
   return getApiData<Profile | null>('/api/account', token, signal);
 }
 
+export function createProfile(
+  token: ApiToken,
+  profile: {
+    name: string;
+    phone: string;
+    birthDate: string;
+    marketing: boolean;
+    acceptTerms: true;
+  },
+): Promise<Profile> {
+  return sendApiData<Profile>('/api/account', 'POST', profile, token);
+}
+
 export function updateProfile(
-  token: string,
+  token: ApiToken,
   profile: Pick<Profile, 'name' | 'phone' | 'marketing'>,
   signal?: AbortSignal,
 ): Promise<Profile> {

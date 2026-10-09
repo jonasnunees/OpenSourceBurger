@@ -1,5 +1,6 @@
 import type { Payment } from '../types/order';
 import { sendApiData } from './api-client.ts';
+import type { ApiToken } from './api-client.ts';
 import { ApiError } from '../types/api.ts';
 import type { Address } from '../types/address';
 
@@ -31,7 +32,7 @@ export function confirmationRequestKey() {
     return lastRequestKey;
   }
 }
-export function loadConfirmation(token?: string) {
+export function loadConfirmation(token?: ApiToken) {
   const requestKey = confirmationRequestKey();
   if (!requestKey) return Promise.resolve(null);
   return sendApiData<OrderReceipt>('/api/order-confirmation', 'POST', { requestKey }, token);
@@ -63,7 +64,7 @@ export function paymentError(payment: Payment, total: number, delivery: boolean)
   return '';
 }
 // Persist before sending: retries after a lost response reuse the same request.
-export async function submitCheckout(order: unknown, token?: string) {
+export async function submitCheckout(order: unknown, token?: ApiToken) {
   const serialized = JSON.stringify(order);
   const key = 'osb-react-checkout-request-v1';
   const previous = JSON.parse(sessionStorage.getItem(key) ?? 'null') as {
@@ -97,7 +98,12 @@ export async function submitCheckout(order: unknown, token?: string) {
     }
     return result;
   } catch (error) {
-    if (error instanceof ApiError && error.status >= 400 && error.status < 500)
+    if (
+      error instanceof ApiError &&
+      error.status >= 400 &&
+      error.status < 500 &&
+      error.status !== 401
+    )
       sessionStorage.removeItem(key);
     throw error;
   }

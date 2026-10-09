@@ -47,5 +47,14 @@ disponibilidade, cliente, endereço, pagamento e cupom e grava em uma transaçã
 A chave é salva antes da requisição e reutilizada após falhas sem confirmação;
 alterações no pedido ficam bloqueadas até resolver esse envio. A confirmação
 apresenta os valores retornados pelo banco e limpa apenas os itens enviados.
-Cupons seguem a regra existente do backend: exigem sessão autenticada. O login
-React ainda não está conectado; o fluxo atual da aplicação usa visitantes.
+Cupons seguem a regra existente do backend: exigem sessão autenticada. O login React
+usa Managed Auth do Neon; o SDK renova/fornece o JWT no momento de cada chamada, sem
+guardar o token no estado persistente da aplicação. Ao receber 401, o fluxo solicita
+novo login sem limpar carrinho, endereço ou chave idempotente do pedido.
+
+O cadastro no provedor cria a identidade; `/api/account` cria separadamente o perfil
+comercial exigido para endereços e checkout. Endereços autenticados são lidos pela
+API do próprio cliente e podem ser selecionados na etapa de modalidade.
+`orders-service.ts` valida e apresenta os pedidos recentes de `/api/orders`; o
+servidor aplica o JWT e o isolamento RLS antes de consultar o histórico. Lista vazia,
+falha de rede e sessão expirada têm estados distintos na tela.

@@ -1,10 +1,12 @@
 import { ApiError } from '../types/api.ts';
 import type { ApiFailure } from '../types/api.ts';
 
+export type ApiToken = string | (() => Promise<string>);
+
 // Token fornecido pela futura integração de login, mantido fora do armazenamento local.
 async function requestApiData<T>(
   path: string,
-  token?: string,
+  token?: ApiToken,
   signal?: AbortSignal,
   method = 'GET',
   input?: unknown,
@@ -12,13 +14,14 @@ async function requestApiData<T>(
   if (!/^\/api\/[a-z-]+$/.test(path)) throw new Error('Invalid API path');
   const timeout = AbortSignal.timeout(10000);
   const combinedSignal = signal ? AbortSignal.any([timeout, signal]) : timeout;
+  const accessToken = typeof token === 'function' ? await token() : token;
   let response: Response;
   try {
     response = await fetch(path, {
       method,
       body: input === undefined ? undefined : JSON.stringify(input),
       headers: {
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
         ...(input === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       credentials: 'same-origin',
@@ -26,6 +29,7 @@ async function requestApiData<T>(
     });
   } catch (error) {
     if (signal?.aborted) throw error;
+    if (error instanceof ApiError && error.status === 401) throw error;
     throw new ApiError(
       timeout.aborted ? 'TIMEOUT' : 'NETWORK_ERROR',
       timeout.aborted
@@ -44,6 +48,9 @@ async function requestApiData<T>(
     );
   }
   if (!response.ok) {
+    if (response.status === 401 && token && typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('osb-auth-expired'));
+    }
     throw new ApiError(
       body?.error?.code ?? 'UNAVAILABLE',
       body?.error?.message ?? 'Serviço indisponível.',
@@ -61,7 +68,7 @@ async function requestApiData<T>(
   return body.data as T;
 }
 
-export function getApiData<T>(path: string, token?: string, signal?: AbortSignal): Promise<T> {
+export function getApiData<T>(path: string, token?: ApiToken, signal?: AbortSignal): Promise<T> {
   return requestApiData<T>(path, token, signal);
 }
 
@@ -69,7 +76,7 @@ export function sendApiData<T>(
   path: string,
   method: 'POST' | 'PUT' | 'DELETE',
   input: unknown,
-  token?: string,
+  token?: ApiToken,
   signal?: AbortSignal,
 ): Promise<T> {
   return requestApiData<T>(path, token, signal, method, input);

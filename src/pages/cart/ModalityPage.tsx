@@ -12,6 +12,7 @@ import {
 import type { Modality } from '../../services/fulfillment-service';
 import type { Address } from '../../types/address';
 import { getAddresses } from '../../services/address-service';
+import type { ApiToken } from '../../services/api-client';
 import { calculateOrderTotals } from '../../utils/cart-calculations';
 import { money } from '../../utils/money';
 import { formatCurrency } from '../../utils/format-currency';
@@ -37,7 +38,7 @@ const labels: Record<Modality, string> = {
   local: 'Consumir no local',
 };
 
-export function ModalityPage({ token }: { token?: string }) {
+export function ModalityPage({ token }: { token?: ApiToken }) {
   const store = useStore();
   const guest = readGuest();
   const identification = guestErrors(guest);

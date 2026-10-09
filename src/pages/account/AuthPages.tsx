@@ -2,8 +2,11 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Feedback } from '../../components/ui/Feedback';
 import { Input } from '../../components/ui/Input';
+import { Checkbox } from '../../components/ui/Checkbox';
 import { useAuth } from '../../app/AuthProvider';
 import { sessionErrors } from '../../services/auth-service';
+import { createProfile, getProfile } from '../../services/account-service';
+import type { Profile } from '../../services/account-service';
 
 function getHashQuery() {
   const hash = window.location.hash.replace(/^#/, '');
@@ -59,6 +62,7 @@ export function LoginPage() {
       <h1 tabIndex={-1} className="font-display text-5xl font-bold">
         Entrar na conta
       </h1>
+      {auth.authError && <Feedback tone="error" title={auth.authError} />}
       {error && <Feedback tone="error" title={error} />}
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
         <Input
@@ -220,24 +224,22 @@ export function RecoverPasswordPage() {
 
 export function ResetPasswordPage() {
   const auth = useAuth();
+  const { params } = getHashQuery();
+  const token = params.get('token') ?? '';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const { params } = getHashQuery();
-    const token = params.get('token') || 'reset-token';
-    if (!token || token === 'reset-token') return;
-  }, []);
-
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
     setNotice('');
-    const { params } = getHashQuery();
-    const token = params.get('token') || 'reset-token';
+    if (!token) {
+      setError('O link de redefinição está inválido ou expirou. Solicite um novo link.');
+      return;
+    }
     const formErrors = sessionErrors({ password, confirmPassword });
     if (formErrors.password || formErrors.confirmPassword) {
       setError(formErrors.password || formErrors.confirmPassword);
@@ -279,7 +281,7 @@ export function ResetPasswordPage() {
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
         />
-        <Button type="submit" loading={busy} loadingLabel="Salvando…">
+        <Button type="submit" loading={busy} loadingLabel="Salvando…" disabled={!token}>
           Salvar nova senha
         </Button>
       </form>
@@ -290,6 +292,67 @@ export function ResetPasswordPage() {
 export function AccountPage() {
   const auth = useAuth();
   const session = auth.session;
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [name, setName] = useState(session?.name ?? '');
+  const [phone, setPhone] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [marketing, setMarketing] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!session) return;
+    const controller = new AbortController();
+    setLoading(true);
+    setError('');
+    getProfile(auth.getToken, controller.signal).then(
+      (result) => {
+        if (controller.signal.aborted) return;
+        setProfile(result);
+        if (result) {
+          setName(result.name);
+          setPhone(result.phone ?? '');
+        }
+        setLoading(false);
+      },
+      (reason: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(reason instanceof Error ? reason.message : 'Não foi possível carregar o perfil.');
+        setLoading(false);
+      },
+    );
+    return () => controller.abort();
+  }, [attempt, auth.getToken, session]);
+
+  async function saveProfile(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!acceptTerms) {
+      setError('Aceite os termos para concluir o cadastro.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    setSaved(false);
+    try {
+      const result = await createProfile(auth.getToken, {
+        name: name.trim(),
+        phone: phone.replace(/\D/g, ''),
+        birthDate,
+        marketing,
+        acceptTerms: true,
+      });
+      setProfile(result);
+      setSaved(true);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'Não foi possível salvar seu perfil.');
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (!session) {
     return (
@@ -302,6 +365,8 @@ export function AccountPage() {
     );
   }
 
+  if (loading) return <Feedback tone="warning" title="Carregando os dados da sua conta…" />;
+
   return (
     <div className="space-y-6">
       <h1 tabIndex={-1} className="font-display text-5xl font-bold">
@@ -311,12 +376,106 @@ export function AccountPage() {
         <p className="text-sm text-muted">Olá, {session.name}</p>
         <p className="mt-2 font-bold">{session.email}</p>
       </div>
-      <a
-        href="#/enderecos"
-        className="inline-flex min-h-12 items-center rounded-lg border border-line px-5 py-3 font-bold text-brand"
-      >
-        Gerenciar endereços
-      </a>
+      {error && (
+        <Feedback
+          tone="error"
+          title={error}
+          action={
+            !profile ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setError('');
+                  setLoading(true);
+                  setAttempt((value) => value + 1);
+                }}
+              >
+                Tentar novamente
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
+      {profile ? (
+        <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+          <h2 className="text-xl font-bold">Perfil cadastrado</h2>
+          <p>Telefone: {profile.phone ?? 'Não informado'}</p>
+          <div className="flex flex-wrap gap-3">
+            <a
+              href="#/enderecos"
+              className="inline-flex min-h-12 items-center rounded-lg border border-line px-5 py-3 font-bold text-brand"
+            >
+              Gerenciar endereços
+            </a>
+            <a
+              href="#/meus-pedidos"
+              className="inline-flex min-h-12 items-center rounded-lg border border-line px-5 py-3 font-bold text-brand"
+            >
+              Ver meus pedidos
+            </a>
+          </div>
+        </section>
+      ) : error ? null : (
+        <form
+          onSubmit={(event) => void saveProfile(event)}
+          className="space-y-4 rounded-2xl border border-line bg-surface p-6"
+        >
+          <h2 className="text-xl font-bold">Complete seu cadastro</h2>
+          <p>Precisamos destes dados para salvar endereços e identificar seus pedidos.</p>
+          <Input
+            label="Nome completo"
+            autoComplete="name"
+            maxLength={150}
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+          <Input
+            label="Telefone com DDD"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel"
+            minLength={10}
+            maxLength={11}
+            pattern="[0-9]{10,11}"
+            required
+            value={phone}
+            onChange={(event) => setPhone(event.target.value.replace(/\D/g, '').slice(0, 11))}
+          />
+          <Input
+            label="Data de nascimento"
+            type="date"
+            required
+            max={new Date(
+              Date.UTC(
+                new Date().getUTCFullYear() - 5,
+                new Date().getUTCMonth(),
+                new Date().getUTCDate(),
+              ),
+            )
+              .toISOString()
+              .slice(0, 10)}
+            value={birthDate}
+            onChange={(event) => setBirthDate(event.target.value)}
+          />
+          <Checkbox
+            label="Aceito os termos de uso para criar minha conta."
+            checked={acceptTerms}
+            onChange={(event) => setAcceptTerms(event.target.checked)}
+          />
+          <Checkbox
+            label="Quero receber novidades e ofertas por e-mail."
+            checked={marketing}
+            onChange={(event) => setMarketing(event.target.checked)}
+          />
+          <Button type="submit" loading={saving} loadingLabel="Salvando cadastro…">
+            Salvar cadastro
+          </Button>
+        </form>
+      )}
+      {saved && (
+        <Feedback tone="success" title="Cadastro salvo. Agora você pode cadastrar endereços." />
+      )}
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => (window.location.hash = '/login')}>Voltar ao login</Button>
         <Button

@@ -2,6 +2,7 @@ import { ApiError } from '../types/api.ts';
 import type { Address } from '../types/address';
 import { validAddress } from './fulfillment-service.ts';
 import { getApiData, sendApiData } from './api-client.ts';
+import type { ApiToken } from './api-client.ts';
 
 export interface SavedAddress {
   id: string;
@@ -13,7 +14,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export async function getAddresses(token: string, signal?: AbortSignal): Promise<SavedAddress[]> {
+export async function getAddresses(token: ApiToken, signal?: AbortSignal): Promise<SavedAddress[]> {
   const rows = await getApiData<unknown>('/api/addresses', token, signal);
   if (!Array.isArray(rows)) {
     throw new ApiError('INVALID_RESPONSE', 'O serviço retornou uma resposta inválida.');
@@ -39,7 +40,7 @@ export async function getAddresses(token: string, signal?: AbortSignal): Promise
 }
 
 export async function saveAddress(
-  token: string,
+  token: ApiToken,
   address: Omit<Address, 'id'>,
   options: { id?: string; isPrimary: boolean },
 ): Promise<void> {
@@ -58,7 +59,7 @@ export async function saveAddress(
   }
 }
 
-export async function deleteAddress(token: string, id: string): Promise<void> {
+export async function deleteAddress(token: ApiToken, id: string): Promise<void> {
   const deleted = await sendApiData<unknown>('/api/addresses', 'DELETE', { id }, token);
   if (deleted !== true) {
     throw new ApiError('INVALID_RESPONSE', 'O serviço não confirmou a exclusão do endereço.');
