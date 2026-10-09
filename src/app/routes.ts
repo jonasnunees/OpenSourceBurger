@@ -7,6 +7,11 @@ export const ROUTES = [
   { path: '/modalidade', label: 'Modalidade' },
   { path: '/finalizar-pedido', label: 'Finalizar pedido' },
   { path: '/finalizar-pedido-entrega', label: 'Finalizar pedido com entrega' },
+  { path: '/login', label: 'Entrar' },
+  { path: '/cadastro', label: 'Cadastrar' },
+  { path: '/recuperar-senha', label: 'Recuperar senha' },
+  { path: '/redefinir-senha', label: 'Redefinir senha' },
+  { path: '/minha-conta', label: 'Minha conta' },
   { path: '/componentes', label: 'Componentes' },
 ] as const;
 
