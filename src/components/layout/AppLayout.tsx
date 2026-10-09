@@ -9,7 +9,7 @@ type NavigationProps = { path: string; onNavigate?: () => void };
 function Navigation({ path, onNavigate }: NavigationProps) {
   return (
     <nav aria-label="Navegação principal" className="space-y-2">
-      {ROUTES.map((route) => (
+      {ROUTES.filter((route) => route.path !== '/editar-endereco').map((route) => (
         <a
           key={route.path}
           href={`#${route.path}`}

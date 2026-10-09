@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import addresses from '../api/addresses.ts';
 import account from '../api/account.ts';
 import orders from '../api/orders.ts';
 import products from '../api/products.ts';
@@ -12,10 +13,20 @@ import { requireUser } from './auth.ts';
 import checkout from '../api/checkout.ts';
 
 test('áreas privadas rejeitam visitantes antes de consultar o banco', async () => {
-  for (const route of [account, orders]) {
-    const response = await route.fetch(new Request('https://app.test/api/account?userId=other'));
+  for (const [route, path] of [
+    [account, '/api/account'],
+    [addresses, '/api/addresses'],
+    [orders, '/api/orders'],
+  ] as const) {
+    const response = await route.fetch(new Request(`https://app.test${path}?userId=other`));
     assert.equal(response.status, 401);
     assert.equal(response.headers.get('cache-control'), 'no-store');
+  }
+  for (const method of ['POST', 'DELETE']) {
+    const response = await addresses.fetch(
+      new Request('https://app.test/api/addresses', { method }),
+    );
+    assert.equal(response.status, 401);
   }
   const response = await account.fetch(
     new Request('https://app.test/api/account?userId=other', {

@@ -56,7 +56,9 @@ export function LoginPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">Entrar na conta</h1>
+      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
+        Entrar na conta
+      </h1>
       {error && <Feedback tone="error" title={error} />}
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
         <Input
@@ -121,7 +123,9 @@ export function RegisterPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">Criar conta</h1>
+      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
+        Criar conta
+      </h1>
       {error && <Feedback tone="error" title={error} />}
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
         <Input label="Nome" value={name} onChange={(event) => setName(event.target.value)} />
@@ -175,7 +179,10 @@ export function RecoverPasswordPage() {
     }
     setBusy(true);
     try {
-      const result = await auth.recoverPassword({ email, redirectUrl: new URL('#/redefinir-senha', window.location.href).toString() });
+      const result = await auth.recoverPassword({
+        email,
+        redirectUrl: new URL('#/redefinir-senha', window.location.href).toString(),
+      });
       setNotice(result.message);
       setEmail('');
     } catch (reason) {
@@ -187,7 +194,9 @@ export function RecoverPasswordPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">Recuperar senha</h1>
+      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
+        Recuperar senha
+      </h1>
       {notice && <Feedback tone="success" title={notice} />}
       {error && <Feedback tone="error" title={error} />}
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
@@ -250,7 +259,9 @@ export function ResetPasswordPage() {
 
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">Redefinir senha</h1>
+      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
+        Redefinir senha
+      </h1>
       {notice && <Feedback tone="success" title={notice} />}
       {error && <Feedback tone="error" title={error} />}
       <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
@@ -293,14 +304,28 @@ export function AccountPage() {
 
   return (
     <div className="space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">Minha conta</h1>
+      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
+        Minha conta
+      </h1>
       <div className="rounded-2xl border border-line bg-surface p-6">
         <p className="text-sm text-muted">Olá, {session.name}</p>
         <p className="mt-2 font-bold">{session.email}</p>
       </div>
+      <a
+        href="#/enderecos"
+        className="inline-flex min-h-12 items-center rounded-lg border border-line px-5 py-3 font-bold text-brand"
+      >
+        Gerenciar endereços
+      </a>
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => (window.location.hash = '/login')}>Voltar ao login</Button>
-        <Button variant="secondary" onClick={async () => { await auth.logout(); window.location.hash = '/login'; }}>
+        <Button
+          variant="secondary"
+          onClick={async () => {
+            await auth.logout();
+            window.location.hash = '/login';
+          }}
+        >
           Sair
         </Button>
       </div>

@@ -12,6 +12,7 @@ import { CheckoutPage } from '../pages/cart/CheckoutPage';
 import { ModalityPage } from '../pages/cart/ModalityPage';
 import { ConfirmationPage } from '../pages/cart/ConfirmationPage';
 import { AuthProvider, useAuth } from './AuthProvider';
+import { AddressEditorPage, AddressListPage } from '../pages/account/AddressPages';
 import {
   AccountPage,
   LoginPage,
@@ -35,7 +36,7 @@ function AppShell() {
   const route = ROUTES.find((item) => item.path === path);
 
   useEffect(() => {
-    const protectedPaths = ['/minha-conta'];
+    const protectedPaths = ['/minha-conta', '/enderecos', '/editar-endereco'];
     if (protectedPaths.includes(path) && !auth.session) {
       const redirect = encodeURIComponent(path);
       window.location.hash = `/login?redirect=${redirect}`;
@@ -73,6 +74,10 @@ function AppShell() {
           <ResetPasswordPage />
         ) : path === '/minha-conta' ? (
           <AccountPage />
+        ) : path === '/enderecos' ? (
+          <AddressListPage token={auth.session?.token} />
+        ) : path === '/editar-endereco' ? (
+          <AddressEditorPage token={auth.session?.token} />
         ) : path === '/componentes' ? (
           <ComponentLibraryPage />
         ) : (

@@ -1,8 +1,7 @@
 import { readGuest, guestErrors } from '../../services/guest-service';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../app/StoreProvider';
 import { readCart } from '../../services/cart-service';
-import { getApiData } from '../../services/api-client';
 import {
   deliveryArea,
   evaluateFulfillment,
@@ -12,6 +11,7 @@ import {
 } from '../../services/fulfillment-service';
 import type { Modality } from '../../services/fulfillment-service';
 import type { Address } from '../../types/address';
+import { getAddresses } from '../../services/address-service';
 import { calculateOrderTotals } from '../../utils/cart-calculations';
 import { money } from '../../utils/money';
 import { formatCurrency } from '../../utils/format-currency';
@@ -46,15 +46,28 @@ export function ModalityPage({ token }: { token?: string }) {
   const [address, setAddress] = useState(() => selection.address ?? blank);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [saved, setSaved] = useState<Address[]>([]);
+  const [saved, setSaved] = useState<(Address & { isPrimary: boolean })[]>([]);
   const [savedError, setSavedError] = useState('');
+  const addressTouched = useRef(false);
   useEffect(() => {
     if (!token) return;
     const controller = new AbortController();
-    getApiData<{ id: string; data: Address }[]>('/api/addresses', token, controller.signal).then(
+    getAddresses(token, controller.signal).then(
       (rows) => {
-        if (!controller.signal.aborted)
-          setSaved(rows.map((row) => ({ ...row.data, id: row.id })).filter(validAddress));
+        if (!controller.signal.aborted) {
+          const addresses = rows.map((row) => ({
+            ...row.data,
+            id: row.id,
+            isPrimary: row.isPrimary,
+          }));
+          setSaved(addresses);
+          if (!addressTouched.current) {
+            const previouslySelected = addresses.find((item) => item.id === selection.address?.id);
+            const primary = addresses.find((item) => item.isPrimary);
+            if (previouslySelected) setAddress(previouslySelected);
+            else if (!validAddress(selection.address)) setAddress(primary ?? blank);
+          }
+        }
       },
       () => {
         if (!controller.signal.aborted)
@@ -64,7 +77,7 @@ export function ModalityPage({ token }: { token?: string }) {
       },
     );
     return () => controller.abort();
-  }, [token]);
+  }, [selection.address, token]);
   useEffect(() => {
     const refresh = () => {
       setCart(readCart());
@@ -78,6 +91,7 @@ export function ModalityPage({ token }: { token?: string }) {
     };
   }, []);
   function edit(next: Address) {
+    addressTouched.current = true;
     setAddress(next);
     setNotice('');
   }
@@ -182,21 +196,27 @@ export function ModalityPage({ token }: { token?: string }) {
           <h2 className="text-xl font-bold">Endereço de entrega</h2>
           {savedError && <Feedback tone="error" title={savedError} />}
           {token && (
-            <Select
-              label="Endereços salvos"
-              value={address.id}
-              onChange={(event) =>
-                edit(saved.find((item) => item.id === event.target.value) ?? blank)
-              }
-            >
-              <option value="">Preencher outro endereço</option>
-              {saved.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.street}, {item.number} — {item.neighborhood}, {item.city}/{item.state}
-                  {!deliveryArea(store.data, item) && ' — Fora da área de entrega'}
-                </option>
-              ))}
-            </Select>
+            <div className="space-y-2">
+              <Select
+                label="Endereços salvos"
+                value={address.id}
+                onChange={(event) =>
+                  edit(saved.find((item) => item.id === event.target.value) ?? blank)
+                }
+              >
+                <option value="">Preencher outro endereço</option>
+                {saved.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.street}, {item.number} — {item.neighborhood}, {item.city}/{item.state}
+                    {item.isPrimary ? ' — Padrão' : ''}
+                    {!deliveryArea(store.data, item) && ' — Fora da área de entrega'}
+                  </option>
+                ))}
+              </Select>
+              <a href="#/enderecos" className="text-sm text-brand underline">
+                Gerenciar endereços da conta
+              </a>
+            </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             <Input
