@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 
@@ -58,6 +59,57 @@ test('PostgreSQL: RLS isola clientes, oculta visitantes e bloqueia escritas', as
         (error: unknown) => (error as { code?: string }).code === '42501',
       );
     }
+  } finally {
+    await db.close();
+  }
+});
+
+test('atualização de perfil só altera campos suportados do cliente autenticado', async () => {
+  const db = new PGlite();
+  try {
+    for (const file of [
+      '001-integration.sql',
+      '002-commerce.sql',
+      '004-profile-update.sql',
+    ]) {
+      await db.exec(await readFile(new URL(`../database/${file}`, import.meta.url), 'utf8'));
+    }
+    await db.exec(`
+      INSERT INTO osb.profiles(id,name,phone,birth_date,marketing,terms_accepted_at)
+        VALUES ('alice','Alice Old','22999999999','1990-01-02',false,'2020-01-01'),
+               ('bob','Bob Old','22988888888','1991-02-03',false,'2020-01-01');
+      SET ROLE osb_api;
+      BEGIN;
+      SELECT set_config('osb.user_id','alice',true);
+    `);
+    await db.query('SELECT * FROM osb.update_profile($1,$2,$3)', [
+      'Alice Updated',
+      null,
+      true,
+    ]);
+    assert.deepEqual(
+      (
+        await db.query(
+          `SELECT id,name,phone,marketing,
+            birth_date='1990-01-02'::date AND terms_accepted_at='2020-01-01'::timestamptz AS unchanged
+          FROM osb.profiles`,
+        )
+      ).rows,
+      [{ id: 'alice', name: 'Alice Updated', phone: null, marketing: true, unchanged: true }],
+    );
+    await db.exec('COMMIT');
+    await db.exec("SELECT set_config('osb.user_id','alice',false)");
+    await assert.rejects(
+      db.query('SELECT * FROM osb.update_profile($1,$2,$3)', ['Alice Updated', '123', false]),
+      (error: unknown) => (error as { code?: string }).code === '22023',
+    );
+    await db.exec("SELECT set_config('osb.user_id','bob',false)");
+    assert.equal(
+      (
+        await db.query<{ name: string }>('SELECT name FROM osb.profiles WHERE id=$1', ['bob'])
+      ).rows[0].name,
+      'Bob Old',
+    );
   } finally {
     await db.close();
   }

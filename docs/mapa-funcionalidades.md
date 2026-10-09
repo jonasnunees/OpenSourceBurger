@@ -24,8 +24,8 @@ As rotas abaixo são arquivos existentes. Exceto `/index.html` e `/base.html`, f
 | `finalizar-pedido.html` | Retirada/local: exige cliente/modalidade, carrinho vazio volta ao carrinho; resumo com desconto, observações até 300 caracteres, pagamento no estabelecimento; grava pedido e confirma | `finalizar-pedido.js` |
 | `finalizar-pedido-entrega.html` | Endereço/resumo/taxa; dinheiro, Pix, crédito ou débito no entregador; cartão exige bandeira; valida sessão e carrinho no envio; observações até 300 caracteres; modal de cadastro ou navegação para novo endereço conforme cliente | `finalizar-pedido-entrega.js` |
 | `pedido-confirmado.html` | Lê confirmação da aba, mostra código/cliente/resumo, gera mensagem e link WhatsApp; estado vazio sem confirmação; não consulta status do pedido no servidor | `pedido-confirmado.js` |
-| `minha-conta.html` | Área protegida, nome do cliente, links para dados/endereços/pedidos/cupons/pontos e logout | `minha-conta.js` |
-| `meus-dados.html` | Área protegida; lê perfil, e-mail da sessão; edita nome, telefone e preferência de marketing; salva e atualiza nome no espelho da sessão | `meus-dados.js` |
+| `minha-conta.html` | Área protegida, nome do cliente lido pela API, links para dados/endereços/pedidos/cupons/pontos e logout | `minha-conta.js`, `/api/account` |
+| `meus-dados.html` | Área protegida; lê perfil pela API e e-mail da sessão; edita nome, telefone e preferência de marketing; salva e atualiza nome no espelho da sessão | `meus-dados.js`, `/api/account` |
 | `enderecos.html` | Área protegida; lista endereços do cliente, principal primeiro, vazio/carregamento/erro, links de cadastro/edição | `enderecos.js` |
 | `editar-endereco.html` | Área protegida; cria ou edita por `id`, ViaCEP, validação, principal e exclusão com confirmação; `checkout=1` adapta retorno e seleção para entrega | `editar-endereco.js` |
 | `meus-pedidos.html` | Área protegida; histórico decrescente, páginas de 10 e carregar mais, status, detalhes dos itens/totais, avaliação existente e link para avaliar | `meus-pedidos.js` |
@@ -59,7 +59,7 @@ Contrato observado nos consumidores; schema SQL, políticas RLS, triggers e impl
 | Supabase Auth | `signInWithPassword`, `signOut`, `getSession`; espelho com id/name/email | `auth.js`, `login.js`, área da conta |
 | Supabase Auth cadastro | `signUp` com e-mail/senha e metadata nome/nascimento/telefone/marketing; comentário pressupõe trigger `handle_new_user` criando perfil | `cadastro.js` |
 | Supabase Auth recuperação | `resetPasswordForEmail` com `redirectTo`; `setSession` e `updateUser({password})`, logout | scripts de recuperação/redefinição |
-| `profiles` | SELECT nome/telefone/marketing por `id = session.id`; UPDATE desses campos | `meus-dados.js` |
+| `profiles` | GET e atualização de nome/telefone/marketing do usuário autenticado via `/api/account`; nascimento e consentimento não são alterados | `/api/account`, `meus-dados.js` |
 | `enderecos` | INSERT no cadastro; SELECT por `user_id`, principal primeiro; edição lê por id + proprietário; UPDATE/DELETE por proprietário; contagem para primeiro endereço; desmarca principais em UPDATE separado | `cadastro.js`, `enderecos.js`, `endereco-entrega.js`, `editar-endereco.js` |
 | `pedidos` | INSERT para cadastrado: user_id, codigo, status pendente, modalidade, endereco, pagamento, bandeira, observacoes, itens, subtotal, taxa_entrega, desconto, total, cupom_codigo, origem site | ambos os checkouts |
 | `pedidos_visitantes` | INSERT: codigo, cliente_nome, cliente_telefone e dados financeiros/logísticos do pedido; sem user_id e sem status explicitamente enviado | ambos os checkouts |
@@ -219,4 +219,3 @@ da migração. As páginas legadas permanecem disponíveis nos caminhos originai
 
 Verificação automatizada: validação, máscara, normalização, recuperação de
 rascunho e tratamento de armazenamento corrompido ou indisponível.
-

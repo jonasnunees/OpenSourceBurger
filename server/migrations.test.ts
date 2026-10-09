@@ -14,7 +14,13 @@ test('migrações e seed podem ser repetidos sem sobrescrever dados operacionais
   };
   try {
     const migrations = await Promise.all(
-      ['001-integration.sql', '002-commerce.sql', '003-store-contact.sql'].map(async (name) => {
+      [
+        '001-integration.sql',
+        '002-commerce.sql',
+        '003-store-contact.sql',
+        '004-order-confirmation.sql',
+        '004-profile-update.sql',
+      ].map(async (name) => {
         const sql = await readFile(new URL(`../database/${name}`, import.meta.url), 'utf8');
         return { name, sql, checksum: createHash('sha256').update(sql).digest('hex') };
       }),

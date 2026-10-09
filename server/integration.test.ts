@@ -17,6 +17,14 @@ test('áreas privadas rejeitam visitantes antes de consultar o banco', async () 
     assert.equal(response.status, 401);
     assert.equal(response.headers.get('cache-control'), 'no-store');
   }
+  const response = await account.fetch(
+    new Request('https://app.test/api/account?userId=other', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: 'Other Customer', phone: null, marketing: false }),
+    }),
+  );
+  assert.equal(response.status, 401);
 });
 
 test('escritas rejeitam JSON inválido e corpos grandes antes de acessar banco', async () => {

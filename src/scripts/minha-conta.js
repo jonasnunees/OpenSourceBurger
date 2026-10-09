@@ -4,7 +4,7 @@
  *
  * Responsabilidades:
  *  - Verificar autenticação e redirecionar para login se necessário
- *  - Popular o nome do usuário na faixa superior via sessão em cache
+ *  - Popular o nome do usuário na faixa superior via API autenticada
  *  - Realizar logout via Auth.logout()
  *  - Acionar fluxo de exclusão de conta (placeholder até implementação)
  *
@@ -14,6 +14,9 @@
  * Expõe: nada (IIFE sem namespace público necessário nesta página)
  */
 
+import { getProfile } from "../services/account-service.ts";
+import { ApiError } from "../types/api.ts";
+
 (() => {
   "use strict";
 
@@ -22,6 +25,7 @@
   // ══════════════════════════════════════════════════════════
 
   const accountName     = document.getElementById("account-name");
+  const accountFeedback = document.getElementById("account-feedback");
   const btnLogout       = document.getElementById("btn-logout");
   const btnDeleteAccount = document.getElementById("btn-delete-account");
 
@@ -31,14 +35,20 @@
 
   /**
    * Popula o nome do usuário na faixa superior.
-   * O nome vem de user_metadata.nome salvo no Supabase durante o cadastro
-   * e espelhado no sessionStorage via Auth._syncSession().
+   * O nome vem do perfil retornado pela API autenticada.
    */
-  function renderUserBanner() {
+  async function renderUserBanner() {
     const session = Auth.getSession();
-    if (!session?.name) return;
-
-    accountName.textContent = session.name.toUpperCase();
+    if (!session?.id) return;
+    try {
+      const profile = await getProfile(await Auth.getAccessToken());
+      if (!profile) throw new Error("Perfil não encontrado.");
+      accountName.textContent = profile.name.toUpperCase();
+    } catch (error) {
+      accountFeedback.textContent = error instanceof ApiError
+        ? error.message
+        : "Não foi possível carregar os dados da sua conta. Tente novamente.";
+    }
   }
 
   // ══════════════════════════════════════════════════════════
@@ -87,7 +97,7 @@
     // Usa o cache do sessionStorage (síncrono): não bloqueia o render.
     Auth.requireAuth();
 
-    renderUserBanner();
+    void renderUserBanner();
     initLogout();
     initDeleteAccount();
   }

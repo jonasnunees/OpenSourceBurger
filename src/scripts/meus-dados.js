@@ -5,23 +5,24 @@
  * Responsabilidades:
  *  - Verificar autenticação e redirecionar para login se necessário
  *  - Popular a faixa do usuário com o nome da sessão
- *  - Buscar os dados do perfil no Supabase (public.profiles)
+ *  - Buscar os dados do perfil pela API autenticada
  *  - Preencher o formulário com os dados retornados
  *  - Aplicar máscara de telefone em tempo real
  *  - Validar campos antes de salvar
- *  - Salvar alterações no Supabase (public.profiles)
+ *  - Salvar alterações pela API autenticada
  *  - Sincronizar o nome atualizado no sessionStorage via Auth
  *  - Realizar logout via Auth.logout()
  *
- * Dependências (ordem de carregamento no HTML):
- *  supabase.js → config.js → auth.js → lucide → validators.js → common.js → meus-dados.js
+ * Dependências: autenticação Supabase para o JWT, API de conta para o perfil
+ * e validators.js para as validações inline.
  *
- * Tabela Supabase utilizada: public.profiles
- * Colunas: id (uuid), nome (text), telefone (text), marketing (bool)
- * O e-mail vem de auth.users — não é editável diretamente pelo usuário.
+ * O e-mail vem da sessão de autenticação e não é editável nesta página.
  *
  * Expõe: nada (IIFE sem namespace público necessário nesta página)
  */
+
+import { getProfile, updateProfile } from "../services/account-service.ts";
+import { ApiError } from "../types/api.ts";
 
 (() => {
   "use strict";
@@ -43,6 +44,7 @@
   const inputTelefone  = document.getElementById("dados-telefone");
   const erroTelefone   = document.getElementById("dados-telefone-error");
   const inputMarketing = document.getElementById("dados-marketing");
+  let dadosCarregados = false;
 
   // ══════════════════════════════════════════════════════════
   // FAIXA DO USUÁRIO
@@ -83,8 +85,7 @@
   // ══════════════════════════════════════════════════════════
 
   /**
-   * Busca o perfil do usuário autenticado em public.profiles
-   * e preenche o formulário com os dados retornados.
+   * Busca o perfil do usuário autenticado pela API e preenche o formulário.
    *
    * O e-mail vem da sessão em cache — não requer query extra,
    * pois está disponível via Auth.getSession() e não é editável.
@@ -96,20 +97,20 @@
     // E-mail: vem da sessão, não do profiles
     inputEmail.value = session.email ?? "";
 
-    const { data, error } = await SupabaseClient
-      .from("profiles")
-      .select("nome, telefone, marketing")
-      .eq("id", session.id)
-      .single();
-
-    if (error) {
-      exibirFeedback("Não foi possível carregar seus dados. Tente novamente.", "error");
-      return;
+    try {
+      const data = await getProfile(await Auth.getAccessToken());
+      if (!data) throw new Error("Perfil não encontrado.");
+      inputNome.value = data.name ?? "";
+      inputTelefone.value = data.phone ?? "";
+      inputMarketing.checked = data.marketing ?? false;
+      accountNameEl.textContent = data.name.toUpperCase();
+      dadosCarregados = true;
+    } catch (error) {
+      exibirFeedback(
+        error instanceof ApiError ? error.message : "Não foi possível carregar seus dados. Tente novamente.",
+        "error"
+      );
     }
-
-    inputNome.value          = data.nome      ?? "";
-    inputTelefone.value      = data.telefone  ?? "";
-    inputMarketing.checked   = data.marketing ?? false;
   }
 
   // ══════════════════════════════════════════════════════════
@@ -175,13 +176,14 @@
   // ══════════════════════════════════════════════════════════
 
   /**
-   * Persiste os dados alterados em public.profiles.
+   * Persiste os dados alterados pela API de conta.
    *
    * Após salvar com sucesso, sincroniza o nome no sessionStorage
    * para que a faixa do usuário e outras páginas reflitam
    * o novo nome sem precisar de nova consulta ao Supabase.
    */
   async function salvarDados() {
+    if (!dadosCarregados) return;
     if (!validarFormulario()) return;
 
     const session = Auth.getSession();
@@ -191,32 +193,25 @@
     btnSalvar.textContent = "Salvando...";
     limparFeedback();
 
-    const { error } = await SupabaseClient
-      .from("profiles")
-      .update({
-        nome:      inputNome.value.trim(),
-        telefone:  inputTelefone.value.trim() || null,
+    try {
+      const profile = await updateProfile(await Auth.getAccessToken(), {
+        name: inputNome.value.trim(),
+        phone: inputTelefone.value.replace(/\D/g, "") || null,
         marketing: inputMarketing.checked,
-      })
-      .eq("id", session.id);
-
-    if (error) {
-      exibirFeedback("Não foi possível salvar as alterações. Tente novamente.", "error");
-      btnSalvar.disabled    = false;
+      });
+      const sessaoAtualizada = { ...session, name: profile.name };
+      sessionStorage.setItem("osb_session", JSON.stringify(sessaoAtualizada));
+      accountNameEl.textContent = profile.name.toUpperCase();
+      exibirFeedback("Dados salvos com sucesso!", "success");
+    } catch (error) {
+      exibirFeedback(
+        error instanceof ApiError ? error.message : "Não foi possível salvar as alterações. Tente novamente.",
+        "error"
+      );
+    } finally {
+      btnSalvar.disabled = false;
       btnSalvar.textContent = "Salvar Alterações";
-      return;
     }
-
-    // Atualiza o nome no espelho local da sessão
-    const sessaoAtualizada = { ...session, name: inputNome.value.trim() };
-    sessionStorage.setItem("osb_session", JSON.stringify(sessaoAtualizada));
-
-    // Atualiza a faixa do usuário na página atual
-    accountNameEl.textContent = sessaoAtualizada.name.toUpperCase();
-
-    exibirFeedback("Dados salvos com sucesso!", "success");
-    btnSalvar.disabled    = false;
-    btnSalvar.textContent = "Salvar Alterações";
   }
 
   // ══════════════════════════════════════════════════════════
@@ -264,10 +259,12 @@
     renderUserBanner();
     initLogout();
     initEventListeners();
+    btnSalvar.disabled = true;
 
     // Carrega os dados do perfil — operação assíncrona,
     // feita após inicializar os listeners para não bloquear a UI
     await carregarDados();
+    btnSalvar.disabled = !dadosCarregados;
   }
 
   document.addEventListener("DOMContentLoaded", init);

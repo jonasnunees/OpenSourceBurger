@@ -9,6 +9,16 @@
   min-height: calc(100dvh - var(--topbar-height));
 }
 
+.account-feedback {
+  padding: 0 var(--space-lg);
+  color: var(--error-color-text);
+  font-size: var(--font-size-sm);
+}
+
+.account-feedback:empty {
+  display: none;
+}
+
 /* ── Menu de navegação ── */
 .account-menu__list {
   list-style: none;

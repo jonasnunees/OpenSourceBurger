@@ -37,6 +37,9 @@ gravados na estrutura antiga não são transformados em pedidos reais automatica
 Identidades são IDs do provedor de login; senhas e tokens de recuperação não pertencem
 às tabelas comerciais. O provedor de login ainda precisa ser configurado.
 
+`004-profile-update.sql` adiciona a atualização autenticada dos campos editáveis do
+perfil. Nascimento e aceite dos termos permanecem inalterados nessa operação.
+
 Os 88 produtos incluem seis promoções existentes no HTML. São dez categorias,
 14 bairros e 38 prêmios. `database/seed.json` é derivado dos arquivos versionados,
 sem dados de clientes, pedidos ou cupons inventados. Não se presume que o catálogo
@@ -51,7 +54,7 @@ de pedidos inicia desabilitada, para permitir a revisão antes de operar a loja.
 | Endpoint                 | Método              | Acesso                                                              |
 | ------------------------ | ------------------- | ------------------------------------------------------------------- |
 | /api/products /api/store | GET                 | Público                                                             |
-| /api/account             | GET / PUT           | Usuário autenticado; PUT cria/atualiza o próprio perfil             |
+| /api/account             | GET / PUT           | Usuário autenticado; PUT atualiza nome, telefone e preferência do próprio perfil |
 | /api/addresses           | GET / POST / DELETE | Somente endereços do próprio cliente                                |
 | /api/orders /api/loyalty | GET                 | Somente histórico/saldo do próprio cliente                          |
 | /api/checkout            | POST                | Autenticado ou visitante; token inválido é rejeitado                |

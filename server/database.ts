@@ -35,6 +35,7 @@ export async function readProducts() {
 const operations = {
   confirmation: 'SELECT osb.order_confirmation($1::uuid) AS receipt',
   profile: 'SELECT * FROM osb.save_profile($1,$2,$3::date,$4,$5)',
+  updateProfile: 'SELECT * FROM osb.update_profile($1,$2,$3)',
   address: 'SELECT * FROM osb.save_address($1::uuid,$2::jsonb,$3)',
   deleteAddress: 'SELECT osb.delete_address($1::uuid) AS deleted',
   checkout: 'SELECT * FROM osb.place_order($1::uuid,$2::jsonb)',

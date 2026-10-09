@@ -7,8 +7,9 @@
  * - Redirecionar para login.html quando necessário
  * - Realizar login, logout e manter a API pública estável
  *
- * API pública (não mudou — o restante do projeto não precisa de ajustes):
+ * API pública:
  *   Auth.getSession()    → dados do usuário logado ou null
+ *   Auth.getAccessToken()→ token JWT da sessão para chamadas autenticadas à API
  *   Auth.isLoggedIn()    → boolean
  *   Auth.login()         → realiza signInWithPassword (chamado por login.js)
  *   Auth.logout()        → realiza signOut e redireciona para home
@@ -52,6 +53,14 @@ const Auth = (() => {
     } catch {
       return null;
     }
+  }
+
+  async function getAccessToken() {
+    if (!SupabaseClient) throw new Error("Cliente de autenticação não inicializado.");
+    const { data, error } = await SupabaseClient.auth.getSession();
+    if (error) throw error;
+    if (!data?.session?.access_token) throw new Error("Sua sessão expirou. Entre novamente.");
+    return data.session.access_token;
   }
 
   /**
@@ -204,6 +213,7 @@ const Auth = (() => {
 
   return {
     getSession,
+    getAccessToken,
     isLoggedIn,
     login,
     logout,
