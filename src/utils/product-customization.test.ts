@@ -95,3 +95,122 @@ test('simple sandwich adds extras to base and permits plain products', () => {
     1000,
   );
 });
+
+// Real catalog scenarios, including every sandwich and the three frozen variants.
+import { readFile } from 'node:fs/promises';
+import { customizationDetails } from '../services/customization-details.ts';
+import { restoreCustomization } from './product-customization.ts';
+const seed = JSON.parse(
+  await readFile(new URL('../../database/seed.json', import.meta.url), 'utf8'),
+) as { products: Product[] };
+const catalog = seed.products.map((entry) => ({
+  ...customizationDetails[entry.id],
+  ...entry,
+  available: true,
+}));
+
+test('real frozen catalog keeps size prices, three extras, two toppings and flavor limits', () => {
+  for (const id of ['acai', 'acai-sorvete', 'so-sorvete']) {
+    const frozen = catalog.find((entry) => entry.id === id)!;
+    for (const size of frozen.optionGroups.find((group) => group.id === 'size')!.options) {
+      const choices: Customization = {
+        groups: { size: [size.id] },
+        addOns: [],
+        notes: '',
+        quantity: 2,
+      };
+      const extras = frozen.optionGroups.find((group) => group.id === 'extras')!;
+      choices.groups.extras = extras.options
+        .filter((option) => !option.exclusive)
+        .slice(0, 3)
+        .map((option) => option.id);
+      const toppings = frozen.optionGroups.find((group) => group.id === 'toppings')!;
+      choices.groups.toppings = toppings.options
+        .filter((option) => !option.exclusive)
+        .slice(0, 2)
+        .map((option) => option.id);
+      const flavors = frozen.optionGroups.find((group) => group.id === 'ice-cream');
+      if (flavors) {
+        choices.groups[flavors.id] = flavors.options
+          .slice(0, flavors.maxSelections)
+          .map((option) => option.id);
+        assert.throws(() =>
+          createCustomizedItem(
+            frozen,
+            {
+              ...choices,
+              groups: {
+                ...choices.groups,
+                [flavors.id]: flavors.options
+                  .slice(0, flavors.maxSelections + 1)
+                  .map((option) => option.id),
+              },
+            },
+            'bad',
+          ),
+        );
+      }
+      const item = createCustomizedItem(frozen, choices, 'frozen');
+      assert.equal(calculateItemTotal(item), size.price * 2);
+      assert.deepEqual(restoreCustomization(frozen, item), choices);
+      assert.throws(() =>
+        toggleOption(
+          extras,
+          choices.groups.extras,
+          extras.options.find(
+            (option) => !option.exclusive && !choices.groups.extras.includes(option.id),
+          )!.id,
+        ),
+      );
+      assert.throws(() =>
+        toggleOption(
+          toppings,
+          choices.groups.toppings,
+          toppings.options.find(
+            (option) => !option.exclusive && !choices.groups.toppings.includes(option.id),
+          )!.id,
+        ),
+      );
+      for (const group of [extras, toppings]) {
+        const exclusive = group.options.find((option) => option.exclusive)!;
+        assert.deepEqual(toggleOption(group, choices.groups[group.id], exclusive.id), [
+          exclusive.id,
+        ]);
+      }
+    }
+  }
+});
+
+test('real sandwiches restore variants and companions remain independent of main quantity', () => {
+  for (const burger of catalog.filter((entry) => entry.ingredients?.length)) {
+    assert.equal(burger.quickNotes?.length, 4);
+    const choices: Customization = {
+      groups: {},
+      addOns: [burger.addOns[0].id],
+      notes: 'Carne bem passada; Sem cebola',
+      quantity: 3,
+    };
+    const item = createCustomizedItem(burger, choices, 'burger');
+    assert.deepEqual(restoreCustomization(burger, item), choices);
+    const drink = catalog.find(
+      (entry) => entry.id === burger.companionIds?.find((id) => id === 'coca-lata'),
+    )!;
+    const companion = createCustomizedItem(
+      drink,
+      { groups: {}, addOns: [], notes: '', quantity: 2 },
+      'drink',
+    );
+    assert.equal(
+      calculateOrderTotals([item, companion]).total,
+      (burger.price + burger.addOns[0].price) * 3 + drink.price * 2,
+    );
+    assert.throws(
+      () =>
+        restoreCustomization(burger, {
+          ...item,
+          selections: [...item.selections, { id: 'removed', name: 'Antiga', price: money(0) }],
+        }),
+      /não está mais/,
+    );
+  }
+});

@@ -6,6 +6,7 @@ import {
   removeCartItem,
   updateCartItem,
   replaceCartItem,
+  saveCustomization,
 } from './cart-service.ts';
 import { money } from '../utils/money.ts';
 import { calculateOrderTotals } from '../utils/cart-calculations.ts';
@@ -41,6 +42,23 @@ test('cart persists separate customizations and reports storage failures', () =>
     assert.deepEqual(readCart().items, [item, { ...item, id: 'two', selections: [], notes: '' }]);
     assert.equal(updates, 2);
     assert.equal(calculateOrderTotals(readCart().items).total, 6400);
+    const variantSnapshot = readCart().items[1];
+    const companion = {
+      ...item,
+      id: 'drink',
+      productId: 'coca-lata',
+      quantity: 1,
+      selections: [],
+      notes: '',
+      basePrice: money(600),
+    };
+    saveCustomization({ ...item, quantity: 3 }, [companion], true);
+    assert.deepEqual(readCart().items[1], variantSnapshot);
+    assert.equal(readCart().items[2]?.quantity, 1);
+    const atomicSnapshot = saved;
+    assert.throws(() => saveCustomization(item, [companion], true));
+    assert.equal(saved, atomicSnapshot);
+    removeCartItem('drink');
     updateCartItem('one', { quantity: 3, notes: ' Sem sal ' });
     assert.equal(readCart().items[0]?.notes, 'Sem sal');
     assert.equal(readCart().items[1]?.quantity, 2);

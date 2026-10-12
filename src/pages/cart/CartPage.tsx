@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { readCart, removeCartItem, updateCartItem } from '../../services/cart-service';
 import { getProducts } from '../../services/catalog-service';
 import type { Product } from '../../types/product';
@@ -19,6 +19,7 @@ export function CartPage() {
   const [notice, setNotice] = useState('');
   const [editing, setEditing] = useState<{ id: string; product: Product } | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const editTrigger = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     const refresh = () => setCart(readCart());
     window.addEventListener('osb-cart-change', refresh);
@@ -156,7 +157,10 @@ export function CartPage() {
                     disabled={loadingId !== null}
                     loading={loadingId === item.id}
                     aria-label={`Editar personalizações de ${item.name} (item ${index + 1})`}
-                    onClick={() => void edit(item.id, item.productId)}
+                    onClick={(event) => {
+                      editTrigger.current = event.currentTarget;
+                      void edit(item.id, item.productId);
+                    }}
                   >
                     Editar personalizações
                   </Button>
@@ -212,6 +216,9 @@ export function CartPage() {
           onClose={() => {
             setEditing(null);
             setNotice('');
+            requestAnimationFrame(() => {
+              if (editTrigger.current?.isConnected) editTrigger.current.focus();
+            });
           }}
         />
       )}

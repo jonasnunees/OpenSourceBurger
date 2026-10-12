@@ -106,3 +106,23 @@ export function replaceCartItem(item: CartItem): void {
   if (!previous || previous.productId !== item.productId) throw new Error('Item não encontrado');
   saveCart(cart.items.map((value) => (value.id === item.id ? item : value)));
 }
+
+/** Commit the main variant and independent companions in one storage write. */
+export function saveCustomization(
+  item: CartItem,
+  companions: readonly CartItem[],
+  editing: boolean,
+): void {
+  const cart = readCart();
+  if (
+    editing &&
+    !cart.items.some((previous) => previous.id === item.id && previous.productId === item.productId)
+  )
+    throw new Error('Item não encontrado');
+  saveCart([
+    ...(editing
+      ? cart.items.map((previous) => (previous.id === item.id ? item : previous))
+      : [...cart.items, item]),
+    ...companions,
+  ]);
+}

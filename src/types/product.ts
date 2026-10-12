@@ -24,6 +24,9 @@ export interface ProductOptionGroup {
 }
 
 export interface Product {
+  ingredients?: readonly string[];
+  quickNotes?: readonly { id: string; name: string }[];
+  companionIds?: readonly string[];
   id: string;
   categoryId: string;
   subcategoryId?: string | null;

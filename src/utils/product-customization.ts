@@ -10,6 +10,33 @@ export type Customization = {
   quantity: number;
 };
 
+export function restoreCustomization(product: Product, item?: CartItem): Customization {
+  const known = new Set(
+    [...product.optionGroups.flatMap((group) => group.options), ...product.addOns].map(
+      (option) => option.id,
+    ),
+  );
+  if (item?.selections.some((option) => !known.has(option.id)))
+    throw new Error(
+      'Uma opção deste item não está mais no cardápio. Confira as escolhas antes de salvar.',
+    );
+  return {
+    groups: Object.fromEntries(
+      product.optionGroups.map((group) => [
+        group.id,
+        group.options
+          .filter((option) => item?.selections.some((selection) => selection.id === option.id))
+          .map((option) => option.id),
+      ]),
+    ),
+    addOns: product.addOns
+      .filter((option) => item?.selections.some((selection) => selection.id === option.id))
+      .map((option) => option.id),
+    notes: item?.notes ?? '',
+    quantity: item?.quantity ?? 1,
+  };
+}
+
 export function toggleOption(group: ProductOptionGroup, selected: string[], id: string): string[] {
   if (selected.includes(id)) return selected.filter((value) => value !== id);
   const option = group.options.find((value) => value.id === id);

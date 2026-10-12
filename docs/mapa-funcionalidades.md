@@ -16,6 +16,14 @@ e cupom no checkout. Promoções, Meus Dados, Meus Cupons, Fidelidade, Termos e
 Privacidade não têm páginas React próprias. Operações de backend de perfil,
 fidelidade e avaliação não comprovam interface migrada.
 
+Personalização React (12/10/2026): abas por grupo, ingredientes fixos, observações
+rápidas/livres, adicionais e Leve Também recuperados. Metadados de apresentação
+são extraídos pelo `extract-seed.ts`; preços, disponibilidade e limites continuam
+no catálogo atual. Confirmação retorna ao carrinho; edição substitui apenas a
+variante escolhida. Acompanhamentos têm quantidades independentes e gravação
+atômica com o item principal, corrigindo P01 sem duplicar o preço do legado.
+Os três gelados e todos os lanches do seed são cobertos por testes de regras.
+
 Os contratos Supabase abaixo são do legado; o schema novo está versionado
 em `database/`. Não confundir seed de catálogo com migração de clientes/pedidos.
 
