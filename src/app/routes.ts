@@ -1,4 +1,6 @@
 export const ROUTES = [
+  { path: '/termos-de-uso', label: 'Termos de Uso' },
+  { path: '/politica-de-privacidade', label: 'Política de Privacidade' },
   { path: '/meus-cupons', label: 'Meus Cupons' },
   { path: '/pedido-confirmado', label: 'Pedido confirmado' },
   { path: '/', label: 'Início' },

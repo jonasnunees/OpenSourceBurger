@@ -296,12 +296,12 @@ export function RegisterPage() {
                 onChange={(event) => setTerms(event.target.checked)}
               />
               <a
-                className="auth-link"
-                href="/src/pages/termos-de-uso.html"
+                className="auth-link inline-flex min-h-11 items-center"
+                href="#/termos-de-uso"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Ler Termos de Uso
+                Ler Termos de Uso (abre em nova aba)
               </a>
               <Checkbox
                 label="Li e aceito a Política de Privacidade (LGPD)"
@@ -310,12 +310,12 @@ export function RegisterPage() {
                 onChange={(event) => setPrivacy(event.target.checked)}
               />
               <a
-                className="auth-link"
-                href="/src/pages/politica-de-privacidade.html"
+                className="auth-link inline-flex min-h-11 items-center"
+                href="#/politica-de-privacidade"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Ler Política de Privacidade
+                Ler Política de Privacidade (abre em nova aba)
               </a>
               <Checkbox
                 label="Quero receber promoções e novidades por WhatsApp e e-mail (opcional)"

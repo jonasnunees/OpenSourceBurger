@@ -498,6 +498,22 @@ export function AccountPage() {
             checked={acceptTerms}
             onChange={(event) => setAcceptTerms(event.target.checked)}
           />
+          <a
+            className="auth-link inline-flex min-h-11 items-center"
+            href="#/termos-de-uso"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ler Termos de Uso (abre em nova aba)
+          </a>
+          <a
+            className="auth-link inline-flex min-h-11 items-center"
+            href="#/politica-de-privacidade"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Ler Política de Privacidade (abre em nova aba)
+          </a>
           <Checkbox
             label="Quero receber novidades e ofertas por e-mail."
             checked={marketing}

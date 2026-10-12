@@ -234,11 +234,21 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
               {item.label}
             </a>
           ))}
-          <a href="#/localizacao" onClick={closeMenu} className="store-menu-item">
+          <a
+            href="#/localizacao"
+            aria-current={path === '/localizacao' ? 'page' : undefined}
+            onClick={closeMenu}
+            className="store-menu-item"
+          >
             <StoreIcon name="pin" />
             Localização
           </a>
-          <a href="#/area-de-entrega" onClick={closeMenu} className="store-menu-item">
+          <a
+            href="#/area-de-entrega"
+            aria-current={path === '/area-de-entrega' ? 'page' : undefined}
+            onClick={closeMenu}
+            className="store-menu-item"
+          >
             <StoreIcon name="area" />
             Área de Entrega
           </a>
@@ -255,6 +265,22 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
           )}
         </nav>
         <footer className="store-menu-footer">
+          <nav aria-label="Documentos legais" className="mb-4 flex flex-wrap gap-3">
+            <a
+              href="#/termos-de-uso"
+              onClick={closeMenu}
+              className="inline-flex min-h-11 items-center underline"
+            >
+              Termos de Uso
+            </a>
+            <a
+              href="#/politica-de-privacidade"
+              onClick={closeMenu}
+              className="inline-flex min-h-11 items-center underline"
+            >
+              Política de Privacidade
+            </a>
+          </nav>
           Desenvolvido por{' '}
           <a
             href="https://github.com/jonasnunees"

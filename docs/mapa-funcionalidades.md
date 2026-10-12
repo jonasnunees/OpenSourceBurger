@@ -13,8 +13,18 @@ estado React atual.
 O App já inclui autenticação, endereços da conta, checkout e confirmação por
 APIs Neon. Personalização está em modal, endereço de entrega na modalidade
 e cupom no checkout. Meus Dados tem edição própria; Fidelidade tem consulta real
-de saldo, sem resgate. Termos e Privacidade não têm páginas React próprias. Avaliação continua sem interface. A restauração da conta e suas
+de saldo, sem resgate. Termos e Privacidade têm páginas React próprias, com conteúdo
+integral preservado do legado. Avaliação continua sem interface. A restauração da conta e suas
 limitações estão em [Paridade da conta](paridade-conta.md).
+
+Localização, entrega e documentos legais (12/10/2026): mapa incorporado e rota
+preservam os URLs cartográficos do legado. Cidade selecionável, bairros em ordem
+pt-BR e taxas vindas de `/api/store`; busca por bairro mantém acentos, ignora caixa
+e remove espaços nas extremidades. Termos/Privacidade incluem as nove seções de
+cada documento, datas, listas, destaques, retorno ao cadastro e links cruzados.
+Consentimento abre os documentos React em nova aba para preservar o formulário;
+menu inclui ambos. Evidências e limites em
+[Validação de localização, entrega e documentos legais](validacao-localizacao-legal.md).
 
 Personalização React (12/10/2026): abas por grupo, ingredientes fixos, observações
 rápidas/livres, adicionais e Leve Também recuperados. Metadados de apresentação
