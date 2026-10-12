@@ -6,6 +6,7 @@ import type { Modality } from '../../services/fulfillment-service';
 import { Button } from '../../components/ui/Button';
 import { Feedback } from '../../components/ui/Feedback';
 import { StoreIcon } from '../../components/layout/StoreIcon';
+import { safeAuthRedirect } from '../../utils/auth-forms';
 
 const choices = [
   { mode: 'delivery', label: 'Entrega em domicílio', icon: 'bike' },
@@ -13,6 +14,7 @@ const choices = [
   { mode: 'local', label: 'Consumir no local', icon: 'user' },
 ] as const;
 export function ModalityPage() {
+  const redirect = new URLSearchParams(window.location.hash.split('?')[1]).get('redirect');
   const store = useStore();
   const cart = useCart();
   const [selection, setSelection] = useState(readFulfillment);
@@ -84,13 +86,22 @@ export function ModalityPage() {
         disabled={blocked}
         onClick={() => {
           if (!blocked)
-            window.location.hash =
-              selection.modality === 'delivery' ? '/endereco-de-entrega' : '/finalizar-pedido';
+            window.location.hash = safeAuthRedirect(
+              redirect,
+              selection.modality === 'delivery' ? '/endereco-de-entrega' : '/finalizar-pedido',
+            );
         }}
       >
         Avançar
       </Button>
-      <a href="#/pedido-visitante" className="purchase-back">
+      <a
+        href={
+          redirect
+            ? `#/pedido-visitante?redirect=${encodeURIComponent(redirect)}`
+            : '#/pedido-visitante'
+        }
+        className="purchase-back"
+      >
         Voltar para identificação
       </a>
     </div>

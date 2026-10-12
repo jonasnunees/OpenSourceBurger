@@ -1,4 +1,5 @@
 export const ROUTES = [
+  { path: '/personalizar', label: 'Personalizar produto' },
   { path: '/termos-de-uso', label: 'Termos de Uso' },
   { path: '/politica-de-privacidade', label: 'Política de Privacidade' },
   { path: '/meus-cupons', label: 'Meus Cupons' },
@@ -30,4 +31,43 @@ export const ROUTES = [
 export function getRoutePath(hash: string): string {
   const path = hash.replace(/^#/, '').split(/[?#]/, 1)[0] || '/';
   return path.length > 1 ? path.replace(/\/+$/, '') : path;
+}
+
+// Only destinations rendered by App belong in this compatibility table.
+export const LEGACY_ROUTES: Record<string, string> = Object.fromEntries([
+  ['index', '/'],
+  ['meu-carrinho', '/carrinho'],
+  ['escolher-modalidade', '/modalidade'],
+  ...ROUTES.filter((route) => route.path !== '/' && route.path !== '/componentes').map((route) => [
+    route.path.slice(1),
+    route.path,
+  ]),
+]);
+
+export function normalizeRoute(value: string): string {
+  const [rawPath, ...query] = value.replace(/^#/, '').split('?');
+  const path = getRoutePath(rawPath);
+  const legacyName = path.replace(/^\/?(?:src\/pages\/)?/, '').replace(/\.html$/, '');
+  const destination = Object.hasOwn(LEGACY_ROUTES, legacyName) ? LEGACY_ROUTES[legacyName] : path;
+  const params = new URLSearchParams(query.join('?'));
+  const redirect = params.get('redirect');
+  // A return target is normalized once; nested return chains are discarded.
+  if (redirect) {
+    if (/^(?:https?:|\/\/|.*[\\\r\n])/.test(redirect)) params.delete('redirect');
+    else {
+      const target = normalizeRoute(redirect.split('?')[0]);
+      const targetParams = new URLSearchParams(redirect.split('?').slice(1).join('?'));
+      targetParams.delete('redirect');
+      if (
+        ['/login', '/cadastro', '/recuperar-senha', '/redefinir-senha', destination].includes(
+          target,
+        )
+      )
+        params.delete('redirect');
+      else if (ROUTES.some((route) => route.path === target))
+        params.set('redirect', target + (targetParams.size ? '?' + targetParams.toString() : ''));
+      else params.delete('redirect');
+    }
+  }
+  return destination + (params.size ? '?' + params.toString() : '');
 }

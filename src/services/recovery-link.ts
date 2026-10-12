@@ -4,7 +4,13 @@ export function captureRecoveryLink(location: Location, history: History) {
   const url = new URL(location.href);
   const hashParams = new URLSearchParams(url.hash.split('?')[1]);
   const legacyParams = new URLSearchParams(url.hash.slice(1));
-  const legacyRecovery = legacyParams.has('access_token') || legacyParams.has('refresh_token');
+  const legacyRecovery =
+    legacyParams.has('access_token') ||
+    legacyParams.has('refresh_token') ||
+    hashParams.has('access_token') ||
+    hashParams.has('refresh_token') ||
+    url.searchParams.has('access_token') ||
+    url.searchParams.has('refresh_token');
   const token = hashParams.get('token') ?? url.searchParams.get('token');
   const recoveryError = hashParams.get('error') ?? url.searchParams.get('error');
   if (!token && !recoveryError && !legacyRecovery) return;

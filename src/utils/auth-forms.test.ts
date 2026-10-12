@@ -77,3 +77,26 @@ test('postal lookup handles success, absent CEP and connection failures', async 
     globalThis.fetch = original;
   }
 });
+
+test('legacy recovery credentials are scrubbed after compatibility forwarding', () => {
+  for (const href of [
+    'https://test.local/base.html#/redefinir-senha?access_token=synthetic&refresh_token=synthetic',
+    'https://test.local/base.html?access_token=synthetic&refresh_token=synthetic',
+    'https://test.local/base.html#access_token=synthetic&refresh_token=synthetic',
+  ]) {
+    let cleaned = '';
+    captureRecoveryLink(
+      { href } as Location,
+      {
+        replaceState: (_state: unknown, _title: string, url: URL) => {
+          cleaned = url.toString();
+        },
+      } as unknown as History,
+    );
+    assert.equal(readRecoveryToken(), '');
+    assert.equal(cleaned.includes('synthetic'), false);
+    assert.equal(cleaned.includes('access_token'), false);
+    assert.equal(cleaned.includes('refresh_token'), false);
+    assert.equal(new URL(cleaned).hash, '#/redefinir-senha');
+  }
+});

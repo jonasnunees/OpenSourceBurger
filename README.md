@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-O servidor abre `/base.html`, o início da base React; a biblioteca fica em `/base.html#/componentes`. A home antiga continua em `/index.html`, e as demais telas em `/src/pages/`, disponíveis durante o desenvolvimento.
+O servidor abre `/base.html`, a home React; a biblioteca fica em `/base.html#/componentes`. `/index.html` e os HTML antigos em `/src/pages/` abrem suas telas React equivalentes, mantendo os parâmetros. O código legado permanece no repositório como referência.
 
 ```sh
 npm run typecheck
@@ -29,7 +29,7 @@ npm run build
 npm run preview
 ```
 
-Nesta etapa, `dist/` contém somente a biblioteca React; não substitui o site completo e não inclui as telas legadas. A migração das páginas e a configuração de publicação serão feitas nas próximas etapas.
+`dist/` contém a aplicação React comercial e os documentos de compatibilidade dos endereços antigos. Inclui cardápio, personalização, promoções, carrinho, visitante, modalidade, endereço, checkout, confirmação, autenticação, conta, dados pessoais, endereços, pedidos, cupons, fidelidade, localização, áreas de entrega e documentos legais. Não inclui a implementação HTML legada. A publicação precisa servir as pastas geradas e configurar API e Auth separadamente.
 
 ## Organização
 
@@ -51,22 +51,21 @@ Os componentes têm estados de carregamento/desabilitado, associação de rótul
 A [base de componentes compartilhados](docs/componentes-ui.md) documenta os contratos,
 os tokens visuais e a composição de estados. Em `/base.html#/componentes`, o exemplo
 interativo de cardápio combina busca, categoria, adicional, quantidade e total, pronto
-para servir de base à primeira tela real.
+como referência dos componentes usados nas telas comerciais.
 
 ## Próximas etapas
 
 A [integração com Neon](docs/backend-neon.md) contém as APIs do React, configurações
 de ambiente, tratamento de falhas e permissões. O [banco comercial](docs/banco-de-dados.md)
 inclui migrações, catálogo existente, pedidos transacionais, cupons e fidelidade.
-Criar/configurar o banco remoto e migrar o login são pendências antes de validar o acesso real.
+Banco remoto, API e Neon Auth precisam estar configurados para validar os fluxos reais.
 
 O [inventário de funcionalidades para a migração](docs/mapa-funcionalidades.md) registra páginas, integrações, armazenamento, regras, problemas anteriores e cenários de preservação. Os [dados sintéticos de desenvolvimento](docs/fixtures/desenvolvimento.json) são exclusivos para mocks locais.
 
-1. Migrar cardápio e componentes de produtos, mantendo os dados existentes.
-2. Migrar as primeiras telas usando as rotas e o menu compartilhado existentes.
-3. Migrar carrinho e checkout, com testes dos fluxos e regras de negócio.
-4. Migrar autenticação e área da conta.
+1. Validar os fluxos comerciais no ambiente integrado com API, banco e Auth.
+2. Concluir os critérios de paridade e reconciliar os dados legados conforme a auditoria.
+3. Publicar a aplicação e verificar os endereços antigos no ambiente hospedado.
 
 Referências: [Vite](https://vite.dev/guide/), [Tailwind com Vite](https://tailwindcss.com/docs/installation/using-vite) e [React com TypeScript](https://react.dev/learn/typescript).
 
-O [plano de rotas e compatibilidade](docs/rotas.md) define os endereços ativos, a página 404, os destinos reservados para as telas antigas e os cenários de validação.
+O [plano de rotas e compatibilidade](docs/rotas.md) define os endereços ativos, a página 404, os destinos implementados para as telas antigas e a preservação dos parâmetros e os cenários de validação.

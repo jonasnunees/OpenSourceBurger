@@ -10,6 +10,7 @@ import {
   saveGuestDraft,
 } from '../../services/guest-service';
 import type { Guest } from '../../services/guest-service';
+import { safeAuthRedirect } from '../../utils/auth-forms';
 
 export function GuestPage() {
   const [guest, setGuest] = useState(readGuest);
@@ -51,7 +52,18 @@ export function GuestPage() {
           }
           try {
             saveGuest(guest);
-            window.location.hash = '/modalidade';
+            const redirect = safeAuthRedirect(
+              new URLSearchParams(window.location.hash.split('?')[1]).get('redirect'),
+              '/modalidade',
+            );
+            window.location.hash = [
+              '/modalidade',
+              '/endereco-de-entrega',
+              '/finalizar-pedido',
+              '/finalizar-pedido-entrega',
+            ].includes(redirect.split('?')[0])
+              ? redirect
+              : '/modalidade';
           } catch {
             setError('Não foi possível salvar seus dados. Tente novamente.');
           }

@@ -9,6 +9,7 @@ import { TermsPage } from '../pages/legal/TermsPage';
 import { PrivacyPage } from '../pages/legal/PrivacyPage';
 import { PromotionsPage } from '../pages/promotions/PromotionsPage';
 import { CatalogPage } from '../pages/catalog/CatalogPage';
+import { PersonalizationPage } from '../pages/catalog/PersonalizationPage';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
 import { AppLayout } from '../components/layout/AppLayout';
@@ -57,7 +58,7 @@ function AppShell() {
     ];
     if (auth.ready && protectedPaths.includes(path) && !auth.session) {
       const redirect = encodeURIComponent(window.location.hash.slice(1) || path);
-      window.location.hash = `/login?redirect=${redirect}`;
+      window.location.replace(`#/login?redirect=${redirect}`);
       return;
     }
     document.title = `${route?.label ?? 'Página não encontrada'} — Open Source Burger`;
@@ -106,6 +107,8 @@ function AppShell() {
           <PrivacyPage />
         ) : path === '/cardapio' ? (
           <CatalogPage />
+        ) : path === '/personalizar' ? (
+          <PersonalizationPage key={hash} />
         ) : path === '/promocoes' ? (
           <PromotionsPage />
         ) : path === '/carrinho' ? (
@@ -121,7 +124,7 @@ function AppShell() {
         ) : path === '/pedido-confirmado' ? (
           <ConfirmationPage token={token} />
         ) : path === '/login' ? (
-          <LoginPage />
+          <LoginPage key={hash} />
         ) : path === '/cadastro' ? (
           <RegisterPage />
         ) : path === '/recuperar-senha' ? (
