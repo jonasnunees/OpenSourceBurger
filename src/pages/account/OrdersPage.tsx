@@ -125,40 +125,50 @@ export function OrdersPage() {
                   {order.address.street}, {order.address.number} — {order.address.neighborhood},{' '}
                   {order.address.city}/{order.address.state}
                   {order.address.complement ? ` · ${order.address.complement}` : ''}
+                  {order.address.reference ? ` · Referência: ${order.address.reference}` : ''}
                 </p>
               )}
-              <ul className="space-y-3 border-t border-line pt-4">
-                {order.items.map((item, index) => (
-                  <li key={`${order.id}-${index}`}>
-                    {item.quantity} × {item.name} —{' '}
-                    {formatCurrency(money(item.unitPrice * item.quantity))}
-                    {!!item.selections.length && (
-                      <p className="text-sm text-muted">
-                        {item.selections.map((selection) => selection.name).join(', ')}
-                      </p>
-                    )}
-                    {item.notes && <p className="text-sm text-muted">{item.notes}</p>}
-                  </li>
-                ))}
-              </ul>
-              <dl className="space-y-1 border-t border-line pt-4 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt>Subtotal</dt>
-                  <dd>{formatCurrency(money(order.subtotal))}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt>Entrega</dt>
-                  <dd>{formatCurrency(money(order.deliveryFee))}</dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt>Desconto</dt>
-                  <dd>{formatCurrency(money(order.discount))}</dd>
-                </div>
-                <div className="flex justify-between gap-4 pt-2 text-lg font-bold">
-                  <dt>Total</dt>
-                  <dd>{formatCurrency(money(order.total))}</dd>
-                </div>
-              </dl>
+              <p className="text-lg font-bold">Total: {formatCurrency(money(order.total))}</p>
+              <details className="space-y-4">
+                <summary className="min-h-12 cursor-pointer py-3 font-bold text-brand">
+                  Ver detalhes do pedido {order.code}
+                </summary>
+                <ul className="space-y-3 border-t border-line pt-4">
+                  {order.items.map((item, index) => (
+                    <li key={`${order.id}-${index}`}>
+                      {item.quantity} × {item.name} —{' '}
+                      {formatCurrency(money(item.unitPrice * item.quantity))}
+                      {!!item.selections.length && (
+                        <p className="text-sm text-muted">
+                          {item.selections.map((selection) => selection.name).join(', ')}
+                        </p>
+                      )}
+                      {item.notes && <p className="text-sm text-muted">{item.notes}</p>}
+                    </li>
+                  ))}
+                </ul>
+                {order.payment.method === 'cash' && order.payment.changeFor !== undefined && (
+                  <p>Troco para {formatCurrency(money(order.payment.changeFor))}</p>
+                )}
+                <dl className="space-y-1 border-t border-line pt-4 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <dt>Subtotal</dt>
+                    <dd>{formatCurrency(money(order.subtotal))}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt>Entrega</dt>
+                    <dd>{formatCurrency(money(order.deliveryFee))}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt>Desconto</dt>
+                    <dd>{formatCurrency(money(order.discount))}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4 pt-2 text-lg font-bold">
+                    <dt>Total</dt>
+                    <dd>{formatCurrency(money(order.total))}</dd>
+                  </div>
+                </dl>
+              </details>
             </li>
           ))}
         </ol>

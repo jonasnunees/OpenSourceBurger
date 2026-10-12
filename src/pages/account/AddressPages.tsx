@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Feedback, LoadingState } from '../../components/ui/Feedback';
+import { Modal } from '../../components/ui/Modal';
+import { Checkbox } from '../../components/ui/Checkbox';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../app/AuthProvider';
+import { lookupPostalCode } from '../../services/postal-code-service';
 import { deleteAddress, getAddresses, saveAddress } from '../../services/address-service';
 import type { SavedAddress } from '../../services/address-service';
 import type { ApiToken } from '../../services/api-client';
@@ -35,6 +38,7 @@ export function AddressListPage({ token }: { token?: ApiToken }) {
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
+  const [pendingDelete, setPendingDelete] = useState<SavedAddress | null>(null);
   const [error, setError] = useState('');
 
   const refresh = useCallback(
@@ -84,11 +88,12 @@ export function AddressListPage({ token }: { token?: ApiToken }) {
 
   async function remove(address: SavedAddress) {
     if (!token || address.isPrimary) return;
-    if (!window.confirm('Deseja excluir este endereço?')) return;
+
     setBusyId(address.id);
     setError('');
     try {
       await deleteAddress(token, address.id);
+      setPendingDelete(null);
       await refresh();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível excluir o endereço.');
@@ -102,10 +107,16 @@ export function AddressListPage({ token }: { token?: ApiToken }) {
       <h1 tabIndex={-1} className="font-display text-5xl font-bold">
         Meus endereços
       </h1>
-      {error && <Feedback tone="error" title={error} />}
+      {error && (
+        <Feedback
+          tone="error"
+          title={error}
+          action={<Button onClick={() => void refresh()}>Tentar novamente</Button>}
+        />
+      )}
       {loading ? (
         <LoadingState label="Carregando endereços…" />
-      ) : (
+      ) : error ? null : (
         <>
           {!addresses.length ? (
             <Feedback title="Nenhum endereço cadastrado">
@@ -154,7 +165,7 @@ export function AddressListPage({ token }: { token?: ApiToken }) {
                       variant="danger"
                       disabled={busyId !== '' || address.isPrimary}
                       loading={busyId === address.id}
-                      onClick={() => void remove(address)}
+                      onClick={() => setPendingDelete(address)}
                       aria-label={`Excluir endereço de ${address.data.recipient}`}
                     >
                       Excluir
@@ -183,6 +194,32 @@ export function AddressListPage({ token }: { token?: ApiToken }) {
           )}
         </>
       )}
+      <Modal
+        open={pendingDelete !== null}
+        onClose={() => {
+          if (!busyId) setPendingDelete(null);
+        }}
+        title="Excluir endereço"
+        footer={
+          <>
+            <Button variant="secondary" disabled={!!busyId} onClick={() => setPendingDelete(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              loading={!!busyId}
+              onClick={() => {
+                if (pendingDelete) void remove(pendingDelete);
+              }}
+            >
+              Excluir endereço
+            </Button>
+          </>
+        }
+      >
+        <p>Deseja excluir o endereço {pendingDelete ? addressLabel(pendingDelete.data) : ''}?</p>
+        {pendingDelete && error && <Feedback tone="error" title={error} />}
+      </Modal>
       <a
         href={checkout ? '#/endereco-de-entrega' : '#/minha-conta'}
         className="text-brand underline"
@@ -203,12 +240,21 @@ export function AddressEditorPage({ token }: { token?: ApiToken }) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const postalRequest = useRef<AbortController | null>(null);
+  const [postalBusy, setPostalBusy] = useState(false);
+  const [postalNotice, setPostalNotice] = useState('');
+  useEffect(() => () => postalRequest.current?.abort(), []);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [existingPrimary, setExistingPrimary] = useState(false);
   const [existingCount, setExistingCount] = useState<number | null>(null);
 
   useEffect(() => {
     if (!token) return;
     setLoading(true);
     setError('');
+    postalRequest.current?.abort();
+    setPostalBusy(false);
+    setPostalNotice('');
     setAddress(emptyAddress);
     setIsPrimary(false);
     const controller = new AbortController();
@@ -223,6 +269,7 @@ export function AddressEditorPage({ token }: { token?: ApiToken }) {
           } else {
             setAddress(found.data);
             setIsPrimary(found.isPrimary);
+            setExistingPrimary(found.isPrimary);
           }
         } else {
           setIsPrimary(!rows.some((item) => item.isPrimary));
@@ -316,13 +363,50 @@ export function AddressEditorPage({ token }: { token?: ApiToken }) {
             maxLength={8}
             required
             value={address.postalCode}
-            onChange={(event) =>
+            onChange={(event) => {
+              postalRequest.current?.abort();
+              setPostalBusy(false);
+              setPostalNotice('');
               setAddress({
                 ...address,
                 postalCode: event.target.value.replace(/\D/g, '').slice(0, 8),
-              })
-            }
+              });
+            }}
           />
+          <Button
+            variant="secondary"
+            loading={postalBusy}
+            loadingLabel="Consultando CEP…"
+            disabled={busy || address.postalCode.length !== 8}
+            onClick={async () => {
+              postalRequest.current?.abort();
+              const controller = new AbortController();
+              postalRequest.current = controller;
+              setPostalBusy(true);
+              setPostalNotice('');
+              try {
+                const result = await lookupPostalCode(address.postalCode, controller.signal);
+                if (!controller.signal.aborted) {
+                  setAddress((current) => ({ ...current, ...result }));
+                  setPostalNotice('Endereço preenchido. Confira o número e complemento.');
+                }
+              } catch (reason) {
+                if (!controller.signal.aborted)
+                  setPostalNotice(
+                    reason instanceof Error ? reason.message : 'Preencha o endereço manualmente.',
+                  );
+              } finally {
+                if (!controller.signal.aborted) setPostalBusy(false);
+              }
+            }}
+          >
+            Consultar CEP
+          </Button>
+          {postalNotice && (
+            <p role="status" className="text-sm text-muted">
+              {postalNotice}
+            </p>
+          )}
           <Input
             label="Rua"
             autoComplete="address-line1"
@@ -382,24 +466,75 @@ export function AddressEditorPage({ token }: { token?: ApiToken }) {
             value={address.reference ?? ''}
             onChange={(event) => setAddress({ ...address, reference: event.target.value })}
           />
-          <label className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              checked={isPrimary}
-              onChange={(event) => setIsPrimary(event.target.checked)}
-            />
-            Usar como endereço padrão
-          </label>
+          <Checkbox
+            label="Usar como endereço padrão"
+            checked={isPrimary}
+            onChange={(event) => setIsPrimary(event.target.checked)}
+          />
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" loading={busy} loadingLabel="Salvando…">
+            <Button type="submit" disabled={postalBusy} loading={busy} loadingLabel="Salvando…">
               Salvar endereço
             </Button>
             <Button variant="secondary" onClick={() => (window.location.hash = returnPath)}>
               Cancelar
             </Button>
+            {id && (
+              <Button
+                variant="danger"
+                disabled={busy || existingPrimary}
+                onClick={() => setDeleteOpen(true)}
+              >
+                Excluir endereço
+              </Button>
+            )}
           </div>
         </form>
       )}
+      {id && existingPrimary && (
+        <p className="text-sm text-muted">
+          Para excluir o endereço padrão, defina outro como padrão primeiro.
+        </p>
+      )}
+      <Modal
+        open={deleteOpen}
+        onClose={() => {
+          if (!busy) setDeleteOpen(false);
+        }}
+        title="Excluir endereço"
+        footer={
+          <>
+            <Button variant="secondary" disabled={busy} onClick={() => setDeleteOpen(false)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="danger"
+              loading={busy}
+              onClick={async () => {
+                if (!token || existingPrimary || busy) return;
+                setBusy(true);
+                setError('');
+                try {
+                  await deleteAddress(token, id);
+                  window.location.hash = returnPath;
+                } catch (reason) {
+                  setError(
+                    reason instanceof Error
+                      ? reason.message
+                      : 'Não foi possível excluir o endereço.',
+                  );
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Excluir endereço
+            </Button>
+          </>
+        }
+      >
+        <p>Deseja excluir este endereço?</p>
+        {deleteOpen && error && <Feedback tone="error" title={error} />}
+      </Modal>
       <p className="text-sm text-muted">Conta: {auth.session?.name}</p>
     </div>
   );

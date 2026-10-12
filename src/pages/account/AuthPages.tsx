@@ -396,7 +396,7 @@ export function AccountPage() {
         Minha conta
       </h1>
       <div className="rounded-2xl border border-line bg-surface p-6">
-        <p className="text-sm text-muted">Olá, {session.name}</p>
+        <p className="text-sm text-muted">Olá, {profile?.name ?? session.name}</p>
         <p className="mt-2 font-bold">{session.email}</p>
       </div>
       {error && (
@@ -421,9 +421,21 @@ export function AccountPage() {
       )}
       {profile ? (
         <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
-          <h2 className="text-xl font-bold">Perfil cadastrado</h2>
+          <h2 className="text-xl font-bold">Acessos da minha conta</h2>
           <p>Telefone: {profile.phone ?? 'Não informado'}</p>
-          <div className="flex flex-wrap gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <a href="#/meus-dados" className="auth-link">
+              Meus dados
+            </a>
+            <a href="#/programa-fidelidade?tab=meus-pontos" className="auth-link">
+              Meus pontos
+            </a>
+            <a href="#/carrinho" className="auth-link">
+              Cupons — aplicar ao finalizar pedido
+            </a>
+            <a href="#/recuperar-senha" className="auth-link">
+              Alterar senha
+            </a>
             <a
               href="#/enderecos"
               className="inline-flex min-h-12 items-center rounded-lg border border-line px-5 py-3 font-bold text-brand"
@@ -500,12 +512,20 @@ export function AccountPage() {
         <Feedback tone="success" title="Cadastro salvo. Agora você pode cadastrar endereços." />
       )}
       <div className="flex flex-wrap gap-3">
-        <Button onClick={() => (window.location.hash = '/login')}>Voltar ao login</Button>
+        <p className="text-sm text-muted">A exclusão de conta ainda não está disponível.</p>
         <Button
           variant="secondary"
           onClick={async () => {
-            await auth.logout();
-            window.location.hash = '/login';
+            try {
+              await auth.logout();
+              window.location.hash = '/';
+            } catch (reason) {
+              setError(
+                reason instanceof Error
+                  ? reason.message
+                  : 'Não foi possível sair. Tente novamente.',
+              );
+            }
           }}
         >
           Sair

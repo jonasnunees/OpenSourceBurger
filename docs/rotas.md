@@ -24,19 +24,21 @@ Todos os fragmentos usam a entrada `/base.html`.
 | `#/cadastro`                 | `RegisterPage`         | Complemento de perfil na conta.                           |
 | `#/recuperar-senha`          | `RecoverPasswordPage`  | Neon Auth.                                                |
 | `#/redefinir-senha`          | `ResetPasswordPage`    | Espera `token` na query do fragmento.                     |
-| `#/minha-conta`              | `AccountPage`          | Protegida; criação, sem edição de perfil existente.       |
+| `#/minha-conta`              | `AccountPage`          | Protegida; menu e complemento do cadastro.                |
+| `#/meus-dados`               | `ProfilePage`          | Protegida; consulta e edição dos campos permitidos.       |
+| `#/programa-fidelidade`      | `LoyaltyPage`          | Protegida; consulta real do saldo, sem resgate.           |
 | `#/enderecos`                | `AddressListPage`      | Protegida.                                                |
-| `#/editar-endereco`          | `AddressEditorPage`    | Protegida; `id` opcional, sem `checkout=1`.               |
+| `#/editar-endereco`          | `AddressEditorPage`    | Protegida; `id` opcional e retorno `checkout=1`.          |
 | `#/meus-pedidos`             | `OrdersPage`           | Protegida; últimos 50, sem paginação.                     |
 | `#/componentes`              | `ComponentLibraryPage` | Demonstração; sem item no menu comercial.                 |
 | `#/<endereço desconhecido>`  | `NotFoundPage`         | 404 visual; HTTP da entrada continua 200.                 |
 
 Fragmentos mantêm histórico sem exigir fallback de SPA. Barra final é aceita;
 queries não alteram seleção da página; maiúsculas/minúsculas diferenciam caminhos.
-Páginas leem queries individualmente. Troca apenas de query na mesma rota precisa
-ser validada: o snapshot do App contém só o caminho.
+Páginas leem queries individualmente. O snapshot do App inclui o fragmento completo para reagir também a mudanças
+de query na mesma rota.
 
-O App aguarda sessão nas telas dependentes e redireciona visitantes das quatro
+O App aguarda sessão nas telas dependentes e redireciona visitantes das seis
 rotas protegidas ao login. Cada componente/serviço aplica suas validações de compra.
 
 ## Correspondência com os caminhos antigos
@@ -63,19 +65,19 @@ Tabela de destinos candidatos, não redirecionamentos instalados. Ver T01–T27 
 | `finalizar-pedido-entrega.html`     | `#/finalizar-pedido-entrega`                         |
 | `pedido-confirmado.html`            | `#/pedido-confirmado`; snapshot antigo não importado |
 | `minha-conta.html`                  | `#/minha-conta`                                      |
-| `meus-dados.html`                   | Sem interface de edição; API existe                  |
+| `meus-dados.html`                   | `#/meus-dados`; nome, telefone e marketing           |
 | `enderecos.html`                    | `#/enderecos`                                        |
 | `editar-endereco.html`              | `#/editar-endereco?id=…`; retorno checkout ausente   |
 | `meus-pedidos.html`                 | `#/meus-pedidos`                                     |
 | `meus-cupons.html`                  | Campo no checkout; sem página própria                |
-| `programa-fidelidade.html`          | Sem interface; `tab=meus-pontos` sem destino         |
+| `programa-fidelidade.html`          | `#/programa-fidelidade?tab=meus-pontos`; saldo       |
 | `localizacao.html`                  | `#/localizacao`                                      |
 | `area-de-entrega.html`              | `#/area-de-entrega`                                  |
 | `termos-de-uso.html`                | Sem destino React                                    |
 | `politica-de-privacidade.html`      | Sem destino React                                    |
 
 `/meu-carrinho`, `/escolher-modalidade`, `/endereco-de-entrega`, `/personalizar`,
-`/promocoes`, `/meus-dados`, `/meus-cupons`, `/programa-fidelidade`,
+`/promocoes`, `/meus-cupons`,
 `/termos-de-uso` e `/politica-de-privacidade` não são rotas ativas.
 `avaliar-pedido.html` não existe no legado; `/api/reviews` não cria uma tela.
 
@@ -94,3 +96,5 @@ local de desenvolvimento.
 
 O registro de testes de roteamento de 06/10/2026 abrangia home/biblioteca/404;
 não deve ser extrapolado às rotas comerciais acrescentadas desde então.
+
+Meus Dados e Meus Pontos têm rotas protegidas próprias. Ver [paridade da conta](paridade-conta.md).

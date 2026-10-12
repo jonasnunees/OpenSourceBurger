@@ -14,6 +14,8 @@ export const ROUTES = [
   { path: '/cadastro', label: 'Cadastrar' },
   { path: '/recuperar-senha', label: 'Recuperar senha' },
   { path: '/redefinir-senha', label: 'Redefinir senha' },
+  { path: '/meus-dados', label: 'Meus dados' },
+  { path: '/programa-fidelidade', label: 'Meus pontos' },
   { path: '/minha-conta', label: 'Minha conta' },
   { path: '/enderecos', label: 'Meus endereços' },
   { path: '/meus-pedidos', label: 'Meus pedidos' },

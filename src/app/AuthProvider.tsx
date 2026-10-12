@@ -57,6 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (
         [
           '/minha-conta',
+          '/meus-dados',
+          '/programa-fidelidade',
           '/enderecos',
           '/meus-pedidos',
           '/editar-endereco',

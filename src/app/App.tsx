@@ -1,4 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { ProfilePage } from '../pages/account/ProfilePage';
+import { LoyaltyPage } from '../pages/account/LoyaltyPage';
 import { ComponentLibraryPage } from '../pages/component-library/ComponentLibraryPage';
 import { HomePage } from '../pages/home/HomePage';
 import { StorePage } from '../pages/home/StorePage';
@@ -31,16 +33,24 @@ function subscribe(onChange: () => void) {
 }
 
 function getSnapshot() {
-  return getRoutePath(window.location.hash);
+  return window.location.hash || '#/';
 }
 
 function AppShell() {
   const auth = useAuth();
-  const path = useSyncExternalStore(subscribe, getSnapshot);
+  const hash = useSyncExternalStore(subscribe, getSnapshot);
+  const path = getRoutePath(hash);
   const route = ROUTES.find((item) => item.path === path);
 
   useEffect(() => {
-    const protectedPaths = ['/minha-conta', '/enderecos', '/meus-pedidos', '/editar-endereco'];
+    const protectedPaths = [
+      '/minha-conta',
+      '/meus-dados',
+      '/programa-fidelidade',
+      '/enderecos',
+      '/meus-pedidos',
+      '/editar-endereco',
+    ];
     if (auth.ready && protectedPaths.includes(path) && !auth.session) {
       const redirect = encodeURIComponent(window.location.hash.slice(1) || path);
       window.location.hash = `/login?redirect=${redirect}`;
@@ -53,6 +63,8 @@ function AppShell() {
 
   const authDependentPaths = [
     '/minha-conta',
+    '/meus-dados',
+    '/programa-fidelidade',
     '/enderecos',
     '/meus-pedidos',
     '/editar-endereco',
@@ -65,8 +77,18 @@ function AppShell() {
   const token = auth.session ? auth.getToken : undefined;
   return (
     <StoreProvider>
-      <AppLayout path={path}>
-        {!auth.ready && authDependentPaths.includes(path) ? (
+      <AppLayout key={auth.session?.userId ?? 'guest'} path={path}>
+        {(!auth.ready ||
+          (!auth.session &&
+            [
+              '/minha-conta',
+              '/meus-dados',
+              '/programa-fidelidade',
+              '/enderecos',
+              '/editar-endereco',
+              '/meus-pedidos',
+            ].includes(path))) &&
+        authDependentPaths.includes(path) ? (
           <Feedback tone="warning" title="Verificando sua sessão…" />
         ) : path === '/' ? (
           <HomePage />
@@ -98,6 +120,10 @@ function AppShell() {
           <ResetPasswordPage />
         ) : path === '/minha-conta' ? (
           <AccountPage />
+        ) : path === '/meus-dados' ? (
+          <ProfilePage />
+        ) : path === '/programa-fidelidade' ? (
+          <LoyaltyPage />
         ) : path === '/enderecos' ? (
           <AddressListPage token={token} />
         ) : path === '/editar-endereco' ? (
