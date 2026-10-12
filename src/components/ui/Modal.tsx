@@ -9,9 +9,18 @@ export type ModalProps = {
   children: ReactNode;
   description?: string;
   footer?: ReactNode;
+  className?: string;
 };
 
-export function Modal({ open, onClose, title, children, description, footer }: ModalProps) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  children,
+  description,
+  footer,
+  className,
+}: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -19,9 +28,12 @@ export function Modal({ open, onClose, title, children, description, footer }: M
     const dialog = ref.current;
     if (!dialog) return;
     const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    if (open) document.body.style.overflow = 'hidden';
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
     return () => {
+      if (open) document.body.style.overflow = previousOverflow;
       if (dialog.open) dialog.close();
       if (open && previousFocus instanceof HTMLElement) previousFocus.focus();
     };
@@ -34,6 +46,17 @@ export function Modal({ open, onClose, title, children, description, footer }: M
       onCancel={(event) => {
         event.preventDefault();
         onClose();
+      }}
+      onClick={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (
+          event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom
+        )
+          onClose();
       }}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return;
@@ -57,7 +80,10 @@ export function Modal({ open, onClose, title, children, description, footer }: M
           first?.focus();
         }
       }}
-      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-xl border border-line bg-surface p-6 text-content"
+      className={
+        className ??
+        'fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-xl border border-line bg-surface p-6 text-content'
+      }
     >
       <div className="mb-5 flex items-center justify-between gap-4">
         <h2 id={titleId} className="font-display text-3xl font-bold">

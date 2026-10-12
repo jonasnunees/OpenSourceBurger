@@ -3,13 +3,14 @@ import type { ReactNode } from 'react';
 import { ROUTES } from '../../app/routes';
 import { readCart } from '../../services/cart-service';
 import { useStore } from '../../app/StoreProvider';
+import { StoreIcon } from './StoreIcon';
 import logo from '../../assets/images/logo.webp';
 
 const menu = [
-  { path: '/cardapio', label: 'Cardápio' },
-  { path: '/carrinho', label: 'Meu Carrinho' },
-  { path: '/meus-pedidos', label: 'Meus Pedidos' },
-  { path: '/minha-conta', label: 'Minha Conta' },
+  { path: '/cardapio', label: 'Cardápio', icon: 'book' },
+  { path: '/carrinho', label: 'Meu Carrinho', icon: 'cart' },
+  { path: '/meus-pedidos', label: 'Meus Pedidos', icon: 'clock' },
+  { path: '/minha-conta', label: 'Minha Conta', icon: 'user' },
 ];
 
 export function AppLayout({ path, children }: { path: string; children: ReactNode }) {
@@ -85,34 +86,36 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
         </button>
         <a
           href="#/"
-          className="min-w-0 flex-1 truncate font-display text-2xl font-bold tracking-wide uppercase"
+          className="min-w-0 flex-1 truncate font-display text-[1.6rem] font-bold tracking-[1.5px] uppercase"
         >
           {path === '/'
             ? 'Open Source Burger'
             : (ROUTES.find((route) => route.path === path)?.label ?? 'Open Source Burger')}
         </a>
-        <a
-          href="#/carrinho"
-          aria-label={`Meu carrinho, ${count} itens`}
-          className="relative flex min-h-11 min-w-11 items-center justify-center"
-        >
-          <svg
-            aria-hidden="true"
-            width="26"
-            height="26"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
+        {path !== '/' && (
+          <a
+            href="#/carrinho"
+            aria-label={`Meu carrinho, ${count} itens`}
+            className="relative flex min-h-11 min-w-11 items-center justify-center"
           >
-            <path d="M3 3h2l3 12h11l2-9H6M9 20h.01M18 20h.01" />
-          </svg>
-          {count > 0 && (
-            <span className="absolute top-0 right-0 rounded-full bg-red-600 px-1.5 text-xs font-bold">
-              {count}
-            </span>
-          )}
-        </a>
+            <svg
+              aria-hidden="true"
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <path d="M3 3h2l3 12h11l2-9H6M9 20h.01M18 20h.01" />
+            </svg>
+            {count > 0 && (
+              <span className="absolute top-0 right-0 rounded-full bg-red-600 px-1.5 text-xs font-bold">
+                {count}
+              </span>
+            )}
+          </a>
+        )}
       </header>
       <main
         id="main-content"
@@ -125,7 +128,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
         ref={dialogRef}
         id={menuId}
         aria-label="Menu de navegação"
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-dvh w-[min(80vw,320px)] max-w-none overflow-y-auto border-0 bg-surface p-0 text-white"
+        className="store-drawer"
         onCancel={(event) => {
           event.preventDefault();
           closeMenu();
@@ -146,7 +149,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
             closeMenu();
         }}
       >
-        <div className="relative border-b border-white/10 px-6 py-8">
+        <div className="relative border-b border-white/10 px-6 pt-8 pb-6">
           <a href="#/" onClick={closeMenu}>
             <img
               src={logo}
@@ -160,35 +163,30 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
             type="button"
             aria-label="Fechar menu"
             onClick={closeMenu}
-            className="absolute top-2 right-2 min-h-11 min-w-11 text-2xl"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-2 focus:min-h-11 focus:min-w-11"
           >
             ×
           </button>
         </div>
-        <nav aria-label="Navegação principal" className="py-3">
+        <nav aria-label="Navegação principal" className="flex-1 py-3">
           {menu.map((item) => (
             <a
               key={item.path}
               href={`#${item.path}`}
               onClick={closeMenu}
               aria-current={path === item.path ? 'page' : undefined}
-              className="block border-b border-white/5 px-6 py-4 text-[#f1f1f1] hover:bg-white/5 hover:text-brand aria-[current=page]:text-brand"
+              className="store-menu-item"
             >
+              <StoreIcon name={item.icon as 'book' | 'cart' | 'clock' | 'user'} />
               {item.label}
             </a>
           ))}
-          <a
-            href="#/localizacao"
-            onClick={closeMenu}
-            className="block border-b border-white/5 px-6 py-4 hover:text-brand"
-          >
+          <a href="#/localizacao" onClick={closeMenu} className="store-menu-item">
+            <StoreIcon name="pin" />
             Localização
           </a>
-          <a
-            href="#/area-de-entrega"
-            onClick={closeMenu}
-            className="block border-b border-white/5 px-6 py-4 hover:text-brand"
-          >
+          <a href="#/area-de-entrega" onClick={closeMenu} className="store-menu-item">
+            <StoreIcon name="area" />
             Área de Entrega
           </a>
           {phone && (
@@ -196,13 +194,14 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
               href={`https://wa.me/${phone.startsWith('55') ? phone : `55${phone}`}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="block px-6 py-4 hover:text-brand"
+              className="store-menu-item"
             >
+              <StoreIcon name="message" />
               Pedir pelo WhatsApp
             </a>
           )}
         </nav>
-        <footer className="border-t border-white/10 px-6 py-5 text-center text-xs text-muted">
+        <footer className="store-menu-footer">
           Desenvolvido por{' '}
           <a
             href="https://github.com/jonasnunees"
@@ -212,6 +211,12 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
           >
             Jonas Nunes
           </a>
+          <p>
+            Ícones por{' '}
+            <a href="https://lucide.dev" target="_blank" rel="noopener noreferrer">
+              Lucide
+            </a>
+          </p>
         </footer>
       </dialog>
     </div>

@@ -46,3 +46,216 @@
     background: rgb(0 0 0 / 0.7);
   }
 }
+
+.store-drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(80vw, 320px);
+  max-width: none;
+  overflow-y: auto;
+  border: 0;
+  background: #1a1a1a;
+  padding: 0;
+  color: white;
+}
+.store-drawer[open] {
+  display: flex;
+  flex-direction: column;
+}
+.store-drawer::backdrop,
+.store-hours-modal::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+.store-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  color: #f1f1f1;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-bottom: 1px solid rgb(255 255 255 / 0.05);
+}
+.store-menu-item:hover,
+.store-menu-item[aria-current='page'] {
+  background: rgb(255 255 255 / 0.05);
+  color: var(--color-brand);
+}
+.store-menu-item svg {
+  flex-shrink: 0;
+}
+.store-menu-footer {
+  padding: 20px 24px;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.8;
+  color: rgb(255 255 255 / 0.35);
+}
+.store-menu-footer a {
+  color: rgb(255 255 255 / 0.55);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.store-hero {
+  position: relative;
+  min-height: calc(100dvh - 72px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 20px 28px;
+  background: linear-gradient(rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.72));
+}
+.store-hero-content {
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+}
+.store-home-logo {
+  width: min(82%, 250px);
+  height: auto;
+  margin: 0 auto 28px;
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.65));
+}
+.store-order-button,
+.store-modal-ok {
+  width: 100%;
+  min-height: 56px;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35);
+}
+.store-order-button:hover,
+.store-modal-ok:hover {
+  background: var(--color-brand-hover);
+}
+.store-order-button svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 3;
+}
+.store-info {
+  margin-top: 24px;
+  padding: 0 8px;
+  color: #f1f1f1;
+}
+.store-info-main,
+.store-info-secondary p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.store-info-main {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.store-info svg {
+  flex-shrink: 0;
+  stroke-width: 2.3;
+}
+.store-info-secondary {
+  margin-top: 28px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.store-hours-link {
+  position: relative;
+  margin-top: 24px;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.store-hours-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-height: 90dvh;
+  overflow-y: auto;
+  width: min(90%, 360px);
+  border: 0;
+  border-radius: 12px;
+  background: #1a1a1a;
+  color: white;
+  padding: 32px 28px 24px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.7);
+}
+.store-hours-modal > div:first-child {
+  display: block;
+  position: relative;
+  margin-bottom: 24px;
+}
+.store-hours-modal h2 {
+  text-align: center;
+  font-size: 1.4rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.store-hours-modal > div:first-child > button {
+  position: absolute;
+  right: -24px;
+  top: -28px;
+}
+.store-hours-list {
+  display: grid;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+.store-hours-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  padding-bottom: 12px;
+}
+.store-hours-list li:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.store-modal-ok {
+  min-height: 48px;
+  font-size: 1.1rem;
+  box-shadow: none;
+}
+.store-closed-message {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #f1f1f1;
+  margin-bottom: 16px;
+}
+.store-closed-hint {
+  font-size: 0.875rem;
+  color: rgb(255 255 255 / 0.45);
+}
+.store-closed-hint strong {
+  color: var(--color-brand);
+}
+
+.store-hero,
+.store-drawer,
+.store-hours-modal {
+  line-height: normal;
+}
+
+.store-hours-link::before {
+  content: '';
+  position: absolute;
+  inset: -12px 0;
+}
