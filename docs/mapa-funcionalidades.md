@@ -13,7 +13,7 @@ estado React atual.
 O App já inclui autenticação, endereços da conta, checkout e confirmação por
 APIs Neon. Personalização está em modal, endereço de entrega na modalidade
 e cupom no checkout. Meus Dados tem edição própria; Fidelidade tem consulta real
-de saldo, sem resgate. Promoções, Meus Cupons, Termos e Privacidade não têm páginas
+de saldo, sem resgate. Meus Cupons, Termos e Privacidade não têm páginas
 React próprias. Avaliação continua sem interface. A restauração da conta e suas
 limitações estão em [Paridade da conta](paridade-conta.md).
 
@@ -298,3 +298,9 @@ As quatro telas de autenticação foram comparadas e restauradas. O cadastro Rea
 usa cinco etapas, máscaras, ViaCEP, validações e consentimentos, com Neon Auth e
 serviços atuais de perfil/endereço. Consulte [a comparação e validação](paridade-autenticacao.md)
 para cenários exercitados e limites da integração em ambiente de teste.
+
+Promoções React (12/10/2026): `#/promocoes` preserva seis cards do legado,
+ordem, imagens, textos e inclusão direta com toast. Produtos `promo_1` a `promo_6`
+vêm da API atual e usam o carrinho do cardápio. Migração 007 aplica modalidades
+permitidas no servidor; preços e disponibilidade são revalidados no checkout.
+Ver [validação](validacao-promocoes-react.md).

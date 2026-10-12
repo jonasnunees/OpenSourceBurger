@@ -672,3 +672,145 @@
   color: var(--color-brand);
   text-decoration: underline;
 }
+.promotions-page {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+.promotions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.promotion-card {
+  background: #1a1a1a;
+  overflow: hidden;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35);
+  position: relative;
+}
+.promotion-reveal {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translateY(40px);
+  transition:
+    opacity 0.8s ease,
+    filter 0.8s ease,
+    transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.promotion-card:first-child,
+.promotion-card.is-revealed,
+.promotion-card:focus-within {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+.promotion-action {
+  display: block;
+  width: 100%;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.promotion-action:focus-visible {
+  outline-offset: -3px;
+}
+.promotion-action:active .promotion-cta {
+  background: #d35400;
+}
+.promotion-figure {
+  display: block;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+}
+.promotion-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.promotion-body {
+  display: block;
+  padding: 16px 16px 0;
+}
+.promotion-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.promotion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background: #f5c400;
+  color: #1a1100;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+.promotion-detail {
+  display: block;
+  font-size: 0.875rem;
+  color: #b3b3b3;
+  line-height: 1.5;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+.promotion-cta {
+  display: block;
+  background: #e67e22;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 16px;
+  margin: 0 -16px;
+}
+.promotion-toast {
+  position: fixed;
+  z-index: 60;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 40px);
+  width: max-content;
+  background: #262626;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.promotion-toast.is-visible {
+  opacity: 1;
+}
+@media (min-width: 480px) {
+  .promotion-title {
+    font-size: 1.65rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promotion-reveal {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+  .promotion-toast {
+    transition: none;
+  }
+}

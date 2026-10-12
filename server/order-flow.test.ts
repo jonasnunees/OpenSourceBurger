@@ -70,6 +70,7 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
       '004-order-confirmation.sql',
       '005-store-hours-permission.sql',
       '006-catalog-presentation.sql',
+      '007-promotion-rules.sql',
     ]) {
       await db.exec(await readFile(new URL(`../database/${file}`, import.meta.url), 'utf8'));
     }
@@ -168,6 +169,68 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
       }
       return response;
     };
+    await t.test(
+      'promoção: mesmo carrinho, preço autoritativo e modalidade no servidor',
+      async () => {
+        await db.exec(`
+        INSERT INTO osb.categories(id,name) VALUES ('promotions','Promoções');
+        INSERT INTO osb.products(id,category_id,name,price_cents)
+        VALUES ('promo_2','promotions','Super Combo',3500);
+      `);
+        const promo = (await getProducts()).find((item) => item.id === 'promo_2');
+        assert.ok(promo);
+        addCartItem(
+          createCustomizedItem(
+            promo,
+            { groups: {}, addOns: [], notes: '', quantity: 1 },
+            'promotion-test',
+          ),
+        );
+        const item = readCart().items[0];
+        assert.equal(item.productId, 'promo_2');
+        assert.equal(item.basePrice, 3500);
+        const input = {
+          fulfillment: 'pickup',
+          payment: { method: 'at-store' },
+          customer: { name: 'Cliente Teste', phone: '22999999999' },
+          items: [{ productId: item.productId, quantity: 2, price: 1, selectionIds: [] }],
+          total: 1,
+        };
+        const result = await submitCheckout(input);
+        assert.equal(result.total_cents, 7000);
+        const receipt = await loadConfirmation();
+        assert.equal(receipt?.total_cents, 7000);
+        assert.equal(receipt?.data.items[0].name, 'Super Combo');
+        assert.equal(receipt?.data.items[0].quantity, 2);
+        const before = (await db.query('SELECT id FROM osb.orders')).rows.length;
+        const invalid = await checkout.fetch(
+          new Request('http://test.local/api/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestKey: crypto.randomUUID(),
+              order: { ...input, fulfillment: 'local' },
+            }),
+          }),
+        );
+        assert.equal(invalid.status, 400);
+        assert.match((await invalid.json()).error.message, /modalidade escolhida/);
+        assert.equal((await db.query('SELECT id FROM osb.orders')).rows.length, before);
+        await db.exec("UPDATE osb.products SET available=false WHERE id='promo_2'");
+        const unavailable = await checkout.fetch(
+          new Request('http://test.local/api/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ requestKey: crypto.randomUUID(), order: input }),
+          }),
+        );
+        assert.equal(unavailable.status, 400);
+        removeCartItem(item.id);
+        await db.exec(
+          "DELETE FROM osb.order_events; DELETE FROM osb.order_items; DELETE FROM osb.orders; DELETE FROM osb.products WHERE id='promo_2'; DELETE FROM osb.categories WHERE id='promotions';",
+        );
+      },
+    );
     const catalog = await getProducts();
     const settings = await getStore();
     assert.equal(catalog.length, 1);

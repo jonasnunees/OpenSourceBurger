@@ -1,6 +1,7 @@
 export const ROUTES = [
   { path: '/pedido-confirmado', label: 'Pedido confirmado' },
   { path: '/', label: 'Início' },
+  { path: '/promocoes', label: 'Promoções' },
   { path: '/cardapio', label: 'Cardápio' },
   { path: '/localizacao', label: 'Localização' },
   { path: '/area-de-entrega', label: 'Área de Entrega' },

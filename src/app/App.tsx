@@ -4,6 +4,7 @@ import { LoyaltyPage } from '../pages/account/LoyaltyPage';
 import { ComponentLibraryPage } from '../pages/component-library/ComponentLibraryPage';
 import { HomePage } from '../pages/home/HomePage';
 import { StorePage } from '../pages/home/StorePage';
+import { PromotionsPage } from '../pages/promotions/PromotionsPage';
 import { CatalogPage } from '../pages/catalog/CatalogPage';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
@@ -98,6 +99,8 @@ function AppShell() {
           <StorePage delivery />
         ) : path === '/cardapio' ? (
           <CatalogPage />
+        ) : path === '/promocoes' ? (
+          <PromotionsPage />
         ) : path === '/carrinho' ? (
           <CartPage />
         ) : path === '/pedido-visitante' ? (

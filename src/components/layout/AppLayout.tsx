@@ -8,6 +8,7 @@ import logo from '../../assets/images/logo.webp';
 
 const menu = [
   { path: '/cardapio', label: 'Cardápio', icon: 'book' },
+  { path: '/promocoes', label: 'Promoções', icon: 'star' },
   { path: '/carrinho', label: 'Meu Carrinho', icon: 'cart' },
   { path: '/meus-pedidos', label: 'Meus Pedidos', icon: 'clock' },
   { path: '/minha-conta', label: 'Minha Conta', icon: 'user' },
@@ -152,7 +153,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
               >
                 <path d="M3 3h2l3 12h11l2-9H6M9 20h.01M18 20h.01" />
               </svg>
-              {(count > 0 || path === '/cardapio') && (
+              {(count > 0 || path === '/cardapio' || path === '/promocoes') && (
                 <span className="absolute top-0 right-0 rounded-full bg-red-600 px-1.5 text-xs font-bold">
                   {count}
                 </span>
@@ -165,7 +166,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
         id="main-content"
         tabIndex={-1}
         className={
-          path === '/' || path === '/cardapio'
+          path === '/' || path === '/cardapio' || path === '/promocoes'
             ? 'min-w-0'
             : 'mx-auto min-w-0 max-w-5xl px-5 py-8 sm:px-8'
         }
@@ -225,7 +226,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
               aria-current={path === item.path ? 'page' : undefined}
               className="store-menu-item"
             >
-              <StoreIcon name={item.icon as 'book' | 'cart' | 'clock' | 'user'} />
+              <StoreIcon name={item.icon as 'book' | 'cart' | 'clock' | 'user' | 'star'} />
               {item.label}
             </a>
           ))}

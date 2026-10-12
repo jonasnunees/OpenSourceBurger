@@ -21,6 +21,7 @@ test('migrações e seed podem ser repetidos sem sobrescrever dados operacionais
         '004-order-confirmation.sql',
         '004-profile-update.sql',
         '006-catalog-presentation.sql',
+        '007-promotion-rules.sql',
       ].map(async (name) => {
         const sql = await readFile(new URL(`../database/${name}`, import.meta.url), 'utf8');
         return { name, sql, checksum: createHash('sha256').update(sql).digest('hex') };
@@ -84,9 +85,16 @@ test('migrações e seed podem ser repetidos sem sobrescrever dados operacionais
       await db.query('SELECT id FROM osb.place_order($1,$2)', [
         crypto.randomUUID(),
         JSON.stringify({
-          fulfillment: 'pickup',
+          fulfillment: product.id === 'promo_4' ? 'delivery' : 'pickup',
+          deliveryAreaId: seed.deliveryAreas[0].id,
+          address: {
+            ...seed.deliveryAreas[0],
+            postalCode: '28940000',
+            street: 'Rua Teste',
+            number: '1',
+          },
           customer: { name: 'Seed Test', phone: '22999999999' },
-          payment: { method: 'at-store' },
+          payment: { method: 'pix' },
           items: [{ productId: product.id, quantity: 1, selectionIds: ids }],
         }),
       ]);
