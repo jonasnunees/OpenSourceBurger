@@ -1,71 +1,96 @@
 # Rotas e compatibilidade
 
+Inventário conferido em 12/10/2026 contra `src/app/routes.ts` e o despacho de
+`src/app/App.tsx`. Rota implementada não comprova equivalência com o legado;
+ver [auditoria por tela e critérios de conclusão](auditoria-migracao.md).
+
 ## Rotas ativas
 
-| Endereço | Página |
-| --- | --- |
-| `/base.html` ou `/base.html#/` | Início da base React |
-| `/base.html#/componentes` | Biblioteca de componentes |
-| `/base.html#/<endereço desconhecido>` | Página não encontrada, com retorno ao início |
+Todos os fragmentos usam a entrada `/base.html`.
 
-Nesta etapa usamos fragmentos (`#`) e links nativos. O navegador mantém o histórico e entrega sempre `base.html` ao servidor no acesso direto ou atualização. Não é necessário configurar fallback de SPA. Barra final é aceita; parâmetros após `?` no fragmento não alteram a seleção da página. Caminhos diferenciam maiúsculas e minúsculas. `/base.html` continua sendo uma entrada válida, agora para o início, com acesso à biblioteca pelo menu.
+| Fragmento                    | Página/componente      | Observação                                                |
+| ---------------------------- | ---------------------- | --------------------------------------------------------- |
+| `#/`                         | `HomePage`             | Entrada sem fragmento também abre home React.             |
+| `#/cardapio`                 | `CatalogPage`          | Personalização em modal; promoções como categoria da API. |
+| `#/carrinho`                 | `CartPage`             | `/meu-carrinho` não é alias ativo.                        |
+| `#/pedido-visitante`         | `GuestPage`            | Não consome `redirect`.                                   |
+| `#/modalidade`               | `ModalityPage`         | Inclui endereço de entrega manual/salvo.                  |
+| `#/finalizar-pedido`         | `CheckoutPage`         | Modalidade vem do estado salvo.                           |
+| `#/finalizar-pedido-entrega` | `CheckoutPage`         | Mesmo componente; URL não força entrega.                  |
+| `#/pedido-confirmado`        | `ConfirmationPage`     | Consulta API por chave na aba.                            |
+| `#/localizacao`              | `StorePage`            | Sem iframe do mapa legado.                                |
+| `#/area-de-entrega`          | `StorePage delivery`   | Busca/lista de áreas.                                     |
+| `#/login`                    | `LoginPage`            | `redirect` no fragmento; sem visitante contextual.        |
+| `#/cadastro`                 | `RegisterPage`         | Complemento de perfil na conta.                           |
+| `#/recuperar-senha`          | `RecoverPasswordPage`  | Neon Auth.                                                |
+| `#/redefinir-senha`          | `ResetPasswordPage`    | Espera `token` na query do fragmento.                     |
+| `#/minha-conta`              | `AccountPage`          | Protegida; criação, sem edição de perfil existente.       |
+| `#/enderecos`                | `AddressListPage`      | Protegida.                                                |
+| `#/editar-endereco`          | `AddressEditorPage`    | Protegida; `id` opcional, sem `checkout=1`.               |
+| `#/meus-pedidos`             | `OrdersPage`           | Protegida; últimos 50, sem paginação.                     |
+| `#/componentes`              | `ComponentLibraryPage` | Demonstração; sem item no menu comercial.                 |
+| `#/<endereço desconhecido>`  | `NotFoundPage`         | 404 visual; HTTP da entrada continua 200.                 |
 
-A página 404 é uma tela React; a resposta HTTP de `base.html` continua sendo 200. Endereços inexistentes fora de `base.html#...` dependem do servidor de hospedagem.
+Fragmentos mantêm histórico sem exigir fallback de SPA. Barra final é aceita;
+queries não alteram seleção da página; maiúsculas/minúsculas diferenciam caminhos.
+Páginas leem queries individualmente. Troca apenas de query na mesma rota precisa
+ser validada: o snapshot do App contém só o caminho.
 
-## Plano para os links antigos
+O App aguarda sessão nas telas dependentes e redireciona visitantes das quatro
+rotas protegidas ao login. Cada componente/serviço aplica suas validações de compra.
 
-A home comercial permanece em `/index.html` e as telas HTML continuam nos caminhos atuais durante o desenvolvimento. Não redirecionar telas antes de migrar e validar sua funcionalidade. O build desta etapa contém apenas a base React e não deve substituir o site comercial completo.
+## Correspondência com os caminhos antigos
 
-A tabela abaixo reserva os endereços das próximas páginas; eles ainda não são rotas ativas. Durante a transição, o destino será `/base.html#` seguido do caminho reservado. Na publicação integral, os caminhos poderão ser expostos sem o fragmento, após configurar fallback do servidor para a entrada React.
+Tabela de destinos candidatos, não redirecionamentos instalados. Ver T01–T27 na
+[auditoria](auditoria-migracao.md). HTML sem prefixo está em `/src/pages/`.
 
-| Endereço antigo | Caminho reservado |
-| --- | --- |
-| `/index.html` | `/` |
-| `/src/pages/area-de-entrega.html` | `/area-de-entrega` |
-| `/src/pages/cadastro.html` | `/cadastro` |
-| `/src/pages/cardapio.html` | `/cardapio` |
-| `/src/pages/editar-endereco.html` | `/editar-endereco` |
-| `/src/pages/endereco-de-entrega.html` | `/endereco-de-entrega` |
-| `/src/pages/enderecos.html` | `/enderecos` |
-| `/src/pages/escolher-modalidade.html` | `/escolher-modalidade` |
-| `/src/pages/finalizar-pedido-entrega.html` | `/finalizar-pedido-entrega` |
-| `/src/pages/finalizar-pedido.html` | `/finalizar-pedido` |
-| `/src/pages/localizacao.html` | `/localizacao` |
-| `/src/pages/login.html` | `/login` |
-| `/src/pages/meu-carrinho.html` | `/meu-carrinho` |
-| `/src/pages/meus-cupons.html` | `/meus-cupons` |
-| `/src/pages/meus-dados.html` | `/meus-dados` |
-| `/src/pages/meus-pedidos.html` | `/meus-pedidos` |
-| `/src/pages/minha-conta.html` | `/minha-conta` |
-| `/src/pages/pedido-confirmado.html` | `/pedido-confirmado` |
-| `/src/pages/pedido-visitante.html` | `/pedido-visitante` |
-| `/src/pages/personalizar.html` | `/personalizar` |
-| `/src/pages/politica-de-privacidade.html` | `/politica-de-privacidade` |
-| `/src/pages/programa-fidelidade.html` | `/programa-fidelidade` |
-| `/src/pages/promocoes.html` | `/promocoes` |
-| `/src/pages/recuperar-senha.html` | `/recuperar-senha` |
-| `/src/pages/redefinir-senha.html` | `/redefinir-senha` |
-| `/src/pages/termos-de-uso.html` | `/termos-de-uso` |
+| HTML antigo                         | Destino atual ou lacuna                              |
+| ----------------------------------- | ---------------------------------------------------- |
+| `/index.html`                       | `#/`                                                 |
+| `/base.html` (demonstração inicial) | `#/componentes`; entrada atual abre home             |
+| `cardapio.html`                     | `#/cardapio`                                         |
+| `personalizar.html?id=…`            | Modal no catálogo/carrinho; sem URL equivalente      |
+| `promocoes.html`                    | Sem página; dados no catálogo                        |
+| `meu-carrinho.html`                 | `#/carrinho`                                         |
+| `login.html`                        | `#/login`; retorno precisa de conversão de formato   |
+| `cadastro.html`                     | `#/cadastro` + complemento na conta                  |
+| `recuperar-senha.html`              | `#/recuperar-senha`                                  |
+| `redefinir-senha.html`              | `#/redefinir-senha`; formato de tokens mudou         |
+| `pedido-visitante.html`             | `#/pedido-visitante`; sem transporte de `redirect`   |
+| `escolher-modalidade.html`          | `#/modalidade`; sem transporte de `redirect`         |
+| `endereco-de-entrega.html`          | Bloco de `#/modalidade`                              |
+| `finalizar-pedido.html`             | `#/finalizar-pedido`                                 |
+| `finalizar-pedido-entrega.html`     | `#/finalizar-pedido-entrega`                         |
+| `pedido-confirmado.html`            | `#/pedido-confirmado`; snapshot antigo não importado |
+| `minha-conta.html`                  | `#/minha-conta`                                      |
+| `meus-dados.html`                   | Sem interface de edição; API existe                  |
+| `enderecos.html`                    | `#/enderecos`                                        |
+| `editar-endereco.html`              | `#/editar-endereco?id=…`; retorno checkout ausente   |
+| `meus-pedidos.html`                 | `#/meus-pedidos`                                     |
+| `meus-cupons.html`                  | Campo no checkout; sem página própria                |
+| `programa-fidelidade.html`          | Sem interface; `tab=meus-pontos` sem destino         |
+| `localizacao.html`                  | `#/localizacao`                                      |
+| `area-de-entrega.html`              | `#/area-de-entrega`                                  |
+| `termos-de-uso.html`                | Sem destino React                                    |
+| `politica-de-privacidade.html`      | Sem destino React                                    |
 
-Ao concluir cada migração:
+`/meu-carrinho`, `/escolher-modalidade`, `/endereco-de-entrega`, `/personalizar`,
+`/promocoes`, `/meus-dados`, `/meus-cupons`, `/programa-fidelidade`,
+`/termos-de-uso` e `/politica-de-privacidade` não são rotas ativas.
+`avaliar-pedido.html` não existe no legado; `/api/reviews` não cria uma tela.
 
-1. Atualizar links internos e cadastrar a página React no roteamento.
-2. Preservar query strings e fragmentos usados por pedidos, personalização e recuperação de senha; validar esses parâmetros segundo o inventário de funcionalidades.
-3. Configurar redirecionamento temporário 302 do endereço antigo para a tela equivalente. Após validar em produção, usar 301 para páginas públicas estáveis; manter URLs sensíveis com redirecionamento temporário e sem registrar tokens.
-4. Para hospedagem sem regras de redirecionamento, manter um HTML de compatibilidade com `location.replace`, preservando parâmetros, e um link de recuperação. Não remover os arquivos antigos antes disso.
-5. Testar links salvos e externos, acesso direto, atualização e voltar/avançar. Redirecionamentos devem substituir a entrada de histórico para evitar ciclos.
+## Publicação e validação pendentes
 
-A configuração de publicação e os redirecionamentos das telas comerciais ficam para a migração integral, pois o provedor de hospedagem ainda não está definido.
+`vite.config.ts` gera somente `base.html`. HTML legados continuam no repositório,
+mas não são incluídos no build completo. Nenhuma regra de redirect foi comprovada
+na configuração examinada. A API precisa de hospedagem/configuração além do proxy
+local de desenvolvimento.
 
-## Validação
+- [ ] Aprovar/implementar destino dos caminhos antigos e parâmetros `id`, `redirect`, `checkout`, `tab`, `senha` e recuperação; preservar histórico sem ciclos e sem registrar tokens.
+- [ ] Decidir aliases para carrinho/modalidade e links de personalização/endereço agrupados.
+- [ ] Testar acesso direto, reload, voltar/avançar e troca somente de query em tela montada, por rota, no build servido.
+- [ ] Conferir navegação do menu/conta/cadastro e páginas sem destino; manter legado até validar cobertura.
+- [ ] Executar C01–C05 e critérios por tela da auditoria, com capturas/logs e decisões registradas.
 
-Executar `npm run check` e `npm run build`. No desenvolvimento e em `npm run preview`, verificar:
-
-- Abrir `/base.html#/componentes` diretamente e recarregar: biblioteca visível.
-- Abrir `/base.html`: início visível; navegar pelo menu para componentes.
-- Voltar e avançar: página e item ativo do menu acompanham o endereço.
-- Abrir `/base.html#/nao-existe`: página 404; clicar em voltar ao início.
-- Abrir `/base.html#/componentes/` e `/base.html#/componentes?origem=teste`: biblioteca visível.
-- O título do documento acompanha a página e o foco vai ao título principal.
-- No desenvolvimento, `/index.html` e `/src/pages/cardapio.html` continuam acessíveis.
-Validação realizada em 06/10/2026: lint, formatação, tipos e build passaram; seis cenários de resolução de endereço passaram. No navegador, desenvolvimento e preview confirmaram navegação, acesso direto, atualização, voltar/avançar e recuperação da página 404. Barra final e parâmetros também foram aceitos no preview, sem erros de console.
+O registro de testes de roteamento de 06/10/2026 abrangia home/biblioteca/404;
+não deve ser extrapolado às rotas comerciais acrescentadas desde então.

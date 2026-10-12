@@ -1,40 +1,59 @@
 # Inventário para a migração
 
+## Estado atual da auditoria — 12/10/2026
+
+A comparação das **27 entradas**, com diferenças de aparência, conteúdo,
+navegação, dados e regras, está em [Auditoria da migração](auditoria-migracao.md).
+Esse documento é a referência atual de cobertura e conclusão por tela:
+contém evidências E1–E4, inventário T01–T27 e critérios verificáveis pendentes.
+Nenhuma tela foi declarada equivalente. As seções abaixo preservam o baseline
+do legado e registros históricos das etapas; não representam integralmente o
+estado React atual.
+
+O App já inclui autenticação, endereços da conta, checkout e confirmação por
+APIs Neon. Personalização está em modal, endereço de entrega na modalidade
+e cupom no checkout. Promoções, Meus Dados, Meus Cupons, Fidelidade, Termos e
+Privacidade não têm páginas React próprias. Operações de backend de perfil,
+fidelidade e avaliação não comprovam interface migrada.
+
+Os contratos Supabase abaixo são do legado; o schema novo está versionado
+em `database/`. Não confundir seed de catálogo com migração de clientes/pedidos.
+
 Baseline: 06/10/2026. Levantamento estático do código versionado. Este documento é a lista de preservação da etapa 2; caixas desmarcadas são verificações da futura migração, não funcionalidades ausentes. Não foram consultados dados de clientes, executadas gravações no backend nem realizados testes de compra em produção.
 
 ## 1. Páginas e comportamentos
 
 As rotas abaixo são arquivos existentes. Exceto `/index.html` e `/base.html`, ficam em `/src/pages/`. A evidência de cada linha é o HTML indicado e o script em `src/scripts/` com o nome informado. Todas as páginas legadas compartilham configurações e componentes de navegação de `common.js` quando presentes no HTML.
 
-| Página | Comportamento a preservar | Evidência principal |
-| --- | --- | --- |
-| `/index.html` | Home, telefone, endereço/rota, tempos estimados, horário do dia e aviso de loja fechada; acesso às demais telas | `home.js` |
-| `/base.html` | Demonstração React: Button, Input, Card, modal com Escape, estados desabilitado/carregando; sem pedidos ou backend | `src/app/App.tsx`, `src/components/ui/` |
-| `cardapio.html` | Categorias, subcategorias em accordions, busca global, quantidades, badges e barra de fechar pedido | `cardapio.js` |
-| `personalizar.html?id=…` | Busca produto por ID; gelados: tamanho/opcionais/coberturas/sorvete; lanches: ingredientes/observações/adicionais/Leve Também; salva e volta ao carrinho; ID ausente/desconhecido volta ao cardápio | `personalizar.js` |
-| `promocoes.html` | Cards estáticos adicionam produto `promo_<id>` ao carrinho; toast e revelação no scroll | `promocoes.js`, atributos `data-promo-*` no HTML |
-| `meu-carrinho.html` | Itens, personalização, +/- quantidades, subtotais, cupom, estado vazio, horários/tempos; loja fechada bloqueia botão de finalizar | `meu-carrinho.js` |
-| `login.html` | E-mail/senha, validação, mostrar senha, estado de envio e erros; retorno `redirect`; usuário logado pula login; visitante aparece no acesso direto ou nos destinos de checkout; `senha=redefinida` exibe sucesso | `login.js`, `auth.js` |
-| `cadastro.html` | Cinco etapas: dados pessoais, contato, endereço, credenciais e consentimentos; máscaras, ViaCEP, força/confirmação de senha; cria conta e endereço principal; retorna ao login | `cadastro.js` |
-| `recuperar-senha.html` | Valida e-mail, solicita recuperação com URL para redefinição, mostra feedback | `recuperar-senha.js` |
-| `redefinir-senha.html` | Processa sessão de recuperação, valida nova senha/confirmação, atualiza senha, encerra sessão e retorna ao login | `redefinir-senha.js` |
-| `pedido-visitante.html` | Nome/telefone obrigatórios, máscaras e feedback; salva visitante na aba e avança; transporta parâmetro `redirect` | `pedido-visitante.js` |
-| `escolher-modalidade.html` | Seleção obrigatória de entrega, retirada ou consumo no local; habilita avanço; mostra estimativas e salva modalidade; `redirect` pode substituir destino padrão | `escolher-modalidade.js` |
-| `endereco-de-entrega.html` | Endereço manual com cidade/bairros configurados; clientes podem selecionar endereços salvos; bairro não atendido é rejeitado; guarda endereço e taxa para checkout | `endereco-entrega.js` |
-| `finalizar-pedido.html` | Retirada/local: exige cliente/modalidade, carrinho vazio volta ao carrinho; resumo com desconto, observações até 300 caracteres, pagamento no estabelecimento; grava pedido e confirma | `finalizar-pedido.js` |
-| `finalizar-pedido-entrega.html` | Endereço/resumo/taxa; dinheiro, Pix, crédito ou débito no entregador; cartão exige bandeira; valida sessão e carrinho no envio; observações até 300 caracteres; modal de cadastro ou navegação para novo endereço conforme cliente | `finalizar-pedido-entrega.js` |
-| `pedido-confirmado.html` | Lê confirmação da aba, mostra código/cliente/resumo, gera mensagem e link WhatsApp; estado vazio sem confirmação; não consulta status do pedido no servidor | `pedido-confirmado.js` |
-| `minha-conta.html` | Área protegida, nome do cliente lido pela API, links para dados/endereços/pedidos/cupons/pontos e logout | `minha-conta.js`, `/api/account` |
-| `meus-dados.html` | Área protegida; lê perfil pela API e e-mail da sessão; edita nome, telefone e preferência de marketing; salva e atualiza nome no espelho da sessão | `meus-dados.js`, `/api/account` |
-| `enderecos.html` | Área protegida; lista endereços do cliente, principal primeiro, vazio/carregamento/erro, links de cadastro/edição | `enderecos.js` |
-| `editar-endereco.html` | Área protegida; cria ou edita por `id`, ViaCEP, validação, principal e exclusão com confirmação; `checkout=1` adapta retorno e seleção para entrega | `editar-endereco.js` |
-| `meus-pedidos.html` | Área protegida; histórico decrescente, páginas de 10 e carregar mais, status, detalhes dos itens/totais, avaliação existente e link para avaliar | `meus-pedidos.js` |
-| `meus-cupons.html` | Área protegida; normaliza código, valida via RPC, salva desconto na aba e abre carrinho; inválido/erro/carregando | `meus-cupons.js` |
-| `programa-fidelidade.html` | Abas de prêmios/regulamento/pontos, busca de prêmios, saldo derivado dos pedidos concluídos e prêmios alcançáveis; convite para login; `tab=meus-pontos` abre área de pontos | `programa-fidelidade.js` |
-| `localizacao.html` | Endereço e botão de rota via configuração; mapa incorporado no HTML | `localizacao.js` |
-| `area-de-entrega.html` | Cidade, bairros e respectivas taxas; busca e estado sem resultados | `area-de-entrega.js` |
-| `termos-de-uso.html` | Conteúdo legal estático e navegação | próprio HTML |
-| `politica-de-privacidade.html` | Conteúdo legal estático e navegação | próprio HTML |
+| Página                          | Comportamento a preservar                                                                                                                                                                                                          | Evidência principal                              |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `/index.html`                   | Home, telefone, endereço/rota, tempos estimados, horário do dia e aviso de loja fechada; acesso às demais telas                                                                                                                    | `home.js`                                        |
+| `/base.html`                    | Demonstração React: Button, Input, Card, modal com Escape, estados desabilitado/carregando; sem pedidos ou backend                                                                                                                 | `src/app/App.tsx`, `src/components/ui/`          |
+| `cardapio.html`                 | Categorias, subcategorias em accordions, busca global, quantidades, badges e barra de fechar pedido                                                                                                                                | `cardapio.js`                                    |
+| `personalizar.html?id=…`        | Busca produto por ID; gelados: tamanho/opcionais/coberturas/sorvete; lanches: ingredientes/observações/adicionais/Leve Também; salva e volta ao carrinho; ID ausente/desconhecido volta ao cardápio                                | `personalizar.js`                                |
+| `promocoes.html`                | Cards estáticos adicionam produto `promo_<id>` ao carrinho; toast e revelação no scroll                                                                                                                                            | `promocoes.js`, atributos `data-promo-*` no HTML |
+| `meu-carrinho.html`             | Itens, personalização, +/- quantidades, subtotais, cupom, estado vazio, horários/tempos; loja fechada bloqueia botão de finalizar                                                                                                  | `meu-carrinho.js`                                |
+| `login.html`                    | E-mail/senha, validação, mostrar senha, estado de envio e erros; retorno `redirect`; usuário logado pula login; visitante aparece no acesso direto ou nos destinos de checkout; `senha=redefinida` exibe sucesso                   | `login.js`, `auth.js`                            |
+| `cadastro.html`                 | Cinco etapas: dados pessoais, contato, endereço, credenciais e consentimentos; máscaras, ViaCEP, força/confirmação de senha; cria conta e endereço principal; retorna ao login                                                     | `cadastro.js`                                    |
+| `recuperar-senha.html`          | Valida e-mail, solicita recuperação com URL para redefinição, mostra feedback                                                                                                                                                      | `recuperar-senha.js`                             |
+| `redefinir-senha.html`          | Processa sessão de recuperação, valida nova senha/confirmação, atualiza senha, encerra sessão e retorna ao login                                                                                                                   | `redefinir-senha.js`                             |
+| `pedido-visitante.html`         | Nome/telefone obrigatórios, máscaras e feedback; salva visitante na aba e avança; transporta parâmetro `redirect`                                                                                                                  | `pedido-visitante.js`                            |
+| `escolher-modalidade.html`      | Seleção obrigatória de entrega, retirada ou consumo no local; habilita avanço; mostra estimativas e salva modalidade; `redirect` pode substituir destino padrão                                                                    | `escolher-modalidade.js`                         |
+| `endereco-de-entrega.html`      | Endereço manual com cidade/bairros configurados; clientes podem selecionar endereços salvos; bairro não atendido é rejeitado; guarda endereço e taxa para checkout                                                                 | `endereco-entrega.js`                            |
+| `finalizar-pedido.html`         | Retirada/local: exige cliente/modalidade, carrinho vazio volta ao carrinho; resumo com desconto, observações até 300 caracteres, pagamento no estabelecimento; grava pedido e confirma                                             | `finalizar-pedido.js`                            |
+| `finalizar-pedido-entrega.html` | Endereço/resumo/taxa; dinheiro, Pix, crédito ou débito no entregador; cartão exige bandeira; valida sessão e carrinho no envio; observações até 300 caracteres; modal de cadastro ou navegação para novo endereço conforme cliente | `finalizar-pedido-entrega.js`                    |
+| `pedido-confirmado.html`        | Lê confirmação da aba, mostra código/cliente/resumo, gera mensagem e link WhatsApp; estado vazio sem confirmação; não consulta status do pedido no servidor                                                                        | `pedido-confirmado.js`                           |
+| `minha-conta.html`              | Área protegida, nome do cliente lido pela API, links para dados/endereços/pedidos/cupons/pontos e logout                                                                                                                           | `minha-conta.js`, `/api/account`                 |
+| `meus-dados.html`               | Área protegida; lê perfil pela API e e-mail da sessão; edita nome, telefone e preferência de marketing; salva e atualiza nome no espelho da sessão                                                                                 | `meus-dados.js`, `/api/account`                  |
+| `enderecos.html`                | Área protegida; lista endereços do cliente, principal primeiro, vazio/carregamento/erro, links de cadastro/edição                                                                                                                  | `enderecos.js`                                   |
+| `editar-endereco.html`          | Área protegida; cria ou edita por `id`, ViaCEP, validação, principal e exclusão com confirmação; `checkout=1` adapta retorno e seleção para entrega                                                                                | `editar-endereco.js`                             |
+| `meus-pedidos.html`             | Área protegida; histórico decrescente, páginas de 10 e carregar mais, status, detalhes dos itens/totais, avaliação existente e link para avaliar                                                                                   | `meus-pedidos.js`                                |
+| `meus-cupons.html`              | Área protegida; normaliza código, valida via RPC, salva desconto na aba e abre carrinho; inválido/erro/carregando                                                                                                                  | `meus-cupons.js`                                 |
+| `programa-fidelidade.html`      | Abas de prêmios/regulamento/pontos, busca de prêmios, saldo derivado dos pedidos concluídos e prêmios alcançáveis; convite para login; `tab=meus-pontos` abre área de pontos                                                       | `programa-fidelidade.js`                         |
+| `localizacao.html`              | Endereço e botão de rota via configuração; mapa incorporado no HTML                                                                                                                                                                | `localizacao.js`                                 |
+| `area-de-entrega.html`          | Cidade, bairros e respectivas taxas; busca e estado sem resultados                                                                                                                                                                 | `area-de-entrega.js`                             |
+| `termos-de-uso.html`            | Conteúdo legal estático e navegação                                                                                                                                                                                                | próprio HTML                                     |
+| `politica-de-privacidade.html`  | Conteúdo legal estático e navegação                                                                                                                                                                                                | próprio HTML                                     |
 
 Total: 27 páginas existentes (25 em `src/pages/`, home e demonstração). `avaliar-pedido.html` é referenciada, mas não existe.
 
@@ -54,19 +73,19 @@ Configuração compartilhada (`config.js`): chave do carrinho, TTL de 4 horas, c
 
 Contrato observado nos consumidores; schema SQL, políticas RLS, triggers e implementação da RPC não constam no repositório. Filtros no frontend não comprovam autorização no servidor.
 
-| Serviço/recurso | Operações e contrato observado | Consumidores |
-| --- | --- | --- |
-| Supabase Auth | `signInWithPassword`, `signOut`, `getSession`; espelho com id/name/email | `auth.js`, `login.js`, área da conta |
-| Supabase Auth cadastro | `signUp` com e-mail/senha e metadata nome/nascimento/telefone/marketing; comentário pressupõe trigger `handle_new_user` criando perfil | `cadastro.js` |
-| Supabase Auth recuperação | `resetPasswordForEmail` com `redirectTo`; `setSession` e `updateUser({password})`, logout | scripts de recuperação/redefinição |
-| `profiles` | GET e atualização de nome/telefone/marketing do usuário autenticado via `/api/account`; nascimento e consentimento não são alterados | `/api/account`, `meus-dados.js` |
-| `enderecos` | INSERT no cadastro; SELECT por `user_id`, principal primeiro; edição lê por id + proprietário; UPDATE/DELETE por proprietário; contagem para primeiro endereço; desmarca principais em UPDATE separado | `cadastro.js`, `enderecos.js`, `endereco-entrega.js`, `editar-endereco.js` |
-| `pedidos` | INSERT para cadastrado: user_id, codigo, status pendente, modalidade, endereco, pagamento, bandeira, observacoes, itens, subtotal, taxa_entrega, desconto, total, cupom_codigo, origem site | ambos os checkouts |
-| `pedidos_visitantes` | INSERT: codigo, cliente_nome, cliente_telefone e dados financeiros/logísticos do pedido; sem user_id e sem status explicitamente enviado | ambos os checkouts |
-| `pedidos` + `avaliacoes` | SELECT id/numero/status/total/criado_em/itens/subtotal/taxa_entrega/desconto e relação `avaliacoes(nota)`; filtra user_id, ordem decrescente, range de 11 para exibir 10 | `meus-pedidos.js` |
-| `pedidos` para pontos | SELECT itens por user_id e status em finalizado/concluido/concluído; soma no navegador | `programa-fidelidade.js` |
-| RPC `validate_coupon` | Parâmetros `p_code`, `p_order_total` (subtotal do carrinho); resposta aceita objeto ou primeiro elemento do array: valid/message/coupon_id/code/discount_type/discount_value/max_discount_value | `meus-cupons.js` |
-| ViaCEP | GET por CEP com 8 dígitos; preenchimento de rua/bairro/cidade/UF; tratamento de erro/CEP não encontrado | `cadastro.js`, `editar-endereco.js` |
+| Serviço/recurso           | Operações e contrato observado                                                                                                                                                                         | Consumidores                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Supabase Auth             | `signInWithPassword`, `signOut`, `getSession`; espelho com id/name/email                                                                                                                               | `auth.js`, `login.js`, área da conta                                       |
+| Supabase Auth cadastro    | `signUp` com e-mail/senha e metadata nome/nascimento/telefone/marketing; comentário pressupõe trigger `handle_new_user` criando perfil                                                                 | `cadastro.js`                                                              |
+| Supabase Auth recuperação | `resetPasswordForEmail` com `redirectTo`; `setSession` e `updateUser({password})`, logout                                                                                                              | scripts de recuperação/redefinição                                         |
+| `profiles`                | GET e atualização de nome/telefone/marketing do usuário autenticado via `/api/account`; nascimento e consentimento não são alterados                                                                   | `/api/account`, `meus-dados.js`                                            |
+| `enderecos`               | INSERT no cadastro; SELECT por `user_id`, principal primeiro; edição lê por id + proprietário; UPDATE/DELETE por proprietário; contagem para primeiro endereço; desmarca principais em UPDATE separado | `cadastro.js`, `enderecos.js`, `endereco-entrega.js`, `editar-endereco.js` |
+| `pedidos`                 | INSERT para cadastrado: user_id, codigo, status pendente, modalidade, endereco, pagamento, bandeira, observacoes, itens, subtotal, taxa_entrega, desconto, total, cupom_codigo, origem site            | ambos os checkouts                                                         |
+| `pedidos_visitantes`      | INSERT: codigo, cliente_nome, cliente_telefone e dados financeiros/logísticos do pedido; sem user_id e sem status explicitamente enviado                                                               | ambos os checkouts                                                         |
+| `pedidos` + `avaliacoes`  | SELECT id/numero/status/total/criado_em/itens/subtotal/taxa_entrega/desconto e relação `avaliacoes(nota)`; filtra user_id, ordem decrescente, range de 11 para exibir 10                               | `meus-pedidos.js`                                                          |
+| `pedidos` para pontos     | SELECT itens por user_id e status em finalizado/concluido/concluído; soma no navegador                                                                                                                 | `programa-fidelidade.js`                                                   |
+| RPC `validate_coupon`     | Parâmetros `p_code`, `p_order_total` (subtotal do carrinho); resposta aceita objeto ou primeiro elemento do array: valid/message/coupon_id/code/discount_type/discount_value/max_discount_value        | `meus-cupons.js`                                                           |
+| ViaCEP                    | GET por CEP com 8 dígitos; preenchimento de rua/bairro/cidade/UF; tratamento de erro/CEP não encontrado                                                                                                | `cadastro.js`, `editar-endereco.js`                                        |
 
 Nos endereços, preservar id/user_id/titulo/cep/rua/numero/complemento/bairro/cidade/uf/principal e ordenação por created_at quando aplicada. Checkout usa `endereco` para rua, `taxa` para entrega e cidade formatada.
 
@@ -74,16 +93,16 @@ Pontos a confirmar em ambiente de teste: criação do perfil e defaults (numero/
 
 ## 4. Armazenamento no navegador
 
-| Local/chave | Estrutura e duração | Limpeza/efeitos |
-| --- | --- | --- |
-| localStorage `osb_cart` | `{expiresAt, items: {[produtoId]: {nome,preco,qty,categoriaId,categoriaNome,descPersonalizacao?}}}`; preço textual BRL; TTL renovado a cada save | Expirado volta vazio e limpa; remove item com qty zero; confirmação limpa carrinho; logout não o limpa |
-| sessionStorage `osb_session` | `{id,name,email}` espelho do SDK Auth; por aba | Login/restauração atualizam; logout/restauração sem sessão/redefinição limpam |
-| sessionStorage `osb_guest` | `{nome,telefone}` | Confirmar pedido limpa |
-| sessionStorage `osb_modalidade` | `{valor,label,destino}` | Confirmar pedido limpa |
-| sessionStorage `osb_endereco` | Rua em `endereco`, numero, complemento, bairro, cidade, taxa; seleção salva pode incluir id | Entrega confirmada limpa; retirada/local não limpa essa chave |
-| sessionStorage `osb_applied_coupon` | `{id,code,discountType,discountValue,maxDiscountValue,appliedAt}` | Logout, sessão ausente e confirmação limpam; carrinho também remove cópia antiga em localStorage |
-| sessionStorage `osb_pedido_confirmado` | Código, cliente, modalidade, pagamento/bandeira, endereço, itens e itensResumo, subtotal/taxa/desconto/total/cupom/criadoEm; mensagem WhatsApp pode ser acrescentada | Mantido na aba após confirmação; sem TTL próprio |
-| Armazenamento do SDK Auth | Sessão/tokens gerenciados pelo SDK, separados do espelho da aplicação | Conferir configuração do SDK ao migrar; não exportar tokens para fixtures |
+| Local/chave                            | Estrutura e duração                                                                                                                                                  | Limpeza/efeitos                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| localStorage `osb_cart`                | `{expiresAt, items: {[produtoId]: {nome,preco,qty,categoriaId,categoriaNome,descPersonalizacao?}}}`; preço textual BRL; TTL renovado a cada save                     | Expirado volta vazio e limpa; remove item com qty zero; confirmação limpa carrinho; logout não o limpa |
+| sessionStorage `osb_session`           | `{id,name,email}` espelho do SDK Auth; por aba                                                                                                                       | Login/restauração atualizam; logout/restauração sem sessão/redefinição limpam                          |
+| sessionStorage `osb_guest`             | `{nome,telefone}`                                                                                                                                                    | Confirmar pedido limpa                                                                                 |
+| sessionStorage `osb_modalidade`        | `{valor,label,destino}`                                                                                                                                              | Confirmar pedido limpa                                                                                 |
+| sessionStorage `osb_endereco`          | Rua em `endereco`, numero, complemento, bairro, cidade, taxa; seleção salva pode incluir id                                                                          | Entrega confirmada limpa; retirada/local não limpa essa chave                                          |
+| sessionStorage `osb_applied_coupon`    | `{id,code,discountType,discountValue,maxDiscountValue,appliedAt}`                                                                                                    | Logout, sessão ausente e confirmação limpam; carrinho também remove cópia antiga em localStorage       |
+| sessionStorage `osb_pedido_confirmado` | Código, cliente, modalidade, pagamento/bandeira, endereço, itens e itensResumo, subtotal/taxa/desconto/total/cupom/criadoEm; mensagem WhatsApp pode ser acrescentada | Mantido na aba após confirmação; sem TTL próprio                                                       |
+| Armazenamento do SDK Auth              | Sessão/tokens gerenciados pelo SDK, separados do espelho da aplicação                                                                                                | Conferir configuração do SDK ao migrar; não exportar tokens para fixtures                              |
 
 ## 5. Regras de negócio observadas
 
@@ -122,19 +141,19 @@ Pontos a confirmar em ambiente de teste: criação do perfil e defaults (numero/
 
 Evidência estática: consequências abaixo são derivadas do código, sem execução de pedidos reais. Correções devem ter escopo próprio; não preservar um defeito como regra de negócio.
 
-| ID | Problema e reprodução/verificação | Fonte |
-| --- | --- | --- |
-| P01 | Leve Também soma no preço do lanche em `calcularTotal()` e depois vira item separado em `confirmarPedido()`. Lanche 20 + bebida 6 resulta 26 + 6 = 32; pretendido 26. Quantidade >1 amplia efeito | `personalizar.js` |
+| ID  | Problema e reprodução/verificação                                                                                                                                                                                                                            | Fonte                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| P01 | Leve Também soma no preço do lanche em `calcularTotal()` e depois vira item separado em `confirmarPedido()`. Lanche 20 + bebida 6 resulta 26 + 6 = 32; pretendido 26. Quantidade >1 amplia efeito                                                            | `personalizar.js`                                                |
 | P02 | Categoria do catálogo usa Artesanais/Tradicionais etc.; multiplicador só reconhece sanduíche/sanduiche. Lanche dessas categorias pontua 1 em vez dos 2 do regulamento. “Doces Artesanais” também não contém substring singular “doce artesanal”, caindo em 1 | `cardapio.js`, `programa-fidelidade.js:obterMultiplicadorPontos` |
-| P03 | Pedido finalizado sem nota aponta para `avaliar-pedido.html?id=…`, arquivo ausente; variante concluido não recebe mesmo link | `meus-pedidos.js:htmlAvaliacao` |
-| P04 | Guarda síncrona lê espelho antes de `restoreSession()` assíncrona terminar; nova aba pode mandar ao login mesmo com sessão do SDK. Nome editado no perfil pode voltar ao metadata antigo ao restaurar | `auth.js`, `meus-dados.js` |
-| P05 | Se osb_guest antigo coexistir com usuário, `cliente = guest ?? usuario`, mas tipoCliente depende de usuario. INSERT de cadastrado tenta user_id do visitante (ausente) | ambos os checkouts |
-| P06 | Cupom não é revalidado no checkout após alterar subtotal; horário também só bloqueia a entrada pelo carrinho. Investigar validação do servidor antes de concluir impacto em produção | `meus-cupons.js`, ambos os checkouts |
-| P07 | Parser `/[\d]+[,.][\d]{2}/` interpreta `R$ 1.234,56` como 1,23; fidelidade/histórico usam parser diferente | `meu-carrinho.js`, ambos os checkouts |
-| P08 | Trocar endereço principal envolve UPDATEs separados; falha intermediária pode deixar nenhum principal. Conta criada pode ficar sem endereço quando INSERT falha | `editar-endereco.js`, `cadastro.js` |
-| P09 | `isSafeRedirectUrl`/`isSafeUrl` só rejeitam prefixos http e //; não validam origem/protocolo por URL. Conferir esquemas alternativos antes de migrar retornos | `auth.js`, `escolher-modalidade.js` |
-| P10 | Comentários TODO dizem login/checkout simulados, mas implementação usa Auth/INSERT reais; usar código executável como evidência | `login.js`, `finalizar-pedido.js` |
-| P11 | Build atual inclui apenas base.html; publicação de dist não entrega home/páginas de compra | `vite.config.ts`, `README.md` |
+| P03 | Pedido finalizado sem nota aponta para `avaliar-pedido.html?id=…`, arquivo ausente; variante concluido não recebe mesmo link                                                                                                                                 | `meus-pedidos.js:htmlAvaliacao`                                  |
+| P04 | Guarda síncrona lê espelho antes de `restoreSession()` assíncrona terminar; nova aba pode mandar ao login mesmo com sessão do SDK. Nome editado no perfil pode voltar ao metadata antigo ao restaurar                                                        | `auth.js`, `meus-dados.js`                                       |
+| P05 | Se osb_guest antigo coexistir com usuário, `cliente = guest ?? usuario`, mas tipoCliente depende de usuario. INSERT de cadastrado tenta user_id do visitante (ausente)                                                                                       | ambos os checkouts                                               |
+| P06 | Cupom não é revalidado no checkout após alterar subtotal; horário também só bloqueia a entrada pelo carrinho. Investigar validação do servidor antes de concluir impacto em produção                                                                         | `meus-cupons.js`, ambos os checkouts                             |
+| P07 | Parser `/[\d]+[,.][\d]{2}/` interpreta `R$ 1.234,56` como 1,23; fidelidade/histórico usam parser diferente                                                                                                                                                   | `meu-carrinho.js`, ambos os checkouts                            |
+| P08 | Trocar endereço principal envolve UPDATEs separados; falha intermediária pode deixar nenhum principal. Conta criada pode ficar sem endereço quando INSERT falha                                                                                              | `editar-endereco.js`, `cadastro.js`                              |
+| P09 | `isSafeRedirectUrl`/`isSafeUrl` só rejeitam prefixos http e //; não validam origem/protocolo por URL. Conferir esquemas alternativos antes de migrar retornos                                                                                                | `auth.js`, `escolher-modalidade.js`                              |
+| P10 | Comentários TODO dizem login/checkout simulados, mas implementação usa Auth/INSERT reais; usar código executável como evidência                                                                                                                              | `login.js`, `finalizar-pedido.js`                                |
+| P11 | Build atual inclui apenas base.html; publicação de dist não entrega home/páginas de compra                                                                                                                                                                   | `vite.config.ts`, `README.md`                                    |
 
 Não é possível confirmar políticas RLS, trigger de perfil, consistência dos totais no servidor, limites da RPC ou status/defaults sem ambiente de teste. Essas lacunas não são regressões comprovadas.
 
@@ -171,6 +190,8 @@ Etapa 2 concluída como inventário estático e lista verificável. Aprovação 
 
 ## Migração React — carrinho (etapa 13)
 
+Registro histórico; para cupom/checkout e lacunas atuais, ver T06/T14/T22 da auditoria.
+
 Implementada em `base.html#/carrinho`, com itens, escolhas e preços discriminados,
 quantidade, observações, edição das personalizações e remoção por identidade.
 O estado vazio oferece retorno ao cardápio. Os valores usam centavos e refletem
@@ -186,6 +207,10 @@ Validação: lint, formatação, tipos, build e 23 testes automatizados aprovado
 incluindo substituição de personalizações, isolamento entre itens e falha de persistência.
 
 ## Migração React — entrega e retirada (etapa 14)
+
+Registro histórico. A afirmação abaixo sobre ausência de autenticação e envio
+não se aplica ao código de 12/10/2026: `AuthProvider` fornece token a
+`ModalityPage` e `CheckoutPage` envia pedidos. Ver T12–T16 da auditoria.
 
 `base.html#/modalidade` permite entrega, retirada e consumo no local, respeitando
 as modalidades habilitadas, loja aberta e aceitação de pedidos. O endereço manual
@@ -206,6 +231,8 @@ Validação automatizada cobre endereço incompleto, bairro/cidade/UF fora da á
 loja fechada, modalidade desabilitada e troca entrega/retirada/local com totais.
 
 ### Pedido como visitante — identificação migrada
+
+Registro histórico; envio e pagamento hoje existem em `CheckoutPage`. Ver T11/T14/T15.
 
 `base.html#/pedido-visitante` recebe o avanço do carrinho e permite prosseguir
 para `#/modalidade` sem criar conta. Nome (mínimo de três caracteres após trim)
