@@ -4,8 +4,11 @@ import { Feedback } from '../../components/ui/Feedback';
 import { Input } from '../../components/ui/Input';
 import { Checkbox } from '../../components/ui/Checkbox';
 import { useAuth } from '../../app/AuthProvider';
+import { readRecoveryToken, clearRecoveryToken } from '../../services/recovery-link';
 import { sessionErrors } from '../../services/auth-service';
 import { createProfile, getProfile } from '../../services/account-service';
+import { AuthHeading, PasswordInput } from './AuthFields';
+import { safeAuthRedirect, strongPassword } from '../../utils/auth-forms';
 import type { Profile } from '../../services/account-service';
 
 function getHashQuery() {
@@ -18,7 +21,7 @@ function getHashQuery() {
 function getRedirectPath(defaultPath = '/minha-conta') {
   const { params } = getHashQuery();
   const route = params.get('redirect');
-  return route && route.startsWith('/') ? route : defaultPath;
+  return safeAuthRedirect(route, defaultPath);
 }
 
 export function LoginPage() {
@@ -28,7 +31,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const { params } = getHashQuery();
-  const redirect = params.get('redirect') || '/minha-conta';
+  const [redirect] = useState(() => safeAuthRedirect(params.get('redirect')));
 
   useEffect(() => {
     if (auth.session) {
@@ -58,13 +61,24 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
-        Entrar na conta
-      </h1>
+    <div className="auth-page">
+      <AuthHeading
+        title="Bem-vindo à Lanchonete"
+        subtitle="Faça login para aproveitar nossos benefícios"
+      />
+      {params.get('senha') === 'redefinida' && (
+        <Feedback
+          tone="success"
+          title="Sua senha foi redefinida com sucesso. Entre com a nova senha."
+        />
+      )}
       {auth.authError && <Feedback tone="error" title={auth.authError} />}
       {error && <Feedback tone="error" title={error} />}
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+      <form
+        noValidate
+        onSubmit={submit}
+        className="space-y-4 rounded-2xl border border-line bg-surface p-6"
+      >
         <Input
           label="E-mail"
           type="email"
@@ -72,7 +86,7 @@ export function LoginPage() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <Input
+        <PasswordInput
           label="Senha"
           type="password"
           autoComplete="current-password"
@@ -83,11 +97,25 @@ export function LoginPage() {
           Entrar
         </Button>
       </form>
-      {redirect === '/modalidade' && (
+      {(!params.get('redirect') ||
+        [
+          '/pedido-visitante',
+          '/modalidade',
+          '/endereco-de-entrega',
+          '/finalizar-pedido',
+          '/finalizar-pedido-entrega',
+        ].includes(redirect.split('?')[0])) && (
         <a href="#/pedido-visitante" className="purchase-back">
           Continuar como visitante
         </a>
       )}
+      <aside role="note" className="rounded-xl border border-brand/30 bg-brand/10 p-4 text-sm">
+        <p className="font-bold">Você vai perder pontos de fidelidade!</p>
+        <p>
+          Clientes cadastrados acumulam pontos a cada pedido e trocam por descontos e brindes. Não
+          fique de fora!
+        </p>
+      </aside>
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
         <a
           href={`#/cadastro?redirect=${encodeURIComponent(redirect)}`}
@@ -95,7 +123,10 @@ export function LoginPage() {
         >
           Criar conta
         </a>
-        <a href="#/recuperar-senha" className="text-brand underline">
+        <a
+          href={`#/recuperar-senha?redirect=${encodeURIComponent(redirect)}`}
+          className="text-brand underline"
+        >
           Esqueci a senha
         </a>
       </div>
@@ -103,75 +134,7 @@ export function LoginPage() {
   );
 }
 
-export function RegisterPage() {
-  const auth = useAuth();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError('');
-    const formErrors = sessionErrors({ name, email, password, confirmPassword });
-    if (formErrors.name || formErrors.email || formErrors.password || formErrors.confirmPassword) {
-      setError(
-        formErrors.name || formErrors.email || formErrors.password || formErrors.confirmPassword,
-      );
-      return;
-    }
-    setBusy(true);
-    try {
-      await auth.register({ name, email, password });
-      window.location.hash = getRedirectPath();
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Não foi possível criar a conta.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
-        Criar conta
-      </h1>
-      {error && <Feedback tone="error" title={error} />}
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
-        <Input label="Nome" value={name} onChange={(event) => setName(event.target.value)} />
-        <Input
-          label="E-mail"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <Input
-          label="Senha"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <Input
-          label="Confirmar senha"
-          type="password"
-          autoComplete="new-password"
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-        />
-        <Button type="submit" loading={busy} loadingLabel="Criando conta…">
-          Criar conta
-        </Button>
-      </form>
-      <a href="#/login" className="text-brand underline">
-        Já tenho conta
-      </a>
-    </div>
-  );
-}
+export { RegisterPage } from './RegisterPage';
 
 export function RecoverPasswordPage() {
   const auth = useAuth();
@@ -184,7 +147,7 @@ export function RecoverPasswordPage() {
     event.preventDefault();
     setError('');
     setNotice('');
-    const formErrors = sessionErrors({ email, password: '12345678' });
+    const formErrors = sessionErrors({ email });
     if (formErrors.email) {
       setError(formErrors.email);
       return;
@@ -193,7 +156,10 @@ export function RecoverPasswordPage() {
     try {
       const result = await auth.recoverPassword({
         email,
-        redirectUrl: new URL('#/redefinir-senha', window.location.href).toString(),
+        redirectUrl: new URL(
+          '#/redefinir-senha?redirect=' + encodeURIComponent(getRedirectPath()),
+          window.location.href,
+        ).toString(),
       });
       setNotice(result.message);
       setEmail('');
@@ -204,14 +170,32 @@ export function RecoverPasswordPage() {
     }
   }
 
+  if (notice)
+    return (
+      <div className="auth-page">
+        <AuthHeading
+          title="E-mail enviado!"
+          subtitle="Se o endereço informado estiver cadastrado, você receberá as instruções em instantes. Verifique também a caixa de spam."
+        />
+        <a className="auth-link" href={`#/login?redirect=${encodeURIComponent(getRedirectPath())}`}>
+          Voltar para o login
+        </a>
+      </div>
+    );
+
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
-        Recuperar senha
-      </h1>
+    <div className="auth-page">
+      <AuthHeading
+        title="Esqueci minha senha"
+        subtitle="Informe seu e-mail abaixo para iniciar a redefinição da senha"
+      />
       {notice && <Feedback tone="success" title={notice} />}
       {error && <Feedback tone="error" title={error} />}
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+      <form
+        noValidate
+        onSubmit={submit}
+        className="space-y-4 rounded-2xl border border-line bg-surface p-6"
+      >
         <Input
           label="E-mail cadastrado"
           type="email"
@@ -223,7 +207,7 @@ export function RecoverPasswordPage() {
           Enviar link
         </Button>
       </form>
-      <a href="#/login" className="text-brand underline">
+      <a href={`#/login?redirect=${encodeURIComponent(getRedirectPath())}`} className="auth-link">
         Voltar para o login
       </a>
     </div>
@@ -232,8 +216,7 @@ export function RecoverPasswordPage() {
 
 export function ResetPasswordPage() {
   const auth = useAuth();
-  const { params } = getHashQuery();
-  const token = params.get('token') ?? '';
+  const [token] = useState(readRecoveryToken);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
@@ -249,40 +232,66 @@ export function ResetPasswordPage() {
       return;
     }
     const formErrors = sessionErrors({ password, confirmPassword });
-    if (formErrors.password || formErrors.confirmPassword) {
-      setError(formErrors.password || formErrors.confirmPassword);
+    if (!strongPassword(password) || formErrors.password || formErrors.confirmPassword) {
+      setError(
+        formErrors.password ||
+          formErrors.confirmPassword ||
+          'A senha não atende aos requisitos abaixo.',
+      );
       return;
     }
     setBusy(true);
     try {
       const result = await auth.resetPassword({ token, password, confirmPassword });
+      clearRecoveryToken();
       setNotice(result.message);
       setTimeout(() => {
-        window.location.hash = '/login?senha=redefinida';
+        window.location.hash =
+          '/login?senha=redefinida&redirect=' + encodeURIComponent(getRedirectPath());
       }, 400);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Não foi possível redefinir a senha.');
+    } catch {
+      setError(
+        'Não foi possível redefinir a senha. O link pode ter expirado ou já ter sido utilizado. Solicite um novo link.',
+      );
     } finally {
       setBusy(false);
     }
   }
 
+  if (!token)
+    return (
+      <div className="auth-page">
+        <AuthHeading
+          title="Link inválido ou expirado"
+          subtitle="Este link de redefinição de senha não é mais válido. Solicite um novo link."
+        />
+        <a
+          className="auth-link"
+          href={`#/recuperar-senha?redirect=${encodeURIComponent(getRedirectPath())}`}
+        >
+          Solicitar novo link
+        </a>
+      </div>
+    );
   return (
-    <div className="mx-auto max-w-xl space-y-6">
-      <h1 tabIndex={-1} className="font-display text-5xl font-bold">
-        Redefinir senha
-      </h1>
+    <div className="auth-page">
+      <AuthHeading title="Nova senha" subtitle="Escolha uma nova senha para sua conta" />
       {notice && <Feedback tone="success" title={notice} />}
       {error && <Feedback tone="error" title={error} />}
-      <form onSubmit={submit} className="space-y-4 rounded-2xl border border-line bg-surface p-6">
-        <Input
+      <form
+        noValidate
+        onSubmit={submit}
+        className="space-y-4 rounded-2xl border border-line bg-surface p-6"
+      >
+        <PasswordInput
+          strength
           label="Nova senha"
           type="password"
           autoComplete="new-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <Input
+        <PasswordInput
           label="Confirmar nova senha"
           type="password"
           autoComplete="new-password"
@@ -293,6 +302,12 @@ export function ResetPasswordPage() {
           Salvar nova senha
         </Button>
       </form>
+      <a
+        className="auth-link"
+        href={`#/recuperar-senha?redirect=${encodeURIComponent(getRedirectPath())}`}
+      >
+        Solicitar novo link
+      </a>
     </div>
   );
 }
@@ -366,7 +381,7 @@ export function AccountPage() {
     return (
       <div className="space-y-4">
         <Feedback tone="warning" title="Sessão expirada" />
-        <a href="#/login" className="text-brand underline">
+        <a href={`#/login?redirect=${encodeURIComponent(getRedirectPath())}`} className="auth-link">
           Entrar novamente
         </a>
       </div>

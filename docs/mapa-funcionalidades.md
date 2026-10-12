@@ -291,3 +291,10 @@ com teclado virtual de aparelho físico.
 Cadastro e gerenciamento de endereços mantêm `checkout=1` para retornar à etapa de
 entrega. Login e criação de conta preservam o destino modalidade. A confirmação
 foi conferida nas mesmas oito combinações de viewport; 48 testes automatizados passaram.
+
+### Paridade React de autenticação
+
+As quatro telas de autenticação foram comparadas e restauradas. O cadastro React
+usa cinco etapas, máscaras, ViaCEP, validações e consentimentos, com Neon Auth e
+serviços atuais de perfil/endereço. Consulte [a comparação e validação](paridade-autenticacao.md)
+para cenários exercitados e limites da integração em ambiente de teste.

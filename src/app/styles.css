@@ -649,3 +649,26 @@
   min-width: 44px;
   padding-inline: 10px;
 }
+
+.auth-page {
+  width: 100%;
+  max-width: 400px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-block: 1rem 2rem;
+}
+.auth-page form {
+  min-width: 0;
+}
+.auth-page form > button[type='submit'] {
+  width: 100%;
+}
+.auth-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--color-brand);
+  text-decoration: underline;
+}

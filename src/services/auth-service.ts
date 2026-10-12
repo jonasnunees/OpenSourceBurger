@@ -38,7 +38,7 @@ export function sessionErrors(input: Partial<AuthFormInput>) {
   const email = normalizeEmail(input.email ?? '');
   const password = input.password ?? '';
   const name = (input.name ?? '').trim();
-  const confirmPassword = (input.confirmPassword ?? '').trim();
+  const confirmPassword = input.confirmPassword ?? '';
   return {
     name:
       input.name !== undefined && name.length < 2
