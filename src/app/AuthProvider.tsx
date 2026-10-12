@@ -71,7 +71,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         [
           '/minha-conta',
           '/meus-dados',
-          '/programa-fidelidade',
           '/enderecos',
           '/meus-pedidos',
           '/meus-cupons',

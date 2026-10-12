@@ -66,7 +66,7 @@ export async function readStore() {
       sql`SELECT name,phone,address,time_zone AS "timeZone",accepting_orders AS "acceptingOrders",osb.is_open() AS "isOpen",delivery_minutes AS "deliveryMinutes",pickup_minutes AS "pickupMinutes",ARRAY['delivery','pickup','local'] AS modalities FROM osb.store_settings WHERE id`,
       sql`SELECT weekday,opens_at AS "opensAt",closes_at AS "closesAt",enabled FROM osb.opening_hours ORDER BY weekday`,
       sql`SELECT id,neighborhood,city,state,fee_cents AS fee FROM osb.delivery_areas WHERE available ORDER BY neighborhood`,
-      sql`SELECT id,name FROM osb.categories ORDER BY position,id`,
+      sql`SELECT id,name,points_per_real AS "pointsPerReal" FROM osb.categories ORDER BY position,id`,
       sql`SELECT id,name,required_points AS "requiredPoints" FROM osb.rewards WHERE available ORDER BY required_points,id`,
     ],
     { readOnly: true },

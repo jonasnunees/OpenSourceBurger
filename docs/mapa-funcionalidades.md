@@ -318,3 +318,35 @@ Carrinho e checkout revalidam ao entrar e quando o subtotal muda; respostas anti
 são descartadas e desconto não confirmado não entra no total. Erros preservam os
 dados do cliente e o código salvo; logout/sessão ausente remove apenas o cupom.
 O registro do pedido continua revalidando e consumindo o cupom na transação.
+
+### Programa de Fidelidade — migração React
+
+Migrado para `src/pages/account/LoyaltyPage.tsx`, na rota
+`base.html#/programa-fidelidade`. O menu inclui Programa de Fidelidade depois de
+Minha Conta, antes de Localização. A rota é pública; `?tab=meus-pontos` abre
+diretamente os pontos, com convite para login e retorno à mesma aba.
+O legado permanece para consumidores das URLs antigas durante a transição.
+
+Prêmios e requisitos vêm de `/api/store` (`osb.rewards`), assim como as categorias
+com `pointsPerReal`. Busca, estado vazio, abas acessíveis por setas/Home/End,
+carregamento, falha e tentativa de consulta são implementados em React.
+O saldo autenticado vem exclusivamente de `/api/loyalty`, sem somar pedidos no navegador.
+
+Regra confirmada em `database/002-commerce.sql`, `osb.set_order_status`:
+`sum(floor(line_total_cents * points_per_real / 100))`, creditada somente em
+`completed` para clientes cadastrados. O multiplicador é registrado no item ao
+criar o pedido; mudanças posteriores na categoria não alteram esses pontos.
+Cupom não reduz a base, entrega não pontua e cancelamento estorna o crédito.
+O saldo soma o ledger do cliente com isolamento por RLS. O seed atual usa 2 para
+Artesanais/Tradicionais, 0 para Doces e 1 nas outras categorias, corrigindo P02
+sem replicar a comparação por substring do legado. O regulamento exibe as
+categorias reais do backend, inclusive Promoções; não apresenta a tabela antiga
+como regra vigente. Não existe operação de resgate: os prêmios alcançáveis são
+apenas informativos, sem botão, débito ou promessa de resgate funcional.
+
+Validação: check/build; testes transacionais e de permissões; teste específico
+`server/loyalty.test.ts` para 0/1/2, arredondamento, snapshot e estorno.
+Interface verificada com API e sessão simuladas para visitante e cliente,
+360×800, 390×844, 768×1024, 1024×768, 800×360 e 844×390; abas, busca,
+link direto, saldos 0/49/50/2500, falha/repetição e fechamento do menu com Escape.
+A validação simulada não representa login em conta real nem consulta ao banco remoto.

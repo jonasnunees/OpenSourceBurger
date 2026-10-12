@@ -13,6 +13,7 @@ const menu = [
   { path: '/meus-pedidos', label: 'Meus Pedidos', icon: 'clock' },
   { path: '/meus-cupons', label: 'Meus Cupons', icon: 'ticket' },
   { path: '/minha-conta', label: 'Minha Conta', icon: 'user' },
+  { path: '/programa-fidelidade', label: 'Programa de Fidelidade', icon: 'gift' },
 ];
 
 export function AppLayout({ path, children }: { path: string; children: ReactNode }) {
@@ -228,7 +229,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
               className="store-menu-item"
             >
               <StoreIcon
-                name={item.icon as 'book' | 'cart' | 'clock' | 'user' | 'star' | 'ticket'}
+                name={item.icon as 'book' | 'cart' | 'clock' | 'user' | 'star' | 'ticket' | 'gift'}
               />
               {item.label}
             </a>

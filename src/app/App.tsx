@@ -48,7 +48,6 @@ function AppShell() {
     const protectedPaths = [
       '/minha-conta',
       '/meus-dados',
-      '/programa-fidelidade',
       '/enderecos',
       '/meus-pedidos',
       '/meus-cupons',
@@ -67,7 +66,6 @@ function AppShell() {
   const authDependentPaths = [
     '/minha-conta',
     '/meus-dados',
-    '/programa-fidelidade',
     '/enderecos',
     '/meus-pedidos',
     '/meus-cupons',
@@ -87,7 +85,6 @@ function AppShell() {
             [
               '/minha-conta',
               '/meus-dados',
-              '/programa-fidelidade',
               '/enderecos',
               '/editar-endereco',
               '/meus-pedidos',

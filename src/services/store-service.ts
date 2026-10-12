@@ -50,6 +50,31 @@ export function parseStoreData(input: unknown): StoreData {
   } catch {
     throw new ApiError('INVALID_RESPONSE', 'O fuso horário da loja é inválido.');
   }
+  if (
+    (data.categories !== undefined &&
+      (!Array.isArray(data.categories) ||
+        !data.categories.every(
+          (category) =>
+            category &&
+            typeof category.id === 'string' &&
+            typeof category.name === 'string' &&
+            (category.pointsPerReal === undefined ||
+              (Number.isInteger(category.pointsPerReal) &&
+                category.pointsPerReal >= 0 &&
+                category.pointsPerReal <= 2)),
+        ))) ||
+    (data.rewards !== undefined &&
+      (!Array.isArray(data.rewards) ||
+        !data.rewards.every(
+          (reward) =>
+            reward &&
+            typeof reward.id === 'string' &&
+            typeof reward.name === 'string' &&
+            Number.isSafeInteger(reward.requiredPoints) &&
+            reward.requiredPoints > 0,
+        )))
+  )
+    throw new ApiError('INVALID_RESPONSE', 'Os dados do programa de fidelidade são inválidos.');
   return data;
 }
 

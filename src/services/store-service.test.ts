@@ -38,3 +38,18 @@ test('rejeita respostas incompletas e configurações inválidas', () => {
   ])
     assert.throws(() => parseStoreData(input));
 });
+
+test('valida catálogo de fidelidade e multiplicadores recebidos do backend', () => {
+  const loyalty = {
+    ...store,
+    categories: [{ id: 'burger', name: 'Tradicionais', pointsPerReal: 2 }],
+    rewards: [{ id: 'reward', name: 'Paçoca', requiredPoints: 50 }],
+  };
+  assert.deepEqual(parseStoreData(loyalty), loyalty);
+  assert.throws(() =>
+    parseStoreData({ ...loyalty, categories: [{ ...loyalty.categories[0], pointsPerReal: 3 }] }),
+  );
+  assert.throws(() =>
+    parseStoreData({ ...loyalty, rewards: [{ ...loyalty.rewards[0], requiredPoints: 0 }] }),
+  );
+});

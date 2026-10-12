@@ -1,5 +1,6 @@
 export interface StoreData {
-  categories?: { id: string; name: string }[];
+  categories?: { id: string; name: string; pointsPerReal?: number }[];
+  rewards?: { id: string; name: string; requiredPoints: number }[];
   settings: {
     name: string;
     phone: string | null;
