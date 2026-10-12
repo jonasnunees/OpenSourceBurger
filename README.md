@@ -2,6 +2,16 @@
 
 Migração gradual de HTML/CSS/JavaScript para React + TypeScript + Tailwind CSS, com Vite.
 
+## Público e padrão de interface
+
+O projeto é **mobile-only**, destinado a **smartphones e tablets**, com interação
+por toque. As telas devem funcionar em orientação vertical e horizontal.
+Implementação e validação visual seguem esse público; computadores não fazem
+parte dos critérios de aceitação. Larguras maiores também devem atender tablets.
+
+O [padrão do projeto](AGENTS.md) orienta as próximas alterações. Esse escopo não
+implica bloquear o acesso por computador.
+
 ## Desenvolvimento
 
 Requer Node.js 22.12+ (ou 24 LTS) e npm.
@@ -58,6 +68,5 @@ O [inventário de funcionalidades para a migração](docs/mapa-funcionalidades.m
 4. Migrar autenticação e área da conta.
 
 Referências: [Vite](https://vite.dev/guide/), [Tailwind com Vite](https://tailwindcss.com/docs/installation/using-vite) e [React com TypeScript](https://react.dev/learn/typescript).
-
 
 O [plano de rotas e compatibilidade](docs/rotas.md) define os endereços ativos, a página 404, os destinos reservados para as telas antigas e os cenários de validação.

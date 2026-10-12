@@ -3,6 +3,19 @@
 Cada funcionalidade nova deve ser implementada em React + TypeScript. A estrutura
 abaixo é a referência durante a transição.
 
+## Público e validação da interface
+
+O projeto é mobile-only, para smartphones e tablets. Implementar para toque e
+validar em orientação vertical e horizontal, tomando como referência larguras
+CSS de 360, 390, 768 e 1024 px. Considerar pouca altura disponível, teclado virtual,
+áreas de toque, legibilidade e ausência de rolagem horizontal.
+
+Computadores não fazem parte dos critérios de aceitação. Não criar layouts ou
+fluxos específicos para desktop nem interpretar automaticamente um breakpoint
+amplo como computador: tablets também usam telas largas. Não depender de hover
+ou detecção pelo user agent. Preservar acessibilidade e os comportamentos de
+foco, teclado e fechamento dos diálogos descritos no [padrão do projeto](../AGENTS.md).
+
 | Pasta                         | Responsabilidade                                                              | Exemplo                             |
 | ----------------------------- | ----------------------------------------------------------------------------- | ----------------------------------- |
 | `src/app/`                    | Inicialização, composição da aplicação, futuros providers/rotas e tema global | `App.tsx`, `main.tsx`, `styles.css` |
