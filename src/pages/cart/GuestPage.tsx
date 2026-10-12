@@ -27,7 +27,7 @@ export function GuestPage() {
     }
   }
   return (
-    <div className="mx-auto max-w-xl space-y-6">
+    <div className="purchase-page space-y-6">
       <h1 tabIndex={-1} className="font-display text-5xl font-bold">
         Pedido como visitante
       </h1>
@@ -81,8 +81,18 @@ export function GuestPage() {
             edit({ ...guest, phone: event.target.value.replace(/\D/g, '').slice(0, 11) })
           }
         />
-        <Button type="submit">Continuar para modalidade</Button>
+        <Button type="submit">Avançar</Button>
       </form>
+      <aside className="purchase-loyalty" role="note">
+        <strong>Você vai perder pontos de fidelidade!</strong>
+        <p>
+          Clientes cadastrados acumulam pontos a cada pedido e trocam por descontos e brindes. Não
+          fique de fora!
+        </p>
+      </aside>
+      <a href="#/cadastro?redirect=%2Fmodalidade" className="purchase-back">
+        Quero criar uma conta
+      </a>
       <a href="#/carrinho" className="inline-block py-3 text-brand underline">
         Voltar ao carrinho
       </a>

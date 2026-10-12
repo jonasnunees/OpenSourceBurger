@@ -1,6 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { paymentError, submitCheckout, loadConfirmation } from './checkout-service.ts';
+import {
+  paymentError,
+  submitCheckout,
+  loadConfirmation,
+  pendingCheckoutOrder,
+} from './checkout-service.ts';
 import { money } from '../utils/money.ts';
 
 test('checkout validates delivery payment, card brand and change', () => {
@@ -92,8 +97,43 @@ test('checkout preserves the exact order and idempotency key after an expired se
       requestKey: string;
     };
     assert.equal(pending.payload, JSON.stringify(order));
+    assert.deepEqual(pendingCheckoutOrder(), order);
     assert.equal((await submitCheckout(order, async () => 'fresh-token')).id, 'one');
     assert.equal(keys[0], keys[1]);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor);
+    else Reflect.deleteProperty(globalThis, 'sessionStorage');
+  }
+});
+
+test('a rejected order can be corrected without retaining an uncertain submission', async () => {
+  const originalFetch = globalThis.fetch;
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  const values = new Map<string, string>();
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      getItem: (key: string) => values.get(key) ?? null,
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key),
+    },
+  });
+  const keys: string[] = [];
+  globalThis.fetch = async (_url, init) => {
+    keys.push(JSON.parse(String(init?.body)).requestKey);
+    if (keys.length === 1)
+      return Response.json(
+        { error: { code: 'INVALID_INPUT', message: 'Produto indisponível.' } },
+        { status: 400 },
+      );
+    return Response.json({ data: { id: 'corrected', code: 'OSB-corrected', total_cents: 2500 } });
+  };
+  try {
+    await assert.rejects(submitCheckout({ items: [{ productId: 'unavailable' }] }), /indisponível/);
+    assert.equal(pendingCheckoutOrder(), null);
+    assert.equal((await submitCheckout({ items: [{ productId: 'available' }] })).id, 'corrected');
+    assert.notEqual(keys[0], keys[1]);
   } finally {
     globalThis.fetch = originalFetch;
     if (descriptor) Object.defineProperty(globalThis, 'sessionStorage', descriptor);

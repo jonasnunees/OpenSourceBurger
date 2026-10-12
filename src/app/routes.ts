@@ -1,11 +1,12 @@
 export const ROUTES = [
-  { path: '/pedido-confirmado', label: 'Pedido registrado' },
+  { path: '/pedido-confirmado', label: 'Pedido confirmado' },
   { path: '/', label: 'Início' },
   { path: '/cardapio', label: 'Cardápio' },
   { path: '/localizacao', label: 'Localização' },
   { path: '/area-de-entrega', label: 'Área de Entrega' },
   { path: '/carrinho', label: 'Meu carrinho' },
   { path: '/pedido-visitante', label: 'Pedido como visitante' },
+  { path: '/endereco-de-entrega', label: 'Endereço de entrega' },
   { path: '/modalidade', label: 'Modalidade' },
   { path: '/finalizar-pedido', label: 'Finalizar pedido' },
   { path: '/finalizar-pedido-entrega', label: 'Finalizar pedido com entrega' },

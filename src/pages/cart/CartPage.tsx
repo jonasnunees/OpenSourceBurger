@@ -1,3 +1,6 @@
+import { useStore } from '../../app/StoreProvider';
+import { useAuth } from '../../app/AuthProvider';
+import { Modal } from '../../components/ui/Modal';
 import { useEffect, useRef, useState } from 'react';
 import { readCart, removeCartItem, updateCartItem } from '../../services/cart-service';
 import { getProducts } from '../../services/catalog-service';
@@ -14,6 +17,9 @@ import {
 import { formatCurrency } from '../../utils/format-currency';
 
 export function CartPage() {
+  const store = useStore();
+  const auth = useAuth();
+  const [closed, setClosed] = useState(false);
   const [cart, setCart] = useState(readCart);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -62,7 +68,7 @@ export function CartPage() {
   const totals = calculateOrderTotals(cart.items);
   const editedItem = cart.items.find((item) => item.id === editing?.id);
   return (
-    <div className="space-y-6">
+    <div className="purchase-page purchase-cart space-y-6">
       <h1 tabIndex={-1} className="font-display text-5xl font-bold">
         Meu carrinho
       </h1>
@@ -88,66 +94,90 @@ export function CartPage() {
           Escolha seus produtos para começar um pedido.
         </EmptyState>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="grid items-start gap-6">
           <ul className="space-y-4" aria-label="Itens do pedido">
             {cart.items.map((item, index) => (
-              <li key={item.id} className="space-y-4 rounded-xl border border-line bg-surface p-5">
-                <h2 className="text-xl font-bold">{item.name}</h2>
-                <dl className="space-y-2 text-sm">
-                  <div className="flex justify-between gap-4">
-                    <dt>Preço base por unidade</dt>
-                    <dd>{formatCurrency(item.basePrice)}</dd>
+              <li
+                key={item.id}
+                className="purchase-cart-item space-y-4 rounded-xl border border-line bg-surface p-4"
+              >
+                <div className="purchase-cart-item-header">
+                  <div className="min-w-0">
+                    <h2 className="text-xl font-bold">{item.name}</h2>
+                    <p className="text-sm text-muted">
+                      Unid.: {formatCurrency(calculateUnitPrice(item.basePrice, item.selections))}
+                    </p>
                   </div>
-                  {item.selections.map((option, optionIndex) => (
-                    <div key={`${option.id}-${optionIndex}`} className="flex justify-between gap-4">
-                      <dt>{option.name}</dt>
-                      <dd>{option.price ? `+ ${formatCurrency(option.price)}` : 'Incluído'}</dd>
-                    </div>
-                  ))}
-                  <div className="flex justify-between gap-4 font-bold">
-                    <dt>Valor unitário com personalizações</dt>
-                    <dd>{formatCurrency(calculateUnitPrice(item.basePrice, item.selections))}</dd>
-                  </div>
-                </dl>
-                {!item.selections.length && (
-                  <p className="text-sm text-muted">Sem personalizações.</p>
-                )}
-                <p className="text-sm">Observações: {item.notes || 'Nenhuma.'}</p>
-                <QuantityControl
-                  label={`Quantidade de ${item.name} (item ${index + 1})`}
-                  value={item.quantity}
-                  onChange={(quantity) =>
-                    change(
-                      () => updateCartItem(item.id, { quantity, notes: item.notes }),
-                      'Quantidade atualizada.',
-                    )
-                  }
-                />
-                <label className="block space-y-2 text-sm">
-                  Editar observações
-                  <textarea
-                    className="ui-field block py-3"
-                    rows={2}
-                    maxLength={300}
-                    defaultValue={item.notes}
-                    key={`${item.id}-${item.notes}`}
-                    onBlur={(event) => {
-                      const input = event.currentTarget;
-                      if (input.value.trim() !== item.notes)
-                        change(
-                          () =>
-                            updateCartItem(item.id, {
-                              quantity: item.quantity,
-                              notes: input.value,
-                            }),
-                          'Observações atualizadas.',
-                        );
-                      input.value =
-                        readCart().items.find((value) => value.id === item.id)?.notes ?? '';
-                    }}
+                  <QuantityControl
+                    label={`Quantidade de ${item.name} (item ${index + 1})`}
+                    value={item.quantity}
+                    min={0}
+                    onChange={(quantity) =>
+                      change(
+                        () =>
+                          quantity === 0
+                            ? removeCartItem(item.id)
+                            : updateCartItem(item.id, { quantity, notes: item.notes }),
+                        'Quantidade atualizada.',
+                      )
+                    }
                   />
-                  <span className="text-muted">Até 300 caracteres. Salvo ao sair do campo.</span>
-                </label>
+                </div>
+                {item.selections.length > 0 && (
+                  <p className="text-sm text-muted">
+                    {item.selections.map((option) => option.name).join(', ')}
+                  </p>
+                )}
+                {item.notes && <p className="text-sm text-muted">{item.notes}</p>}
+                <details>
+                  <summary className="min-h-11 py-3 text-sm text-muted">
+                    Detalhes e observações
+                  </summary>
+                  <dl className="space-y-2 text-sm">
+                    <div className="flex justify-between gap-4">
+                      <dt>Preço base por unidade</dt>
+                      <dd>{formatCurrency(item.basePrice)}</dd>
+                    </div>
+                    {item.selections.map((option, optionIndex) => (
+                      <div
+                        key={`${option.id}-${optionIndex}`}
+                        className="flex justify-between gap-4"
+                      >
+                        <dt>{option.name}</dt>
+                        <dd>{option.price ? `+ ${formatCurrency(option.price)}` : 'Incluído'}</dd>
+                      </div>
+                    ))}
+                    <div className="flex justify-between gap-4 font-bold">
+                      <dt>Valor unitário com personalizações</dt>
+                      <dd>{formatCurrency(calculateUnitPrice(item.basePrice, item.selections))}</dd>
+                    </div>
+                  </dl>
+                  <label className="block space-y-2 text-sm">
+                    Editar observações
+                    <textarea
+                      className="ui-field block py-3"
+                      rows={2}
+                      maxLength={300}
+                      defaultValue={item.notes}
+                      key={`${item.id}-${item.notes}`}
+                      onBlur={(event) => {
+                        const input = event.currentTarget;
+                        if (input.value.trim() !== item.notes)
+                          change(
+                            () =>
+                              updateCartItem(item.id, {
+                                quantity: item.quantity,
+                                notes: input.value,
+                              }),
+                            'Observações atualizadas.',
+                          );
+                        input.value =
+                          readCart().items.find((value) => value.id === item.id)?.notes ?? '';
+                      }}
+                    />
+                    <span className="text-muted">Até 300 caracteres. Salvo ao sair do campo.</span>
+                  </label>
+                </details>
                 <p className="font-bold">
                   Total do item ({item.quantity} ×): {formatCurrency(calculateItemTotal(item))}
                 </p>
@@ -162,7 +192,7 @@ export function CartPage() {
                       void edit(item.id, item.productId);
                     }}
                   >
-                    Editar personalizações
+                    Personalizar meu pedido
                   </Button>
                   <Button
                     variant="danger"
@@ -196,18 +226,46 @@ export function CartPage() {
             <p className="text-sm text-muted">
               A taxa de entrega será definida após a escolha da modalidade e do endereço.
             </p>
-            <a
-              href="#/pedido-visitante"
-              className="flex min-h-12 items-center justify-center rounded-lg bg-brand px-5 py-3 text-center font-bold text-page hover:bg-brand-hover"
+            <Button
+              className="w-full"
+              disabled={store.status !== 'ready' || !auth.ready}
+              onClick={() => {
+                if (store.status !== 'ready') return;
+                if (!store.data.settings.isOpen || !store.data.settings.acceptingOrders) {
+                  setClosed(true);
+                  return;
+                }
+                window.location.hash = auth.session
+                  ? '/modalidade'
+                  : '/login?redirect=%2Fmodalidade';
+              }}
             >
-              Continuar como visitante
-            </a>
+              Finalizar Pedido
+            </Button>
+            {store.status === 'error' && (
+              <Feedback
+                tone="error"
+                title="Não foi possível consultar a loja"
+                action={<Button onClick={store.retry}>Tentar novamente</Button>}
+              />
+            )}
             <a href="#/cardapio" className="block py-3 text-center text-brand underline">
               Adicionar mais produtos
             </a>
           </section>
         </div>
       )}
+      <Modal
+        open={closed}
+        onClose={() => setClosed(false)}
+        title="Estamos fechados"
+        footer={<Button onClick={() => setClosed(false)}>OK</Button>}
+      >
+        <p>A loja não está recebendo pedidos agora. Seu carrinho está salvo.</p>
+        <a href="#/localizacao" className="purchase-back" onClick={() => setClosed(false)}>
+          Confira os horários
+        </a>
+      </Modal>
       {editing && editedItem && (
         <ProductCustomization
           key={editedItem.id}

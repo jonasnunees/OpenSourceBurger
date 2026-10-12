@@ -43,6 +43,14 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
       document.body.style.overflow = previous;
     };
   }, [menuOpen]);
+  const backPaths: Record<string, string> = {
+    '/pedido-visitante': '/carrinho',
+    '/modalidade': '/pedido-visitante',
+    '/endereco-de-entrega': '/modalidade',
+    '/finalizar-pedido': '/modalidade',
+    '/finalizar-pedido-entrega': '/endereco-de-entrega',
+  };
+  const back = backPaths[path];
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
   const phone =
     store.status === 'ready' ? store.data.settings.phone?.replace(/\D/g, '') : undefined;
@@ -58,45 +66,61 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
       >
         Pular para o conteúdo
       </a>
-      <header className="fixed inset-x-0 top-0 z-40 flex h-18 items-center gap-6 bg-[#242424] px-6 shadow-md">
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-label="Abrir menu"
-          aria-expanded={menuOpen}
-          aria-controls={menuId}
-          aria-haspopup="dialog"
-          className="flex min-h-11 min-w-11 items-center justify-center"
-          onClick={() => {
-            dialogRef.current?.showModal();
-            setMenuOpen(true);
-          }}
-        >
-          <svg
-            aria-hidden="true"
-            width="26"
-            height="26"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
+      <header className="fixed inset-x-0 top-0 z-40 flex h-18 items-center gap-3 bg-[#242424] px-4 shadow-md">
+        {back ? (
+          <a
+            href={`#${back}`}
+            aria-label="Voltar à etapa anterior"
+            className="flex min-h-11 min-w-11 items-center justify-center text-2xl"
           >
-            <path d="M3 6h18M3 12h18M3 18h18" />
-          </svg>
-        </button>
+            ←
+          </a>
+        ) : (
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-label="Abrir menu"
+            aria-expanded={menuOpen}
+            aria-controls={menuId}
+            aria-haspopup="dialog"
+            className="flex min-h-11 min-w-11 items-center justify-center"
+            onClick={() => {
+              dialogRef.current?.showModal();
+              setMenuOpen(true);
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+            >
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+        )}
         <a
           href="#/"
-          className="min-w-0 flex-1 truncate font-display text-[1.6rem] font-bold tracking-[1.5px] uppercase"
+          className="min-w-0 flex-1 truncate font-display text-[1.4rem] font-bold tracking-[1.5px] uppercase"
         >
           {path === '/'
             ? 'Open Source Burger'
-            : (ROUTES.find((route) => route.path === path)?.label ?? 'Open Source Burger')}
+            : ['/pedido-visitante', '/modalidade', '/endereco-de-entrega'].includes(path)
+              ? 'Pedido'
+              : path === '/pedido-confirmado'
+                ? 'Pedido confirmado'
+                : path.startsWith('/finalizar-pedido')
+                  ? 'Finalizar pedido'
+                  : (ROUTES.find((route) => route.path === path)?.label ?? 'Open Source Burger')}
         </a>
-        {path !== '/' && (
+        {path === '/pedido-confirmado' ? (
           <a
-            href="#/carrinho"
-            aria-label={`Meu carrinho, ${count} itens`}
-            className="relative flex min-h-11 min-w-11 items-center justify-center"
+            href="#/"
+            aria-label="Ir para a página inicial"
+            className="flex min-h-11 min-w-11 items-center justify-center"
           >
             <svg
               aria-hidden="true"
@@ -107,14 +131,34 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
               stroke="currentColor"
               strokeWidth="2"
             >
-              <path d="M3 3h2l3 12h11l2-9H6M9 20h.01M18 20h.01" />
+              <path d="m3 10 9-7 9 7v11h-7v-7h-4v7H3Z" />
             </svg>
-            {(count > 0 || path === '/cardapio') && (
-              <span className="absolute top-0 right-0 rounded-full bg-red-600 px-1.5 text-xs font-bold">
-                {count}
-              </span>
-            )}
           </a>
+        ) : (
+          path !== '/' && (
+            <a
+              href="#/carrinho"
+              aria-label={`Meu carrinho, ${count} itens`}
+              className="relative flex min-h-11 min-w-11 items-center justify-center"
+            >
+              <svg
+                aria-hidden="true"
+                width="26"
+                height="26"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M3 3h2l3 12h11l2-9H6M9 20h.01M18 20h.01" />
+              </svg>
+              {(count > 0 || path === '/cardapio') && (
+                <span className="absolute top-0 right-0 rounded-full bg-red-600 px-1.5 text-xs font-bold">
+                  {count}
+                </span>
+              )}
+            </a>
+          )
         )}
       </header>
       <main

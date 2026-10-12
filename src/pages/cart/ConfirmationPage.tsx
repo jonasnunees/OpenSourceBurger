@@ -1,3 +1,4 @@
+import { useStore } from '../../app/StoreProvider';
 import { useEffect, useState } from 'react';
 import { loadConfirmation } from '../../services/checkout-service';
 import type { OrderReceipt } from '../../services/checkout-service';
@@ -22,6 +23,7 @@ const payments = {
   'at-store': 'No estabelecimento',
 };
 export function ConfirmationPage({ token }: { token?: ApiToken }) {
+  const store = useStore();
   const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -68,7 +70,7 @@ export function ConfirmationPage({ token }: { token?: ApiToken }) {
     );
   if (!receipt)
     return (
-      <section className="space-y-4">
+      <section className="purchase-page purchase-confirmation space-y-4">
         <h1 className="font-display text-4xl font-bold">Nenhum pedido para confirmar</h1>
         <p>Finalize um pedido para consultar o comprovante nesta sessão.</p>
         <a href="#/cardapio" className="text-brand underline">
@@ -78,56 +80,101 @@ export function ConfirmationPage({ token }: { token?: ApiToken }) {
     );
   const address = receipt.address_snapshot;
   return (
-    <section className="space-y-4">
+    <section className="purchase-page purchase-confirmation space-y-4">
+      <div className="purchase-success" aria-hidden="true">
+        ✓
+      </div>
+      <p className="purchase-kicker">Recebemos seu pedido</p>
       <h1 tabIndex={-1} className="font-display text-4xl font-bold">
-        Pedido registrado
+        Pedido confirmado
       </h1>
+      <p className="text-muted">Separe este código caso precise falar com a loja.</p>
+      <div className="purchase-code">
+        <span>Código</span>
+        <strong>{receipt.code}</strong>
+      </div>
       <p role="status">
         Pedido {receipt.code} — {statuses[receipt.status] ?? receipt.status}
       </p>
       <p>
         {new Date(receipt.created_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}
       </p>
-      <p>Cliente: {receipt.customer_name}</p>
-      <p>
-        Modalidade:{' '}
-        {receipt.fulfillment === 'delivery'
-          ? 'Entrega'
-          : receipt.fulfillment === 'pickup'
-            ? 'Retirada'
-            : 'Consumir no local'}
-      </p>
-      {address && (
-        <p>
-          Endereço: {address.street}, {address.number}, {address.neighborhood}, {address.city}/
-          {address.state} {address.complement} {address.reference}
-        </p>
-      )}
-      <ul className="space-y-3">
-        {receipt.data.items.map((item, index) => (
-          <li key={index}>
-            {item.quantity} × {item.name} — {formatCurrency(money(item.unitPrice * item.quantity))}
-            <p className="text-sm text-muted">
-              {item.selections.map((option) => option.name).join(', ')} {item.notes}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <p>Subtotal: {formatCurrency(money(receipt.subtotal_cents))}</p>
-      <p>Entrega: {formatCurrency(money(receipt.delivery_fee_cents))}</p>
-      <p>
-        Desconto{receipt.coupon_code ? ` (${receipt.coupon_code})` : ''}:{' '}
-        {formatCurrency(money(receipt.discount_cents))}
-      </p>
-      <p className="text-xl font-bold">Total: {formatCurrency(money(receipt.total_cents))}</p>
-      <p>
-        Pagamento: {payments[receipt.payment.method]}{' '}
-        {'brand' in receipt.payment ? receipt.payment.brand : ''}
-      </p>
-      {receipt.payment.method === 'cash' && receipt.payment.changeFor !== undefined && (
-        <p>Troco para: {formatCurrency(receipt.payment.changeFor)}</p>
-      )}
-      {receipt.notes && <p>Observações: {receipt.notes}</p>}
+      <dl className="purchase-receipt" aria-label="Resumo do pedido confirmado">
+        <div>
+          <dt>Cliente</dt>
+          <dd>{receipt.customer_name}</dd>
+        </div>
+        <div>
+          <dt>Modalidade</dt>
+          <dd>
+            {receipt.fulfillment === 'delivery'
+              ? 'Entrega em domicílio'
+              : receipt.fulfillment === 'pickup'
+                ? 'Retirar no local'
+                : 'Consumir no local'}
+          </dd>
+        </div>
+        {address && (
+          <div>
+            <dt>Endereço</dt>
+            <dd>
+              {address.street}, {address.number}, {address.neighborhood}, {address.city}/
+              {address.state} {address.complement} {address.reference}
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>Pagamento</dt>
+          <dd>{payments[receipt.payment.method]}</dd>
+        </div>
+        {'brand' in receipt.payment && (
+          <div>
+            <dt>Bandeira</dt>
+            <dd>{receipt.payment.brand === 'Amex' ? 'American Express' : receipt.payment.brand}</dd>
+          </div>
+        )}
+        {receipt.payment.method === 'cash' && receipt.payment.changeFor !== undefined && (
+          <div>
+            <dt>Troco para</dt>
+            <dd>{formatCurrency(receipt.payment.changeFor)}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Itens</dt>
+          <dd>{formatCurrency(money(receipt.subtotal_cents))}</dd>
+        </div>
+        {receipt.fulfillment === 'delivery' && (
+          <div>
+            <dt>Taxa de entrega</dt>
+            <dd>{formatCurrency(money(receipt.delivery_fee_cents))}</dd>
+          </div>
+        )}
+        {receipt.discount_cents > 0 && (
+          <div>
+            <dt>Desconto{receipt.coupon_code ? ` (${receipt.coupon_code})` : ''}</dt>
+            <dd>{formatCurrency(money(receipt.discount_cents))}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Total</dt>
+          <dd>{formatCurrency(money(receipt.total_cents))}</dd>
+        </div>
+      </dl>
+      <details>
+        <summary className="min-h-12 py-3">Ver itens e observações</summary>
+        <ul className="space-y-3">
+          {receipt.data.items.map((item, index) => (
+            <li key={index}>
+              {item.quantity} × {item.name} —{' '}
+              {formatCurrency(money(item.unitPrice * item.quantity))}
+              <p className="text-sm text-muted">
+                {item.selections.map((option) => option.name).join(', ')} {item.notes}
+              </p>
+            </li>
+          ))}
+        </ul>
+        {receipt.notes && <p>Observações: {receipt.notes}</p>}
+      </details>
       <p>
         {receipt.status === 'cancelled'
           ? 'O pedido foi cancelado. Entre em contato com a loja para esclarecer o motivo.'
@@ -143,8 +190,18 @@ export function ConfirmationPage({ token }: { token?: ApiToken }) {
         O registro do pedido não comprova pagamento. Combine o pagamento com a loja pela forma
         escolhida.
       </p>
-      <a href="#/cardapio" className="text-brand underline">
-        Voltar ao cardápio
+      {store.status === 'ready' && store.data.settings.phone && (
+        <a
+          className="purchase-primary"
+          href={`https://wa.me/${store.data.settings.phone.replace(/\D/g, '').startsWith('55') ? store.data.settings.phone.replace(/\D/g, '') : `55${store.data.settings.phone.replace(/\D/g, '')}`}?text=${encodeURIComponent(`Olá! Gostaria de falar sobre o pedido ${receipt.code}.`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Falar com a loja
+        </a>
+      )}
+      <a href="#/cardapio" className="purchase-back">
+        Fazer outro pedido
       </a>
     </section>
   );

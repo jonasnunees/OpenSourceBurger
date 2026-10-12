@@ -254,3 +254,40 @@ da migração. As páginas legadas permanecem disponíveis nos caminhos originai
 
 Verificação automatizada: validação, máscara, normalização, recuperação de
 rascunho e tratamento de armazenamento corrompido ou indisponível.
+
+
+## Restauração do percurso de compra React — 2026-10-12
+
+Registro atual: a entrega volta a ter uma tela própria de endereço, em
+`base.html#/endereco-de-entrega`. O percurso é carrinho → login ou identificação
+como visitante → modalidade → endereço (entrega) → checkout → confirmação.
+Retirada e consumo no local seguem diretamente da modalidade ao checkout.
+Este registro substitui as descrições históricas de endereço dentro da modalidade.
+
+| Aspecto do legado | Restauração e contrato atual |
+| --- | --- |
+| Coluna estreita, campos e ações para toque | Telas de até 480 px (carrinho até 600 px), sem coluna específica para computadores; formulários e conteúdo continuam roláveis em paisagem. |
+| Escolha de modalidade e Avançar | Cards com rádio, tempo médio e taxa a calcular; endereço tem rota própria e retorno à modalidade. |
+| Endereço salvo ou manual | Cards de endereços da conta, indicação de padrão e área não atendida, formulário manual e ponto de referência; CEP e área continuam obrigatórios conforme validação atual. |
+| Identificação do visitante | Nome e telefone persistidos, Avançar, aviso de fidelidade e acesso ao cadastro. |
+| Checkout | Observações → modalidade/endereço → pagamento → resumo → Finalizar pedido. Itens podem ser consultados em um resumo expansível. |
+| Pagamento e bandeiras | Entrega: dinheiro, Pix, crédito ou débito com o entregador; seis bandeiras, incluindo American Express (contrato Amex). Retirada/local: pagar no estabelecimento. Troco opcional mantém validação atual. |
+| Desconto e taxa | Cupom para cliente autenticado; taxa vem da área atual e desaparece na retirada/local. Desconto aparece quando aplicado. Servidor recalcula e valida tudo em centavos. |
+| Loja fechada | Carrinho bloqueia avanço com modal acessível e acesso aos horários; modalidade e checkout também bloqueiam novo envio. Recuperação de pedido já enviado continua possível, sujeita ao servidor. |
+| Confirmação | Indicador de sucesso, código, resumo financeiro e de recebimento, contato com a loja e Fazer outro pedido; registro não é comprovante de pagamento. |
+| Voltar/recarregar/erro | Rascunhos de identificação, endereço incompleto e checkout persistem na aba; erro definitivo permite correção. Resposta perdida e sessão expirada conservam payload e chave para nova tentativa. |
+
+Backend e migrações não foram alterados. A chave idempotente e as validações
+financeiras existentes permanecem responsáveis pela integridade do pedido.
+A recuperação usa o payload original, mesmo se o carrinho ou a modalidade mudarem;
+itens divergentes no carrinho atual não são removidos após essa confirmação.
+
+Validação: testes de serviços e integração com banco isolado, lint, formatação,
+tipos e build. Navegador com APIs simuladas para recarga, rascunhos, resposta perdida,
+confirmação, modal de loja fechada e larguras 360/390/768/1024 px, incluindo
+paisagem com altura de 360/390 px. Não equivale a pedido em produção nem a teste
+com teclado virtual de aparelho físico.
+
+Cadastro e gerenciamento de endereços mantêm `checkout=1` para retornar à etapa de
+entrega. Login e criação de conta preservam o destino modalidade. A confirmação
+foi conferida nas mesmas oito combinações de viewport; 48 testes automatizados passaram.

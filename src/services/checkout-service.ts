@@ -108,3 +108,19 @@ export async function submitCheckout(order: unknown, token?: ApiToken) {
     throw error;
   }
 }
+
+// Recovery uses the original payload, including after navigation or a reload.
+export function pendingCheckoutOrder(): { items: unknown[] } | null {
+  try {
+    const value = JSON.parse(sessionStorage.getItem('osb-react-checkout-request-v1') ?? 'null') as {
+      payload: string;
+      requestKey: string;
+    } | null;
+    if (!value || typeof value.payload !== 'string' || typeof value.requestKey !== 'string')
+      return null;
+    const order = JSON.parse(value.payload) as { items: unknown[] };
+    return Array.isArray(order.items) ? order : null;
+  } catch {
+    return null;
+  }
+}

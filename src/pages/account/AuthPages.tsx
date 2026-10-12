@@ -83,8 +83,16 @@ export function LoginPage() {
           Entrar
         </Button>
       </form>
+      {redirect === '/modalidade' && (
+        <a href="#/pedido-visitante" className="purchase-back">
+          Continuar como visitante
+        </a>
+      )}
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
-        <a href="#/cadastro" className="text-brand underline">
+        <a
+          href={`#/cadastro?redirect=${encodeURIComponent(redirect)}`}
+          className="text-brand underline"
+        >
           Criar conta
         </a>
         <a href="#/recuperar-senha" className="text-brand underline">
@@ -117,7 +125,7 @@ export function RegisterPage() {
     setBusy(true);
     try {
       await auth.register({ name, email, password });
-      window.location.hash = '/minha-conta';
+      window.location.hash = getRedirectPath();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível criar a conta.');
     } finally {

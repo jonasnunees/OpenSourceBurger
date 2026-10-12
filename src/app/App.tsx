@@ -10,6 +10,7 @@ import { StoreProvider } from './StoreProvider';
 import { CartPage } from '../pages/cart/CartPage';
 import { GuestPage } from '../pages/cart/GuestPage';
 import { CheckoutPage } from '../pages/cart/CheckoutPage';
+import { DeliveryAddressPage } from '../pages/cart/DeliveryAddressPage';
 import { ModalityPage } from '../pages/cart/ModalityPage';
 import { ConfirmationPage } from '../pages/cart/ConfirmationPage';
 import { AuthProvider, useAuth } from './AuthProvider';
@@ -41,7 +42,7 @@ function AppShell() {
   useEffect(() => {
     const protectedPaths = ['/minha-conta', '/enderecos', '/meus-pedidos', '/editar-endereco'];
     if (auth.ready && protectedPaths.includes(path) && !auth.session) {
-      const redirect = encodeURIComponent(path);
+      const redirect = encodeURIComponent(window.location.hash.slice(1) || path);
       window.location.hash = `/login?redirect=${redirect}`;
       return;
     }
@@ -56,6 +57,7 @@ function AppShell() {
     '/meus-pedidos',
     '/editar-endereco',
     '/modalidade',
+    '/endereco-de-entrega',
     '/finalizar-pedido',
     '/finalizar-pedido-entrega',
     '/pedido-confirmado',
@@ -79,7 +81,9 @@ function AppShell() {
         ) : path === '/pedido-visitante' ? (
           <GuestPage />
         ) : path === '/modalidade' ? (
-          <ModalityPage token={token} />
+          <ModalityPage />
+        ) : path === '/endereco-de-entrega' ? (
+          <DeliveryAddressPage token={token} />
         ) : path === '/finalizar-pedido' || path === '/finalizar-pedido-entrega' ? (
           <CheckoutPage token={token} />
         ) : path === '/pedido-confirmado' ? (

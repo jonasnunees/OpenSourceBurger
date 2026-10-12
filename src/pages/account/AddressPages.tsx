@@ -31,6 +31,7 @@ function addressLabel(address: Omit<Address, 'id'>) {
 }
 
 export function AddressListPage({ token }: { token?: ApiToken }) {
+  const checkout = new URLSearchParams(window.location.hash.split('?')[1]).get('checkout') === '1';
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
@@ -135,7 +136,7 @@ export function AddressListPage({ token }: { token?: ApiToken }) {
                   <div className="flex flex-wrap gap-3">
                     <a
                       className="inline-flex min-h-12 items-center rounded-lg border border-line px-5 py-3 font-bold text-brand"
-                      href={`#/editar-endereco?id=${encodeURIComponent(address.id)}`}
+                      href={`#/editar-endereco?id=${encodeURIComponent(address.id)}${checkout ? '&checkout=1' : ''}`}
                     >
                       Editar
                     </a>
@@ -175,21 +176,26 @@ export function AddressListPage({ token }: { token?: ApiToken }) {
           ) : (
             <a
               className="inline-flex min-h-12 items-center rounded-lg bg-brand px-5 py-3 font-bold text-page"
-              href="#/editar-endereco"
+              href={checkout ? '#/editar-endereco?checkout=1' : '#/editar-endereco'}
             >
               Novo endereço
             </a>
           )}
         </>
       )}
-      <a href="#/minha-conta" className="text-brand underline">
-        Voltar para minha conta
+      <a
+        href={checkout ? '#/endereco-de-entrega' : '#/minha-conta'}
+        className="text-brand underline"
+      >
+        {checkout ? 'Voltar ao endereço de entrega' : 'Voltar para minha conta'}
       </a>
     </div>
   );
 }
 
 export function AddressEditorPage({ token }: { token?: ApiToken }) {
+  const checkout = new URLSearchParams(window.location.hash.split('?')[1]).get('checkout') === '1';
+  const returnPath = checkout ? '/endereco-de-entrega' : '/enderecos';
   const auth = useAuth();
   const id = addressFromHash();
   const [address, setAddress] = useState<Omit<Address, 'id'>>(emptyAddress);
@@ -248,7 +254,7 @@ export function AddressEditorPage({ token }: { token?: ApiToken }) {
           isPrimary,
         },
       );
-      window.location.hash = '/enderecos';
+      window.location.hash = returnPath;
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Não foi possível salvar o endereço.');
     } finally {
@@ -388,7 +394,7 @@ export function AddressEditorPage({ token }: { token?: ApiToken }) {
             <Button type="submit" loading={busy} loadingLabel="Salvando…">
               Salvar endereço
             </Button>
-            <Button variant="secondary" onClick={() => (window.location.hash = '/enderecos')}>
+            <Button variant="secondary" onClick={() => (window.location.hash = returnPath)}>
               Cancelar
             </Button>
           </div>
