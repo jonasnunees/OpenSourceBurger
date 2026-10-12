@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 
@@ -67,11 +66,7 @@ test('PostgreSQL: RLS isola clientes, oculta visitantes e bloqueia escritas', as
 test('atualização de perfil só altera campos suportados do cliente autenticado', async () => {
   const db = new PGlite();
   try {
-    for (const file of [
-      '001-integration.sql',
-      '002-commerce.sql',
-      '004-profile-update.sql',
-    ]) {
+    for (const file of ['001-integration.sql', '002-commerce.sql', '004-profile-update.sql']) {
       await db.exec(await readFile(new URL(`../database/${file}`, import.meta.url), 'utf8'));
     }
     await db.exec(`
@@ -82,11 +77,7 @@ test('atualização de perfil só altera campos suportados do cliente autenticad
       BEGIN;
       SELECT set_config('osb.user_id','alice',true);
     `);
-    await db.query('SELECT * FROM osb.update_profile($1,$2,$3)', [
-      'Alice Updated',
-      null,
-      true,
-    ]);
+    await db.query('SELECT * FROM osb.update_profile($1,$2,$3)', ['Alice Updated', null, true]);
     assert.deepEqual(
       (
         await db.query(
@@ -105,9 +96,8 @@ test('atualização de perfil só altera campos suportados do cliente autenticad
     );
     await db.exec("SELECT set_config('osb.user_id','bob',false)");
     assert.equal(
-      (
-        await db.query<{ name: string }>('SELECT name FROM osb.profiles WHERE id=$1', ['bob'])
-      ).rows[0].name,
+      (await db.query<{ name: string }>('SELECT name FROM osb.profiles WHERE id=$1', ['bob']))
+        .rows[0].name,
       'Bob Old',
     );
   } finally {

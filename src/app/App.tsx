@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { ComponentLibraryPage } from '../pages/component-library/ComponentLibraryPage';
 import { HomePage } from '../pages/home/HomePage';
+import { StorePage } from '../pages/home/StorePage';
 import { CatalogPage } from '../pages/catalog/CatalogPage';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
@@ -67,6 +68,10 @@ function AppShell() {
           <Feedback tone="warning" title="Verificando sua sessão…" />
         ) : path === '/' ? (
           <HomePage />
+        ) : path === '/localizacao' ? (
+          <StorePage />
+        ) : path === '/area-de-entrega' ? (
+          <StorePage delivery />
         ) : path === '/cardapio' ? (
           <CatalogPage />
         ) : path === '/carrinho' ? (
