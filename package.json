@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --open /base.html",
+    "dev": "node --env-file-if-exists=.env.local node_modules/vite/bin/vite.js --open /base.html",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src server api scripts vite.config.ts --max-warnings 0",

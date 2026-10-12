@@ -101,7 +101,6 @@ domínio de redirecionamento no provedor antes de publicar.
 | DATABASE_ADMIN_URL                          | Somente manutenção/verificação | Nunca; não configurar nas Functions             |
 | AUTH_JWKS_URL / AUTH_ISSUER / AUTH_AUDIENCE | Verificação no servidor        | Não são segredos, mas não precisam ser expostos |
 | VITE_NEON_AUTH_URL                          | Auth Base URL público          | Configuração pública do SDK Neon Auth           |
-| API_PROXY_TARGET                            | Proxy local do Vite            | Não é segredo                                   |
 
 Nenhuma variável `VITE_*` deve conter senha, conexão PostgreSQL ou token administrativo:
 o Vite incorpora essas variáveis no código público. `.env*` e `.vercel/` são ignorados
@@ -110,19 +109,19 @@ preview e produção; preview nunca deve apontar para dados reais de clientes.
 
 ## Desenvolvimento e verificação
 
-Em dois terminais:
+Inicie as telas e a API com um único comando:
 
 ```sh
-npm run dev:api
 npm run dev
 ```
 
-O Vite encaminha `/api` ao servidor local em `127.0.0.1:3000`. O servidor carrega
-`.env.local`, se existir. Sem configuração, o catálogo retorna 503 e os recursos
-privados sem sessão retornam 401; isso não deve ser tratado como lista vazia.
+O servidor do Vite atende também `/api/*` e carrega `.env.local` na inicialização.
+Ao encerrar o comando, telas e API encerram juntas. Não é necessário iniciar
+`npm run dev:api` nem configurar `API_PROXY_TARGET` para usar o aplicativo local.
+O comando `dev:api` continua disponível para executar somente a API separadamente.
+Sem configuração do banco, o catálogo retorna 503; recursos privados sem sessão
+retornam 401. Esses erros não devem ser tratados como lista vazia.
 
-Na configuração atual de desenvolvimento, `PORT=3001` e
-`API_PROXY_TARGET=http://localhost:3001` evitam conflito com a porta 3000.
 O executor de migrações concede CREATE no schema ao papel interno `osb_writer`
 somente dentro da transação de manutenção, para transferir a propriedade de
 novas funções, e revoga essa permissão antes do commit. Isso foi conferido no Neon.
