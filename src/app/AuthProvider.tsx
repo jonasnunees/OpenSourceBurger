@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { saveCoupon } from '../services/coupon-service';
 import type { ReactNode } from 'react';
 import {
   getSession,
@@ -38,6 +39,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const next = await getSession();
         if (active) {
           setSession(next);
+          if (!next) {
+            try {
+              saveCoupon(null);
+            } catch {
+              /* Preserve customer drafts if storage fails. */
+            }
+          }
           setAuthError('');
         }
       } catch (error) {
@@ -52,6 +60,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
     const expired = () => {
       setSession(null);
+      try {
+        saveCoupon(null);
+      } catch {
+        /* Preserve customer drafts if storage fails. */
+      }
       setAuthError('Sua sessão expirou. Entre novamente para continuar o pedido.');
       const path = window.location.hash.replace(/^#/, '').split(/[?#]/, 1)[0] || '/';
       if (
@@ -61,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           '/programa-fidelidade',
           '/enderecos',
           '/meus-pedidos',
+          '/meus-cupons',
           '/editar-endereco',
           '/finalizar-pedido',
           '/finalizar-pedido-entrega',
@@ -106,6 +120,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout: async () => {
         const result = await logout();
         setSession(null);
+        try {
+          saveCoupon(null);
+        } catch {
+          /* Preserve customer drafts if storage fails. */
+        }
         setAuthError('');
         return result;
       },

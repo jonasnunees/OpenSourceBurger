@@ -11,6 +11,7 @@ const menu = [
   { path: '/promocoes', label: 'Promoções', icon: 'star' },
   { path: '/carrinho', label: 'Meu Carrinho', icon: 'cart' },
   { path: '/meus-pedidos', label: 'Meus Pedidos', icon: 'clock' },
+  { path: '/meus-cupons', label: 'Meus Cupons', icon: 'ticket' },
   { path: '/minha-conta', label: 'Minha Conta', icon: 'user' },
 ];
 
@@ -226,7 +227,9 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
               aria-current={path === item.path ? 'page' : undefined}
               className="store-menu-item"
             >
-              <StoreIcon name={item.icon as 'book' | 'cart' | 'clock' | 'user' | 'star'} />
+              <StoreIcon
+                name={item.icon as 'book' | 'cart' | 'clock' | 'user' | 'star' | 'ticket'}
+              />
               {item.label}
             </a>
           ))}

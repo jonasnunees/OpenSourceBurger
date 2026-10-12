@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { CouponsPage } from '../pages/coupons/CouponsPage';
 import { ProfilePage } from '../pages/account/ProfilePage';
 import { LoyaltyPage } from '../pages/account/LoyaltyPage';
 import { ComponentLibraryPage } from '../pages/component-library/ComponentLibraryPage';
@@ -50,6 +51,7 @@ function AppShell() {
       '/programa-fidelidade',
       '/enderecos',
       '/meus-pedidos',
+      '/meus-cupons',
       '/editar-endereco',
     ];
     if (auth.ready && protectedPaths.includes(path) && !auth.session) {
@@ -68,6 +70,7 @@ function AppShell() {
     '/programa-fidelidade',
     '/enderecos',
     '/meus-pedidos',
+    '/meus-cupons',
     '/editar-endereco',
     '/modalidade',
     '/endereco-de-entrega',
@@ -88,6 +91,7 @@ function AppShell() {
               '/enderecos',
               '/editar-endereco',
               '/meus-pedidos',
+              '/meus-cupons',
             ].includes(path))) &&
         authDependentPaths.includes(path) ? (
           <Feedback tone="warning" title="Verificando sua sessão…" />
@@ -133,6 +137,8 @@ function AppShell() {
           <AddressEditorPage token={token} />
         ) : path === '/meus-pedidos' ? (
           <OrdersPage />
+        ) : path === '/meus-cupons' ? (
+          <CouponsPage />
         ) : path === '/componentes' ? (
           <ComponentLibraryPage />
         ) : (

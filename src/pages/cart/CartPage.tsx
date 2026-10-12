@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'react';
+import { useCoupon } from '../coupons/useCoupon';
+import { money } from '../../utils/money';
 import { useStore } from '../../app/StoreProvider';
 import { useAuth } from '../../app/AuthProvider';
 import { Modal } from '../../components/ui/Modal';
-import { useEffect, useRef, useState } from 'react';
 import { readCart, removeCartItem, updateCartItem } from '../../services/cart-service';
 import { getProducts } from '../../services/catalog-service';
 import type { Product } from '../../types/product';
@@ -21,6 +23,11 @@ export function CartPage() {
   const auth = useAuth();
   const [closed, setClosed] = useState(false);
   const [cart, setCart] = useState(readCart);
+  const coupon = useCoupon(
+    calculateOrderTotals(cart.items).subtotal,
+    auth.session ? auth.getToken : undefined,
+    cart.updatedAt,
+  );
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [editing, setEditing] = useState<{ id: string; product: Product } | null>(null);
@@ -65,7 +72,10 @@ export function CartPage() {
       setLoadingId(null);
     }
   }
-  const totals = calculateOrderTotals(cart.items);
+  const totals = calculateOrderTotals(cart.items, money(0), {
+    type: 'fixed',
+    amount: money(coupon.discount),
+  });
   const editedItem = cart.items.find((item) => item.id === editing?.id);
   return (
     <div className="purchase-page purchase-cart space-y-6">
@@ -210,6 +220,25 @@ export function CartPage() {
             className="space-y-4 rounded-xl border border-line bg-surface p-5"
           >
             <h2 className="text-xl font-bold">Resumo do pedido</h2>
+            <a
+              href="#/meus-cupons"
+              className="inline-flex min-h-12 items-center text-brand underline"
+            >
+              Meus Cupons
+            </a>
+            {coupon.applied && (
+              <Button variant="secondary" onClick={coupon.remove}>
+                Remover cupom {coupon.applied.code}
+              </Button>
+            )}
+            {coupon.checking && <p role="status">Validando...</p>}
+            {coupon.error && (
+              <Feedback
+                tone="error"
+                title={coupon.error}
+                action={<Button onClick={coupon.retry}>Tentar novamente</Button>}
+              />
+            )}
             <p>
               {totals.itemCount} {totals.itemCount === 1 ? 'item' : 'itens'}
             </p>
@@ -218,6 +247,12 @@ export function CartPage() {
                 <dt>Subtotal</dt>
                 <dd>{formatCurrency(totals.subtotal)}</dd>
               </div>
+              {coupon.discount > 0 && (
+                <div className="flex justify-between gap-3">
+                  <dt>Desconto ({coupon.code})</dt>
+                  <dd>− {formatCurrency(totals.discount)}</dd>
+                </div>
+              )}
               <div className="flex justify-between gap-3 text-lg font-bold">
                 <dt>Total dos produtos</dt>
                 <dd>{formatCurrency(totals.total)}</dd>
@@ -228,7 +263,9 @@ export function CartPage() {
             </p>
             <Button
               className="w-full"
-              disabled={store.status !== 'ready' || !auth.ready}
+              disabled={
+                store.status !== 'ready' || !auth.ready || coupon.checking || !!coupon.error
+              }
               onClick={() => {
                 if (store.status !== 'ready') return;
                 if (!store.data.settings.isOpen || !store.data.settings.acceptingOrders) {

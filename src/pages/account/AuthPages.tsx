@@ -430,8 +430,8 @@ export function AccountPage() {
             <a href="#/programa-fidelidade?tab=meus-pontos" className="auth-link">
               Meus pontos
             </a>
-            <a href="#/carrinho" className="auth-link">
-              Cupons — aplicar ao finalizar pedido
+            <a href="#/meus-cupons" className="auth-link">
+              Meus Cupons
             </a>
             <a href="#/recuperar-senha" className="auth-link">
               Alterar senha

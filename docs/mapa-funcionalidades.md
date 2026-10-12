@@ -13,8 +13,7 @@ estado React atual.
 O App já inclui autenticação, endereços da conta, checkout e confirmação por
 APIs Neon. Personalização está em modal, endereço de entrega na modalidade
 e cupom no checkout. Meus Dados tem edição própria; Fidelidade tem consulta real
-de saldo, sem resgate. Meus Cupons, Termos e Privacidade não têm páginas
-React próprias. Avaliação continua sem interface. A restauração da conta e suas
+de saldo, sem resgate. Termos e Privacidade não têm páginas React próprias. Avaliação continua sem interface. A restauração da conta e suas
 limitações estão em [Paridade da conta](paridade-conta.md).
 
 Personalização React (12/10/2026): abas por grupo, ingredientes fixos, observações
@@ -304,3 +303,18 @@ ordem, imagens, textos e inclusão direta com toast. Produtos `promo_1` a `promo
 vêm da API atual e usam o carrinho do cardápio. Migração 007 aplica modalidades
 permitidas no servidor; preços e disponibilidade são revalidados no checkout.
 Ver [validação](validacao-promocoes-react.md).
+
+## Migração de Meus Cupons — 12/10/2026
+
+Tela React em `#/meus-cupons`, protegida por autenticação, com apresentação e
+mensagens do legado, normalização de espaços/maiúsculas e retorno ao carrinho.
+Menu mantém Meus Cupons entre Meus Pedidos e Minha Conta. O HTML legado permanece
+durante a transição dos pontos de entrada.
+
+A validação usa `/api/coupons` e `osb.coupon_discount` do backend atual, em centavos,
+com validade, início, mínimo, uso global/por cliente e teto de desconto. Aplicar
+substitui o cupom anterior; remover preserva pagamento, observações e endereço.
+Carrinho e checkout revalidam ao entrar e quando o subtotal muda; respostas antigas
+são descartadas e desconto não confirmado não entra no total. Erros preservam os
+dados do cliente e o código salvo; logout/sessão ausente remove apenas o cupom.
+O registro do pedido continua revalidando e consumindo o cupom na transação.

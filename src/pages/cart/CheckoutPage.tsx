@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { normalizeCouponCode, saveCoupon, validateCoupon } from '../../services/coupon-service';
+import { useCoupon } from '../coupons/useCoupon';
 import {
   readCheckoutDraft,
   saveCheckoutDraft,
@@ -22,7 +24,6 @@ import type { Payment } from '../../types/order';
 import { calculateOrderTotals, calculateItemTotal } from '../../utils/cart-calculations';
 import { formatCurrency } from '../../utils/format-currency';
 import { money, moneyFromReais } from '../../utils/money';
-import { sendApiData } from '../../services/api-client';
 import type { ApiToken } from '../../services/api-client';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
@@ -38,16 +39,12 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
   const [brand, setBrand] = useState(draft.brand);
   const [change, setChange] = useState(draft.change);
   const [notes, setNotes] = useState(draft.notes);
-  const [coupon, setCoupon] = useState(draft.coupon);
-  const [applied, setApplied] = useState<{
-    code: string;
-    subtotal: number;
-    discount: number;
-  } | null>(draft.applied);
+  const [couponInput, setCouponInput] = useState(draft.coupon);
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
   const [error, setError] = useState('');
   const [cart, setCart] = useState(readCart);
+  const coupon = useCoupon(calculateOrderTotals(cart.items).subtotal, token, cart.updatedAt);
   useEffect(() => {
     const refresh = () => setCart(readCart());
     window.addEventListener('osb-cart-change', refresh);
@@ -59,14 +56,15 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
   }, []);
   useEffect(() => {
     try {
-      saveCheckoutDraft({ method, brand, change, notes, coupon, applied });
+      const current = readCheckoutDraft();
+      saveCheckoutDraft({ ...current, method, brand, change, notes, coupon: couponInput });
       setDraftError('');
     } catch {
       setDraftError(
         'Não foi possível salvar os dados do checkout nesta aba. Tente novamente antes de sair.',
       );
     }
-  }, [method, brand, change, notes, coupon, applied]);
+  }, [method, brand, change, notes, couponInput]);
   if (store.status !== 'ready')
     return (
       <Feedback
@@ -84,8 +82,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
   const selection = readFulfillment();
   const fulfillment = evaluateFulfillment(storeData, selection);
   const delivery = selection.modality === 'delivery';
-  const base = calculateOrderTotals(cart.items, fulfillment.fee);
-  const discount = applied?.subtotal === base.subtotal ? applied.discount : 0;
+  const discount = coupon.discount;
   const totals = calculateOrderTotals(cart.items, fulfillment.fee, {
     type: 'fixed',
     amount: money(discount),
@@ -97,7 +94,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
       ? 'Informe seus dados antes de finalizar.'
       : fulfillment.error;
   async function submit() {
-    if (lock.current || (!pending && blocking)) return;
+    if (lock.current || (!pending && (blocking || coupon.checking || coupon.error))) return;
     lock.current = true;
     setBusy(true);
     setError('');
@@ -132,7 +129,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
             : {}),
           payment,
           notes: notes.trim(),
-          ...(applied && applied.subtotal === base.subtotal ? { couponCode: applied.code } : {}),
+          ...(coupon.code ? { couponCode: coupon.code } : {}),
           items: cart.items.map((item) => ({
             productId: item.productId,
             quantity: item.quantity,
@@ -288,35 +285,26 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
             </section>
           )}
           {token && (
-            <>
+            <section className="space-y-3">
               <Input
                 label="Cupom"
-                value={coupon}
-                onChange={(event) => {
-                  setCoupon(event.target.value);
-                  setApplied(null);
-                }}
+                value={couponInput}
+                onChange={(event) => setCouponInput(event.target.value)}
               />
               <Button
                 onClick={async () => {
-                  if (lock.current) return;
+                  if (lock.current || !token) return;
                   lock.current = true;
                   setBusy(true);
+                  setError('');
+                  const normalized = normalizeCouponCode(couponInput);
+                  setCouponInput(normalized);
                   try {
-                    const result = await sendApiData<{ discount: number }>(
-                      '/api/coupons',
-                      'POST',
-                      { code: coupon, subtotal: base.subtotal },
-                      token,
-                    );
-                    setApplied({
-                      code: coupon.trim().toUpperCase(),
-                      subtotal: base.subtotal,
-                      discount: result.discount,
-                    });
-                    setError('');
+                    const result = await validateCoupon(normalized, totals.subtotal, token);
+                    if (calculateOrderTotals(readCart().items).subtotal !== totals.subtotal)
+                      throw new Error('Seu carrinho mudou. Tente aplicar o cupom novamente.');
+                    saveCoupon(result);
                   } catch (reason) {
-                    setApplied(null);
                     setError(reason instanceof Error ? reason.message : 'Cupom inválido.');
                   } finally {
                     lock.current = false;
@@ -326,7 +314,24 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
               >
                 Aplicar cupom
               </Button>
-            </>
+              <a
+                href="#/meus-cupons"
+                className="inline-flex min-h-12 items-center text-brand underline"
+              >
+                Meus Cupons
+              </a>
+              {coupon.applied && (
+                <Button onClick={coupon.remove}>Remover cupom {coupon.applied.code}</Button>
+              )}
+              {coupon.checking && <p role="status">Validando...</p>}
+              {coupon.error && (
+                <Feedback
+                  tone="error"
+                  title={coupon.error}
+                  action={<Button onClick={coupon.retry}>Tentar novamente</Button>}
+                />
+              )}
+            </section>
           )}
           <details>
             <summary className="min-h-12 py-3">Ver itens do pedido</summary>
@@ -354,7 +359,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
             type="submit"
             loading={busy}
             loadingLabel="Enviando pedido…"
-            disabled={!!blocking}
+            disabled={!!blocking || coupon.checking || !!coupon.error}
           >
             Finalizar pedido
           </Button>

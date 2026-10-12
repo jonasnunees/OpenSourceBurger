@@ -1,4 +1,5 @@
 export const ROUTES = [
+  { path: '/meus-cupons', label: 'Meus Cupons' },
   { path: '/pedido-confirmado', label: 'Pedido confirmado' },
   { path: '/', label: 'Início' },
   { path: '/promocoes', label: 'Promoções' },
