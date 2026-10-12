@@ -14,6 +14,7 @@ interface LegacyProduct {
   desc?: string;
   img?: string;
   tipoPersonalizacao?: string;
+  personalizavel?: boolean;
   tamanhos?: LegacyOption[];
   opcionais?: LegacyOption[];
   coberturas?: LegacyOption[];
@@ -25,7 +26,7 @@ interface LegacyCategory {
   id: string;
   nome: string;
   produtos?: LegacyProduct[];
-  subcategorias?: { produtos: LegacyProduct[] }[];
+  subcategorias?: { id: string; nome: string; produtos: LegacyProduct[] }[];
 }
 
 const source = await readFile('src/scripts/cardapio.js', 'utf8');
@@ -60,6 +61,12 @@ const productRows = categories.flatMap((category, position) =>
     (product, index) => ({
       id: product.id,
       categoryId: category.id,
+      subcategoryId:
+        category.subcategorias?.find((sub) => sub.produtos.includes(product))?.id ?? null,
+      subcategoryName:
+        category.subcategorias?.find((sub) => sub.produtos.includes(product))?.nome ?? null,
+      customizable: product.personalizavel === true,
+      startingPrice: product.preco.startsWith('a partir'),
       name: product.nome,
       description: product.desc ?? '',
       imageUrl: product.img ?? null,
@@ -138,6 +145,10 @@ for (const match of promotions.matchAll(
   productRows.push({
     id: `promo_${match[1]}`,
     categoryId: 'promotions',
+    subcategoryId: null,
+    subcategoryName: null,
+    customizable: false,
+    startingPrice: false,
     name: match[2],
     description: '',
     imageUrl: null,

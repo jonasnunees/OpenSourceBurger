@@ -22,8 +22,16 @@ export async function applyMigrations(
       }
       await client.query('BEGIN');
       try {
+        // PostgreSQL exige CREATE no schema para transferir funções a esse papel.
+        // A permissão existe somente dentro da transação de manutenção.
+        await client.query(
+          "DO $$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname='osb_writer') THEN GRANT CREATE ON SCHEMA osb TO osb_writer; END IF; END $$",
+        );
         await client.query(
           migration.sql.replace(/^\s*(?:--[^\n]*\n\s*)*BEGIN;\s*/, '').replace(/COMMIT;\s*$/, ''),
+        );
+        await client.query(
+          "DO $$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname='osb_writer') THEN REVOKE CREATE ON SCHEMA osb FROM osb_writer; END IF; END $$",
         );
         await client.query('INSERT INTO osb.schema_migrations(name,checksum) VALUES($1,$2)', [
           migration.name,
@@ -51,6 +59,10 @@ export interface Seed {
     position: number;
     addOns: unknown[];
     optionGroups: unknown[];
+    subcategoryId?: string | null;
+    subcategoryName?: string | null;
+    customizable?: boolean;
+    startingPrice?: boolean;
   }[];
   rewards: { id: string; name: string; requiredPoints: number }[];
   deliveryAreas: { id: string; neighborhood: string; city: string; state: string; fee: number }[];
@@ -77,6 +89,17 @@ export async function seedDatabase(client: SqlClient, seed: Seed) {
           p.position,
           JSON.stringify(p.addOns),
           JSON.stringify(p.optionGroups),
+        ],
+      );
+    for (const p of seed.products)
+      await client.query(
+        'UPDATE osb.products SET subcategory_id=$2,subcategory_name=$3,customizable=$4,starting_price=$5 WHERE id=$1',
+        [
+          p.id,
+          p.subcategoryId ?? null,
+          p.subcategoryName ?? null,
+          p.customizable ?? false,
+          p.startingPrice ?? false,
         ],
       );
     for (const r of seed.rewards)

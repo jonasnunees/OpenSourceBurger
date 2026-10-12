@@ -63,4 +63,6 @@ createServer(async (incoming, outgoing) => {
       JSON.stringify({ error: { code: 'UNAVAILABLE', message: 'Serviço indisponível.' } }),
     );
   }
-}).listen(3000, '127.0.0.1', () => console.log('API local em http://localhost:3000'));
+}).listen(Number(process.env.PORT ?? 3000), '127.0.0.1', () =>
+  console.log(`API local em http://localhost:${process.env.PORT ?? 3000}`),
+);

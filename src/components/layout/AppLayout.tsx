@@ -109,7 +109,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
             >
               <path d="M3 3h2l3 12h11l2-9H6M9 20h.01M18 20h.01" />
             </svg>
-            {count > 0 && (
+            {(count > 0 || path === '/cardapio') && (
               <span className="absolute top-0 right-0 rounded-full bg-red-600 px-1.5 text-xs font-bold">
                 {count}
               </span>
@@ -120,7 +120,11 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
       <main
         id="main-content"
         tabIndex={-1}
-        className={path === '/' ? '' : 'mx-auto min-w-0 max-w-5xl px-5 py-8 sm:px-8'}
+        className={
+          path === '/' || path === '/cardapio'
+            ? 'min-w-0'
+            : 'mx-auto min-w-0 max-w-5xl px-5 py-8 sm:px-8'
+        }
       >
         {children}
       </main>

@@ -69,6 +69,7 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
       '003-store-contact.sql',
       '004-order-confirmation.sql',
       '005-store-hours-permission.sql',
+      '006-catalog-presentation.sql',
     ]) {
       await db.exec(await readFile(new URL(`../database/${file}`, import.meta.url), 'utf8'));
     }

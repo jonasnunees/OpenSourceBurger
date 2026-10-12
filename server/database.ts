@@ -26,10 +26,13 @@ export async function readCustomerRows(
 
 export async function readProducts() {
   const sql = getDatabase();
-  return sql`SELECT id, category_id AS "categoryId", name, description,
-    image_url AS "imageUrl", price_cents AS price, available,
-    add_ons AS "addOns", option_groups AS "optionGroups"
-    FROM osb.products WHERE available = true ORDER BY category_id, position, name, id LIMIT 500`;
+  return sql`SELECT p.id, p.category_id AS "categoryId", p.name, p.description,
+    p.image_url AS "imageUrl", p.price_cents AS price, p.available,
+    p.add_ons AS "addOns", p.option_groups AS "optionGroups",
+    p.subcategory_id AS "subcategoryId", p.subcategory_name AS "subcategoryName",
+    p.customizable, p.starting_price AS "startingPrice"
+    FROM osb.products p JOIN osb.categories c ON c.id = p.category_id
+    WHERE p.available = true ORDER BY c.position, p.position, p.id LIMIT 500`;
 }
 
 const operations = {

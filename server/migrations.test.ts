@@ -20,6 +20,7 @@ test('migrações e seed podem ser repetidos sem sobrescrever dados operacionais
         '003-store-contact.sql',
         '004-order-confirmation.sql',
         '004-profile-update.sql',
+        '006-catalog-presentation.sql',
       ].map(async (name) => {
         const sql = await readFile(new URL(`../database/${name}`, import.meta.url), 'utf8');
         return { name, sql, checksum: createHash('sha256').update(sql).digest('hex') };
@@ -27,6 +28,14 @@ test('migrações e seed podem ser repetidos sem sobrescrever dados operacionais
     );
     await applyMigrations(client, migrations);
     await applyMigrations(client, migrations);
+    assert.equal(
+      (
+        await db.query<{ allowed: boolean }>(
+          "SELECT has_schema_privilege('osb_writer','osb','CREATE') AS allowed",
+        )
+      ).rows[0].allowed,
+      false,
+    );
     assert.deepEqual((await db.query('SELECT phone,address FROM osb.store_settings')).rows[0], {
       phone: null,
       address: null,

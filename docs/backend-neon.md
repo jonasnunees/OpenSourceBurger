@@ -6,6 +6,16 @@ Neon `OpenSourceBurger` em 6 de outubro de 2026, após testes na branch temporá
 As APIs estão implementadas; a senha/conexão do papel restrito e o provedor de login
 ainda precisam ser configurados para validar o fluxo completo da aplicação.
 
+Atualização em 12/10/2026: criada a branch persistente `catalog-development`
+(`br-young-sunset-b54bp7v0`) no projeto existente `fragrant-smoke-49098728`.
+Migrações até `006-catalog-presentation.sql` e seed aplicados nessa branch;
+papel `osb_api` com LOGIN configurado após autorização explícita, conexão local
+verificada e Neon Auth (Managed Better Auth) ativado. `.env.local` contém as
+conexões somente no servidor e permanece ignorado pelo Git. O catálogo React
+foi validado usando esse banco real. A branch `production` não foi atualizada.
+Não houve transferência de clientes, sessões ou pedidos do Supabase nesta etapa.
+Login/cadastro com uma conta real e publicação continuam sem validação.
+
 ## Arquitetura e escopo
 
 React → serviços em `src/services/` → `/api/*` → `server/database.ts` → Neon PostgreSQL.
@@ -74,6 +84,10 @@ emissor, audiência, expiração e identificador; não use o ID enviado pelo nav
 Ausência de configuração bloqueia o acesso privado. GitHub OAuth para acesso ao Neon
 não substitui a autenticação dos clientes da loja.
 
+Para Managed Better Auth, o JWKS fica em `<Auth Base URL>/.well-known/jwks.json`;
+emissor e audiência são a **origem** da Auth Base URL (sem `/neondb/auth`), conforme
+a [documentação oficial de JWT](https://neon.com/docs/auth/guides/plugins/jwt).
+
 Após autenticar, o cliente completa o perfil comercial com telefone, nascimento e
 aceite dos termos. O perfil é necessário para salvar endereços e realizar pedidos
 autenticados. A recuperação de senha usa o e-mail do Neon Auth; configure o envio e o
@@ -106,6 +120,15 @@ npm run dev
 O Vite encaminha `/api` ao servidor local em `127.0.0.1:3000`. O servidor carrega
 `.env.local`, se existir. Sem configuração, o catálogo retorna 503 e os recursos
 privados sem sessão retornam 401; isso não deve ser tratado como lista vazia.
+
+Na configuração atual de desenvolvimento, `PORT=3001` e
+`API_PROXY_TARGET=http://localhost:3001` evitam conflito com a porta 3000.
+O executor de migrações concede CREATE no schema ao papel interno `osb_writer`
+somente dentro da transação de manutenção, para transferir a propriedade de
+novas funções, e revoga essa permissão antes do commit. Isso foi conferido no Neon.
+Depois da migração 006, execute também `npm run db:seed` para carregar subcategorias
+e os indicadores de personalização/preço inicial; preços e disponibilidade
+operacionais existentes permanecem preservados.
 
 ```sh
 npm run check

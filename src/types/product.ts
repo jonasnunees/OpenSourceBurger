@@ -26,6 +26,10 @@ export interface ProductOptionGroup {
 export interface Product {
   id: string;
   categoryId: string;
+  subcategoryId?: string | null;
+  subcategoryName?: string | null;
+  customizable?: boolean;
+  startingPrice?: boolean;
   name: string;
   description: string;
   imageUrl?: string;
