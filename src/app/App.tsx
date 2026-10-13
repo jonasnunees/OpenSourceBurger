@@ -5,6 +5,7 @@ import { LoyaltyPage } from '../pages/account/LoyaltyPage';
 import { ComponentLibraryPage } from '../pages/component-library/ComponentLibraryPage';
 import { HomePage } from '../pages/home/HomePage';
 import { StorePage } from '../pages/home/StorePage';
+import { LocationPage } from '../pages/location/LocationPage';
 import { TermsPage } from '../pages/legal/TermsPage';
 import { PrivacyPage } from '../pages/legal/PrivacyPage';
 import { PromotionsPage } from '../pages/promotions/PromotionsPage';
@@ -102,9 +103,9 @@ function AppShell() {
         ) : path === '/' ? (
           <HomePage />
         ) : path === '/localizacao' ? (
-          <StorePage />
+          <LocationPage />
         ) : path === '/area-de-entrega' ? (
-          <StorePage delivery />
+          <StorePage />
         ) : path === '/termos-de-uso' ? (
           <TermsPage />
         ) : path === '/politica-de-privacidade' ? (

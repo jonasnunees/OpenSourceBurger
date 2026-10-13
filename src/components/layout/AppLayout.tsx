@@ -107,20 +107,29 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
             </svg>
           </button>
         )}
-        <a
-          href="#/"
-          className="min-w-0 flex-1 truncate font-display text-[1.4rem] font-bold tracking-[1.5px] uppercase"
-        >
-          {path === '/'
-            ? 'Open Source Burger'
-            : ['/pedido-visitante', '/modalidade', '/endereco-de-entrega'].includes(path)
-              ? 'Pedido'
-              : path === '/pedido-confirmado'
-                ? 'Pedido confirmado'
-                : path.startsWith('/finalizar-pedido')
-                  ? 'Finalizar pedido'
-                  : (ROUTES.find((route) => route.path === path)?.label ?? 'Open Source Burger')}
-        </a>
+        {path === '/localizacao' ? (
+          <h1
+            tabIndex={-1}
+            className="min-w-0 flex-1 truncate font-display text-[1.4rem] font-bold tracking-[1.5px] uppercase"
+          >
+            Localização
+          </h1>
+        ) : (
+          <a
+            href="#/"
+            className="min-w-0 flex-1 truncate font-display text-[1.4rem] font-bold tracking-[1.5px] uppercase"
+          >
+            {path === '/'
+              ? 'Open Source Burger'
+              : ['/pedido-visitante', '/modalidade', '/endereco-de-entrega'].includes(path)
+                ? 'Pedido'
+                : path === '/pedido-confirmado'
+                  ? 'Pedido confirmado'
+                  : path.startsWith('/finalizar-pedido')
+                    ? 'Finalizar pedido'
+                    : (ROUTES.find((route) => route.path === path)?.label ?? 'Open Source Burger')}
+          </a>
+        )}
         {path === '/pedido-confirmado' ? (
           <a
             href="#/"
@@ -170,7 +179,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
         id="main-content"
         tabIndex={-1}
         className={
-          path === '/' || path === '/cardapio' || path === '/promocoes'
+          path === '/' || path === '/cardapio' || path === '/promocoes' || path === '/localizacao'
             ? 'min-w-0'
             : 'mx-auto min-w-0 max-w-5xl px-5 py-8 sm:px-8'
         }

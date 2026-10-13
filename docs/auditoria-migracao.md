@@ -247,6 +247,14 @@ Cada caixa começa **pendente**, inclusive onde existe código ou teste de servi
 
 ### T24 — Localização
 
+Atualização de 12/10/2026: layout legado migrado para `LocationPage`, com mapa
+ocupando largura inteira e altura restante, título único na barra, endereço e
+CTA centralizados. Destinos cartográficos idênticos ao legado. O teste específico
+`scripts/location-browser-test.mjs` cobre oito dimensões, endereço ausente,
+loading/erro/retry e menu. A carga externa do Google Maps permanece pendente;
+por isso T24.1 não está integralmente encerrado. Detalhes em
+[validação de localização](validacao-localizacao-legal.md).
+
 - [ ] T24.1: endereço configurado/ausente, destino do botão e mapa incorporado ou mudança aprovada; comparar área visual do mapa e carga externa.
 - [ ] T24.2: erro/loading/retry de configuração, retorno/menu e link HTML salvo, sem confundir Google search com localização comprovada.
 

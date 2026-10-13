@@ -17,6 +17,13 @@ de saldo, sem resgate. Termos e Privacidade têm páginas React próprias, com c
 integral preservado do legado. Avaliação continua sem interface. A restauração da conta e suas
 limitações estão em [Paridade da conta](paridade-conta.md).
 
+Localização: migração visual completa em `src/pages/location/LocationPage.tsx`,
+com título único na barra, endereço centralizado, CTA com ícone de navegação e
+mapa de ponta a ponta preenchendo a altura restante. Telas baixas permitem
+rolagem para manter mapa e ações acessíveis. Loading/erro/retry não removem o mapa
+nem a rota. Validação específica em `scripts/location-browser-test.mjs` e
+[registro de localização](validacao-localizacao-legal.md).
+
 Localização, entrega e documentos legais (12/10/2026): mapa incorporado e rota
 preservam os URLs cartográficos do legado. Cidade selecionável, bairros em ordem
 pt-BR e taxas vindas de `/api/store`; busca por bairro mantém acentos, ignora caixa
