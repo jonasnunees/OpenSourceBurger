@@ -91,7 +91,7 @@ O SQL novo escolhe perfil quando há usuário autenticado, mesmo que visitante p
 
 Fontes Nunito/Barlow Condensed, cor principal `#e67e22`, fundo `#060a0f` e topbar 72 px correspondem nos estilos. React usa Tailwind separado do CSS legado: borda de 15% versus bordas legadas de 8–10%, raios e cores de sucesso/erro diferentes, títulos no conteúdo além do cabeçalho, largura geral máxima de 5xl e grids desktop. Tokens comuns não demonstram equivalência visual. Faltam capturas pareadas por tela, estado e viewport.
 
-Menu React oferece cardápio/carrinho/pedidos/conta/localização/área/WhatsApp, omitindo promoções/cupons/fidelidade. WhatsApp do menu usa telefone remoto sem mensagem inicial legada; confirmação não gera link/mensagem. React usa SVG nativo para alguns ícones; não replica integralmente Lucide/emojis do legado.
+Menu React oferece cardápio/carrinho/pedidos/conta/localização/área/WhatsApp, omitindo promoções/cupons/fidelidade. WhatsApp do menu usa telefone remoto com alternativa para o contato legado quando indisponível, inclui a mensagem inicial “Olá! Gostaria de fazer um pedido.” e fecha o menu ao abrir a nova aba; confirmação não gera link/mensagem. React usa SVG nativo para alguns ícones; não replica integralmente Lucide/emojis do legado.
 
 `App` espera restauração de sessão nas páginas dependentes e protege conta/endereços/editor/pedidos. `getRoutePath` ignora query na seleção da página; a query não participa do snapshot de navegação. Troca somente de `id`/`redirect` deve ser testada em tela já montada; não assumir que reabre/carrega o registro novo. Aliases `/meu-carrinho`, `/escolher-modalidade`, `/endereco-de-entrega` e `/personalizar` não são ativos.
 

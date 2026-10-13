@@ -55,8 +55,10 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
   };
   const back = backPaths[path];
   const count = cart.items.reduce((sum, item) => sum + item.quantity, 0);
-  const phone =
+  const configuredPhone =
     store.status === 'ready' ? store.data.settings.phone?.replace(/\D/g, '') : undefined;
+  const phone = configuredPhone || '5522981104103';
+  const whatsappUrl = `https://wa.me/${phone.startsWith('55') ? phone : `55${phone}`}?text=${encodeURIComponent('Olá! Gostaria de fazer um pedido.')}`;
   return (
     <div className="min-h-dvh pt-18">
       <a
@@ -267,17 +269,17 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
             <StoreIcon name="area" />
             Área de Entrega
           </a>
-          {phone && (
-            <a
-              href={`https://wa.me/${phone.startsWith('55') ? phone : `55${phone}`}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="store-menu-item"
-            >
-              <StoreIcon name="message" />
-              Pedir pelo WhatsApp
-            </a>
-          )}
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Pedir pelo WhatsApp (abre em nova aba)"
+            onClick={closeMenu}
+            className="store-menu-item"
+          >
+            <StoreIcon name="message" />
+            Pedir pelo WhatsApp
+          </a>
         </nav>
         <footer className="store-menu-footer">
           <nav aria-label="Documentos legais" className="mb-4 flex flex-wrap gap-3">
