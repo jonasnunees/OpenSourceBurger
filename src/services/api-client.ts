@@ -11,7 +11,7 @@ async function requestApiData<T>(
   method = 'GET',
   input?: unknown,
 ): Promise<T> {
-  if (!/^\/api\/[a-z-]+$/.test(path)) throw new Error('Invalid API path');
+  if (!/^\/api\/[a-z-]+(?:\?offset=\d+)?$/.test(path)) throw new Error('Invalid API path');
   const timeout = AbortSignal.timeout(10000);
   const combinedSignal = signal ? AbortSignal.any([timeout, signal]) : timeout;
   const accessToken = typeof token === 'function' ? await token() : token;

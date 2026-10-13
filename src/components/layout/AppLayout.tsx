@@ -188,6 +188,21 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
           setMenuOpen(false);
           triggerRef.current?.focus();
         }}
+        onKeyDown={(event) => {
+          if (event.key !== 'Tab') return;
+          const controls = Array.from(
+            event.currentTarget.querySelectorAll<HTMLElement>('a[href], button'),
+          ).filter((element) => !element.matches(':disabled') && element.getClientRects().length);
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last?.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first?.focus();
+          }
+        }}
         onClick={(event) => {
           if (event.target !== event.currentTarget) return;
           const bounds = event.currentTarget.getBoundingClientRect();
@@ -214,7 +229,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
             type="button"
             aria-label="Fechar menu"
             onClick={closeMenu}
-            className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-2 focus:min-h-11 focus:min-w-11"
+            className="absolute top-2 right-2 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-2xl"
           >
             ×
           </button>

@@ -1,0 +1,18 @@
+
+> opensourceburger@0.1.0 check
+> npm run lint && npm run format:check && npm run typecheck
+
+
+> opensourceburger@0.1.0 lint
+> eslint src server api scripts vite.config.ts --max-warnings 0
+
+
+> opensourceburger@0.1.0 format:check
+> prettier --check "src/**/*.{ts,tsx}" "server/**/*.ts" "api/**/*.ts" "scripts/**/*.ts" src/app/styles.css vite.config.ts eslint.config.js package.json tsconfig.json .prettierrc.json docs/organizacao-react.md "src/**/README.md"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> opensourceburger@0.1.0 typecheck
+> tsc --noEmit
+

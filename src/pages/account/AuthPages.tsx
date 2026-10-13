@@ -112,8 +112,8 @@ export function LoginPage() {
       <aside role="note" className="rounded-xl border border-brand/30 bg-brand/10 p-4 text-sm">
         <p className="font-bold">Você vai perder pontos de fidelidade!</p>
         <p>
-          Clientes cadastrados acumulam pontos a cada pedido e trocam por descontos e brindes. Não
-          fique de fora!
+          Clientes cadastrados acumulam pontos nos pedidos concluídos e podem consultar os prêmios
+          do programa. O resgate ainda não está disponível nesta versão.
         </p>
       </aside>
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">

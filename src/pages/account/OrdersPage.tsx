@@ -35,6 +35,11 @@ export function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [moreError, setMoreError] = useState('');
+  const [nextOffset, setNextOffset] = useState(0);
+  const [firstLoaded, setFirstLoaded] = useState('');
 
   const refresh = useCallback(
     async (signal?: AbortSignal) => {
@@ -42,7 +47,12 @@ export function OrdersPage() {
       setError('');
       try {
         const result = await getOrders(auth.getToken, signal);
-        if (!signal?.aborted) setOrders(result);
+        if (!signal?.aborted) {
+          setOrders(result);
+          setHasMore(result.length === 50);
+          setNextOffset(result.length);
+          setMoreError('');
+        }
       } catch (reason) {
         if (!signal?.aborted)
           setError(
@@ -60,6 +70,32 @@ export function OrdersPage() {
     void refresh(controller.signal);
     return () => controller.abort();
   }, [attempt, refresh]);
+
+  useEffect(() => {
+    if (firstLoaded) document.getElementById(`order-${firstLoaded}`)?.focus();
+  }, [firstLoaded]);
+
+  async function loadMore() {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    setMoreError('');
+    try {
+      const next = await getOrders(auth.getToken, undefined, nextOffset);
+      const known = new Set(orders.map((order) => order.id));
+      const added = next.filter((order) => !known.has(order.id));
+      setOrders((previous) => {
+        const known = new Set(previous.map((order) => order.id));
+        return [...previous, ...next.filter((order) => !known.has(order.id))];
+      });
+      setHasMore(next.length === 50);
+      setNextOffset((previous) => previous + next.length);
+      setFirstLoaded(added[0]?.id ?? '');
+    } catch {
+      setMoreError('Não foi possível carregar mais pedidos. Tente novamente.');
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -105,7 +141,9 @@ export function OrdersPage() {
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-bold">Pedido {order.code}</h2>
+                  <h2 id={`order-${order.id}`} tabIndex={-1} className="text-xl font-bold">
+                    Pedido {order.code}
+                  </h2>
                   <p className="text-sm text-muted">
                     {new Date(order.createdAt).toLocaleString('pt-BR', {
                       timeZone: 'America/Sao_Paulo',
@@ -172,6 +210,12 @@ export function OrdersPage() {
             </li>
           ))}
         </ol>
+      )}
+      {moreError && <Feedback tone="error" title={moreError} />}
+      {!loading && !error && hasMore && (
+        <Button loading={loadingMore} onClick={() => void loadMore()}>
+          {moreError ? 'Tentar carregar mais pedidos' : 'Carregar mais pedidos'}
+        </Button>
       )}
       <a href="#/minha-conta" className="text-brand underline">
         Voltar para minha conta

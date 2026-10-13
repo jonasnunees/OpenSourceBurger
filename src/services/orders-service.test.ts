@@ -68,3 +68,21 @@ test('history preserves an empty list and rejects malformed service data', async
     globalThis.fetch = originalFetch;
   }
 });
+
+test('history requests the next page and rejects invalid offsets before making a request', async () => {
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async (path) => {
+    calls++;
+    assert.equal(path, '/api/orders?offset=50');
+    return Response.json({ data: [] });
+  };
+  try {
+    assert.deepEqual(await getOrders('valid-jwt', undefined, 50), []);
+    for (const offset of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1])
+      await assert.rejects(getOrders('valid-jwt', undefined, offset), { code: 'INVALID_INPUT' });
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

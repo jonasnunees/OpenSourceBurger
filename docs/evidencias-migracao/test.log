@@ -1,0 +1,92 @@
+
+> opensourceburger@0.1.0 test
+> node --test src/app/routes.test.ts src/services/coupon-service.test.ts server/coupons.test.ts src/utils/auth-forms.test.ts src/services/purchase-draft-service.test.ts src/services/auth-service.test.ts src/services/checkout-service.test.ts src/services/orders-service.test.ts src/services/guest-service.test.ts src/services/fulfillment-service.test.ts src/utils/shared-rules.test.ts src/utils/product-customization.test.ts src/services/cart-service.test.ts src/services/store-service.test.ts server/integration.test.ts server/permissions.test.ts server/commerce.test.ts server/loyalty.test.ts server/migrations.test.ts server/order-flow.test.ts server/promotions.test.ts
+
+✔ commerce: preços, cupons, endereços, pedidos, status e pontos são transacionais (9775.386ms)
+✔ cupons: validade, mínimo, teto e recálculo usam a função atual (9106.1352ms)
+{"requestId":"097de6b0-27e4-4fd2-bf73-2730e5a0c291","code":"UNAUTHORIZED","status":401}
+{"requestId":"34d4a52b-6530-4d11-8333-a106ec723aa4","code":"UNAUTHORIZED","status":401}
+{"requestId":"e9ad2987-e732-4ddc-92f2-61bb0c0b8fbe","code":"UNAUTHORIZED","status":401}
+{"requestId":"1ea5dafc-86d2-435a-81c1-9012e7bfe87d","code":"UNAUTHORIZED","status":401}
+{"requestId":"8fa1c35d-a505-4ced-bda2-5289d8a75c81","code":"UNAUTHORIZED","status":401}
+{"requestId":"db91c3f6-9bd2-4e78-a3e8-4ed5f6a64300","code":"UNAUTHORIZED","status":401}
+{"requestId":"4f357b1e-6620-43d0-abbf-2585f159dcc4","code":"INVALID_INPUT","status":400}
+{"requestId":"52f53659-84b6-4471-8f87-77b5e8b52743","code":"INVALID_INPUT","status":400}
+{"requestId":"c09aef22-700d-4725-bf68-9101ff8ce94e","code":"INVALID_INPUT","status":400}
+{"requestId":"9351bad8-e7de-4254-a4f9-be8a4152396b","code":"INVALID_INPUT","status":400}
+{"requestId":"0e912ae8-b1e2-497e-a673-ecd01c4b0d17","code":"CONFLICT","status":409}
+{"requestId":"892d12db-b232-4cd8-b2a0-855dce805e8f","code":"NOT_FOUND","status":404}
+{"requestId":"52931599-e613-46de-962e-0425e5df0b85","code":"UNAVAILABLE","status":503}
+✔ áreas privadas rejeitam visitantes antes de consultar o banco (75.9116ms)
+✔ escritas rejeitam JSON inválido e corpos grandes antes de acessar banco (14.3781ms)
+✔ falhas de validação, duplicação e ausência retornam status consistente (21.9936ms)
+✔ métodos de escrita não são aceitos (1.0111ms)
+✔ falhas do driver não expõem detalhes ou credenciais (1.0567ms)
+✔ conexão da aplicação rejeita proprietário e TLS ausente (0.929ms)
+✔ cliente preserva erro de autorização e identificação da falha (2.9025ms)
+✔ JWT: assinatura, expiração, emissor e audiência são conferidos (114.9781ms)
+✔ fidelidade: multiplicadores 0/1/2, arredondamento por item, snapshot e estorno (9315.6948ms)
+✔ migrações e seed podem ser repetidos sem sobrescrever dados operacionais (8697.2779ms)
+{"requestId":"c89b74c3-b4c4-4009-af34-4a7a9fceba2b","code":"INVALID_INPUT","status":400}
+{"requestId":"b99d1844-2858-4684-90d7-03fc52eb54d3","code":"INVALID_INPUT","status":400}
+{"requestId":"78acf215-5451-475e-b2fe-7979f2ebfb42","code":"INVALID_INPUT","status":400}
+▶ pedido integrado: catálogo → carrinho → API real → banco → confirmação
+  ✔ promoção: mesmo carrinho, preço autoritativo e modalidade no servidor (176.8435ms)
+  ✔ retirada simples, edição e remoção persistidas e confirmação (21.5926ms)
+  ✔ entrega personalizada: adicional, endereço, taxa e registro (35.2145ms)
+  ✔ fora da área: bloqueio no cliente e rejeição no backend sem gravação (14.6797ms)
+  ✔ falha antes do envio: repetição sem duplicar (30.1138ms)
+  ✔ falha após gravar: repetição sem duplicar (39.2542ms)
+{"requestId":"bfcec167-4845-47d3-a39f-9f50e9b3b286","code":"UNAUTHORIZED","status":401}
+  ✔ cliente autenticado: perfil, endereço salvo, sessão expirada e histórico (156.1421ms)
+✔ pedido integrado: catálogo → carrinho → API real → banco → confirmação (7420.2241ms)
+✔ migração recusa papel existente com permissões excessivas (6390.4907ms)
+✔ PostgreSQL: RLS isola clientes, oculta visitantes e bloqueia escritas (4397.7355ms)
+✔ atualização de perfil só altera campos suportados do cliente autenticado (3094.8349ms)
+✔ promoções: seis ofertas, todas as modalidades e rollback de carrinho misto (5377.978ms)
+✔ every existing legacy document has an implemented destination (7.3328ms)
+✔ aliases preserve product, address, return and recovery parameters without cycles (2.0091ms)
+✔ login forms validate email, password, name, and password confirmation (2.8482ms)
+✔ auth sessions expire without persisting the JWT in browser storage (0.3993ms)
+✔ unconfigured Neon Auth never creates a fake customer session (1.96ms)
+✔ cart persists separate customizations and reports storage failures (16.3149ms)
+✔ checkout validates delivery payment, card brand and change (1.8246ms)
+✔ lost responses reuse the request key and block changes until resolved (84.5444ms)
+✔ checkout preserves the exact order and idempotency key after an expired session (6.563ms)
+✔ a rejected order can be corrected without retaining an uncertain submission (5.6063ms)
+✔ cupons: normalização, API autenticada, falhas e remoção preservam o cliente (69.3965ms)
+✔ delivery requires complete address and matching city, state and neighborhood (2.5048ms)
+✔ switching delivery to pickup or local removes the delivery fee (0.7505ms)
+✔ closed store and disabled modality block confirmation (0.4136ms)
+✔ guest identification requires a name and exactly 10 or 11 phone digits (8.9478ms)
+✔ drafts survive navigation; invalid, malformed and unavailable storage is handled (2.3448ms)
+✔ history reads the authenticated customer orders and validates their details (81.8892ms)
+✔ history preserves an empty list and rejects malformed service data (6.4956ms)
+✔ history requests the next page and rejects invalid offsets before making a request (2.3543ms)
+✔ purchase drafts survive navigation and reload, including an incomplete address (4.2232ms)
+✔ preserva pausa, horário noturno e contato ausente sem inventar valores (52.1109ms)
+✔ rejeita respostas incompletas e configurações inválidas (2.5531ms)
+✔ valida catálogo de fidelidade e multiplicadores recebidos do backend (2.1049ms)
+✔ registration masks and legacy password requirements (5.1433ms)
+✔ return route keeps query and rejects external routes and auth loops (0.6499ms)
+✔ recovery token from query or route is removed before rendering and retained only in memory (0.9623ms)
+✔ postal lookup handles success, absent CEP and connection failures (60.7879ms)
+✔ legacy recovery credentials are scrubbed after compatibility forwarding (0.8737ms)
+✔ size replaces base, extras multiply by quantity, notes and choices survive (2.411ms)
+✔ mandatory, maximum, exclusive, unknown, duplicate and unavailable selections are rejected (2.2191ms)
+✔ exclusive replaces choices, can be removed and regular choices replace exclusive (2.2005ms)
+✔ simple sandwich adds extras to base and permits plain products (0.4868ms)
+✔ real frozen catalog keeps size prices, three extras, two toppings and flavor limits (6.0433ms)
+✔ real sandwiches restore variants and companions remain independent of main quantity (4.7858ms)
+✔ customization, quantity, companions and checkout share the same totals (2.7624ms)
+✔ discount caps, rounding, empty carts and zero prices (0.4234ms)
+✔ rejects invalid money, quantities, percentages and arithmetic overflow (1.1361ms)
+✔ Brazilian formatting preserves calendar dates and DDD 55 (12.2506ms)
+ℹ tests 62
+ℹ suites 0
+ℹ pass 62
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25420.4478

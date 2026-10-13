@@ -1,5 +1,7 @@
 # Auditoria da migração OpenSourceBurger
 
+Rodada posterior: [validação final local de 12/10/2026](validacao-final-migracao.md), com capturas de navegador, compras descartáveis, correções e evidências por tela. As caixas abaixo permanecem abertas quando a rodada não cobre o critério inteiro; consulte o registro posterior para distinguir cenários executados de pendências.
+
 Data: 12/10/2026. Referência: commit `5fb56bb`, árvore limpa antes desta auditoria. Ponto de partida: [mapa de funcionalidades](mapa-funcionalidades.md). Escopo: 25 HTML em `src/pages/`, `index.html` e `base.html` (27 entradas), todas as páginas React registradas, componentes comerciais, serviços, APIs e SQL versionados.
 
 ## Método e limites da evidência

@@ -203,7 +203,7 @@ try {
   await navigate('/minha-conta');
   await page.getByText('Olá, Alice Atualizada').waitFor();
   await navigate('/programa-fidelidade?tab=meus-pontos');
-  await page.getByText('120 pontos', { exact: true }).waitFor();
+  await page.getByText('120', { exact: true }).waitFor();
   failLoad = true;
   await navigate('/meus-dados');
   await page.getByRole('button', { name: 'Tentar novamente' }).waitFor();

@@ -128,8 +128,18 @@ function readOrder(value: unknown): CustomerOrder {
   };
 }
 
-export async function getOrders(token: ApiToken, signal?: AbortSignal): Promise<CustomerOrder[]> {
-  const rows = await getApiData<unknown>('/api/orders', token, signal);
+export async function getOrders(
+  token: ApiToken,
+  signal?: AbortSignal,
+  offset = 0,
+): Promise<CustomerOrder[]> {
+  if (!Number.isSafeInteger(offset) || offset < 0)
+    throw new ApiError('INVALID_INPUT', 'Página inválida.');
+  const rows = await getApiData<unknown>(
+    offset ? `/api/orders?offset=${offset}` : '/api/orders',
+    token,
+    signal,
+  );
   if (!Array.isArray(rows))
     throw new ApiError('INVALID_RESPONSE', 'O serviço retornou um histórico inválido.');
   return rows.map(readOrder);

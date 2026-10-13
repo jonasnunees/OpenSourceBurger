@@ -9,6 +9,7 @@ export function getDatabase() {
 export async function readCustomerRows(
   resource: 'profiles' | 'addresses' | 'orders',
   userId: string,
+  offset = 0,
 ) {
   const sql = getDatabase();
   const query =
@@ -16,7 +17,7 @@ export async function readCustomerRows(
       ? sql`SELECT id, name, phone, marketing FROM osb.profiles WHERE id = ${userId}`
       : resource === 'addresses'
         ? sql`SELECT id, data, is_primary AS "isPrimary" FROM osb.addresses WHERE user_id = ${userId} ORDER BY is_primary DESC, created_at, id LIMIT 100`
-        : sql`SELECT id, code, status, fulfillment, payment, address_snapshot AS address, data, created_at::text AS "createdAt" FROM osb.orders WHERE user_id = ${userId} ORDER BY created_at DESC, id DESC LIMIT 50`;
+        : sql`SELECT id, code, status, fulfillment, payment, address_snapshot AS address, data, created_at::text AS "createdAt" FROM osb.orders WHERE user_id = ${userId} ORDER BY created_at DESC, id DESC LIMIT 50 OFFSET ${offset}`;
   const [, rows] = await sql.transaction(
     [sql`SELECT set_config('osb.user_id', ${userId}, true)`, query],
     { readOnly: true },

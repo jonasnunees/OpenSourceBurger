@@ -62,7 +62,8 @@ function AppShell() {
       return;
     }
     document.title = `${route?.label ?? 'Página não encontrada'} — Open Source Burger`;
-    document.querySelector<HTMLElement>('h1')?.focus();
+    const heading = document.querySelector<HTMLElement>('h1');
+    (heading ?? document.getElementById('main-content'))?.focus();
     window.scrollTo(0, 0);
   }, [auth.ready, auth.session, path, route]);
 
@@ -82,7 +83,10 @@ function AppShell() {
   const token = auth.session ? auth.getToken : undefined;
   return (
     <StoreProvider>
-      <AppLayout key={auth.session?.userId ?? 'guest'} path={path}>
+      <AppLayout
+        key={path === '/cadastro' ? 'registration' : (auth.session?.userId ?? 'guest')}
+        path={path}
+      >
         {(!auth.ready ||
           (!auth.session &&
             [
