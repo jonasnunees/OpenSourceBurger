@@ -107,12 +107,12 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
             </svg>
           </button>
         )}
-        {path === '/localizacao' ? (
+        {path === '/localizacao' || path === '/programa-fidelidade' ? (
           <h1
             tabIndex={-1}
             className="min-w-0 flex-1 truncate font-display text-[1.4rem] font-bold tracking-[1.5px] uppercase"
           >
-            Localização
+            {path === '/localizacao' ? 'Localização' : 'Programa de Fidelidade'}
           </h1>
         ) : (
           <a
@@ -166,7 +166,10 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
               >
                 <path d="M3 3h2l3 12h11l2-9H6M9 20h.01M18 20h.01" />
               </svg>
-              {(count > 0 || path === '/cardapio' || path === '/promocoes') && (
+              {(count > 0 ||
+                path === '/cardapio' ||
+                path === '/promocoes' ||
+                path === '/programa-fidelidade') && (
                 <span className="absolute top-0 right-0 rounded-full bg-red-600 px-1.5 text-xs font-bold">
                   {count}
                 </span>
@@ -179,7 +182,11 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
         id="main-content"
         tabIndex={-1}
         className={
-          path === '/' || path === '/cardapio' || path === '/promocoes' || path === '/localizacao'
+          path === '/' ||
+          path === '/cardapio' ||
+          path === '/promocoes' ||
+          path === '/localizacao' ||
+          path === '/programa-fidelidade'
             ? 'min-w-0'
             : 'mx-auto min-w-0 max-w-5xl px-5 py-8 sm:px-8'
         }

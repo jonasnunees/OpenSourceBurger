@@ -4,6 +4,7 @@ import { useStore } from '../../app/StoreProvider';
 import { getLoyaltyBalance } from '../../services/loyalty-service';
 import { Feedback, LoadingState } from '../../components/ui/Feedback';
 import { Button } from '../../components/ui/Button';
+import { StoreIcon } from '../../components/layout/StoreIcon';
 
 const tabs = [
   { id: 'premios', label: 'Prêmios' },
@@ -43,12 +44,13 @@ function PointsPanel() {
   if (!auth.ready) return <LoadingState label="Verificando sua sessão…" />;
   if (!auth.session)
     return (
-      <div className="space-y-4">
+      <div className="loyalty-login">
         <p>Faça login para ver os seus pontos.</p>
         <a
-          className="auth-link inline-flex min-h-11 items-center"
+          className="loyalty-login-button"
           href="#/login?redirect=%2Fprograma-fidelidade%3Ftab%3Dmeus-pontos"
         >
+          <StoreIcon name="user" />
           Faça login ou cadastre-se
         </a>
       </div>
@@ -77,10 +79,10 @@ function PointsPanel() {
       ? (store.data.rewards?.filter((reward) => reward.requiredPoints <= balance) ?? [])
       : [];
   return (
-    <div className="space-y-5">
-      <div className="rounded-xl border border-line bg-surface p-5">
+    <div className="loyalty-points-content">
+      <div className="loyalty-summary">
         <p>Pontos disponíveis</p>
-        <strong className="text-4xl text-brand">{balance.toLocaleString('pt-BR')}</strong>
+        <strong className="loyalty-summary-value">{balance.toLocaleString('pt-BR')}</strong>
       </div>
       {balance === 0 ? (
         <p>Você ainda não tem pontos.</p>
@@ -88,7 +90,7 @@ function PointsPanel() {
         <p>Você ainda não tem pontos suficientes para trocar por um prêmio.</p>
       ) : rewards.length > 0 ? (
         <>
-          <h2 className="text-xl font-bold">Prêmios alcançáveis com seus pontos</h2>
+          <h2 className="loyalty-rules-heading">Prêmios alcançáveis com seus pontos</h2>
           <RewardList rewards={rewards} />
         </>
       ) : null}
@@ -105,25 +107,41 @@ function PointsPanel() {
     </div>
   );
 }
+function rewardEmoji(name: string) {
+  const text = name.toLocaleLowerCase('pt-BR');
+  const symbols = [
+    ['batata', '🍟'],
+    ['picolé', '🍦'],
+    ['sorvete', '🍨'],
+    ['açaí', ''],
+    ['paçoca', '🍬'],
+    ['refrigerante', '🥤'],
+    ['coca', '🥤'],
+    ['copo', '☕'],
+    ['cobertura', '🍫'],
+    ['fone', '🎧'],
+    ['caixa de som', '🔊'],
+  ];
+  return symbols.find(([word]) => text.includes(word))?.[1] ?? '🍔';
+}
 function RewardList({
   rewards,
 }: {
   rewards: { id: string; name: string; requiredPoints: number }[];
 }) {
   return (
-    <ul className="space-y-3" aria-label="Prêmios">
+    <ul className="loyalty-rewards" aria-label="Prêmios">
       <>
         {rewards.map((reward) => (
-          <li
-            key={reward.id}
-            className="flex items-center gap-4 rounded-xl border border-line bg-surface p-4"
-          >
-            <span aria-hidden="true" className="text-3xl">
-              🎁
+          <li key={reward.id} className="loyalty-reward">
+            <span aria-hidden="true" className="loyalty-thumbnail">
+              {rewardEmoji(reward.name)}
             </span>
-            <div className="min-w-0">
-              <p className="break-words font-bold">{reward.name}</p>
-              <p className="text-brand">{reward.requiredPoints.toLocaleString('pt-BR')} PONTOS</p>
+            <div className="loyalty-reward-info">
+              <p className="loyalty-reward-name">{reward.name}</p>
+              <p className="loyalty-reward-points">
+                {reward.requiredPoints.toLocaleString('pt-BR')} PONTOS
+              </p>
             </div>
           </li>
         ))}
@@ -151,15 +169,8 @@ export function LoyaltyPage() {
     Array.isArray(store.data.categories) &&
     store.data.categories.every((category) => Number.isInteger(category.pointsPerReal));
   return (
-    <div className="space-y-6">
-      <h1 tabIndex={-1} className="font-display text-3xl font-bold">
-        Programa de Fidelidade
-      </h1>
-      <div
-        role="tablist"
-        aria-label="Seções do Programa de Fidelidade"
-        className="flex border-b border-line"
-      >
+    <div className="loyalty-page">
+      <div role="tablist" aria-label="Seções do Programa de Fidelidade" className="loyalty-tabs">
         {tabs.map((tab, index) => (
           <button
             key={tab.id}
@@ -171,7 +182,7 @@ export function LoyaltyPage() {
             aria-selected={activeTab === tab.id}
             aria-controls={`loyalty-panel-${tab.id}`}
             tabIndex={activeTab === tab.id ? 0 : -1}
-            className={`min-h-12 min-w-0 flex-1 px-1 py-3 text-sm font-bold ${activeTab === tab.id ? 'border-b-2 border-brand text-brand' : ''}`}
+            className="loyalty-tab"
             onClick={() => selectTab(index)}
             onKeyDown={(event) => {
               const next =
@@ -203,7 +214,7 @@ export function LoyaltyPage() {
           role="tabpanel"
           aria-labelledby={`loyalty-tab-${tab.id}`}
           tabIndex={0}
-          className="space-y-5"
+          className={`loyalty-panel loyalty-panel-${tab.id}`}
         >
           {tab.id === 'meus-pontos' ? (
             activeTab === tab.id && <PointsPanel />
@@ -217,36 +228,50 @@ export function LoyaltyPage() {
             />
           ) : tab.id === 'premios' ? (
             <>
-              <label className="block" htmlFor="reward-search">
-                Pesquisar prêmios
-              </label>
-              <input
-                id="reward-search"
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Pesquisar…"
-                className="min-h-12 w-full rounded-xl border border-line bg-surface p-3"
-              />
+              <div className="loyalty-search">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <label className="sr-only" htmlFor="reward-search">
+                  Pesquisar prêmios
+                </label>
+                <input
+                  id="reward-search"
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Pesquisar..."
+                  autoComplete="off"
+                  className="loyalty-search-input"
+                />
+              </div>
               {rewards.length ? (
                 <RewardList rewards={rewards} />
               ) : (
-                <p role="status">Nenhum prêmio encontrado.</p>
+                <p className="loyalty-empty" role="status">
+                  Nenhum prêmio encontrado.
+                </p>
               )}
             </>
           ) : (
             <>
-              <p>
+              <p className="loyalty-rules-intro">
                 Com o nosso programa de fidelidade você ganha pontos de acordo com o valor dos
-                produtos do seu pedido. Cada categoria de produto possui uma pontuação:
+                produtos do seu pedido. Cada categoria de produto possui uma pontuação. Confira a
+                tabela abaixo:
               </p>
-              <table className="w-full text-left text-sm">
+              <table className="loyalty-table">
                 <caption className="sr-only">Pontuação por categoria de produto</caption>
-                <thead>
+                <thead className="sr-only">
                   <tr>
-                    <th scope="col" className="p-2">
-                      Categoria
-                    </th>
+                    <th scope="col">Categoria</th>
                     <th scope="col" className="p-2">
                       Pontuação
                     </th>
@@ -255,10 +280,11 @@ export function LoyaltyPage() {
                 <tbody>
                   {store.status === 'ready' &&
                     store.data.categories?.map((category) => (
-                      <tr key={category.id} className="border-t border-line">
-                        <th scope="row" className="p-2 font-normal">
-                          {category.name}
-                        </th>
+                      <tr
+                        key={category.id}
+                        data-highlight={category.pointsPerReal === 2 || undefined}
+                      >
+                        <th scope="row">{category.name}</th>
                         <td className="p-2">
                           R$ 1 = {category.pointsPerReal}{' '}
                           {category.pointsPerReal === 1 ? 'ponto' : 'pontos'}
@@ -267,12 +293,13 @@ export function LoyaltyPage() {
                     ))}
                 </tbody>
               </table>
-              <h2 className="text-xl font-bold">Regulamento</h2>
-              <p>
-                Agora tem fidelidade aqui na loja! Cada pedido concluído acumula pontos para
-                alcançar brindes.
+              <h2 className="loyalty-rules-heading">Regulamento</h2>
+              <p>🎉 Agora tem fidelidade aqui na loja!</p>
+              <p>Cada pedido concluído acumula pontos para alcançar brindes.</p>
+              <p className="loyalty-rules-highlight">
+                Para concorrer, é indispensável realizar o cadastro, garantindo que os pontos sejam
+                devidamente contabilizados.
               </p>
-              <p>É indispensável realizar o cadastro para que os pontos sejam contabilizados.</p>
               <p>
                 Os pontos são arredondados para baixo por item, considerando o valor dos produtos e
                 sua quantidade. O desconto de cupom não reduz essa base e a taxa de entrega não gera
