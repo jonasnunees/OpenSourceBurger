@@ -18,7 +18,6 @@ const menu = [
   { path: '/meus-cupons', label: 'Meus Cupons', icon: 'ticket' },
   { path: '/minha-conta', label: 'Minha Conta', icon: 'user' },
   { path: '/programa-fidelidade', label: 'Programa de Fidelidade', icon: 'gift' },
-  { path: '/administracao', label: 'Administração', icon: 'user' },
 ];
 
 export function AppLayout({ path, children }: { path: string; children: ReactNode }) {
