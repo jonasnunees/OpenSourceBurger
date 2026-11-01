@@ -1,21 +1,71 @@
-MIT License
+LICENÇA PROPRIETÁRIA DE USO GRATUITO — OPENSOURCEBURGER
+Versão 1.0 — 1º de novembro de 2026
+Copyright (c) 2026 Jonas Nunes. Todos os direitos reservados,
+ressalvadas as permissões e licenças expressamente indicadas abaixo.
 
-Copyright (c) 2026 Jonas Nunes
+1. TITULARIDADE E ALCANCE
+Jonas Nunes concede esta licença sobre os elementos do OpenSourceBurger
+para os quais detém os direitos necessários. O software é de código fechado.
+O nome do projeto não constitui concessão de licença open source. Esta licença
+aplica-se à versão que a acompanha e às alterações disponibilizadas sob ela,
+sem substituir direitos anteriormente concedidos ou direitos de terceiros.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+2. AUTORIZAÇÃO GRATUITA
+É concedida autorização não exclusiva, pessoal ou institucional e
+intransferível para acessar e utilizar as funcionalidades disponibilizadas
+oficialmente, sem cobrança de licença, inclusive no exercício de atividade
+comercial lícita, exclusivamente pelo site oficial, por meio do navegador.
+Esta autorização não inclui fornecimento de cópia para instalação própria,
+hospedagem independente ou acesso ao código-fonte. A execução e o armazenamento
+temporário de arquivos pelo navegador são permitidos na medida necessária ao
+uso regular do site, observadas as permissões legais.
+Esta licença não concede acesso a funções administrativas ou dados de terceiros.
+O acesso ao repositório, isoladamente, não autoriza modificar ou redistribuir
+seu conteúdo; colaboradores dependem de autorização específica.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+3. DIREITOS RESERVADOS
+Salvo autorização escrita, licença anterior aplicável ou permissão legal,
+não é permitido copiar o código-fonte, modificá-lo, criar obras derivadas,
+publicá-lo, distribuí-lo, sublicenciá-lo, vendê-lo, alugar o software ou
+oferecê-lo como serviço a terceiros. É vedado remover avisos de titularidade
+ou contornar controles de acesso. Engenharia reversa, descompilação e
+desmontagem ficam restritas na medida admitida pela legislação, preservadas
+as exceções legais, inclusive as da Lei nº 9.609/1998. A visualização de
+arquivos enviados ao navegador não concede direitos de exploração do código.
+Não há cessão de marcas, imagens ou outros ativos além do necessário ao uso
+regular da interface. Os direitos sobre dados do usuário não são transferidos.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+4. GRATUIDADE E SERVIÇOS
+A gratuidade refere-se ao acesso e uso do software pelo site. Produtos,
+entrega, conexão à internet e serviços adicionais não estão incluídos. O serviço de pedidos está sujeito aos Termos de Uso exibidos na
+plataforma e à Política de Privacidade. Cobranças futuras pelo software
+exigirão contratação específica, sem cobrança retroativa ou conversão
+automática desta autorização gratuita em assinatura paga.
+
+5. DIREITOS ANTERIORES E COMPONENTES DE TERCEIROS
+Esta licença não restringe direitos validamente concedidos em versões
+anteriores. Dependências e contribuições de terceiros conservam suas próprias
+licenças, avisos e atribuições, que prevalecem para os respectivos componentes.
+Esta licença não declara titularidade exclusiva sobre material de terceiros
+nem dispensa as obrigações legais e contratuais aplicáveis a esses componentes.
+
+6. VIGÊNCIA, SUPORTE E ENCERRAMENTO
+A autorização vale durante o uso regular da versão licenciada. Não inclui
+promessa de suporte, atualização ou disponibilidade ininterrupta, sem prejuízo
+das obrigações legais ou contratadas. Infrações podem motivar suspensão ou
+encerramento proporcional da autorização, com informação do motivo e
+oportunidade de esclarecimento e correção quando cabível. Medidas imediatas
+podem ser adotadas para conter fraude ou risco de segurança. O encerramento
+não elimina direitos sobre pedidos, valores pagos ou dados pessoais, nem
+extingue direitos validamente concedidos em versões anteriores. Descontinuação do serviço
+deve ser comunicada com antecedência razoável, ressalvadas emergências.
+
+7. RESPONSABILIDADE E LEGISLAÇÃO
+O software pode apresentar falhas; não se promete adequação a toda finalidade.
+Nenhuma cláusula exclui garantias, reparações ou responsabilidades que a lei
+não permita excluir, inclusive as previstas na legislação de consumo e de
+proteção de dados. Aplica-se a legislação brasileira e o foro legalmente
+competente, preservado o foro do consumidor quando previsto em lei.
+Alterações futuras não restringem retroativamente os direitos concedidos
+sobre cópias legitimamente obtidas. Permissões adicionais dependem de acordo
+com o titular; dúvidas podem ser encaminhadas pelo atendimento da plataforma.

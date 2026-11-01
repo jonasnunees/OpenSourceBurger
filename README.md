@@ -77,3 +77,25 @@ apresentação ficam em `src/services/customization-details.ts`.
 Referências: [Vite](https://vite.dev/guide/), [Tailwind com Vite](https://tailwindcss.com/docs/installation/using-vite) e [React com TypeScript](https://react.dev/learn/typescript).
 
 O [plano de rotas e compatibilidade](docs/rotas.md) define os endereços ativos, a página 404, os destinos implementados para as telas antigas e a preservação dos parâmetros e os cenários de validação.
+
+## Licença e termos do serviço
+
+O OpenSourceBurger é um sistema de código fechado com licença proprietária de
+uso gratuito exclusivamente pelo site, sem distribuição para instalação ou
+hospedagem própria. Consulte a [licença](LICENSE). A gratuidade do software não inclui
+produtos, entrega ou serviços adicionais. O nome do projeto não indica uma
+licença open source.
+
+Os [Termos de Uso do serviço](src/pages/legal/TermsPage.tsx) são apresentados
+na aplicação em `/base.html#/termos-de-uso`; a Política de Privacidade está em
+`/base.html#/politica-de-privacidade`.
+
+Direitos validamente concedidos em versões anteriores permanecem preservados.
+Dependências e contribuições de terceiros mantêm suas próprias licenças e avisos.
+
+Antes da publicação dos documentos, confirmar a titularidade das contribuições,
+os avisos exigidos pelas dependências e a identificação completa do fornecedor
+(nome ou razão social, CPF/CNPJ quando aplicável, endereço e contato). O nome do
+titular da licença foi mantido conforme o aviso de copyright anterior; isso não
+comprova a identidade jurídica do estabelecimento. Recomenda-se revisão jurídica
+considerando a operação real e a legislação aplicável.

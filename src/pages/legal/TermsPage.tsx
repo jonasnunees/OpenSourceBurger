@@ -57,6 +57,33 @@ export function TermsPage() {
             devem ser proporcionais, justificadas e passíveis de esclarecimento pelo atendimento,
             preservados os direitos relativos a pedidos e valores já pagos.
           </p>
+          <h3>Uso gratuito da plataforma e propriedade intelectual</h3>
+          <p>
+            O uso das funcionalidades disponibilizadas oficialmente é autorizado gratuitamente, de
+            forma não exclusiva e intransferível, exclusivamente pelo site, por meio do navegador,
+            para realizar e acompanhar pedidos. Não é fornecida licença para instalação própria ou
+            hospedagem independente. Essa gratuidade não abrange alimentos, bebidas, entrega ou
+            outros serviços com preços informados antes da contratação. Não há assinatura paga
+            automática; eventual serviço pago futuro dependerá de contratação específica, sem
+            cobrança retroativa.
+          </p>
+          <p>
+            O OpenSourceBurger é um software de código fechado. Os direitos sobre os elementos
+            próprios do software pertencem a Jonas Nunes, conforme o aviso de titularidade do
+            projeto, respeitados os direitos de terceiros. O nome do sistema não concede licença
+            open source. O acesso à plataforma não concede acesso ao repositório nem autorização
+            para copiar, modificar, redistribuir, sublicenciar ou comercializar seu código, ou
+            oferecê-lo como serviço a terceiros, salvo autorização específica, licença anterior
+            aplicável ou permissão legal. As exceções legais são preservadas. Os arquivos enviados
+            ao navegador não concedem, por sua disponibilidade técnica, direitos de exploração do
+            código. Dados e conteúdos do usuário não se tornam propriedade do titular do software.
+          </p>
+          <p>
+            Direitos validamente concedidos em versões anteriores permanecem preservados.
+            Componentes de terceiros conservam suas próprias licenças e avisos. Essas regras de
+            propriedade intelectual não limitam direitos do consumidor, de proteção de dados ou
+            outras garantias legais.
+          </p>
         </section>
         <section className="legal-section" aria-labelledby="termo-3">
           <h2 className="legal-section__title" id="termo-3">
