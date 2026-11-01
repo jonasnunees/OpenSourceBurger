@@ -160,6 +160,16 @@ export function ConfirmationPage({ token }: { token?: ApiToken }) {
           <dd>{formatCurrency(money(receipt.total_cents))}</dd>
         </div>
       </dl>
+      {receipt.data.reward && (
+        <p>
+          Prêmio: {receipt.data.reward.name} —{' '}
+          {receipt.data.reward.requiredPoints.toLocaleString('pt-BR')} pontos{' '}
+          {receipt.status === 'cancelled'
+            ? 'devolvidos pelo cancelamento'
+            : 'resgatados para receber junto com o pedido'}
+          .
+        </p>
+      )}
       <details>
         <summary className="min-h-12 py-3">Ver itens e observações</summary>
         <ul className="space-y-3">

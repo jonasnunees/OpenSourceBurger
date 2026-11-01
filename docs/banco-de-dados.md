@@ -92,8 +92,17 @@ administrativo, sem endpoint público. Transições permitidas:
 Os pontos usam preços congelados dos itens, sem taxa de entrega ou desconto:
 sanduíches recebem dois pontos por real; doces artesanais não pontuam; demais
 categorias pontuam um. O ledger credita somente após conclusão e reverte ao cancelar.
-O catálogo de prêmios não implementa resgate, expiração ou débito, pois esses fluxos
-não existem na aplicação original. Os cupons são reservados na criação do pedido;
+A migração `008-loyalty-redemption.sql` permite resgatar um prêmio por pedido
+autenticado, enviado em `rewardId` no checkout. A troca valida disponibilidade e
+saldo no servidor, desconta os pontos na criação e congela nome e custo em
+`orders.data.reward`. O prêmio acompanha o pedido e aparece no comprovante e no
+histórico. Cancelar o pedido devolve o custo uma única vez. Todas as movimentações
+travam o perfil do cliente para serializar alterações de saldo. Repetir a mesma
+chave de pedido não duplica o débito; falhas revertem pedido e resgate juntos.
+Prêmios não geram pontos e não alteram o valor monetário do pedido. Pontos obtidos
+no próprio pedido só ficam disponíveis após sua conclusão. Não há expiração de
+pontos. Estornar um pedido concluído cujos pontos já foram usados pode deixar
+saldo negativo, impedindo novos resgates até recompor o saldo. Os cupons são reservados na criação do pedido;
 cancelamento libera a reserva. A linha do cupom é travada para impedir ultrapassar
 o limite por concorrência. Mudanças de preço após a criação não alteram o pedido.
 

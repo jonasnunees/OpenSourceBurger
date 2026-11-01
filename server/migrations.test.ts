@@ -22,6 +22,7 @@ test('migrações e seed podem ser repetidos sem sobrescrever dados operacionais
         '004-profile-update.sql',
         '006-catalog-presentation.sql',
         '007-promotion-rules.sql',
+        '008-loyalty-redemption.sql',
       ].map(async (name) => {
         const sql = await readFile(new URL(`../database/${name}`, import.meta.url), 'utf8');
         return { name, sql, checksum: createHash('sha256').update(sql).digest('hex') };

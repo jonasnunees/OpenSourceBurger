@@ -29,6 +29,7 @@ import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';
 import { Input } from '../../components/ui/Input';
 import { Feedback } from '../../components/ui/Feedback';
+import { CheckoutReward } from './CheckoutReward';
 
 export function CheckoutPage({ token }: { token?: ApiToken }) {
   const store = useStore();
@@ -41,6 +42,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
   const [notes, setNotes] = useState(draft.notes);
   const [couponInput, setCouponInput] = useState(draft.coupon);
   const [busy, setBusy] = useState(false);
+  const [rewardId, setRewardId] = useState('');
   const lock = useRef(false);
   const [error, setError] = useState('');
   const [cart, setCart] = useState(readCart);
@@ -130,6 +132,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
           payment,
           notes: notes.trim(),
           ...(coupon.code ? { couponCode: coupon.code } : {}),
+          ...(token && rewardId ? { rewardId } : {}),
           items: cart.items.map((item) => ({
             productId: item.productId,
             quantity: item.quantity,
@@ -207,6 +210,14 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
         }}
       >
         <fieldset disabled={busy || !!pending} className="space-y-4">
+          {token && (
+            <CheckoutReward
+              token={token}
+              rewards={storeData.rewards ?? []}
+              selected={rewardId}
+              onSelect={setRewardId}
+            />
+          )}
           <label className="block">
             Observações
             <textarea

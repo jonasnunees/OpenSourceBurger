@@ -3,6 +3,7 @@ import { sendApiData } from './api-client.ts';
 import type { ApiToken } from './api-client.ts';
 import { ApiError } from '../types/api.ts';
 import type { Address } from '../types/address';
+import type { RedeemedReward } from '../types/loyalty';
 
 export interface OrderReceipt extends CheckoutResult {
   created_at: string;
@@ -14,6 +15,7 @@ export interface OrderReceipt extends CheckoutResult {
   notes: string;
   coupon_code: string | null;
   data: {
+    reward?: RedeemedReward;
     items: {
       name: string;
       quantity: number;

@@ -168,6 +168,16 @@ export function OrdersPage() {
                 </p>
               )}
               <p className="text-lg font-bold">Total: {formatCurrency(money(order.total))}</p>
+              {order.reward && (
+                <p>
+                  Prêmio: {order.reward.name} —{' '}
+                  {order.reward.requiredPoints.toLocaleString('pt-BR')} pontos{' '}
+                  {order.status === 'cancelled'
+                    ? 'devolvidos pelo cancelamento'
+                    : 'resgatados neste pedido'}
+                  .
+                </p>
+              )}
               <details className="space-y-4">
                 <summary className="min-h-12 cursor-pointer py-3 font-bold text-brand">
                   Ver detalhes do pedido {order.code}

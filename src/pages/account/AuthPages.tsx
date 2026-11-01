@@ -114,7 +114,7 @@ export function LoginPage() {
         open={guestNoticeOpen}
         onClose={() => setGuestNoticeOpen(false)}
         title="Você vai perder pontos de fidelidade!"
-        description="Clientes cadastrados acumulam pontos nos pedidos concluídos e podem consultar os prêmios do programa. O resgate ainda não está disponível nesta versão."
+        description="Clientes cadastrados acumulam pontos nos pedidos concluídos e podem consultar os prêmios do programa. Resgate um prêmio ao finalizar seu pedido para recebê-lo junto com os produtos."
         footer={
           <>
             <Button variant="secondary" onClick={() => setGuestNoticeOpen(false)}>

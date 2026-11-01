@@ -71,6 +71,7 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
       '005-store-hours-permission.sql',
       '006-catalog-presentation.sql',
       '007-promotion-rules.sql',
+      '008-loyalty-redemption.sql',
     ]) {
       await db.exec(await readFile(new URL(`../database/${file}`, import.meta.url), 'utf8'));
     }
@@ -411,6 +412,39 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
         assert.ok(customerOrders.some((entry) => entry.id === result.id));
         assert.deepEqual(await getOrders(await issueToken('customer-2')), []);
         assert.deepEqual(await getAddresses(await issueToken('customer-2')), []);
+
+        await db.query("SELECT osb.set_order_status($1,'preparing','operator')", [result.id]);
+        await db.query("SELECT osb.set_order_status($1,'completed','operator')", [result.id]);
+        await db.exec(
+          "INSERT INTO osb.rewards(id,name,required_points) VALUES ('qa-gift','Prêmio de teste',1),('qa-expensive','Prêmio caro',999999)",
+        );
+        await assert.rejects(submitCheckout({ ...order, rewardId: 'qa-expensive' }, token), {
+          code: 'INVALID_INPUT',
+          status: 400,
+          message:
+            'Seu saldo de pontos não é suficiente para este prêmio. Escolha outro prêmio ou remova o resgate.',
+        });
+        const rewarded = await submitCheckout({ ...order, rewardId: 'qa-gift' }, token);
+        assert.deepEqual((await loadConfirmation(token))?.data.reward, {
+          id: 'qa-gift',
+          name: 'Prêmio de teste',
+          requiredPoints: 1,
+        });
+        assert.equal(
+          (await getOrders(token)).find((entry) => entry.id === rewarded.id)?.reward?.name,
+          'Prêmio de teste',
+        );
+        await db.query("SELECT osb.set_order_status($1,'cancelled','operator')", [rewarded.id]);
+        assert.equal((await loadConfirmation(token))?.status, 'cancelled');
+        assert.equal(
+          (
+            await db.query<{ points: number }>(
+              "SELECT points FROM osb.loyalty_ledger WHERE order_id=$1 AND reason='redemption-cancelled'",
+              [rewarded.id],
+            )
+          ).rows[0].points,
+          1,
+        );
       },
     );
   } finally {

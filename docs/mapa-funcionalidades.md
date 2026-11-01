@@ -1,3 +1,8 @@
+> Atualização: resgate implementado no checkout autenticado (um prêmio por pedido),
+> com desconto de pontos, snapshot no pedido e devolução no cancelamento.
+> Consulte `docs/banco-de-dados.md` e a migração `008-loyalty-redemption.sql`.
+> As referências abaixo a resgate indisponível descrevem a etapa anterior da migração.
+
 # Inventário para a migração
 
 Rodada posterior: [auditoria de 01/11/2026](auditoria-2026-11-01.md).

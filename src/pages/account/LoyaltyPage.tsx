@@ -84,7 +84,7 @@ function PointsPanel() {
         <p>Pontos disponíveis</p>
         <strong className="loyalty-summary-value">{balance.toLocaleString('pt-BR')}</strong>
       </div>
-      {balance === 0 ? (
+      {balance <= 0 ? (
         <p>Você ainda não tem pontos.</p>
       ) : store.status === 'ready' && rewards.length === 0 ? (
         <p>Você ainda não tem pontos suficientes para trocar por um prêmio.</p>
@@ -103,7 +103,11 @@ function PointsPanel() {
           action={<Button onClick={store.retry}>Tentar novamente</Button>}
         />
       ) : null}
-      <p>O resgate de prêmios ainda não está disponível nesta versão.</p>
+      <p>
+        Escolha um prêmio ao finalizar seu pedido para recebê-lo junto com os produtos. Você pode
+        resgatar um prêmio por pedido. Os pontos são descontados na confirmação e devolvidos se o
+        pedido for cancelado.
+      </p>
     </div>
   );
 }
@@ -306,7 +310,11 @@ export function LoyaltyPage() {
                 pontos. Pedidos pendentes e pedidos de visitantes não pontuam. Pedidos cancelados
                 têm seus pontos estornados.
               </p>
-              <p>O resgate de prêmios ainda não está disponível nesta versão.</p>
+              <p>
+                Escolha um prêmio ao finalizar seu pedido para recebê-lo junto com os produtos. Você
+                pode resgatar um prêmio por pedido. Os pontos são descontados na confirmação e
+                devolvidos se o pedido for cancelado.
+              </p>
             </>
           )}
         </section>

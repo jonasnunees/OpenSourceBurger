@@ -3,6 +3,7 @@ import type { Address } from '../types/address';
 import type { Payment, OrderStatus } from '../types/order';
 import { getApiData } from './api-client.ts';
 import type { ApiToken } from './api-client.ts';
+import type { RedeemedReward } from '../types/loyalty';
 
 export interface OrderHistoryItem {
   name: string;
@@ -13,6 +14,7 @@ export interface OrderHistoryItem {
 }
 
 export interface CustomerOrder {
+  reward?: RedeemedReward;
   rating?: number | null;
   id: string;
   code: string;
@@ -93,6 +95,16 @@ function readOrder(value: unknown): CustomerOrder {
   if (!isRecord(data))
     throw new ApiError('INVALID_RESPONSE', 'O serviço retornou um pedido inválido.');
   const items = data.items;
+  const reward = data.reward;
+  if (
+    reward !== undefined &&
+    (!isRecord(reward) ||
+      typeof reward.id !== 'string' ||
+      typeof reward.name !== 'string' ||
+      !Number.isSafeInteger(reward.requiredPoints) ||
+      (reward.requiredPoints as number) <= 0)
+  )
+    throw new ApiError('INVALID_RESPONSE', 'O serviço retornou um prêmio inválido.');
   const totals = data.totals;
   if (
     typeof value.id !== 'string' ||
@@ -123,6 +135,7 @@ function readOrder(value: unknown): CustomerOrder {
   const orderTotals = totals as Record<'subtotal' | 'deliveryFee' | 'discount' | 'total', number>;
   return {
     id: value.id,
+    reward: reward as RedeemedReward | undefined,
     rating: value.rating as number | null | undefined,
     code: value.code,
     status: value.status as OrderStatus,

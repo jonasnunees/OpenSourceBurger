@@ -22,38 +22,53 @@ export async function handleRequest(
     return Response.json({ data: await operation() }, { headers });
   } catch (error) {
     const code = (error as { code?: string } | null)?.code;
+    const rewardMessage =
+      code === '22023' &&
+      /INSUFFICIENT_POINTS|REWARD_UNAVAILABLE/.exec(
+        String((error as { message?: unknown })?.message ?? ''),
+      )?.[0];
     const failure =
       error instanceof ApiError
         ? error
-        : code === '22023' &&
-            String((error as { message?: unknown }).message ?? '').includes('PROMOTION_FULFILLMENT')
+        : rewardMessage
           ? new ApiError(
               'INVALID_INPUT',
-              'A modalidade escolhida não atende às promoções do carrinho. Confira as restrições nos cards e escolha outra modalidade ou remova os itens incompatíveis.',
+              rewardMessage === 'INSUFFICIENT_POINTS'
+                ? 'Seu saldo de pontos não é suficiente para este prêmio. Escolha outro prêmio ou remova o resgate.'
+                : 'Este prêmio não está mais disponível. Remova o resgate ou escolha outro prêmio.',
               400,
             )
-          : code === '22023' ||
-              code === '22003' ||
-              code === '22P02' ||
-              code === '22007' ||
-              code === '23514' ||
-              code === '23502'
+          : code === '22023' &&
+              String((error as { message?: unknown }).message ?? '').includes(
+                'PROMOTION_FULFILLMENT',
+              )
             ? new ApiError(
                 'INVALID_INPUT',
-                'Confira os dados. O produto, cupom ou modalidade pode estar indisponível.',
+                'A modalidade escolhida não atende às promoções do carrinho. Confira as restrições nos cards e escolha outra modalidade ou remova os itens incompatíveis.',
                 400,
               )
-            : code === '23505'
-              ? new ApiError('CONFLICT', 'Esta operação já foi registrada.', 409)
-              : code === 'P0002'
-                ? new ApiError('NOT_FOUND', 'Registro não encontrado.', 404)
-                : code === '28000'
-                  ? new ApiError('UNAUTHORIZED', 'Entre na sua conta para continuar.', 401)
-                  : new ApiError(
-                      'UNAVAILABLE',
-                      'Não foi possível carregar os dados. Tente novamente.',
-                      503,
-                    );
+            : code === '22023' ||
+                code === '22003' ||
+                code === '22P02' ||
+                code === '22007' ||
+                code === '23514' ||
+                code === '23502'
+              ? new ApiError(
+                  'INVALID_INPUT',
+                  'Confira os dados. O produto, cupom ou modalidade pode estar indisponível.',
+                  400,
+                )
+              : code === '23505'
+                ? new ApiError('CONFLICT', 'Esta operação já foi registrada.', 409)
+                : code === 'P0002'
+                  ? new ApiError('NOT_FOUND', 'Registro não encontrado.', 404)
+                  : code === '28000'
+                    ? new ApiError('UNAUTHORIZED', 'Entre na sua conta para continuar.', 401)
+                    : new ApiError(
+                        'UNAVAILABLE',
+                        'Não foi possível carregar os dados. Tente novamente.',
+                        503,
+                      );
     // Não registrar URLs, tokens, consultas, dados pessoais ou mensagens do driver.
     console.error(JSON.stringify({ requestId, code: failure.code, status: failure.status }));
     return Response.json(
