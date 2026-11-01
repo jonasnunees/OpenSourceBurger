@@ -68,13 +68,15 @@ export async function handleRequest(
                 ? new ApiError('CONFLICT', 'Esta operação já foi registrada.', 409)
                 : code === 'P0002'
                   ? new ApiError('NOT_FOUND', 'Registro não encontrado.', 404)
-                  : code === '28000'
-                    ? new ApiError('UNAUTHORIZED', 'Entre na sua conta para continuar.', 401)
-                    : new ApiError(
-                        'UNAVAILABLE',
-                        'Não foi possível carregar os dados. Tente novamente.',
-                        503,
-                      );
+                  : code === '42501'
+                    ? new ApiError('FORBIDDEN', 'Acesso restrito à equipe autorizada.', 403)
+                    : code === '28000'
+                      ? new ApiError('UNAUTHORIZED', 'Entre na sua conta para continuar.', 401)
+                      : new ApiError(
+                          'UNAVAILABLE',
+                          'Não foi possível carregar os dados. Tente novamente.',
+                          503,
+                        );
     // Não registrar URLs, tokens, consultas, dados pessoais ou mensagens do driver.
     console.error(JSON.stringify({ requestId, code: failure.code, status: failure.status }));
     return Response.json(

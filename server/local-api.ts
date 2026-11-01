@@ -4,6 +4,8 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import products from '../api/products.ts';
+import admin from '../api/admin.ts';
+import staffLogin from '../api/staff-login.ts';
 import account from '../api/account.ts';
 import addresses from '../api/addresses.ts';
 import orders from '../api/orders.ts';
@@ -15,6 +17,8 @@ import coupons from '../api/coupons.ts';
 import reviews from '../api/reviews.ts';
 
 const routes = new Map([
+  ['/api/admin', admin],
+  ['/api/staff-login', staffLogin],
   ['/api/products', products],
   ['/api/account', account],
   ['/api/addresses', addresses],

@@ -43,6 +43,9 @@ const ComponentLibraryPage = lazy(() =>
     default: module.ComponentLibraryPage,
   })),
 );
+const AdminPage = lazy(() =>
+  import('../pages/admin/AdminPage').then((module) => ({ default: module.AdminPage })),
+);
 
 // Acompanha mudanças no endereço e devolve a função que remove esse acompanhamento.
 function subscribe(onChange: () => void) {
@@ -121,6 +124,10 @@ function AppShell() {
             ].includes(path))) &&
         authDependentPaths.includes(path) ? (
           <Feedback tone="warning" title="Verificando sua sessão…" />
+        ) : path === '/administracao' ? (
+          <Suspense fallback={<Feedback tone="warning" title="Carregando administração…" />}>
+            <AdminPage key={auth.session?.userId ?? 'guest'} />
+          </Suspense>
         ) : path === '/' ? (
           <HomePage />
         ) : path === '/localizacao' ? (

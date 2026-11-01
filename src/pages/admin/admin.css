@@ -1,0 +1,82 @@
+.admin {
+  width: 100%;
+  max-width: 64rem;
+  margin: auto;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.admin nav,
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.admin button,
+.admin input,
+.admin select,
+.admin textarea {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid #aaa;
+  border-radius: 0.5rem;
+  padding: 0.65rem;
+  font: inherit;
+}
+.admin button {
+  background: #fff;
+  color: #222;
+}
+.admin button[aria-pressed='true'] {
+  background: #9a3412;
+  color: white;
+}
+.admin button:disabled {
+  opacity: 0.55;
+}
+.admin :focus-visible {
+  outline: 3px solid #ea580c;
+  outline-offset: 3px;
+}
+.admin-card {
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 1rem;
+  margin: 1rem 0;
+  background: white;
+  color: #222;
+  min-width: 0;
+}
+.admin-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 1rem;
+}
+.admin label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.admin-chart {
+  position: relative;
+  height: 240px;
+  min-width: 0;
+}
+.admin pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.admin-error {
+  color: #991b1b;
+}
+.admin dialog {
+  max-height: 85dvh;
+  overflow: auto;
+}
+.admin h1 {
+  font-size: 1.75rem;
+}
+.admin h2 {
+  font-size: 1.2rem;
+}

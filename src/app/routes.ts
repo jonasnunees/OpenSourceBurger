@@ -3,6 +3,7 @@
  * Normalizar um caminho significa convertê-lo para o formato usado pela aplicação.
  */
 export const ROUTES = [
+  { path: '/administracao', label: 'Administração' },
   { path: '/personalizar', label: 'Personalizar produto' },
   { path: '/termos-de-uso', label: 'Termos de Uso' },
   { path: '/politica-de-privacidade', label: 'Política de Privacidade' },
