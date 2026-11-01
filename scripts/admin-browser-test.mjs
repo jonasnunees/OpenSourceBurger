@@ -259,6 +259,22 @@ try {
       results.push({ tab, width, height });
     }
   }
+  await page.getByRole('button', { name: 'Cardápio', exact: true }).click();
+  const search = page.getByRole('searchbox', { name: 'Buscar produto', exact: true });
+  await search.fill('BURGER DE TESTE');
+  await page.getByRole('heading', { name: 'Burger de teste', exact: true }).waitFor();
+  assert.equal(await page.locator('.admin-product-category article').count(), 1);
+  await page.getByLabel('Categoria', { exact: true }).selectOption('burgers');
+  await page.getByRole('button', { name: 'Marcar esgotado: Burger de teste', exact: true }).click();
+  await page.getByRole('button', { name: 'Disponibilizar: Burger de teste', exact: true }).waitFor();
+  assert.equal(await search.inputValue(), 'BURGER DE TESTE');
+  await search.fill('produto inexistente');
+  await page.getByRole('heading', { name: 'Nenhum produto encontrado' }).waitFor();
+  await page.getByRole('button', { name: 'Limpar filtros', exact: true }).click();
+  await search.fill('acai');
+  await page.getByRole('heading', { name: 'Açaí', exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Limpar filtros', exact: true }).click();
+  await page.screenshot({ path: resolve(output, 'cardapio-categorias.png'), fullPage: true });
   await page.getByRole('button', { name: 'Cupons', exact: true }).click();
   await page.getByRole('button', { name: 'Criar cupom de 24 horas', exact: true }).click();
   await page.getByRole('dialog').waitFor();

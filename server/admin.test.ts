@@ -33,6 +33,15 @@ test('admin: permissions, finalization, audit and reports', async () => {
     };
     for (const user of ['', 'customer']) await assert.rejects(action(user, 'session'), /FORBIDDEN/);
     assert.deepEqual(await action('worker', 'session'), { role: 'employee' });
+    assert.deepEqual(await action('boss', 'products'), [
+      {
+        id: 'burger',
+        name: 'Burger',
+        available: true,
+        categoryId: 'burgers',
+        categoryName: 'Burgers',
+      },
+    ]);
     for (const name of [
       'dashboard',
       'coupons',

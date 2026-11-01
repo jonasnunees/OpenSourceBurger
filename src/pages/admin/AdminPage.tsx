@@ -8,6 +8,7 @@ import { Feedback } from '../../components/ui/Feedback';
 import { Modal } from '../../components/ui/Modal';
 import { sendApiData } from '../../services/api-client';
 import { adminAction } from '../../services/admin-service';
+import { AdminProducts } from './AdminProducts';
 import './admin.css';
 
 type Row = Record<string, unknown>;
@@ -542,20 +543,15 @@ export function AdminPage() {
               ))}
             </>
           )}
-          {tab === 'products' &&
-            rows.map((row) => (
-              <article className="admin-card" key={String(row.id)}>
-                <h2>{String(row.name)}</h2>
-                <button
-                  disabled={busy}
-                  onClick={() =>
-                    void mutate('availability', { id: row.id, available: !row.available })
-                  }
-                >
-                  {row.available ? 'Marcar esgotado' : 'Disponibilizar'}
-                </button>
-              </article>
-            ))}
+          {tab === 'products' && (
+            <AdminProducts
+              rows={rows}
+              busy={busy}
+              onAvailability={(row) =>
+                void mutate('availability', { id: row.id, available: !row.available })
+              }
+            />
+          )}
           {tab === 'staff' && (
             <>
               <p>
