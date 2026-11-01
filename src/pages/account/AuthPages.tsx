@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
+import { Modal } from '../../components/ui/Modal';
 import { Feedback } from '../../components/ui/Feedback';
 import { Input } from '../../components/ui/Input';
 import { Checkbox } from '../../components/ui/Checkbox';
@@ -30,6 +31,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [guestNoticeOpen, setGuestNoticeOpen] = useState(false);
   const { params } = getHashQuery();
   const [redirect] = useState(() => safeAuthRedirect(params.get('redirect')));
 
@@ -97,25 +99,40 @@ export function LoginPage() {
           Entrar
         </Button>
       </form>
-      {(!params.get('redirect') ||
-        [
-          '/pedido-visitante',
-          '/modalidade',
-          '/endereco-de-entrega',
-          '/finalizar-pedido',
-          '/finalizar-pedido-entrega',
-        ].includes(redirect.split('?')[0])) && (
-        <a href="#/pedido-visitante" className="purchase-back">
+      {[
+        '/pedido-visitante',
+        '/modalidade',
+        '/endereco-de-entrega',
+        '/finalizar-pedido',
+        '/finalizar-pedido-entrega',
+      ].includes(redirect.split('?')[0]) && (
+        <Button variant="ghost" onClick={() => setGuestNoticeOpen(true)}>
           Continuar como visitante
-        </a>
+        </Button>
       )}
-      <aside role="note" className="rounded-xl border border-brand/30 bg-brand/10 p-4 text-sm">
-        <p className="font-bold">Você vai perder pontos de fidelidade!</p>
-        <p>
-          Clientes cadastrados acumulam pontos nos pedidos concluídos e podem consultar os prêmios
-          do programa. O resgate ainda não está disponível nesta versão.
-        </p>
-      </aside>
+      <Modal
+        open={guestNoticeOpen}
+        onClose={() => setGuestNoticeOpen(false)}
+        title="Você vai perder pontos de fidelidade!"
+        description="Clientes cadastrados acumulam pontos nos pedidos concluídos e podem consultar os prêmios do programa. O resgate ainda não está disponível nesta versão."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setGuestNoticeOpen(false)}>
+              Voltar ao login
+            </Button>
+            <Button
+              onClick={() => {
+                setGuestNoticeOpen(false);
+                window.location.hash = `/pedido-visitante?redirect=${encodeURIComponent(redirect)}`;
+              }}
+            >
+              Seguir como visitante
+            </Button>
+          </>
+        }
+      >
+        <p>Deseja seguir com o pedido como visitante?</p>
+      </Modal>
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
         <a
           href={`#/cadastro?redirect=${encodeURIComponent(redirect)}`}

@@ -95,13 +95,6 @@ export function GuestPage() {
         />
         <Button type="submit">Avançar</Button>
       </form>
-      <aside className="purchase-loyalty" role="note">
-        <strong>Você vai perder pontos de fidelidade!</strong>
-        <p>
-          Clientes cadastrados acumulam pontos nos pedidos concluídos e podem consultar os prêmios
-          do programa. O resgate ainda não está disponível nesta versão.
-        </p>
-      </aside>
       <a href="#/cadastro?redirect=%2Fmodalidade" className="purchase-back">
         Quero criar uma conta
       </a>
