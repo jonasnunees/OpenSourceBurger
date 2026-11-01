@@ -15,15 +15,14 @@
     "preview": "vite preview --open /base.html",
     "test": "node --test src/app/routes.test.ts src/services/coupon-service.test.ts server/coupons.test.ts src/utils/auth-forms.test.ts src/services/purchase-draft-service.test.ts src/services/auth-service.test.ts src/services/checkout-service.test.ts src/services/orders-service.test.ts src/services/guest-service.test.ts src/services/fulfillment-service.test.ts src/utils/shared-rules.test.ts src/utils/product-customization.test.ts src/services/cart-service.test.ts src/services/store-service.test.ts server/integration.test.ts server/permissions.test.ts server/commerce.test.ts server/loyalty.test.ts server/migrations.test.ts server/order-flow.test.ts server/order-numbers.test.ts server/promotions.test.ts server/http.test.ts src/app/page-metadata.test.ts src/services/review-service.test.ts",
     "test:order-flow": "node --test server/order-flow.test.ts",
-    "test:migration": "node scripts/migration-browser-test.mjs",
     "dev:api": "node --env-file-if-exists=.env.local scripts/dev-api.ts",
     "db:migrate": "node --env-file-if-exists=.env.local scripts/database.ts migrate",
     "db:seed": "node --env-file-if-exists=.env.local scripts/database.ts seed",
     "db:verify": "node --env-file-if-exists=.env.local scripts/database.ts verify",
-    "db:extract-seed": "node scripts/extract-seed.ts",
     "test:browser": "npm run build && node scripts/browser-tests.mjs",
     "test:auth:browser": "node scripts/auth-browser-test.mjs",
-    "test:account:browser": "node scripts/account-browser-test.mjs"
+    "test:account:browser": "node scripts/account-browser-test.mjs",
+    "test:app:browser": "node scripts/app-browser-test.mjs"
   },
   "dependencies": {
     "@neondatabase/auth": "0.5.0-beta",

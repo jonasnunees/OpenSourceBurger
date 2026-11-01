@@ -25,8 +25,8 @@ Os tokens React ficam em `src/app/styles.css`: cores semânticas, fontes, tamanh
 texto, raios e unidade de espaçamento de 4px. Usar a escala Tailwind: gap-2 (8px),
 gap-3 (12px), gap-4 (16px), p-6 (24px), space-y-8 (32px). A classe ui-field centraliza
 altura, fundo, bordas, foco e desabilitação dos campos. Nunito serve à leitura e
-Barlow Condensed aos títulos. O tema React é independente do CSS legado durante a
-migração; telas novas não importam `src/styles/`.
+Barlow Condensed aos títulos. O tema global fica em `src/app/styles.css`, com
+estilos específicos junto aos componentes e páginas correspondentes.
 
 Para conteúdo assíncrono, renderizar LoadingState enquanto carrega, Feedback com
 uma ação de nova tentativa em erro, EmptyState em resultado vazio e Card no sucesso.

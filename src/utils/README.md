@@ -26,17 +26,11 @@ const totals = calculateOrderTotals(cart.items, money(500), discount);
 const label = formatCurrency(totals.total);
 ```
 
-## Migração do legado
+## Contratos de valores
 
-Os scripts clássicos continuam ativos até a migração das telas. Não importe
-esses scripts no React. No serviço de adaptação, converta preços numéricos em
-reais com `moneyFromReais`; textos como “A partir de R$ 19,90” precisam ser
-normalizados na origem, nunca usados diretamente em cálculos. Converta qty
-para quantity, nomes e opções para os contratos e mantenha Leve Também separado.
-Converta valores da API para centavos ao ler, e para reais ao gravar somente
-se o contrato externo exigir reais. Não salve a moeda formatada como preço.
-Cupons percentuais usam percent; cupons fixos e seus limites usam Money.
-A elegibilidade de cupons continua sendo responsabilidade do serviço.
+Mantenha preços em centavos nos contratos e cálculos. Converta valores externos
+em reais com `moneyFromReais` somente quando o contrato exigir. Não salve moeda
+formatada como preço. A elegibilidade dos cupons é responsabilidade do serviço.
 
 Execute `npm test` para verificar regras e formatadores, e `npm run check`
 para lint, formatação e tipos. Veja [as convenções](../../docs/organizacao-react.md).

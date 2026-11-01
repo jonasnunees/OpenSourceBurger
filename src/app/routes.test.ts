@@ -1,18 +1,11 @@
 import assert from 'node:assert/strict';
-import { readdir } from 'node:fs/promises';
 import test from 'node:test';
 import { LEGACY_ROUTES, normalizeRoute, ROUTES } from './routes.ts';
 
-test('every existing legacy document has an implemented destination', async () => {
-  const files = (await readdir(new URL('../pages/', import.meta.url))).filter((file) =>
-    file.endsWith('.html'),
-  );
-  for (const file of ['index.html', ...files]) {
-    const route = normalizeRoute(file === 'index.html' ? '/index.html' : '/src/pages/' + file);
-    assert.ok(
-      ROUTES.some((item) => item.path === route),
-      file,
-    );
+test('every compatibility URL has an implemented destination', () => {
+  for (const [name, target] of Object.entries(LEGACY_ROUTES)) {
+    const source = name === 'index' ? '/index.html' : '/src/pages/' + name + '.html';
+    assert.equal(normalizeRoute(source), target);
   }
   for (const target of Object.values(LEGACY_ROUTES))
     assert.ok(ROUTES.some((route) => route.path === target));

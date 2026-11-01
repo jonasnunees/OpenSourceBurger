@@ -87,10 +87,10 @@ sem novos estados, efeitos, dependências ou inserção de HTML; títulos e link
 semânticos preservados, conforme a skill de boas práticas React.
 
 Validação móvel reproduzível: com Vite em `127.0.0.1:4174`, executar
-`node scripts/legal-browser-test.mjs`. Compara o texto das nove seções React/HTML,
+`node scripts/legal-browser-test.mjs`. Verifica as nove seções React,
 data, links cruzados e retorno ao cadastro, ausência de rolagem horizontal e acesso
 ao rodapé em 360×800, 390×844, 768×1024, 1024×768, 800×360, 844×390, 768×360 e
 1024×390. Não comprova cookies de terceiros, atendimento real ou teclado virtual físico.
 
-O relatório de migração de 12/10/2026 descreve a versão anterior e permanece como
-registro histórico; a igualdade com o texto de janeiro de 2025 foi superada por esta revisão.
+Os relatórios históricos de comparação com HTML legado foram removidos na limpeza
+do projeto; a validação atual verifica diretamente os documentos React.

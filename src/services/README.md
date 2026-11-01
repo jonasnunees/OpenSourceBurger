@@ -2,7 +2,7 @@
 
 Integrações, requisições e persistência do React ficam aqui, em arquivos como
 `catalog-service.ts`. Serviços não renderizam JSX nem importam páginas/componentes.
-Não importar os scripts legados. Veja [as convenções](../../docs/organizacao-react.md).
+Veja [as convenções](../../docs/organizacao-react.md).
 
 `api-client.ts` centraliza requisições, timeout, cancelamento e erros. `catalog-service.ts`
 consulta os produtos públicos; `account-service.ts` consulta e atualiza o perfil com sessão JWT.
@@ -18,9 +18,8 @@ dias habilitados e turnos que atravessam a meia-noite. As modalidades refletem a
 três opções já aceitas pelo checkout: entrega, retirada e consumo no local.
 
 A migração `003-store-contact.sql` adiciona telefone e endereço ao cadastro da loja.
-Campos ainda não cadastrados são apresentados como não informados; não há fallback
-para os valores dos scripts legados. Esta integração cobre a aplicação React em
-`base.html`; as telas HTML legadas continuam como referência durante a transição.
+Os dados da loja são obtidos pela API. A localização mantém o endereço público
+e os destinos cartográficos em React para os estados sem dados disponíveis.
 
 `cart-service.ts` mantém o carrinho React em `osb-react-cart-v1`, com versão do
 formato e preços em centavos. Cada adição recebe um ID próprio: itens do mesmo

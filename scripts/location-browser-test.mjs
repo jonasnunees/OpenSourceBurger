@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFile, mkdir } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.AUTH_TEST_PLAYWRIGHT || 'playwright');
 const base = process.env.MIGRATION_TEST_URL || 'http://127.0.0.1:4174/base.html';
 assert.equal(new URL(base).hostname, '127.0.0.1');
-const legacy = await readFile('src/pages/localizacao.html', 'utf8');
-const config = await readFile('src/scripts/config.js', 'utf8');
-const address = config.match(/completo: "([^"]+)"/)[1];
-const mapUrl = legacy.match(/src="(https:\/\/www.google.com\/maps\/embed[^\"]+)"/)[1];
-const routeUrl = config.match(/mapLink: "([^"]+)"/)[1];
+const address = 'Estr. do Boqueirão, Baleia, São Pedro da Aldeia - RJ';
+const { STORE_MAP_URL: mapUrl, STORE_ROUTE_URL: routeUrl } =
+  await import('../src/pages/home/store-location.ts');
 const data = {
   settings: {
     name: 'Open Source Burger',
@@ -47,7 +45,7 @@ await page.route('https://www.google.com/maps/**', (route) =>
     contentType: 'text/html',
   }),
 );
-const output = process.env.MIGRATION_TEST_OUTPUT || 'docs/evidencias-migracao';
+const output = process.env.MIGRATION_TEST_OUTPUT || 'tmp/audit/migration';
 await mkdir(output, { recursive: true });
 try {
   for (const [width, height] of [

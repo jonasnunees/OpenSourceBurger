@@ -11,7 +11,8 @@ try {
     'auth-browser-test.mjs',
     'account-browser-test.mjs',
     'location-browser-test.mjs',
-    'migration-browser-test.mjs',
+    'legal-browser-test.mjs',
+    'app-browser-test.mjs',
   ]) {
     console.log(`Validando ${script}`);
     await new Promise((resolve, reject) => {

@@ -22,9 +22,9 @@ React → serviços em `src/services/` → `/api/*` → `server/database.ts` →
 O navegador nunca recebe a conexão PostgreSQL. As APIs usam o driver oficial do Neon,
 SQL parametrizado, TLS, limite de espera e respostas de erro padronizadas com identificação.
 
-Esta etapa prepara a integração do React. As páginas HTML antigas continuam usando
-Supabase até a migração de suas funcionalidades. Nenhum dado ou usuário do Supabase
-é transferido automaticamente. O build continua contendo somente a aplicação React.
+A aplicação usa Neon. As páginas HTML, os scripts antigos e a pasta local
+`supabase/` foram removidos. Nenhum dado ou usuário do Supabase foi transferido
+automaticamente. As migrações e o catálogo inicial atuais ficam em `database/`.
 
 | API                | Permissão    | Resultado                                         |
 | ------------------ | ------------ | ------------------------------------------------- |

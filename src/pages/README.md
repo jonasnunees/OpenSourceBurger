@@ -5,4 +5,4 @@ Novas páginas React ficam em subpastas por funcionalidade, com arquivos PascalC
 
 Os arquivos `.html` diretamente nesta pasta são **LEGADO**. Permanecem no caminho
 original para preservar links durante a migração. Não criar novas funcionalidades neles.
-Veja [as convenções e o mapa do legado](../../docs/organizacao-react.md).
+Veja [as convenções](../../docs/organizacao-react.md).

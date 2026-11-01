@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.AUTH_TEST_PLAYWRIGHT || 'playwright');
 const base = process.env.MIGRATION_TEST_URL || 'http://127.0.0.1:4174/base.html';
 assert.equal(new URL(base).hostname, '127.0.0.1', 'Only loopback test servers are allowed');
-const output = resolve(process.env.MIGRATION_TEST_OUTPUT || 'docs/evidencias-migracao');
+const output = resolve(process.env.MIGRATION_TEST_OUTPUT || 'tmp/audit/migration');
 await mkdir(output, { recursive: true });
 const results = [];
 const requests = [];
@@ -23,7 +23,6 @@ const errors = [];
 let completed = false;
 const db = new PGlite();
 const browser = await chromium.launch({ headless: true, channel: 'msedge' });
-const root = resolve('.');
 const mime = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -46,9 +45,7 @@ async function serveFiles(req, res, directory) {
     res.writeHead(404).end();
   }
 }
-const legacy = createServer((req, res) => void serveFiles(req, res, root));
 const built = createServer((req, res) => void serveFiles(req, res, resolve('dist')));
-await new Promise((done) => legacy.listen(4175, '127.0.0.1', done));
 await new Promise((done) => built.listen(4176, '127.0.0.1', done));
 const nativeFetch = globalThis.fetch;
 try {
@@ -233,36 +230,6 @@ try {
         });
     }
   }
-  // Original HTML is served without compatibility redirects. External services are blocked.
-  const old = await ctx.newPage();
-  for (const [width, height] of process.env.MIGRATION_TEST_MODE === 'flows'
-    ? []
-    : [
-        [360, 800],
-        [1024, 768],
-      ]) {
-    await old.setViewportSize({ width, height });
-    for (const [name, path] of Object.entries(LEGACY_ROUTES).filter(
-      ([name]) => !['carrinho', 'modalidade'].includes(name),
-    )) {
-      const url = `http://127.0.0.1:4175/${name === 'index' ? 'index.html' : 'src/pages/' + name + '.html'}`;
-      await old.goto(url);
-      await old.waitForTimeout(120);
-      await old.screenshot({
-        path: resolve(output, `legado-${path.slice(1) || 'home'}-${width}.png`),
-        fullPage: true,
-      });
-      results.push({
-        criterion: 'C01-reference',
-        route: path,
-        width,
-        url: old.url(),
-        externalServices: 'blocked',
-        overflow: await old.evaluate(() => document.documentElement.scrollWidth > innerWidth),
-      });
-    }
-  }
-  await old.close();
   page = authenticatedPage;
   await page.setViewportSize({ width: 390, height: 844 });
   await go('/');
@@ -338,7 +305,11 @@ try {
       await p.goto(base + '#/carrinho');
       await p.getByRole('button', { name: 'Finalizar Pedido', exact: true }).click();
       if (!customer) {
-        await p.getByRole('link', { name: 'Continuar como visitante', exact: true }).click();
+        await p.getByRole('button', { name: 'Continuar como visitante', exact: true }).click();
+        await p
+          .getByRole('dialog')
+          .getByRole('button', { name: 'Seguir como visitante', exact: true })
+          .click();
         await p.getByLabel('Nome', { exact: true }).fill('Visitante Sintético');
         await p.getByLabel('Telefone com DDD', { exact: true }).fill('22999999999');
         await p.getByRole('button', { name: 'Avançar', exact: true }).click();
@@ -366,7 +337,10 @@ try {
       await p.getByLabel('Observações', { exact: true }).fill('Pedido exclusivamente de teste');
       await p.getByRole('button', { name: 'Finalizar pedido', exact: true }).click();
       await p.waitForURL('**#/pedido-confirmado');
-      await p.getByText(/OSB-/).first().waitFor();
+      await p
+        .locator('.purchase-code strong')
+        .filter({ hasText: /^#\d{4,}$/ })
+        .waitFor();
       for (const [width, height] of sizes) {
         await p.setViewportSize({ width, height });
         assert.equal(
@@ -408,7 +382,10 @@ try {
       });
       if (customer) {
         await p.goto(base + '#/meus-pedidos');
-        await p.getByText(/OSB-/).first().waitFor();
+        await p
+          .getByRole('heading', { name: /^Pedido #\d{4,}$/ })
+          .first()
+          .waitFor();
         await p.screenshot({ path: resolve(output, `historico-${mode}.png`), fullPage: true });
         results.push({
           criterion: 'T21',
@@ -471,28 +448,15 @@ try {
     scenario: '14 areas, ordered names and fees from seed; trimmed accented search and no results',
     passed: true,
   });
-  const legalReference = await ctx.newPage();
   for (const name of ['termos-de-uso', 'politica-de-privacidade']) {
     await go('/' + name);
-    await legalReference.goto('http://127.0.0.1:4175/src/pages/' + name + '.html');
-    const blocks = async (p) =>
-      (
-        await p
-          .locator(
-            '.legal-article .legal-header p, .legal-body p, .legal-body li, .legal-section__title',
-          )
-          .allTextContents()
-      ).map((text) => text.replace(/\s+/g, ' ').trim());
-    assert.deepEqual(await blocks(page), await blocks(legalReference));
     assert.equal(await page.locator('.legal-section').count(), 9);
     results.push({
       criterion: name === 'termos-de-uso' ? 'T26.1' : 'T27.1',
-      scenario:
-        'all legal paragraphs, lists and section titles identical after whitespace normalization; nine sections',
+      scenario: 'legal documents render nine sections',
       passed: true,
     });
   }
-  await legalReference.close();
   await ctx.close();
   await anonymous.close();
   assert.equal((await db.query('SELECT count(*)::int AS count FROM osb.orders')).rows[0].count, 4);
@@ -528,9 +492,15 @@ try {
   await bp.getByRole('button', { name: 'Avançar', exact: true }).click();
   await bp.getByRole('button', { name: 'Finalizar pedido', exact: true }).click();
   await bp.waitForURL('**#/pedido-confirmado');
-  await bp.getByText(/OSB-/).first().waitFor();
+  await bp
+    .locator('.purchase-code strong')
+    .filter({ hasText: /^#\d{4,}$/ })
+    .waitFor();
   await bp.reload();
-  await bp.getByText(/OSB-/).first().waitFor();
+  await bp
+    .locator('.purchase-code strong')
+    .filter({ hasText: /^#\d{4,}$/ })
+    .waitFor();
   await bp.screenshot({ path: resolve(output, 'build-confirmacao.png'), fullPage: true });
   assert.equal((await db.query('SELECT count(*)::int AS count FROM osb.orders')).rows[0].count, 5);
   results.push({
@@ -639,7 +609,6 @@ try {
   );
   globalThis.fetch = nativeFetch;
   await browser.close();
-  await new Promise((done) => legacy.close(done));
   await new Promise((done) => built.close(done));
   await db.close();
 }

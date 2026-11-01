@@ -10,8 +10,8 @@ compatibilidade para os HTML antigos. Não contém os scripts e telas HTML do le
 Salvo `/index.html`, os HTML abaixo ficam em `/src/pages/`. Cada documento de
 compatibilidade abre `/base.html` com o fragmento correspondente usando
 `location.replace`. A mesma tabela atende o desenvolvimento e o build estático.
-Compatibilidade significa destino React implementado, não certificação de paridade
-visual, de dados legados ou de todos os critérios da [auditoria](auditoria-migracao.md).
+Os redirecionamentos são gerados pelo Vite a partir de `src/app/routes.ts`,
+sem depender dos arquivos da implementação antiga.
 Não há destinos reservados para telas futuras.
 
 | HTML antigo                     | Fragmento React              | Componente                                     |

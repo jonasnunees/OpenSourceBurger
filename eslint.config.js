@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  { ignores: ['dist/**', 'node_modules/**', 'src/scripts/**', 'src/styles/**'] },
+  { ignores: ['dist/**', 'node_modules/**'] },
   {
     files: [
       'src/**/*.{ts,tsx}',
@@ -17,18 +17,6 @@ export default defineConfig([
     extends: [js.configs.recommended, tseslint.configs.recommended, prettier],
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['**/scripts/**', '**/*.html', '**/styles/**'],
-              message:
-                'Código React não deve importar o legado. Migre a responsabilidade para serviços ou utilitários TypeScript.',
-            },
-          ],
-        },
-      ],
     },
   },
   {
@@ -47,8 +35,8 @@ export default defineConfig([
           ],
           patterns: [
             {
-              group: ['**/scripts/**', '**/*.html', '**/styles/**', '**/server/**', '**/api/**'],
-              message: 'O frontend deve consumir serviços HTTP, sem importar servidor ou legado.',
+              group: ['**/server/**', '**/api/**'],
+              message: 'O frontend deve consumir serviços HTTP, sem importar módulos do servidor.',
             },
           ],
         },
