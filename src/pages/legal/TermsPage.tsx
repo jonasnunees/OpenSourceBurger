@@ -9,12 +9,12 @@ export function TermsPage() {
           Termos de Uso
         </h1>
         <p className="legal-header__meta">
-          Última atualização: <time dateTime="2025-01-01">1º de janeiro de 2025</time>
+          Última atualização: <time dateTime="2026-11-01">1º de novembro de 2026</time>
         </p>
         <p className="legal-header__intro">
-          Ao utilizar os serviços do Open Source Burger — seja pelo site, aplicativo ou qualquer
-          outro canal digital — você concorda com os termos descritos abaixo. Leia com atenção antes
-          de realizar seu cadastro ou pedido.
+          Estes Termos descrevem as condições de uso do serviço de pedidos do Open Source Burger e
+          os direitos e deveres de clientes e estabelecimento. Leia também a Política de Privacidade
+          antes de concluir seu cadastro ou pedido.
         </p>
       </header>
 
@@ -24,153 +24,191 @@ export function TermsPage() {
             <span className="legal-section__number" aria-hidden="true">
               1
             </span>{' '}
-            Sobre o serviço
+            Serviço e atendimento
           </h2>
           <p>
-            O Open Source Burger é uma lanchonete localizada em São Pedro da Aldeia, RJ, que oferece
-            serviços de pedido online para retirada no local e entrega em endereços dentro da nossa
-            área de cobertura.
+            O Open Source Burger oferece pedidos de alimentos e bebidas em São Pedro da Aldeia, RJ,
+            para entrega, retirada ou consumo no local, conforme as opções disponíveis na
+            plataforma. Cardápio, preços, horários, taxas e área de entrega são informados antes da
+            conclusão do pedido.
           </p>
           <p>
-            Nosso sistema digital tem como objetivo facilitar a realização de pedidos, o
-            acompanhamento do status de entrega e a participação no Programa de Fidelidade. O acesso
-            a determinadas funcionalidades exige cadastro prévio.
+            Atendimento sobre pedidos, cancelamentos e estes Termos: WhatsApp (22) 9-8110-4103.
+            Endereço de referência: Estr. do Boqueirão, Baleia, São Pedro da Aldeia – RJ. Consulte a
+            página de localização para orientações de acesso.
           </p>
         </section>
-
         <section className="legal-section" aria-labelledby="termo-2">
           <h2 className="legal-section__title" id="termo-2">
             <span className="legal-section__number" aria-hidden="true">
               2
             </span>{' '}
-            Cadastro e conta do usuário
+            Cadastro, conta e uso responsável
           </h2>
           <p>
-            Para acessar as funcionalidades completas da plataforma, você deve criar uma conta com
-            informações verdadeiras, precisas e atualizadas. É sua responsabilidade manter a
-            confidencialidade da sua senha e notificar-nos imediatamente em caso de uso não
-            autorizado.
+            Informe dados verdadeiros e atualizados e proteja suas credenciais. Avise o atendimento
+            ao perceber acesso indevido. Pedidos sem conta podem estar disponíveis; o cadastro
+            permite acessar os recursos vinculados ao perfil, como histórico e fidelidade.
           </p>
           <p>
-            Reservamo-nos o direito de suspender ou encerrar contas que violem estes Termos, que
-            utilizem informações falsas ou que realizem condutas prejudiciais à operação ou a outros
-            usuários.
+            Menores de idade devem utilizar o serviço com a assistência ou representação do
+            responsável legal, conforme a legislação. É proibido usar o serviço para fraudes,
+            acessar contas de terceiros ou comprometer sua segurança. Eventuais restrições de conta
+            devem ser proporcionais, justificadas e passíveis de esclarecimento pelo atendimento,
+            preservados os direitos relativos a pedidos e valores já pagos.
           </p>
         </section>
-
         <section className="legal-section" aria-labelledby="termo-3">
           <h2 className="legal-section__title" id="termo-3">
             <span className="legal-section__number" aria-hidden="true">
               3
             </span>{' '}
-            Realização de pedidos
+            Oferta e confirmação do pedido
           </h2>
           <p>
-            Ao confirmar um pedido, você declara estar ciente do valor total, dos itens selecionados
-            e da modalidade escolhida (entrega ou retirada). O pedido é considerado aceito após a
-            confirmação no sistema e está sujeito à disponibilidade dos produtos no momento do
-            preparo.
+            Antes de enviar, confira itens, quantidades, personalizações, endereço, modalidade,
+            taxa, descontos, valor total e forma de pagamento. Acompanhe a confirmação e o status
+            exibidos pela plataforma. Em caso de dúvida sobre a conclusão, consulte o atendimento
+            antes de repetir o pedido.
           </p>
           <p>
-            Em casos de indisponibilidade de algum item após a confirmação, entraremos em contato
-            pelo telefone ou WhatsApp cadastrado para oferecer uma alternativa ou realizar o
-            cancelamento do item afetado.
+            A oferta e as condições confirmadas vinculam o estabelecimento. Se um item ficar
+            indisponível, não faremos substituições nem cobranças adicionais sem sua concordância.
+            Você poderá escolher uma alternativa ou o cancelamento com restituição dos valores
+            correspondentes, preservadas as demais opções previstas no Código de Defesa do
+            Consumidor.
+          </p>
+          <p>
+            Consulte o atendimento antes de comprar se houver alergia, intolerância ou restrição
+            alimentar. Observações no pedido não garantem ausência de alérgenos ou de contato
+            cruzado no preparo; a equipe deve esclarecer as condições para uma escolha segura.
           </p>
         </section>
-
         <section className="legal-section" aria-labelledby="termo-4">
           <h2 className="legal-section__title" id="termo-4">
             <span className="legal-section__number" aria-hidden="true">
               4
             </span>{' '}
-            Entrega e prazos
+            Entrega e retirada
           </h2>
           <p>
-            Os prazos de entrega informados são estimativas baseadas em condições normais de
-            operação. Fatores como volume de pedidos, condições climáticas ou dificuldades de acesso
-            ao endereço podem influenciar o tempo real de entrega.
+            A entrega depende da área de cobertura e do endereço informado. Os prazos exibidos são
+            estimativas, mas integram as informações da oferta e não afastam a responsabilidade do
+            estabelecimento. Atrasos relevantes, impossibilidade de entrega ou retirada e alterações
+            devem ser comunicados ao cliente para definição da solução adequada.
           </p>
           <p>
-            A entrega será realizada apenas dentro da nossa área de cobertura. Pedidos com endereço
-            fora da área de entrega poderão ser cancelados com aviso prévio ao cliente.
+            Mantenha telefone e endereço corretos e informe dificuldades de acesso. Se houver falha
+            na entrega, o atendimento analisará a situação e as responsabilidades, sem perda
+            automática do valor pago. Em caso de descumprimento da oferta, permanecem as opções
+            legais do consumidor, inclusive cancelamento e restituição quando cabíveis.
           </p>
         </section>
-
         <section className="legal-section" aria-labelledby="termo-5">
           <h2 className="legal-section__title" id="termo-5">
             <span className="legal-section__number" aria-hidden="true">
               5
             </span>{' '}
-            Pagamentos
+            Preços e pagamentos
           </h2>
           <p>
-            Os pagamentos podem ser realizados no ato da entrega ou retirada, nas formas aceitas
-            pelo estabelecimento (dinheiro, cartão de débito, cartão de crédito e Pix). Informações
-            sobre formas de pagamento disponíveis estão sujeitas a alterações sem aviso prévio.
+            O resumo do pedido deve informar o valor dos produtos, adicionais, descontos, entrega e
+            total antes da confirmação. As formas disponíveis podem incluir dinheiro, Pix, cartão ou
+            pagamento no estabelecimento. A disponibilidade e as condições válidas são as
+            apresentadas para aquele pedido.
+          </p>
+          <p>
+            Mudanças posteriores de preços, taxas ou meios de pagamento não alteram unilateralmente
+            pedidos já confirmados. Não informe número completo de cartão, código de segurança ou
+            senha em observações ou mensagens.
           </p>
         </section>
-
         <section className="legal-section" aria-labelledby="termo-6">
           <h2 className="legal-section__title" id="termo-6">
             <span className="legal-section__number" aria-hidden="true">
               6
             </span>{' '}
-            Programa de Fidelidade
+            Cupons e Programa de Fidelidade
           </h2>
           <p>
-            O Programa de Fidelidade Open Source Burger permite o acúmulo de pontos a cada pedido
-            realizado por usuários cadastrados. Os pontos podem ser trocados por descontos ou
-            brindes conforme as regras vigentes no programa, disponíveis na página dedicada.
+            Cupons e benefícios seguem as condições divulgadas na oferta ou na página do programa,
+            incluindo elegibilidade, validade, limites e possibilidade de combinação. Consulte essas
+            condições antes de concluir o pedido. O crédito de pontos depende dos critérios
+            informados e do estado do pedido.
           </p>
           <p>
-            Os pontos não são transferíveis, não têm valor monetário e podem ser alterados ou
-            cancelados a critério do estabelecimento, com aviso prévio aos participantes.
+            Pontos não equivalem a dinheiro e seu uso e eventual transferência dependem das regras
+            divulgadas. Mudanças no programa devem ser comunicadas previamente, com condições claras
+            para os benefícios já adquiridos. Não haverá retirada arbitrária de pontos ou alteração
+            retroativa prejudicial; ajustes por estorno, erro ou fraude deverão ser justificados.
           </p>
         </section>
-
         <section className="legal-section" aria-labelledby="termo-7">
           <h2 className="legal-section__title" id="termo-7">
             <span className="legal-section__number" aria-hidden="true">
               7
             </span>{' '}
-            Cancelamentos e reembolsos
+            Cancelamentos, problemas e restituições
           </h2>
           <p>
-            Cancelamentos podem ser solicitados até o início do preparo do pedido. Após essa etapa,
-            não será possível cancelar. Para solicitar o cancelamento, entre em contato pelo
-            WhatsApp informado na plataforma.
+            Solicite cancelamentos ou informe problemas pelo WhatsApp (22) 9-8110-4103, indicando o
+            número do pedido e o ocorrido. O pedido de cancelamento deve ser analisado considerando
+            o estágio do preparo e as circunstâncias, sem excluir os direitos previstos em lei. O
+            início do preparo não elimina direitos relacionados a atraso, descumprimento da oferta,
+            vício ou risco do produto.
           </p>
           <p>
-            Em caso de erro do estabelecimento — item errado, produto com defeito ou pedido
-            incompleto — comprometemo-nos a solucionar o problema por meio de reenvio do item
-            correto ou desconto em pedido futuro.
+            Nas contratações fora do estabelecimento, aplica-se o direito de arrependimento do art.
+            49 do Código de Defesa do Consumidor quando cabível, conforme os requisitos legais e as
+            circunstâncias da contratação. Estes Termos não estabelecem renúncia prévia a esse
+            direito em razão de o produto ser alimento ou preparado sob encomenda.
+          </p>
+          <p>
+            Se houver item errado, faltante, inadequado para consumo ou outro problema, você poderá
+            exigir a solução legal cabível, inclusive substituição, abatimento proporcional ou
+            restituição, conforme o caso. Crédito ou desconto em compra futura só será utilizado se
+            você concordar. A restituição de valores devidos não exige nova compra; o atendimento
+            informará o procedimento, o valor e o prazo aplicáveis, observadas as exigências legais.
           </p>
         </section>
-
         <section className="legal-section" aria-labelledby="termo-8">
           <h2 className="legal-section__title" id="termo-8">
             <span className="legal-section__number" aria-hidden="true">
               8
             </span>{' '}
-            Alterações nos Termos
+            Privacidade e segurança
           </h2>
           <p>
-            Podemos atualizar estes Termos de Uso periodicamente. Alterações significativas serão
-            comunicadas por e-mail ou notificação na plataforma. O uso continuado do serviço após a
-            publicação das alterações implica concordância com os novos termos.
+            A Política de Privacidade explica os dados usados na conta, nos pedidos e nas
+            integrações. A ciência dessa política e a aceitação destes Termos não autorizam
+            genericamente qualquer tratamento de dados. A opção de receber marketing é separada,
+            facultativa e revogável sem impedir compras.
+          </p>
+          <p>
+            O serviço pode apresentar indisponibilidades. O atendimento permanece como canal para
+            esclarecer pedidos em andamento. Nenhuma disposição destes Termos exclui
+            responsabilidades legais do estabelecimento, inclusive por falhas de segurança ou de
+            prestação do serviço.
           </p>
         </section>
-
         <section className="legal-section" aria-labelledby="termo-9">
           <h2 className="legal-section__title" id="termo-9">
             <span className="legal-section__number" aria-hidden="true">
               9
             </span>{' '}
-            Contato
+            Atualizações e legislação aplicável
           </h2>
           <p>
-            Em caso de dúvidas sobre estes Termos de Uso, entre em contato conosco pelo WhatsApp
-            disponível na plataforma ou visite-nos pessoalmente em São Pedro da Aldeia, RJ.
+            Estes Termos são regidos pela legislação brasileira, especialmente pelo Código de Defesa
+            do Consumidor e pelas normas de comércio eletrônico. Alterações relevantes devem ser
+            informadas com destaque na plataforma antes de sua aplicação. Novas condições não
+            modificam retroativamente pedidos confirmados nem afastam direitos adquiridos.
+          </p>
+          <p>
+            Quando for necessária uma nova manifestação de vontade, ela será solicitada de forma
+            específica. O simples uso continuado não representa renúncia a direitos. O consumidor
+            pode buscar o Procon, os demais órgãos competentes e o Poder Judiciário, assegurado o
+            foro legalmente competente, inclusive o de seu domicílio quando previsto em lei.
           </p>
         </section>
       </div>
