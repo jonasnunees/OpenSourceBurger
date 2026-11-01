@@ -11,7 +11,7 @@ import { useAuth } from '../../app/AuthProvider';
 import { readRecoveryToken, clearRecoveryToken } from '../../services/recovery-link';
 import { sessionErrors } from '../../services/auth-service';
 import { createProfile, getProfile } from '../../services/account-service';
-import { AuthHeading, PasswordInput } from './AuthFields';
+import { AuthHeading, PasswordInput } from '../../components/auth/AuthFields';
 import { safeAuthRedirect, strongPassword } from '../../utils/auth-forms';
 import type { Profile } from '../../services/account-service';
 

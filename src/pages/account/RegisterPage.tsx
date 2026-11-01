@@ -18,7 +18,7 @@ import {
   strongPassword,
   validBirthDate,
 } from '../../utils/auth-forms';
-import { AuthHeading, PasswordInput } from './AuthFields';
+import { AuthHeading, PasswordInput } from '../../components/auth/AuthFields';
 
 const titles = ['Dados pessoais', 'Contato', 'Endereço', 'Credenciais', 'Consentimentos'];
 export function RegisterPage() {

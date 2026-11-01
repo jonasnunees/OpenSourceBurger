@@ -33,7 +33,7 @@ const routes = new Map([
 
 export async function handleApiRequest(incoming: IncomingMessage, outgoing: ServerResponse) {
   try {
-    const url = new URL(incoming.url ?? '/', 'http://localhost:3000');
+    const url = new URL(incoming.url ?? '/', `http://${incoming.headers.host ?? 'localhost:3000'}`);
     const route = routes.get(url.pathname);
     const headers = new Headers();
     for (const [key, value] of Object.entries(incoming.headers)) {

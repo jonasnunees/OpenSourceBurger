@@ -2,8 +2,8 @@
  * Reúne campos e títulos usados nas telas de acesso à conta, incluindo a exibição dos requisitos de senha.
  */
 import { useEffect, useId, useRef, useState } from 'react';
-import { Input } from '../../components/ui/Input';
-import type { InputProps } from '../../components/ui/Input';
+import { Input } from '../ui/Input';
+import type { InputProps } from '../ui/Input';
 import { passwordRequirements } from '../../utils/auth-forms';
 import logo from '../../assets/images/logo.webp';
 

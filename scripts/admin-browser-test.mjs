@@ -185,6 +185,38 @@ try {
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base + '#/administracao');
+  for (const [width, height] of [
+    [360, 800],
+    [390, 844],
+    [768, 1024],
+    [1024, 768],
+    [800, 360],
+    [844, 390],
+    [768, 360],
+    [1024, 390],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.getByRole('heading', { name: 'Entrar na administração' }).waitFor();
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+    );
+    const submit = page.getByRole('button', { name: 'Entrar', exact: true });
+    await submit.scrollIntoViewIfNeeded();
+    assert.ok((await submit.boundingBox()).height >= 44);
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Mostrar senha', exact: true }).click();
+  assert.equal(await page.getByLabel('Senha', { exact: true }).getAttribute('type'), 'text');
+  await page.getByRole('button', { name: 'Ocultar senha', exact: true }).click();
+  await page.screenshot({ path: resolve(output, 'login.png'), fullPage: true });
+  const loginAccessibility = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze();
+  assert.deepEqual(
+    loginAccessibility.violations.map((v) => v.id),
+    [],
+  );
   await page.getByLabel('Usuário', { exact: true }).fill('admin');
   await page.getByLabel('Senha', { exact: true }).fill('test-admin');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();

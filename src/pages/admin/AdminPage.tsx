@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Chart from 'chart.js/auto';
 import { useAuth } from '../../app/AuthProvider';
+import { AuthHeading, PasswordInput } from '../../components/auth/AuthFields';
+import { Button } from '../../components/ui/Button';
+import { Input } from '../../components/ui/Input';
+import { Feedback } from '../../components/ui/Feedback';
 import { Modal } from '../../components/ui/Modal';
 import { sendApiData } from '../../services/api-client';
 import { adminAction } from '../../services/admin-service';
@@ -190,11 +194,14 @@ export function AdminPage() {
   if (!auth.ready || !checked) return <p role="status">Verificando acesso…</p>;
   if (!role)
     return (
-      <section className="admin">
-        <h1 tabIndex={-1}>Entrar na administração</h1>
-        <p>Use seu usuário e senha da equipe. Não é necessário acessar e-mail.</p>
+      <section className="auth-page">
+        <AuthHeading
+          title="Entrar na administração"
+          subtitle="Acesse com seu usuário e senha da equipe"
+        />
+        {error && <Feedback tone="error" title={error} />}
         <form
-          className="admin-card"
+          className="space-y-4 rounded-2xl border border-line bg-surface p-6"
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
@@ -212,22 +219,27 @@ export function AdminPage() {
             }
           }}
         >
-          <label>
-            Usuário
-            <input name="username" autoComplete="username" required maxLength={40} />
-          </label>
-          <label>
-            Senha
-            <input
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              maxLength={200}
-            />
-          </label>
-          <button disabled={busy}>Entrar</button>
-          {error && <p role="alert">{error}</p>}
+          <Input
+            label="Usuário"
+            name="username"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            maxLength={40}
+            disabled={busy}
+          />
+          <PasswordInput
+            label="Senha"
+            name="password"
+            autoComplete="current-password"
+            required
+            maxLength={200}
+            disabled={busy}
+          />
+          <Button type="submit" loading={busy} loadingLabel="Entrando…">
+            Entrar
+          </Button>
         </form>
       </section>
     );
