@@ -1,3 +1,6 @@
+/**
+ * Reúne exportações dos componentes visuais para manter os caminhos de importação existentes.
+ */
 export { Button } from './Button';
 export type { ButtonProps } from './Button';
 export { Input } from './Input';

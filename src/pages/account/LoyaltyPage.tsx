@@ -1,3 +1,6 @@
+/**
+ * Apresenta o programa de fidelidade, o saldo do cliente e os prêmios disponíveis.
+ */
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '../../app/AuthProvider';
 import { useStore } from '../../app/StoreProvider';

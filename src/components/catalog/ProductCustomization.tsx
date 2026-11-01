@@ -1,3 +1,7 @@
+/**
+ * Controla a escolha de opções, adicionais, quantidades e observações de um produto.
+ * Calcula uma prévia e grava o produto e os acompanhamentos após validar as escolhas.
+ */
 import { useEffect, useId, useState } from 'react';
 import type { Product } from '../../types/product';
 import type { CartItem } from '../../types/cart';

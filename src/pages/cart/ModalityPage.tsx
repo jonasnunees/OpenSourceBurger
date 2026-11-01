@@ -1,3 +1,6 @@
+/**
+ * Permite escolher entrega, retirada ou consumo no local de acordo com os dados atuais da loja.
+ */
 import { useState } from 'react';
 import { useStore } from '../../app/StoreProvider';
 import { useCart } from '../../components/catalog/useCart';

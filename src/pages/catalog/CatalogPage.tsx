@@ -1,3 +1,6 @@
+/**
+ * Carrega o cardápio e organiza os produtos por categoria, com busca pelo texto informado.
+ */
 import { useEffect, useState } from 'react';
 import { useStore } from '../../app/StoreProvider';
 import { CategorySection } from '../../components/catalog/CategorySection';

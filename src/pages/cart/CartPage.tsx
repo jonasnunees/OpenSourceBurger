@@ -1,3 +1,6 @@
+/**
+ * Apresenta os itens do carrinho e permite ajustar quantidades, observações e personalizações.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { useCoupon } from '../coupons/useCoupon';
 import { money } from '../../utils/money';

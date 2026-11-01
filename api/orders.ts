@@ -1,3 +1,7 @@
+/**
+ * Rota /api/orders: Consulta os pedidos do cliente autenticado, com deslocamento para carregar mais registros.
+ * O tratamento HTTP compartilhado padroniza as respostas de sucesso e de erro.
+ */
 import { requireUser } from '../server/auth.ts';
 import { readCustomerRows } from '../server/database.ts';
 import { handleGet } from '../server/http.ts';

@@ -1,3 +1,7 @@
+/**
+ * Busca os dados da loja e os compartilha com os componentes.
+ * Distingue carregamento, falha e sucesso para a interface mostrar a situação correta.
+ */
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { StoreData } from '../types/store-data';
@@ -11,6 +15,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<StoreState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    // Permite cancelar a consulta quando o componente sai da tela ou uma nova tentativa começa.
     const controller = new AbortController();
     getStore(controller.signal).then(
       (data) => {
@@ -22,6 +27,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
     return () => controller.abort();
   }, [attempt]);
+  // Volta ao estado de carregamento e muda o contador para iniciar outra consulta.
   function retry() {
     setState({ status: 'loading' });
     setAttempt((value) => value + 1);

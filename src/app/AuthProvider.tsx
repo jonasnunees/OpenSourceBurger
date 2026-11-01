@@ -1,3 +1,7 @@
+/**
+ * Compartilha o estado de acesso à conta entre as telas.
+ * A sessão identifica o cliente conectado; ready indica que a verificação inicial terminou.
+ */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { saveCoupon } from '../services/coupon-service';
 import type { ReactNode } from 'react';
@@ -33,6 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authError, setAuthError] = useState('');
 
   useEffect(() => {
+    // Evita atualizar um componente que já saiu da tela enquanto a consulta estava em andamento.
     let active = true;
     const sync = async () => {
       try {
@@ -43,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             try {
               saveCoupon(null);
             } catch {
-              /* Preserve customer drafts if storage fails. */
+              /* Mantém os rascunhos do cliente mesmo se a limpeza do cupom falhar. */
             }
           }
           setAuthError('');
@@ -58,12 +63,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (active) setReady(true);
       }
     };
+    // Ao expirar o acesso, limpa a sessão exibida e encaminha as telas protegidas para a entrada.
     const expired = () => {
       setSession(null);
       try {
         saveCoupon(null);
       } catch {
-        /* Preserve customer drafts if storage fails. */
+        /* Mantém os rascunhos do cliente mesmo se a limpeza do cupom falhar. */
       }
       setAuthError('Sua sessão expirou. Entre novamente para continuar o pedido.');
       const path = window.location.hash.replace(/^#/, '').split(/[?#]/, 1)[0] || '/';
@@ -84,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
     void sync();
+    // Reconsulta a sessão quando o acesso muda, a janela recebe foco ou o armazenamento é alterado.
     window.addEventListener('osb-auth-change', sync);
     window.addEventListener('focus', sync);
     window.addEventListener('storage', sync);
@@ -98,6 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const getToken = useCallback(() => getAuthToken(), []);
+  // Reúne os dados compartilhados; useMemo reutiliza o objeto enquanto suas dependências não mudam.
   const value = useMemo<AuthContextValue>(
     () => ({
       session,
@@ -122,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           saveCoupon(null);
         } catch {
-          /* Preserve customer drafts if storage fails. */
+          /* Mantém os rascunhos do cliente mesmo se a limpeza do cupom falhar. */
         }
         setAuthError('');
         return result;
@@ -141,6 +149,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 
+// Permite a um componente consultar a sessão; exige estar dentro do provedor de autenticação.
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) throw new Error('useAuth requires AuthProvider');

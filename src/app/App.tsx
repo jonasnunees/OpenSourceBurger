@@ -1,3 +1,7 @@
+/**
+ * Coordena a navegação: o trecho do endereço após # determina qual tela aparece.
+ * Também disponibiliza a sessão de acesso e os dados da loja para as telas.
+ */
 import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { CouponsPage } from '../pages/coupons/CouponsPage';
 import { ProfilePage } from '../pages/account/ProfilePage';
@@ -33,17 +37,20 @@ import {
   ResetPasswordPage,
 } from '../pages/account/AuthPages';
 
+// Carrega a biblioteca de exemplos somente quando ela for acessada, reduzindo o trabalho inicial.
 const ComponentLibraryPage = lazy(() =>
   import('../pages/component-library/ComponentLibraryPage').then((module) => ({
     default: module.ComponentLibraryPage,
   })),
 );
 
+// Acompanha mudanças no endereço e devolve a função que remove esse acompanhamento.
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
   return () => window.removeEventListener('hashchange', onChange);
 }
 
+// Lê o caminho atual após #; sem caminho informado, considera a página inicial.
 function getSnapshot() {
   return window.location.hash || '#/';
 }
@@ -54,6 +61,7 @@ function AppShell() {
   const path = getRoutePath(hash);
   const route = ROUTES.find((item) => item.path === path);
 
+  // Após mudar de tela ou de sessão, verifica o acesso, atualiza o título e posiciona o foco no conteúdo.
   useEffect(() => {
     const protectedPaths = [
       '/minha-conta',
@@ -80,6 +88,7 @@ function AppShell() {
     window.scrollTo(0, 0);
   }, [auth.ready, auth.session, path, route]);
 
+  // Estas telas aguardam a verificação da sessão para não usar uma identidade ainda indefinida.
   const authDependentPaths = [
     '/minha-conta',
     '/meus-dados',
@@ -174,6 +183,7 @@ function AppShell() {
   );
 }
 
+// Envolve toda a aplicação com o provedor que compartilha as informações de acesso à conta.
 export function App() {
   return (
     <AuthProvider>

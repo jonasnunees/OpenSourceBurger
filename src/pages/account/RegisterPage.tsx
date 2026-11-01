@@ -1,3 +1,6 @@
+/**
+ * Coordena o cadastro de acesso e a gravação do perfil, com validação e aceite dos termos.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../app/AuthProvider';
 import { Button } from '../../components/ui/Button';

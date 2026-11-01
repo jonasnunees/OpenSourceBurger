@@ -1,3 +1,6 @@
+/**
+ * Solicita os dados de identificação para prosseguir com uma compra como visitante.
+ */
 import { useRef, useState } from 'react';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';

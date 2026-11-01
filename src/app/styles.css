@@ -505,7 +505,7 @@
   }
 }
 
-/* Purchase screens recreate the narrow, single-column legacy journey on tablets too. */
+/* As etapas de compra mantêm uma coluna de conteúdo também nos tablets. */
 .purchase-page {
   width: 100%;
   max-width: 480px;

@@ -1,3 +1,6 @@
+/**
+ * Exibe o histórico de pedidos e permite carregar mais registros e avaliar compras.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { EmptyState, Feedback, LoadingState } from '../../components/ui/Feedback';

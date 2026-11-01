@@ -1,3 +1,6 @@
+/**
+ * Apresenta o texto da política de privacidade para consulta na aplicação.
+ */
 import './legal.css';
 
 export function PrivacyPage() {

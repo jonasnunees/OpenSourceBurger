@@ -1,3 +1,6 @@
+/**
+ * Exibe um resumo do carrinho para o cliente acompanhar os itens e continuar a compra.
+ */
 import { useEffect, useState } from 'react';
 import { readCart, removeCartItem, updateCartItem } from '../../services/cart-service';
 import { Button } from '../ui/Button';

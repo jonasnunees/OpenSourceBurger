@@ -1,3 +1,6 @@
+/**
+ * Agrupa um conteúdo em um cartão visual reutilizável, preservando os atributos recebidos.
+ */
 import type { HTMLAttributes } from 'react';
 
 export function Card({ className = '', ...props }: HTMLAttributes<HTMLDivElement>) {

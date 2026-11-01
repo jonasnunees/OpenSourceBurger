@@ -1,3 +1,6 @@
+/**
+ * Recupera o comprovante do pedido e apresenta seus dados, valores e informações de atendimento.
+ */
 import { useStore } from '../../app/StoreProvider';
 import { useEffect, useState } from 'react';
 import { loadConfirmation } from '../../services/checkout-service';

@@ -1,3 +1,7 @@
+/**
+ * Janela de diálogo reutilizável, exibida sobre a tela atual.
+ * Mantém a navegação por teclado dentro da janela e restaura o foco ao fechar.
+ */
 import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Button } from './Button';
@@ -27,9 +31,11 @@ export function Modal({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
+    // Guarda o elemento que tinha foco e a rolagem anterior para restaurá-los ao fechar a janela.
     const previousFocus = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     if (open) document.body.style.overflow = 'hidden';
+    // showModal abre um diálogo nativo sobre a página e impede a interação com o conteúdo atrás dele.
     if (open && !dialog.open) dialog.showModal();
     else if (!open && dialog.open) dialog.close();
     return () => {
@@ -44,11 +50,13 @@ export function Modal({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {
+        // Intercepta o fechamento nativo por Escape para que a tela responsável atualize seu próprio estado.
         event.preventDefault();
         onClose();
       }}
       onClick={(event) => {
         if (event.target !== event.currentTarget) return;
+        // Confere se o toque ocorreu fora dos limites da janela antes de solicitar o fechamento.
         const bounds = event.currentTarget.getBoundingClientRect();
         if (
           event.clientX < bounds.left ||
@@ -59,6 +67,7 @@ export function Modal({
           onClose();
       }}
       onKeyDown={(event) => {
+        // Ao usar Tab ou Shift+Tab, faz o foco circular pelos controles visíveis e habilitados do diálogo.
         if (event.key !== 'Tab') return;
         const controls = Array.from(
           event.currentTarget.querySelectorAll<HTMLElement>(

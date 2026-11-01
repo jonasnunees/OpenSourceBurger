@@ -1,3 +1,6 @@
+/**
+ * Apresenta a localização da loja, o mapa incorporado e o acesso às orientações de trajeto.
+ */
 import { useStore } from '../../app/StoreProvider';
 import { StoreIcon } from '../../components/layout/StoreIcon';
 import { STORE_MAP_URL, STORE_ROUTE_URL } from '../home/store-location';

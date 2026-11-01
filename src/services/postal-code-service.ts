@@ -1,3 +1,6 @@
+/**
+ * Consulta o serviço ViaCEP para preencher informações de endereço a partir de um CEP.
+ */
 export async function lookupPostalCode(postalCode: string, signal?: AbortSignal) {
   const digits = postalCode.replace(/\D/g, '');
   if (!/^\d{8}$/.test(digits)) throw new Error('CEP inválido.');

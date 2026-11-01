@@ -1,7 +1,11 @@
+/**
+ * Verificações da aplicação no navegador por meio do Playwright.
+ * O programa reproduz ações do usuário e confere os resultados; falhas interrompem a execução.
+ */
 import { spawn } from 'node:child_process';
 import { createServer } from 'vite';
 
-// The browser suite uses only synthetic data and does not load .env.local.
+// Os testes de navegador usam apenas dados fictícios e não carregam o arquivo .env.local.
 const server = await createServer({
   server: { host: '127.0.0.1', port: 4174, strictPort: true },
 });

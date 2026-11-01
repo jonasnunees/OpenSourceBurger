@@ -1,3 +1,7 @@
+/**
+ * Busca o histórico de pedidos do cliente e confere os dados recebidos.
+ * Transforma respostas externas em informações utilizáveis pela tela de pedidos.
+ */
 import { ApiError } from '../types/api.ts';
 import type { Address } from '../types/address';
 import type { Payment, OrderStatus } from '../types/order';

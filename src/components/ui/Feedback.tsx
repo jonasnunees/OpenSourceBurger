@@ -1,3 +1,6 @@
+/**
+ * Padroniza as mensagens de erro, aviso, carregamento e ausência de resultados.
+ */
 import type { ReactNode } from 'react';
 const tones = {
   warning: 'border-warning/40 text-warning',

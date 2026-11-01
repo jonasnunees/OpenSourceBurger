@@ -1,3 +1,6 @@
+/**
+ * Campo de entrada reutilizável com rótulo, orientação e mensagem de erro associados.
+ */
 import type { InputHTMLAttributes } from 'react';
 import { useId } from 'react';
 

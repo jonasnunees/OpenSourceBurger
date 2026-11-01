@@ -1,3 +1,7 @@
+/**
+ * Adapta as solicitações do servidor local ao formato usado pelos manipuladores da API.
+ * Permite que o desenvolvimento local use as rotas da aplicação.
+ */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import products from '../api/products.ts';
 import account from '../api/account.ts';

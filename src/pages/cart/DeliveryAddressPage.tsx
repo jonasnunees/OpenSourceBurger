@@ -1,3 +1,6 @@
+/**
+ * Permite escolher ou preencher o endereço usado para a entrega desta compra.
+ */
 import { readGuest, guestErrors } from '../../services/guest-service';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../app/StoreProvider';

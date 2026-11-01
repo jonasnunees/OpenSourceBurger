@@ -1,3 +1,7 @@
+/**
+ * Verificações da aplicação no navegador por meio do Playwright.
+ * O programa reproduz ações do usuário e confere os resultados; falhas interrompem a execução.
+ */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFile, readdir, mkdir, writeFile } from 'node:fs/promises';
@@ -10,7 +14,7 @@ import { ROUTES, LEGACY_ROUTES } from '../src/app/routes.ts';
 import { seedDatabase } from '../server/migrations.ts';
 import AxeBuilder from '@axe-core/playwright';
 
-// No environment file is loaded. All API requests execute against disposable PGlite.
+// Nenhum arquivo de ambiente é carregado. As solicitações à API usam um banco PGlite descartável.
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.AUTH_TEST_PLAYWRIGHT || 'playwright');
 const base = process.env.MIGRATION_TEST_URL || 'http://127.0.0.1:4174/base.html';
@@ -396,7 +400,7 @@ try {
       await purchase.close();
     }
   }
-  // Controlled loading, failure, retry and empty states through real React UI.
+  // Verifica carregamento, falha, nova tentativa e ausência de dados pela interface React real.
   await page.route('**/api/products', async (route) => {
     await new Promise((done) => setTimeout(done, 800));
     await route.fulfill({
@@ -460,7 +464,7 @@ try {
   await ctx.close();
   await anonymous.close();
   assert.equal((await db.query('SELECT count(*)::int AS count FROM osb.orders')).rows[0].count, 4);
-  // C05: unmodified production build, guest purchase, real handlers and local SQL.
+  // C05: versão de produção sem alterações, compra de visitante, rotas reais e banco local.
   const buildContext = await context(false);
   const bp = await buildContext.newPage();
   bp.on('pageerror', (error) => errors.push(error.message));
@@ -509,7 +513,7 @@ try {
     passed: true,
   });
   await buildContext.close();
-  // Add 49 history fixtures to the two genuine customer test purchases.
+  // Acrescenta 49 pedidos fictícios ao histórico das duas compras realizadas pelo cliente no teste.
   await db.exec(`INSERT INTO osb.orders(user_id,code,status,fulfillment,payment,data)
     SELECT 'qa','OSB-QA-'||i,'completed',o.fulfillment,o.payment,o.data
     FROM (SELECT * FROM osb.orders WHERE user_id='qa' LIMIT 1) o CROSS JOIN generate_series(1,49) i`);

@@ -1,3 +1,7 @@
+/**
+ * Rota /api/account: Consulta, cria ou atualiza o perfil do cliente após validar sua credencial e os dados enviados.
+ * O tratamento HTTP compartilhado padroniza as respostas de sucesso e de erro.
+ */
 import { requireUser } from '../server/auth.ts';
 import { readCustomerRows, writeCustomer } from '../server/database.ts';
 import { handleRequest, readBody } from '../server/http.ts';

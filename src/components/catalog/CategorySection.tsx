@@ -1,3 +1,6 @@
+/**
+ * Organiza os produtos de uma categoria e suas subdivisões para exibição no cardápio.
+ */
 import { useId, useState } from 'react';
 import type { Product } from '../../types/product';
 import { ProductCard } from './ProductCard';

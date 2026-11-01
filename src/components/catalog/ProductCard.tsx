@@ -1,3 +1,6 @@
+/**
+ * Apresenta um produto do cardápio com suas informações e o acesso à compra.
+ */
 import { useState } from 'react';
 import type { Product } from '../../types/product';
 import { formatCurrency } from '../../utils/format-currency';

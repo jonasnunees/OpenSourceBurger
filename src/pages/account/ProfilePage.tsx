@@ -1,3 +1,6 @@
+/**
+ * Permite consultar e atualizar os dados de perfil do cliente conectado.
+ */
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../app/AuthProvider';
 import { Button } from '../../components/ui/Button';

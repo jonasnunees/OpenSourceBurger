@@ -1,3 +1,6 @@
+/**
+ * Agrupa os controles para diminuir e aumentar uma quantidade dentro dos limites definidos.
+ */
 import { useId } from 'react';
 import { Button } from './Button';
 export type QuantityControlProps = {

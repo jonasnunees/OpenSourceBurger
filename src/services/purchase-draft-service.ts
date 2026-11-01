@@ -1,3 +1,7 @@
+/**
+ * Guarda dados ainda não enviados da compra e do endereço na sessão da aba.
+ * Assim, a navegação entre etapas pode recuperar o preenchimento anterior.
+ */
 import type { Address } from '../types/address';
 import type { Payment } from '../types/order';
 

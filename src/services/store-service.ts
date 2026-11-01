@@ -1,3 +1,7 @@
+/**
+ * Busca e valida horários, áreas de entrega, categorias e demais configurações da loja.
+ * Dados inválidos são rejeitados antes de chegar às telas ou aos cálculos.
+ */
 import type { StoreData } from '../types/store-data.ts';
 import { ApiError } from '../types/api.ts';
 import { getApiData } from './api-client.ts';

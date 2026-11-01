@@ -1,3 +1,7 @@
+/**
+ * Estrutura compartilhada pelas telas: cabeçalho, menu, conteúdo e rodapé.
+ * O menu usa um diálogo para controlar foco, fechamento e rolagem durante a navegação.
+ */
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ROUTES } from '../../app/routes';
@@ -27,6 +31,7 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
     dialogRef.current?.close();
   }
   useEffect(() => {
+    // Fecha o menu ao trocar de página e acompanha mudanças do carrinho para atualizar o resumo.
     const close = () => dialogRef.current?.close();
     const refresh = () => setCart(readCart());
     window.addEventListener('hashchange', close);
@@ -40,12 +45,14 @@ export function AppLayout({ path, children }: { path: string; children: ReactNod
   }, []);
   useEffect(() => {
     if (!menuOpen) return;
+    // Impede que o conteúdo atrás do menu role e restaura a configuração anterior quando ele fecha.
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = previous;
     };
   }, [menuOpen]);
+  // Define a etapa anterior de cada tela do processo de compra.
   const backPaths: Record<string, string> = {
     '/pedido-visitante': '/carrinho',
     '/modalidade': '/pedido-visitante',

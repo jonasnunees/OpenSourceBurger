@@ -1,4 +1,8 @@
-// Recovery credentials stay in memory only, never in storage or rendered markup.
+/**
+ * Extrai do endereço a credencial de recuperação de senha e a mantém em memória.
+ * Remove essa informação do endereço visível antes de a aplicação continuar.
+ */
+// A credencial de recuperação fica apenas em memória, sem ser salva no navegador ou exibida no HTML.
 let recoveryToken = '';
 export function captureRecoveryLink(location: Location, history: History) {
   const url = new URL(location.href);

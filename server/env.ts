@@ -1,3 +1,7 @@
+/**
+ * Lê configurações do ambiente e verifica os requisitos da conexão com o banco.
+ * Essas configurações são fornecidas fora do código, por exemplo no ambiente de execução.
+ */
 import { ApiError } from '../src/types/api.ts';
 
 export function requiredEnv(name: string): string {

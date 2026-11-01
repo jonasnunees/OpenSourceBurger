@@ -1,3 +1,6 @@
+/**
+ * Caixa de marcação reutilizável para escolhas que podem ser ativadas ou desativadas.
+ */
 import { useId } from 'react';
 import type { InputHTMLAttributes } from 'react';
 export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {

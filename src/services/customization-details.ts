@@ -1,4 +1,8 @@
-// Catalog presentation metadata; prices and availability come from the API.
+/**
+ * Complementa a apresentação dos produtos com informações de personalização.
+ * Os preços e a disponibilidade continuam sendo fornecidos pela API.
+ */
+// Informações de apresentação do cardápio; preços e disponibilidade vêm da API.
 import type { Product } from '../types/product.ts';
 
 export const customizationDetails: Record<

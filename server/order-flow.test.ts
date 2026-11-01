@@ -1,3 +1,7 @@
+/**
+ * Verificações automáticas de comportamento. Cada test descreve um cenário e assert compara
+ * o resultado obtido com o esperado; uma divergência faz o teste falhar.
+ */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -98,8 +102,8 @@ test('pedido integrado: catálogo → carrinho → API real → banco → confir
         .setAudience('osb')
         .setExpirationTime(expiration)
         .sign(privateKey);
-    // Replace only the Neon HTTP transport. Production routes, queries, roles,
-    // transactions and SQL functions run unchanged against the local database.
+    // Substitui apenas o transporte HTTP do Neon. As rotas, consultas, permissões,
+    // transações e funções SQL originais são executadas no banco local.
     neonConfig.fetchFunction = async (_url: RequestInfo | URL, init?: RequestInit) => {
       const body = JSON.parse(String(init?.body)) as {
         queries?: { query: string; params: unknown[] }[];

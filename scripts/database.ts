@@ -1,3 +1,7 @@
+/**
+ * Executa a tarefa de banco escolhida na linha de comando: migrar, preencher ou verificar.
+ * Este programa é uma ferramenta de manutenção, não uma tela da aplicação.
+ */
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { Pool, neonConfig } from '@neondatabase/serverless';

@@ -1,3 +1,7 @@
+/**
+ * Confere a credencial enviada à API antes de identificar o cliente.
+ * A identidade usada pelo servidor vem da credencial validada, e não de um campo livre da solicitação.
+ */
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { ApiError } from '../src/types/api.ts';
 import { requiredEnv } from './env.ts';

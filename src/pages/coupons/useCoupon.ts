@@ -1,3 +1,6 @@
+/**
+ * Acompanha o cupom da compra e revalida seu desconto quando o subtotal ou a sessão mudam.
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { ApiToken } from '../../services/api-client';
 import { readCheckoutDraft } from '../../services/purchase-draft-service';

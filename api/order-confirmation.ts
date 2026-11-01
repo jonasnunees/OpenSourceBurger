@@ -1,3 +1,7 @@
+/**
+ * Rota /api/order-confirmation: Recupera o comprovante usando a chave da tentativa de compra e a identidade aplicável.
+ * O tratamento HTTP compartilhado padroniza as respostas de sucesso e de erro.
+ */
 import { requireUser } from '../server/auth.ts';
 import { writeCustomer } from '../server/database.ts';
 import { handleRequest, readBody } from '../server/http.ts';

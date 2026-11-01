@@ -1,3 +1,6 @@
+/**
+ * Lista de seleção reutilizável com identificação do campo e indicação de erro.
+ */
 import { useId } from 'react';
 import type { SelectHTMLAttributes } from 'react';
 export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {

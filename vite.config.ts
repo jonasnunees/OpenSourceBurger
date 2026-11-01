@@ -1,3 +1,7 @@
+/**
+ * Configura o Vite, ferramenta que prepara e serve os arquivos da aplicação.
+ * Inclui React, estilos, compatibilidade com endereços antigos e acesso à API local.
+ */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -22,7 +26,7 @@ const compatibilityEntries = Object.entries(LEGACY_ROUTES)
     route,
   }));
 
-// Compatibility documents replace the old URL in history, keeping its parameters.
+// As páginas de compatibilidade substituem o endereço antigo no histórico e preservam seus parâmetros.
 export default defineConfig({
   plugins: [
     react(),

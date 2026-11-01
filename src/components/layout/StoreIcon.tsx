@@ -1,3 +1,7 @@
+/**
+ * Desenha os ícones usados na navegação a partir de traçados SVG.
+ * SVG descreve formas geométricas que continuam nítidas em diferentes tamanhos.
+ */
 const paths = {
   navigation: 'm3 11 19-9-9 19-2-8-8-2Z',
   gift: 'M3 8h18v4H3ZM5 12v9h14v-9M12 8v13M12 8H7a3 3 0 1 1 3-3Zm0 0h5a3 3 0 1 0-3-3Z',

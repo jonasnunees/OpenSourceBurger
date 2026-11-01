@@ -1,3 +1,7 @@
+/**
+ * Revisa modalidade, pagamento, cupom e totais antes de enviar o pedido.
+ * Controla envios em andamento e a recuperação de tentativas que ficaram sem confirmação.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { normalizeCouponCode, saveCoupon, validateCoupon } from '../../services/coupon-service';
 import { useCoupon } from '../coupons/useCoupon';
@@ -43,6 +47,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
   const [couponInput, setCouponInput] = useState(draft.coupon);
   const [busy, setBusy] = useState(false);
   const [rewardId, setRewardId] = useState('');
+  // Mantém uma trava imediata para impedir dois envios por toques rápidos antes da atualização visual.
   const lock = useRef(false);
   const [error, setError] = useState('');
   const [cart, setCart] = useState(readCart);
@@ -95,6 +100,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
     : !token && (identity.name || identity.phone)
       ? 'Informe seus dados antes de finalizar.'
       : fulfillment.error;
+  // Valida o pagamento, envia os dados do pedido e só então limpa os itens confirmados do carrinho.
   async function submit() {
     if (lock.current || (!pending && (blocking || coupon.checking || coupon.error))) return;
     lock.current = true;
@@ -119,6 +125,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
       if (invalid) throw new Error(invalid);
       if (!pending && notes.length > 300)
         throw new Error('Use até 300 caracteres nas observações.');
+      // Envia identificadores e escolhas; os preços finais são conferidos pelas regras do servidor.
       await submitCheckout(
         pending ?? {
           fulfillment: selection.modality,
@@ -142,7 +149,7 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
         },
         token,
       );
-      // Preserve any cart that differs from the original uncertain submission.
+      // Preserva o carrinho caso ele tenha mudado desde o envio que ficou sem confirmação.
       const matchesPending =
         !pending ||
         JSON.stringify(pending.items) ===
@@ -162,13 +169,13 @@ export function CheckoutPage({ token }: { token?: ApiToken }) {
           )
             removeCartItem(item.id);
         } catch {
-          /* A confirmed order must remain visible even if storage is unavailable. */
+          /* A confirmação continua acessível mesmo se não for possível atualizar o armazenamento local. */
         }
       }
       try {
         clearPurchaseDraft();
       } catch {
-        /* The confirmed receipt remains available. */
+        /* A falha na limpeza do rascunho não impede o acesso ao comprovante confirmado. */
       }
       window.location.hash = '/pedido-confirmado';
     } catch (reason) {

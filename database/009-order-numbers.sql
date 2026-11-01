@@ -1,6 +1,6 @@
 BEGIN;
 
--- A global sequence: never reset by date and never truncate numbers above 9999.
+-- Sequência global: não reinicia por data e não corta os dígitos de números maiores que 9999.
 CREATE SEQUENCE osb.order_number_seq AS bigint NO CYCLE;
 ALTER SEQUENCE osb.order_number_seq OWNER TO osb_writer;
 REVOKE ALL ON SEQUENCE osb.order_number_seq FROM PUBLIC,osb_api;

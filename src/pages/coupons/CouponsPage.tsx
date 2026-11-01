@@ -1,3 +1,6 @@
+/**
+ * Mostra as informações de cupons do cliente e orienta sua utilização na compra.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../app/AuthProvider';
 import { useCart } from '../../components/catalog/useCart';

@@ -1,3 +1,6 @@
+/**
+ * Consulta na API o saldo de pontos de fidelidade do cliente identificado pela credencial.
+ */
 import { getApiData } from './api-client';
 import type { ApiToken } from './api-client';
 

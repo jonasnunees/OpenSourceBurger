@@ -4,7 +4,7 @@ ALTER TABLE osb.loyalty_ledger DROP CONSTRAINT loyalty_ledger_reason_check;
 ALTER TABLE osb.loyalty_ledger ADD CONSTRAINT loyalty_ledger_reason_check
   CHECK (reason IN ('completed','cancelled','redeemed','redemption-cancelled'));
 
--- Every balance mutation uses the same customer lock, including order reversals.
+-- Toda alteração de saldo usa o mesmo bloqueio por cliente, inclusive estornos de pedidos.
 CREATE FUNCTION osb.lock_loyalty_customer() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog,osb,pg_temp AS $$
 BEGIN
@@ -16,7 +16,7 @@ REVOKE ALL ON FUNCTION osb.lock_loyalty_customer() FROM PUBLIC,osb_api;
 CREATE TRIGGER loyalty_customer_lock BEFORE INSERT ON osb.loyalty_ledger
 FOR EACH ROW EXECUTE FUNCTION osb.lock_loyalty_customer();
 
--- Keep the existing pricing, validation and idempotency logic private.
+-- Mantém privadas as regras existentes de preço, validação e prevenção de pedidos duplicados.
 ALTER FUNCTION osb.place_order(uuid,jsonb) RENAME TO place_order_without_reward;
 REVOKE ALL ON FUNCTION osb.place_order_without_reward(uuid,jsonb) FROM PUBLIC,osb_api;
 CREATE FUNCTION osb.place_order(p_request uuid,p_input jsonb) RETURNS osb.orders

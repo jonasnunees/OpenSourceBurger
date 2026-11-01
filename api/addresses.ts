@@ -1,3 +1,7 @@
+/**
+ * Rota /api/addresses: Consulta, salva ou remove endereços do cliente autenticado.
+ * O tratamento HTTP compartilhado padroniza as respostas de sucesso e de erro.
+ */
 import { requireUser } from '../server/auth.ts';
 import { readCustomerRows, writeCustomer } from '../server/database.ts';
 import { handleRequest, readBody } from '../server/http.ts';

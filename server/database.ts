@@ -1,6 +1,11 @@
+/**
+ * Reúne as operações de leitura e gravação no banco de dados.
+ * As operações de cliente informam sua identidade dentro da transação, o grupo de comandos executados em conjunto.
+ */
 import { neon } from '@neondatabase/serverless';
 import { databaseUrl } from './env.ts';
 
+// Cria o acesso ao banco com limite de oito segundos para as solicitações de rede.
 export function getDatabase() {
   return neon(databaseUrl(), { fetchOptions: { signal: AbortSignal.timeout(8000) } });
 }
@@ -25,6 +30,7 @@ export async function readCustomerRows(
   return rows;
 }
 
+// Consulta os produtos disponíveis, ordenados por categoria e posição, com limite de 500 resultados.
 export async function readProducts() {
   const sql = getDatabase();
   return sql`SELECT p.id, p.category_id AS "categoryId", p.name, p.description,
@@ -36,6 +42,7 @@ export async function readProducts() {
     WHERE p.available = true ORDER BY c.position, p.position, p.id LIMIT 500`;
 }
 
+// Restringe as gravações a comandos previamente definidos; os valores são enviados como parâmetros.
 const operations = {
   confirmation: 'SELECT osb.order_confirmation($1::uuid) AS receipt',
   profile: 'SELECT * FROM osb.save_profile($1,$2,$3::date,$4,$5)',
@@ -47,6 +54,7 @@ const operations = {
   coupon: 'SELECT osb.coupon_discount($1,$2) AS discount',
 } as const;
 
+// Executa a operação e a identificação do cliente na mesma transação para aplicar as regras de acesso.
 export async function writeCustomer(
   operation: keyof typeof operations,
   userId: string | null,
@@ -60,6 +68,7 @@ export async function writeCustomer(
   return rows[0];
 }
 
+// Consulta em conjunto as configurações, os horários, as áreas, as categorias e os prêmios da loja.
 export async function readStore() {
   const sql = getDatabase();
   const [settings, hours, areas, categories, rewards] = await sql.transaction(
@@ -75,6 +84,7 @@ export async function readStore() {
   return { settings: settings[0], hours, areas, categories, rewards };
 }
 
+// Soma os lançamentos de pontos do cliente; sem lançamentos, o saldo retornado é zero.
 export async function readLoyalty(userId: string) {
   const sql = getDatabase();
   const [, rows] = await sql.transaction(

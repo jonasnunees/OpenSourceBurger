@@ -1,3 +1,6 @@
+/**
+ * Reúne campos e títulos usados nas telas de acesso à conta, incluindo a exibição dos requisitos de senha.
+ */
 import { useEffect, useId, useRef, useState } from 'react';
 import { Input } from '../../components/ui/Input';
 import type { InputProps } from '../../components/ui/Input';

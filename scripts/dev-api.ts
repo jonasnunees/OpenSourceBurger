@@ -1,3 +1,6 @@
+/**
+ * Inicia o servidor HTTP local que encaminha as solicitações às rotas da API.
+ */
 import { createServer } from 'node:http';
 import { handleApiRequest } from '../server/local-api.ts';
 

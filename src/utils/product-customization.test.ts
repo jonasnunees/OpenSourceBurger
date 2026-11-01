@@ -1,3 +1,7 @@
+/**
+ * Verificações automáticas de comportamento. Cada test descreve um cenário e assert compara
+ * o resultado obtido com o esperado; uma divergência faz o teste falhar.
+ */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCustomizedItem, toggleOption } from './product-customization.ts';
@@ -96,7 +100,7 @@ test('simple sandwich adds extras to base and permits plain products', () => {
   );
 });
 
-// Real catalog scenarios, including every sandwich and the three frozen variants.
+// Cenários do cardápio real, incluindo todos os sanduíches e as três variações de gelados.
 import { readFile } from 'node:fs/promises';
 import { customizationDetails } from '../services/customization-details.ts';
 import { restoreCustomization } from './product-customization.ts';

@@ -1,3 +1,7 @@
+/**
+ * Valida e guarda os dados de identificação de quem compra como visitante.
+ * O rascunho usa sessionStorage, o armazenamento associado à sessão da aba.
+ */
 export interface Guest {
   name: string;
   phone: string;
@@ -35,7 +39,7 @@ export function readGuest(): Guest {
     )
       return { name: value.name, phone: value.phone };
   } catch {
-    /* Missing or unavailable storage starts an empty draft. */
+    /* Se o armazenamento estiver ausente ou indisponível, começa com um rascunho vazio. */
   }
   return empty();
 }

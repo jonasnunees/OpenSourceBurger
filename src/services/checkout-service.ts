@@ -1,3 +1,7 @@
+/**
+ * Envia o pedido e recupera seu comprovante.
+ * Salva uma identificação da tentativa para que repetir um envio sem resposta não duplique o pedido.
+ */
 import type { Payment } from '../types/order';
 import { sendApiData } from './api-client.ts';
 import type { ApiToken } from './api-client.ts';
@@ -27,6 +31,7 @@ export interface OrderReceipt extends CheckoutResult {
 }
 const receiptKey = 'osb-react-order-receipt-v1';
 let lastRequestKey: string | null = null;
+// Recupera a identificação do último envio confirmado, priorizando a cópia mantida em memória.
 export function confirmationRequestKey() {
   try {
     return lastRequestKey ?? sessionStorage.getItem(receiptKey);
@@ -34,6 +39,7 @@ export function confirmationRequestKey() {
     return lastRequestKey;
   }
 }
+// Busca o comprovante no servidor usando a chave do envio, sem reconstruir os valores no navegador.
 export function loadConfirmation(token?: ApiToken) {
   const requestKey = confirmationRequestKey();
   if (!requestKey) return Promise.resolve(null);
@@ -49,6 +55,7 @@ export interface CheckoutResult {
   discount_cents: number;
 }
 export const cardBrands = ['Visa', 'Mastercard', 'Elo', 'Hipercard', 'Amex', 'Cabal'];
+// Verifica a modalidade de pagamento, a bandeira do cartão e se o valor para troco cobre o total.
 export function paymentError(payment: Payment, total: number, delivery: boolean) {
   if (delivery && payment.method === 'at-store')
     return 'Selecione a forma de pagamento da entrega.';
@@ -65,7 +72,7 @@ export function paymentError(payment: Payment, total: number, delivery: boolean)
     return 'O valor para troco deve cobrir o total do pedido.';
   return '';
 }
-// Persist before sending: retries after a lost response reuse the same request.
+// Salva a tentativa antes de enviar: se a resposta se perder, a repetição reutiliza sua identificação.
 export async function submitCheckout(order: unknown, token?: ApiToken) {
   const serialized = JSON.stringify(order);
   const key = 'osb-react-checkout-request-v1';
@@ -73,10 +80,12 @@ export async function submitCheckout(order: unknown, token?: ApiToken) {
     payload: string;
     requestKey: string;
   } | null;
+  // Bloqueia um pedido diferente enquanto o envio anterior não tem resposta conclusiva.
   if (previous && previous.payload !== serialized)
     throw new Error(
       'Há um envio sem confirmação. Tente novamente com os mesmos dados antes de alterar o pedido.',
     );
+  // Reutiliza a mesma chave ao repetir os mesmos dados; uma compra nova recebe uma chave aleatória.
   const attempt =
     previous?.payload === serialized
       ? previous
@@ -96,7 +105,7 @@ export async function submitCheckout(order: unknown, token?: ApiToken) {
       sessionStorage.setItem(receiptKey, attempt.requestKey);
       sessionStorage.removeItem(key);
     } catch {
-      // A storage failure must not turn a committed order into a failed submission.
+      // Uma falha ao salvar no navegador não desfaz um pedido já registrado no servidor.
     }
     return result;
   } catch (error) {
@@ -111,7 +120,7 @@ export async function submitCheckout(order: unknown, token?: ApiToken) {
   }
 }
 
-// Recovery uses the original payload, including after navigation or a reload.
+// A recuperação usa os dados originais do envio, inclusive após navegar ou recarregar a página.
 export function pendingCheckoutOrder(): { items: unknown[] } | null {
   try {
     const value = JSON.parse(sessionStorage.getItem('osb-react-checkout-request-v1') ?? 'null') as {

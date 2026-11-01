@@ -1,3 +1,6 @@
+/**
+ * Controla o formulário de nota e comentário para avaliar um pedido.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Select } from '../../components/ui/Select';

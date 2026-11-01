@@ -1,3 +1,7 @@
+/**
+ * Descreve as configurações de funcionamento e atendimento da loja.
+ * Tipos são contratos verificados durante o desenvolvimento; não executam operações por si mesmos.
+ */
 import type { Address } from './address';
 import type { Money } from './money';
 

@@ -1,3 +1,7 @@
+/**
+ * Catálogo dos caminhos de navegação e dos endereços antigos aceitos.
+ * Normalizar um caminho significa convertê-lo para o formato usado pela aplicação.
+ */
 export const ROUTES = [
   { path: '/personalizar', label: 'Personalizar produto' },
   { path: '/termos-de-uso', label: 'Termos de Uso' },
@@ -33,7 +37,7 @@ export function getRoutePath(hash: string): string {
   return path.length > 1 ? path.replace(/\/+$/, '') : path;
 }
 
-// Only destinations rendered by App belong in this compatibility table.
+// A tabela de compatibilidade inclui apenas destinos que o componente App consegue exibir.
 export const LEGACY_ROUTES: Record<string, string> = Object.fromEntries([
   ['index', '/'],
   ['meu-carrinho', '/carrinho'],
@@ -51,7 +55,7 @@ export function normalizeRoute(value: string): string {
   const destination = Object.hasOwn(LEGACY_ROUTES, legacyName) ? LEGACY_ROUTES[legacyName] : path;
   const params = new URLSearchParams(query.join('?'));
   const redirect = params.get('redirect');
-  // A return target is normalized once; nested return chains are discarded.
+  // Padroniza o destino de retorno uma vez e descarta cadeias de retornos dentro de outros retornos.
   if (redirect) {
     if (/^(?:https?:|\/\/|.*[\\\r\n])/.test(redirect)) params.delete('redirect');
     else {

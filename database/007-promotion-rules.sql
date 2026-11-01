@@ -1,5 +1,5 @@
 BEGIN;
--- Rules are separate from presentation and survive catalog reseeding.
+-- As regras ficam separadas da apresentação e são preservadas ao reinserir o catálogo inicial.
 CREATE TABLE osb.promotion_rules (
   product_id text PRIMARY KEY,
   allowed_fulfillments text[] NOT NULL CHECK (
@@ -17,7 +17,7 @@ INSERT INTO osb.promotion_rules VALUES
 REVOKE ALL ON osb.promotion_rules FROM PUBLIC, osb_api;
 GRANT SELECT, UPDATE ON osb.promotion_rules TO osb_writer;
 
--- Runs inside place_order: rejection rolls back the entire order and its effects.
+-- Executa dentro de place_order: uma rejeição desfaz o pedido inteiro e seus efeitos.
 CREATE FUNCTION osb.validate_promotion_fulfillment() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog,osb,pg_temp AS $$
 DECLARE allowed text[]; mode text;

@@ -1,3 +1,6 @@
+/**
+ * Reúne as telas de entrada, recuperação de senha, redefinição de senha e visão geral da conta.
+ */
 import { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';

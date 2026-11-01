@@ -1,3 +1,7 @@
+/**
+ * Verificações da aplicação no navegador por meio do Playwright.
+ * O programa reproduz ações do usuário e confere os resultados; falhas interrompem a execução.
+ */
 import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';

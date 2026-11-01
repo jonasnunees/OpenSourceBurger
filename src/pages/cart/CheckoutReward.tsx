@@ -1,3 +1,6 @@
+/**
+ * Oferece a seleção de um prêmio de fidelidade para resgate durante a compra.
+ */
 import { useEffect, useState } from 'react';
 import { getLoyaltyBalance } from '../../services/loyalty-service';
 import type { ApiToken } from '../../services/api-client';

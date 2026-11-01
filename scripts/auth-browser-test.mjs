@@ -1,3 +1,7 @@
+/**
+ * Verificações da aplicação no navegador por meio do Playwright.
+ * O programa reproduz ações do usuário e confere os resultados; falhas interrompem a execução.
+ */
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const require = createRequire(import.meta.url);

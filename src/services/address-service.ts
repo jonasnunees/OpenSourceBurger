@@ -1,3 +1,7 @@
+/**
+ * Consulta e mantém os endereços do cliente na API.
+ * Confere a estrutura das respostas antes de entregar os endereços às telas.
+ */
 import { ApiError } from '../types/api.ts';
 import type { Address } from '../types/address';
 import { validAddress } from './fulfillment-service.ts';

@@ -1,7 +1,11 @@
+/**
+ * Descreve os itens do carrinho, os descontos e os resultados dos cálculos de total.
+ * Tipos são contratos verificados durante o desenvolvimento; não executam operações por si mesmos.
+ */
 import type { Money } from './money';
 import type { ProductOption } from './product';
 
-/** Prices are snapshots; companion products must be separate cart items. */
+/** Os preços registram os valores da seleção; acompanhamentos são itens separados do carrinho. */
 export interface CartItem {
   id: string;
   productId: string;

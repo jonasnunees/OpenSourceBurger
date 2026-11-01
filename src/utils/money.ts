@@ -1,6 +1,10 @@
+/**
+ * Valida valores monetários em centavos e converte valores recebidos em reais.
+ * Usar inteiros em centavos evita frações imprecisas nos cálculos usuais de dinheiro.
+ */
 import type { Money } from '../types/money';
 
-/** Domain money is always nonnegative integer BRL cents. */
+/** Valores monetários internos são números inteiros não negativos em centavos de real. */
 export function money(cents: number): Money {
   if (!Number.isSafeInteger(cents) || cents < 0) {
     throw new RangeError('Money must be nonnegative safe integer cents');
@@ -8,7 +12,7 @@ export function money(cents: number): Money {
   return cents as Money;
 }
 
-/** Boundary conversion for legacy/API prices expressed in reais. */
+/** Converte para centavos os preços recebidos em reais de integrações ou dados antigos. */
 export function moneyFromReais(reais: number): Money {
   if (!Number.isFinite(reais) || reais < 0) throw new RangeError('Invalid price');
   return money(Math.round((reais + Number.EPSILON) * 100));

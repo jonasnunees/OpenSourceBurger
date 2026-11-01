@@ -1,3 +1,7 @@
+/**
+ * Verificações automáticas de comportamento. Cada test descreve um cenário e assert compara
+ * o resultado obtido com o esperado; uma divergência faz o teste falhar.
+ */
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {

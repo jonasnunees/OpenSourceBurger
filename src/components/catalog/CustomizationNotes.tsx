@@ -1,3 +1,6 @@
+/**
+ * Reúne as observações digitadas e as sugestões rápidas de personalização do produto.
+ */
 import { useId } from 'react';
 import type { Product } from '../../types/product';
 import { Checkbox } from '../ui/Checkbox';

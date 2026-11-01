@@ -1,3 +1,7 @@
+/**
+ * Define as verificações automáticas de qualidade e organização do código.
+ * As regras também impedem que a interface importe diretamente módulos do servidor.
+ */
 import js from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';

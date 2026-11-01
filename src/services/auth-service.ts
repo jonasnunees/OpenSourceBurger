@@ -1,3 +1,7 @@
+/**
+ * Comunica-se com o serviço de acesso à conta para entrar, cadastrar, sair e recuperar a senha.
+ * Converte as respostas desse serviço no formato de sessão usado pelas telas.
+ */
 import { ApiError } from '../types/api.ts';
 
 export interface AuthSession {
@@ -24,6 +28,7 @@ function loadAuthClient(url: string) {
 
 let authClient: ReturnType<typeof loadAuthClient> | undefined;
 
+// Carrega o cliente de autenticação quando necessário e permite nova tentativa se o carregamento falhar.
 async function requireAuthClient() {
   if (!authUrl) {
     throw new ApiError(
@@ -43,6 +48,7 @@ function normalizeEmail(value: string) {
   return value.trim().toLowerCase();
 }
 
+// Devolve mensagens por campo; uma mensagem vazia indica que a verificação daquele campo passou.
 export function sessionErrors(input: Partial<AuthFormInput>) {
   const email = normalizeEmail(input.email ?? '');
   const password = input.password ?? '';
@@ -65,6 +71,7 @@ export function sessionErrors(input: Partial<AuthFormInput>) {
   };
 }
 
+// Consulta o serviço de acesso e só devolve a sessão quando há usuário e prazo de validade vigente.
 export async function readSession(): Promise<AuthSession | null> {
   const client = await requireAuthClient();
   const token = await client.getJWTToken();
@@ -93,6 +100,7 @@ export async function getSession() {
   }
 }
 
+// Obtém a credencial usada nas chamadas protegidas e avisa a interface caso o acesso tenha expirado.
 export async function getAuthToken() {
   const token = await (await requireAuthClient()).getJWTToken();
   if (!token) {
@@ -104,6 +112,7 @@ export async function getAuthToken() {
   return token;
 }
 
+// Valida os campos e solicita a entrada com e-mail e senha.
 export async function login(input: { email: string; password: string }) {
   const errors = sessionErrors(input);
   if (errors.email || errors.password) throw new Error(errors.email || errors.password);
@@ -118,6 +127,7 @@ export async function login(input: { email: string; password: string }) {
   return session;
 }
 
+// Valida os campos e solicita a criação da conta no serviço de autenticação.
 export async function register(input: { name: string; email: string; password: string }) {
   const errors = sessionErrors(input);
   if (errors.name || errors.email || errors.password)
@@ -140,6 +150,7 @@ export async function logout() {
   return true;
 }
 
+// Solicita o envio das instruções para recuperar a senha do e-mail informado.
 export async function recoverPassword(input: { email: string; redirectUrl?: string }) {
   const errors = sessionErrors({ email: input.email });
   if (errors.email) throw new Error(errors.email);
@@ -161,6 +172,7 @@ export async function recoverPassword(input: { email: string; redirectUrl?: stri
   };
 }
 
+// Envia a nova senha com a credencial de recuperação para autorizar a redefinição.
 export async function resetPassword(input: {
   token: string;
   password: string;

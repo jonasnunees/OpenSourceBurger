@@ -1,3 +1,6 @@
+/**
+ * Apresenta o texto dos termos de uso para consulta na aplicação.
+ */
 import './legal.css';
 
 export function TermsPage() {

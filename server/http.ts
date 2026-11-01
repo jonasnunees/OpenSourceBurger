@@ -1,3 +1,7 @@
+/**
+ * Padroniza a leitura de solicitações e as respostas da API.
+ * Traduz falhas internas em mensagens públicas e limita o tamanho dos dados recebidos.
+ */
 import { randomUUID } from 'node:crypto';
 import { ApiError } from '../src/types/api.ts';
 
@@ -6,6 +10,7 @@ export async function handleRequest(
   methods: readonly string[],
   operation: () => Promise<unknown>,
 ): Promise<Response> {
+  // Cria um identificador para relacionar a resposta ao registro de erro sem expor os dados do cliente.
   const requestId = randomUUID();
   const headers = {
     'Cache-Control': 'no-store',
@@ -27,6 +32,7 @@ export async function handleRequest(
       /INSUFFICIENT_POINTS|REWARD_UNAVAILABLE/.exec(
         String((error as { message?: unknown })?.message ?? ''),
       )?.[0];
+    // Converte códigos conhecidos do banco em erros compreensíveis; falhas não reconhecidas usam mensagem genérica.
     const failure =
       error instanceof ApiError
         ? error
@@ -82,6 +88,7 @@ export function handleGet(request: Request, operation: () => Promise<unknown>) {
   return handleRequest(request, ['GET'], operation);
 }
 
+// Aceita somente um objeto JSON e limita seu tamanho a 65.536 bytes, inclusive quando chega em partes.
 export async function readBody(request: Request): Promise<Record<string, unknown>> {
   const mediaType = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
   if (mediaType !== 'application/json')

@@ -1,3 +1,7 @@
+/**
+ * Descreve produtos, adicionais e grupos de opções usados no cardápio e na personalização.
+ * Tipos são contratos verificados durante o desenvolvimento; não executam operações por si mesmos.
+ */
 import type { Money } from './money';
 
 export interface AddOn {

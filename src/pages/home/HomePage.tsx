@@ -1,3 +1,6 @@
+/**
+ * Apresenta a entrada da loja e os atalhos para iniciar a navegação e a compra.
+ */
 import { useState } from 'react';
 import { useStore } from '../../app/StoreProvider';
 import { StoreInformation } from '../../components/layout/StoreInformation';

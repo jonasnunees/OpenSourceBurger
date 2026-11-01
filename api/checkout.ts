@@ -1,3 +1,8 @@
+/**
+ * Rota /api/checkout: Recebe a tentativa de compra e a encaminha à função de registro do pedido no banco.
+ * Aceita visitante sem credencial; quando há credencial, ela precisa ser validada.
+ * O tratamento HTTP compartilhado padroniza as respostas de sucesso e de erro.
+ */
 import { requireUser } from '../server/auth.ts';
 import { writeCustomer } from '../server/database.ts';
 import { handleRequest, readBody } from '../server/http.ts';

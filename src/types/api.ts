@@ -1,3 +1,7 @@
+/**
+ * Descreve as falhas da comunicação com o servidor e o objeto de erro usado para transportá-las.
+ * Tipos são contratos verificados durante o desenvolvimento; não executam operações por si mesmos.
+ */
 export type ApiErrorCode =
   | 'INVALID_INPUT'
   | 'CONFLICT'

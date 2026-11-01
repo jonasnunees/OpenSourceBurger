@@ -1,3 +1,6 @@
+/**
+ * Organiza os dígitos de um telefone em um formato mais fácil de ler.
+ */
 export function formatPhone(value: string): string {
   const digits = value.replace(/\D/g, '');
   const local =

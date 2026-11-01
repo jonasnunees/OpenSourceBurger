@@ -1,3 +1,6 @@
+/**
+ * Lista endereços salvos e oferece o formulário de criação e edição, incluindo consulta por CEP.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Feedback, LoadingState } from '../../components/ui/Feedback';

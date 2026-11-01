@@ -1,3 +1,7 @@
+/**
+ * Apresenta as informações da loja obtidas pelo contexto compartilhado.
+ * Enquanto os dados não chegam, mostra uma indicação de carregamento ou de erro.
+ */
 import { useStore } from '../../app/StoreProvider';
 import { Feedback, LoadingState } from '../ui/Feedback';
 

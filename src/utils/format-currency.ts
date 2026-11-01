@@ -1,3 +1,6 @@
+/**
+ * Transforma um valor em centavos no texto monetário exibido ao cliente, como R$ 12,50.
+ */
 import type { Money } from '../types/money';
 import { money } from './money.ts';
 

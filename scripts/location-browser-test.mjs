@@ -1,3 +1,7 @@
+/**
+ * Verificações da aplicação no navegador por meio do Playwright.
+ * O programa reproduz ações do usuário e confere os resultados; falhas interrompem a execução.
+ */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdir } from 'node:fs/promises';
@@ -38,7 +42,7 @@ await page.route('**/api/store', async (route) => {
     body: JSON.stringify({ data }),
   });
 });
-// External map availability is separate from local layout and interaction checks.
+// A disponibilidade do mapa externo é verificada separadamente da disposição e das interações locais.
 await page.route('https://www.google.com/maps/**', (route) =>
   route.fulfill({
     body: '<html lang="pt-BR"><body>Mapa externo</body></html>',

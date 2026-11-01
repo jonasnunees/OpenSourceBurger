@@ -1,3 +1,7 @@
+/**
+ * Aplica os arquivos de evolução do banco e insere os dados iniciais.
+ * Migrações são alterações ordenadas que mantêm a estrutura do banco compatível com a aplicação.
+ */
 export interface SqlClient {
   query(sql: string, values?: unknown[]): Promise<unknown>;
 }

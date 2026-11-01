@@ -1,3 +1,6 @@
+/**
+ * Padroniza códigos de cupom, consulta sua validade no servidor e guarda a seleção da compra.
+ */
 import { sendApiData } from './api-client.ts';
 import type { ApiToken } from './api-client.ts';
 import { ApiError } from '../types/api.ts';

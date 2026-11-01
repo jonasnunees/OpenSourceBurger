@@ -1,5 +1,5 @@
 BEGIN;
--- The random request key is a receipt capability; customer identity must also match.
+-- A chave aleatória permite consultar o comprovante; a identidade do cliente também deve corresponder.
 CREATE FUNCTION osb.order_confirmation(p_request uuid) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog,osb,pg_temp AS $$
 DECLARE receipt jsonb;

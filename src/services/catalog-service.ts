@@ -1,3 +1,6 @@
+/**
+ * Busca os produtos disponíveis na API e acrescenta as informações locais de apresentação.
+ */
 import type { Product } from '../types/product.ts';
 import { getApiData } from './api-client.ts';
 import { customizationDetails } from './customization-details.ts';

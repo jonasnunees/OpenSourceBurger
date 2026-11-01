@@ -1,4 +1,7 @@
-// Presentation copied from the legacy cards; prices and availability come from the API.
+/**
+ * Define os textos e as imagens de apresentação das promoções, associados aos produtos do catálogo.
+ */
+// Apresentação preservada dos cartões antigos; preços e disponibilidade vêm da API.
 export const PROMOTION_CONTENT = [
   {
     id: 'promo_1',

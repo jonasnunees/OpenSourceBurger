@@ -1,3 +1,6 @@
+/**
+ * Envia a nota e o comentário de avaliação de um pedido à API em nome do cliente conectado.
+ */
 import { sendApiData } from './api-client.ts';
 import type { ApiToken } from './api-client.ts';
 import { ApiError } from '../types/api.ts';

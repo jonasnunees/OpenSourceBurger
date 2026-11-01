@@ -1,3 +1,7 @@
+/**
+ * Guarda e recupera o carrinho no localStorage, o armazenamento local do navegador.
+ * Confere os dados salvos antes de usá-los e avisa a interface quando o carrinho muda.
+ */
 import type { Cart, CartItem } from '../types/cart.ts';
 import { calculateOrderTotals, validateQuantity } from '../utils/cart-calculations.ts';
 
@@ -8,7 +12,7 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Validate persisted snapshots before they reach rendering or arithmetic. */
+/** Confere os dados salvos antes de exibi-los ou utilizá-los nos cálculos. */
 function validateCart(value: unknown): asserts value is Cart {
   if (
     !record(value) ||
@@ -19,6 +23,7 @@ function validateCart(value: unknown): asserts value is Cart {
   ) {
     throw new Error('Carrinho salvo incompatível');
   }
+  // Registra os identificadores já encontrados para rejeitar itens duplicados no armazenamento.
   const ids = new Set<string>();
   for (const item of value.items) {
     if (
@@ -58,6 +63,7 @@ function validateCart(value: unknown): asserts value is Cart {
   calculateOrderTotals(value.items as CartItem[]);
 }
 
+// Recupera o carrinho salvo; se faltar ou estiver inválido, devolve um carrinho vazio.
 export function readCart(): Cart {
   const empty: Cart = { items: [], updatedAt: new Date().toISOString() };
   try {
@@ -71,7 +77,7 @@ export function readCart(): Cart {
   }
 }
 
-/** Save first; failed persistence must not publish a successful change. */
+/** Salva antes de avisar a interface: uma falha na gravação não pode parecer uma alteração concluída. */
 function saveCart(items: readonly CartItem[]): void {
   const cart = { version, items, updatedAt: new Date().toISOString() };
   validateCart(cart);
@@ -79,11 +85,12 @@ function saveCart(items: readonly CartItem[]): void {
   window.dispatchEvent(new Event('osb-cart-change'));
 }
 
-/** Each addition has its own identity, even for the same product. */
+/** Cada inclusão recebe uma identidade própria, mesmo quando o produto é o mesmo. */
 export function addCartItem(item: CartItem): void {
   saveCart([...readCart().items, item]);
 }
 
+// Altera quantidade e observações apenas do item identificado, mantendo os demais itens.
 export function updateCartItem(id: string, changes: Pick<CartItem, 'quantity' | 'notes'>): void {
   const cart = readCart();
   if (!cart.items.some((item) => item.id === id)) throw new Error('Item não encontrado');
@@ -94,12 +101,14 @@ export function updateCartItem(id: string, changes: Pick<CartItem, 'quantity' | 
   );
 }
 
+// Exige que o item exista e salva uma nova lista sem ele.
 export function removeCartItem(id: string): void {
   const cart = readCart();
   if (!cart.items.some((item) => item.id === id)) throw new Error('Item não encontrado');
   saveCart(cart.items.filter((item) => item.id !== id));
 }
 
+// Substitui a personalização de um item existente, sem permitir trocar sua identidade de produto.
 export function replaceCartItem(item: CartItem): void {
   const cart = readCart();
   const previous = cart.items.find((value) => value.id === item.id);
@@ -107,7 +116,7 @@ export function replaceCartItem(item: CartItem): void {
   saveCart(cart.items.map((value) => (value.id === item.id ? item : value)));
 }
 
-/** Commit the main variant and independent companions in one storage write. */
+/** Salva o produto personalizado e seus acompanhamentos separados em uma única gravação. */
 export function saveCustomization(
   item: CartItem,
   companions: readonly CartItem[],

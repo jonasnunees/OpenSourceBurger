@@ -1,3 +1,6 @@
+/**
+ * Informa que o endereço solicitado não corresponde a uma tela disponível e oferece retorno à navegação.
+ */
 export function NotFoundPage() {
   return (
     <div className="space-y-5">

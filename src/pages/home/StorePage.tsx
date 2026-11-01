@@ -1,3 +1,6 @@
+/**
+ * Apresenta informações de atendimento e das áreas de entrega a partir das configurações da loja.
+ */
 import { useState } from 'react';
 import { useStore } from '../../app/StoreProvider';
 import { StoreInformation } from '../../components/layout/StoreInformation';

@@ -1,3 +1,7 @@
+/**
+ * Descreve pedidos, modalidades de atendimento, formas de pagamento e estados do preparo.
+ * Tipos são contratos verificados durante o desenvolvimento; não executam operações por si mesmos.
+ */
 import type { Address } from './address';
 import type { CartItem, OrderTotals } from './cart';
 import type { Money } from './money';

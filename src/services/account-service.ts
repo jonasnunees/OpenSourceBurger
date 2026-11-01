@@ -1,3 +1,7 @@
+/**
+ * Consulta, cria e atualiza o perfil do cliente por meio da API.
+ * A credencial recebida permite ao servidor identificar quem está solicitando a operação.
+ */
 import { getApiData, sendApiData } from './api-client.ts';
 import type { ApiToken } from './api-client.ts';
 

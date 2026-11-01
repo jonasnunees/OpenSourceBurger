@@ -1,3 +1,6 @@
+/**
+ * Localiza o produto ou item em edição e abre sua interface de personalização.
+ */
 import { useEffect, useState } from 'react';
 import { ProductCustomization } from '../../components/catalog/ProductCustomization';
 import { Feedback, LoadingState } from '../../components/ui/Feedback';

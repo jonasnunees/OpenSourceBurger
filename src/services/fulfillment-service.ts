@@ -1,3 +1,7 @@
+/**
+ * Valida a modalidade de atendimento e o endereço escolhido.
+ * Cruza o endereço com as áreas atendidas para determinar a taxa e os impedimentos da compra.
+ */
 import type { Address } from '../types/address.ts';
 import type { StoreData } from '../types/store-data.ts';
 import { money } from '../utils/money.ts';
@@ -15,6 +19,7 @@ const normalize = (value: string) =>
     .trim()
     .toLowerCase();
 
+// Verifica campos obrigatórios, CEP com oito dígitos e sigla de estado com duas letras.
 export function validAddress(value: unknown): value is Address {
   if (!value || typeof value !== 'object') return false;
   const address = value as Address;
@@ -33,6 +38,7 @@ export function validAddress(value: unknown): value is Address {
   );
 }
 
+// Procura a área atendida comparando bairro, cidade e estado sem diferenças de acentos e maiúsculas.
 export function deliveryArea(store: StoreData, address: Address | null) {
   if (!address) return undefined;
   return store.areas.find(
@@ -43,6 +49,7 @@ export function deliveryArea(store: StoreData, address: Address | null) {
   );
 }
 
+// Combina funcionamento da loja, modalidade e endereço; devolve a taxa e o motivo de eventual bloqueio.
 export function evaluateFulfillment(store: StoreData, selection: Fulfillment) {
   const area = deliveryArea(store, selection.address);
   const fee = money(selection.modality === 'delivery' ? (area?.fee ?? 0) : 0);
@@ -59,6 +66,7 @@ export function evaluateFulfillment(store: StoreData, selection: Fulfillment) {
   return { fee, error, ready: !error };
 }
 
+// Recupera a escolha da sessão da aba e descarta dados que não respeitam o formato esperado.
 export function readFulfillment(): Fulfillment {
   try {
     const value = JSON.parse(sessionStorage.getItem(key) ?? 'null') as Fulfillment | null;
@@ -80,6 +88,6 @@ export function saveFulfillment(selection: Fulfillment) {
     (selection.address !== null && !validAddress(selection.address))
   )
     throw new Error('Endereço inválido.');
-  // Fees are always derived from current store data, never persisted snapshots.
+  // As taxas são calculadas com os dados atuais da loja; valores antigos não são salvos nesta seleção.
   sessionStorage.setItem(key, JSON.stringify(selection));
 }

@@ -1,3 +1,7 @@
+/**
+ * Traduz escolhas de personalização em um item do carrinho.
+ * Valida as opções e recupera escolhas anteriores quando o cliente edita um item.
+ */
 import type { Product, ProductOptionGroup } from '../types/product.ts';
 import type { CartItem } from '../types/cart.ts';
 import { money } from './money.ts';
@@ -10,6 +14,7 @@ export type Customization = {
   quantity: number;
 };
 
+// Reconstrói as escolhas de um item em edição ou prepara as escolhas iniciais para um produto novo.
 export function restoreCustomization(product: Product, item?: CartItem): Customization {
   const known = new Set(
     [...product.optionGroups.flatMap((group) => group.options), ...product.addOns].map(
@@ -37,6 +42,7 @@ export function restoreCustomization(product: Product, item?: CartItem): Customi
   };
 }
 
+// Marca ou desmarca uma opção respeitando o limite de escolhas do grupo.
 export function toggleOption(group: ProductOptionGroup, selected: string[], id: string): string[] {
   if (selected.includes(id)) return selected.filter((value) => value !== id);
   const option = group.options.find((value) => value.id === id);
@@ -50,6 +56,7 @@ export function toggleOption(group: ProductOptionGroup, selected: string[], id: 
   return [...next, id];
 }
 
+// Confere as escolhas obrigatórias e monta o item que poderá ser salvo no carrinho.
 export function createCustomizedItem(product: Product, state: Customization, id: string): CartItem {
   if (!product.available) throw new Error('Produto indisponível');
   validateQuantity(state.quantity);

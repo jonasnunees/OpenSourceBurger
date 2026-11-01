@@ -1,3 +1,6 @@
+/**
+ * Botão reutilizável que padroniza a aparência e o estado de carregamento das ações.
+ */
 import type { ButtonHTMLAttributes } from 'react';
 
 const variants = {

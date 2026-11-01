@@ -1,3 +1,7 @@
+/**
+ * Fornece descrições e orientações de indexação para cada página.
+ * Essas informações ficam no cabeçalho do documento, fora do conteúdo principal da tela.
+ */
 const PUBLIC_DESCRIPTIONS: Record<string, string> = {
   '/': 'Conheça o cardápio e as promoções do Open Source Burger. Personalize seu pedido e escolha entrega, retirada ou consumo no local.',
   '/cardapio': 'Consulte o cardápio do Open Source Burger e personalize seu pedido.',
