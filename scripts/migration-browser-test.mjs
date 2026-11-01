@@ -8,13 +8,14 @@ import { neonConfig } from '@neondatabase/serverless';
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import { ROUTES, LEGACY_ROUTES } from '../src/app/routes.ts';
 import { seedDatabase } from '../server/migrations.ts';
+import AxeBuilder from '@axe-core/playwright';
 
 // No environment file is loaded. All API requests execute against disposable PGlite.
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.AUTH_TEST_PLAYWRIGHT || 'playwright');
 const base = process.env.MIGRATION_TEST_URL || 'http://127.0.0.1:4174/base.html';
 assert.equal(new URL(base).hostname, '127.0.0.1', 'Only loopback test servers are allowed');
-const output = resolve('docs/evidencias-migracao');
+const output = resolve(process.env.MIGRATION_TEST_OUTPUT || 'docs/evidencias-migracao');
 await mkdir(output, { recursive: true });
 const results = [];
 const requests = [];
@@ -188,7 +189,8 @@ try {
     [1024, 768],
     [800, 360],
     [844, 390],
-    [1440, 900],
+    [768, 360],
+    [1024, 390],
   ];
   for (const [width, height] of process.env.MIGRATION_TEST_MODE === 'flows' ? [] : sizes) {
     await page.setViewportSize({ width, height });
@@ -210,7 +212,21 @@ try {
         h1: await page.locator('h1').count(),
         actualUrl: page.url(),
       });
-      if ([360, 1440].includes(width))
+      if (width === 360) {
+        const accessibility = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+        results.push({
+          criterion: 'WCAG',
+          route: path,
+          violations: accessibility.violations.map(({ id, impact, nodes }) => ({
+            id,
+            impact,
+            targets: nodes.map(({ target }) => target),
+          })),
+        });
+      }
+      if ([360, 1024].includes(width))
         await page.screenshot({
           path: resolve(output, `react-${route.path.slice(1) || 'home'}-${width}.png`),
           fullPage: true,
@@ -223,7 +239,7 @@ try {
     ? []
     : [
         [360, 800],
-        [1440, 900],
+        [1024, 768],
       ]) {
     await old.setViewportSize({ width, height });
     for (const [name, path] of Object.entries(LEGACY_ROUTES).filter(
@@ -561,12 +577,40 @@ try {
     passed: true,
   });
   await hp.screenshot({ path: resolve(output, 'historico-paginado.png'), fullPage: false });
+  const reviewed = hp.locator('main ol > li').first();
+  const reviewedId = (await reviewed.locator('h2').getAttribute('id')).replace(/^order-/, '');
+  await reviewed.getByText('Avaliar pedido', { exact: true }).click();
+  await reviewed.getByLabel('Nota do pedido').selectOption('4');
+  await reviewed.getByLabel('Comentário (opcional)').fill('Pedido excelente');
+  await reviewed.getByRole('button', { name: 'Enviar avaliação', exact: true }).click();
+  await reviewed.getByText('Sua avaliação: 4 de 5 estrelas. Obrigado!').waitFor();
+  assert.equal(
+    (await db.query('SELECT rating FROM osb.reviews WHERE order_id=$1', [reviewedId])).rows[0]
+      .rating,
+    4,
+  );
+  await hp.reload();
+  await hp
+    .locator('main ol > li')
+    .filter({ has: hp.locator(`#order-${reviewedId}`) })
+    .getByText('Sua avaliação: 4 de 5 estrelas. Obrigado!')
+    .waitFor();
+  results.push({
+    criterion: 'T21-review',
+    scenario:
+      'completed order: rating and comment persist through the authenticated API, database and reload',
+    passed: true,
+  });
   await historyContext.close();
   assert.deepEqual(
     results.filter((item) => item.criterion === 'C01/C02' && item.overflow),
     [],
   );
   assert.deepEqual(errors, []);
+  assert.deepEqual(
+    results.filter((item) => item.criterion === 'WCAG' && item.violations.length),
+    [],
+  );
   completed = true;
   console.log(
     JSON.stringify(

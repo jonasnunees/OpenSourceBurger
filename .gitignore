@@ -7,6 +7,10 @@ output/pdf/
 tmp/pdfs/
 
 node_modules/
+.npm-cache/
+tmp/audit/
+playwright-report/
+test-results/
 dist/
 *.tsbuildinfo
 

@@ -6,6 +6,7 @@ import { getOrders } from '../../services/orders-service';
 import type { CustomerOrder } from '../../services/orders-service';
 import { formatCurrency } from '../../utils/format-currency';
 import { money } from '../../utils/money';
+import { OrderReview } from './OrderReview';
 
 const statuses: Record<CustomerOrder['status'], string> = {
   pending: 'Aguardando atendimento',
@@ -207,6 +208,13 @@ export function OrdersPage() {
                   </div>
                 </dl>
               </details>
+              {order.status === 'completed' && (
+                <OrderReview
+                  orderId={order.id}
+                  token={auth.getToken}
+                  initialRating={order.rating}
+                />
+              )}
             </li>
           ))}
         </ol>

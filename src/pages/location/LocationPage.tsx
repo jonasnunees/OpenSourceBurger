@@ -20,7 +20,7 @@ export function LocationPage() {
         <a
           className="location-route-button"
           href={STORE_ROUTE_URL}
-          aria-label="Abrir rota no Google Maps (abre em nova aba)"
+          aria-label="Traçar rota no mapa com Google Maps (abre em nova aba)"
           target="_blank"
           rel="noopener noreferrer"
         >

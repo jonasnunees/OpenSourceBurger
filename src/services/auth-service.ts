@@ -1,4 +1,3 @@
-import { createInternalNeonAuth } from '@neondatabase/auth';
 import { ApiError } from '../types/api.ts';
 
 export interface AuthSession {
@@ -17,17 +16,27 @@ export type AuthFormInput = {
 
 const authUrl =
   typeof import.meta.env !== 'undefined' ? import.meta.env.VITE_NEON_AUTH_URL?.trim() : undefined;
-const neonAuth = authUrl ? createInternalNeonAuth(authUrl) : null;
+function loadAuthClient(url: string) {
+  return import('@neondatabase/auth').then(({ createInternalNeonAuth }) =>
+    createInternalNeonAuth(url),
+  );
+}
 
-function requireAuthClient() {
-  if (!neonAuth) {
+let authClient: ReturnType<typeof loadAuthClient> | undefined;
+
+async function requireAuthClient() {
+  if (!authUrl) {
     throw new ApiError(
       'UNAVAILABLE',
       'O login ainda não está configurado. Tente novamente mais tarde.',
       503,
     );
   }
-  return neonAuth;
+  authClient ??= loadAuthClient(authUrl).catch((error: unknown) => {
+    authClient = undefined;
+    throw error;
+  });
+  return authClient;
 }
 
 function normalizeEmail(value: string) {
@@ -57,7 +66,7 @@ export function sessionErrors(input: Partial<AuthFormInput>) {
 }
 
 export async function readSession(): Promise<AuthSession | null> {
-  const client = requireAuthClient();
+  const client = await requireAuthClient();
   const token = await client.getJWTToken();
   if (!token) return null;
 
@@ -85,7 +94,7 @@ export async function getSession() {
 }
 
 export async function getAuthToken() {
-  const token = await requireAuthClient().getJWTToken();
+  const token = await (await requireAuthClient()).getJWTToken();
   if (!token) {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new Event('osb-auth-expired'));
@@ -98,7 +107,7 @@ export async function getAuthToken() {
 export async function login(input: { email: string; password: string }) {
   const errors = sessionErrors(input);
   if (errors.email || errors.password) throw new Error(errors.email || errors.password);
-  const client = requireAuthClient();
+  const client = await requireAuthClient();
   const result = await client.adapter.signIn.email({
     email: normalizeEmail(input.email),
     password: input.password,
@@ -113,7 +122,7 @@ export async function register(input: { name: string; email: string; password: s
   const errors = sessionErrors(input);
   if (errors.name || errors.email || errors.password)
     throw new Error(errors.name || errors.email || errors.password);
-  const client = requireAuthClient();
+  const client = await requireAuthClient();
   const result = await client.adapter.signUp.email({
     name: input.name.trim(),
     email: normalizeEmail(input.email),
@@ -126,7 +135,7 @@ export async function register(input: { name: string; email: string; password: s
 }
 
 export async function logout() {
-  const result = await requireAuthClient().adapter.signOut();
+  const result = await (await requireAuthClient()).adapter.signOut();
   if (result.error) throw new Error(result.error.message);
   return true;
 }
@@ -134,7 +143,9 @@ export async function logout() {
 export async function recoverPassword(input: { email: string; redirectUrl?: string }) {
   const errors = sessionErrors({ email: input.email });
   if (errors.email) throw new Error(errors.email);
-  const result = await requireAuthClient().adapter.requestPasswordReset({
+  const result = await (
+    await requireAuthClient()
+  ).adapter.requestPasswordReset({
     email: normalizeEmail(input.email),
     redirectTo:
       input.redirectUrl ||
@@ -159,7 +170,9 @@ export async function resetPassword(input: {
   if (!input.token.trim()) throw new Error('Token de recuperação inválido.');
   if (errors.password || errors.confirmPassword)
     throw new Error(errors.password || errors.confirmPassword);
-  const result = await requireAuthClient().adapter.resetPassword({
+  const result = await (
+    await requireAuthClient()
+  ).adapter.resetPassword({
     token: input.token,
     newPassword: input.password,
   });

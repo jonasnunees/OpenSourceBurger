@@ -17,7 +17,7 @@ export async function readCustomerRows(
       ? sql`SELECT id, name, phone, marketing FROM osb.profiles WHERE id = ${userId}`
       : resource === 'addresses'
         ? sql`SELECT id, data, is_primary AS "isPrimary" FROM osb.addresses WHERE user_id = ${userId} ORDER BY is_primary DESC, created_at, id LIMIT 100`
-        : sql`SELECT id, code, status, fulfillment, payment, address_snapshot AS address, data, created_at::text AS "createdAt" FROM osb.orders WHERE user_id = ${userId} ORDER BY created_at DESC, id DESC LIMIT 50 OFFSET ${offset}`;
+        : sql`SELECT o.id, o.code, o.status, o.fulfillment, o.payment, o.address_snapshot AS address, o.data, o.created_at::text AS "createdAt", (SELECT r.rating FROM osb.reviews r WHERE r.order_id=o.id) AS rating FROM osb.orders o WHERE o.user_id = ${userId} ORDER BY o.created_at DESC, o.id DESC LIMIT 50 OFFSET ${offset}`;
   const [, rows] = await sql.transaction(
     [sql`SELECT set_config('osb.user_id', ${userId}, true)`, query],
     { readOnly: true },

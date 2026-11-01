@@ -1,8 +1,7 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useSyncExternalStore } from 'react';
 import { CouponsPage } from '../pages/coupons/CouponsPage';
 import { ProfilePage } from '../pages/account/ProfilePage';
 import { LoyaltyPage } from '../pages/account/LoyaltyPage';
-import { ComponentLibraryPage } from '../pages/component-library/ComponentLibraryPage';
 import { HomePage } from '../pages/home/HomePage';
 import { StorePage } from '../pages/home/StorePage';
 import { LocationPage } from '../pages/location/LocationPage';
@@ -13,6 +12,7 @@ import { CatalogPage } from '../pages/catalog/CatalogPage';
 import { PersonalizationPage } from '../pages/catalog/PersonalizationPage';
 import { NotFoundPage } from '../pages/not-found/NotFoundPage';
 import { getRoutePath, ROUTES } from './routes';
+import { getPageMetadata } from './page-metadata';
 import { AppLayout } from '../components/layout/AppLayout';
 import { StoreProvider } from './StoreProvider';
 import { CartPage } from '../pages/cart/CartPage';
@@ -32,6 +32,12 @@ import {
   RegisterPage,
   ResetPasswordPage,
 } from '../pages/account/AuthPages';
+
+const ComponentLibraryPage = lazy(() =>
+  import('../pages/component-library/ComponentLibraryPage').then((module) => ({
+    default: module.ComponentLibraryPage,
+  })),
+);
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
@@ -63,6 +69,12 @@ function AppShell() {
       return;
     }
     document.title = `${route?.label ?? 'Página não encontrada'} — Open Source Burger`;
+    const metadata = getPageMetadata(path);
+    for (const [name, content] of Object.entries(metadata)) {
+      document
+        .querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
+        ?.setAttribute('content', content);
+    }
     const heading = document.querySelector<HTMLElement>('h1');
     (heading ?? document.getElementById('main-content'))?.focus();
     window.scrollTo(0, 0);
@@ -151,7 +163,9 @@ function AppShell() {
         ) : path === '/meus-cupons' ? (
           <CouponsPage />
         ) : path === '/componentes' ? (
-          <ComponentLibraryPage />
+          <Suspense fallback={<Feedback tone="warning" title="Carregando componentes…" />}>
+            <ComponentLibraryPage />
+          </Suspense>
         ) : (
           <NotFoundPage />
         )}

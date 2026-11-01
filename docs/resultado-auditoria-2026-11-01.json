@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-01T11:34:41.768Z",
+  "unitAndIntegration": {
+    "passed": 68,
+    "failed": 0,
+    "skipped": 0
+  },
+  "browser": {
+    "completed": true,
+    "cases": 309,
+    "routes": 27,
+    "viewportCases": 216,
+    "viewports": [
+      "360x800",
+      "390x844",
+      "768x1024",
+      "1024x768",
+      "800x360",
+      "844x390",
+      "768x360",
+      "1024x390"
+    ],
+    "overflows": 0,
+    "axePages": 27,
+    "axeViolations": 0,
+    "javascriptErrors": [],
+    "review": {
+      "criterion": "T21-review",
+      "scenario": "completed order: rating and comment persist through the authenticated API, database and reload",
+      "passed": true
+    }
+  },
+  "remoteDatabaseReadOnly": "passed",
+  "authPublicEndpoints": "JWKS 200; anonymous get-session 200/null",
+  "dependencyAudit": {
+    "low": 7,
+    "moderate": 12,
+    "high": 3,
+    "critical": 1,
+    "total": 23
+  },
+  "bundle": {
+    "beforeEntryKB": 727.17,
+    "afterEntryKB": 401.34,
+    "afterGzipKB": 115.46
+  },
+  "limitations": [
+    "Hosted sign-up/sign-in/email reset not exercised with real credentials",
+    "Dependency audit has unresolved findings",
+    "Hash routing limits per-page SEO",
+    "No production writes or deployment performed"
+  ]
+}

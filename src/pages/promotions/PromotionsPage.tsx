@@ -109,12 +109,7 @@ export function PromotionsPage() {
         >
           {promotions.map(({ content, product }) => (
             <article key={product.id} className="promotion-card">
-              <button
-                type="button"
-                className="promotion-action"
-                aria-label={`Adicionar ao carrinho: ${content.title}`}
-                onClick={() => add(product)}
-              >
+              <button type="button" className="promotion-action" onClick={() => add(product)}>
                 <span className="promotion-figure">
                   <img
                     src={content.imageUrl}

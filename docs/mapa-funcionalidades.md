@@ -1,5 +1,10 @@
 # Inventário para a migração
 
+Rodada posterior: [auditoria de 01/11/2026](auditoria-2026-11-01.md).
+Avaliações de pedidos concluídos agora têm interface no histórico, persistência
+pela API autenticada e teste de envio/recarga com banco descartável. Os estados
+descritos abaixo são históricos quando divergem dessa rodada.
+
 ## Estado atual da auditoria — 12/10/2026
 
 A comparação das **27 entradas**, com diferenças de aparência, conteúdo,

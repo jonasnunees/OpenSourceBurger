@@ -13,6 +13,7 @@ export interface OrderHistoryItem {
 }
 
 export interface CustomerOrder {
+  rating?: number | null;
   id: string;
   code: string;
   status: OrderStatus;
@@ -80,6 +81,14 @@ function readItem(value: unknown): OrderHistoryItem | null {
 function readOrder(value: unknown): CustomerOrder {
   if (!isRecord(value))
     throw new ApiError('INVALID_RESPONSE', 'O serviço retornou um pedido inválido.');
+  if (
+    value.rating !== undefined &&
+    value.rating !== null &&
+    (!Number.isInteger(value.rating) ||
+      (value.rating as number) < 1 ||
+      (value.rating as number) > 5)
+  )
+    throw new ApiError('INVALID_RESPONSE', 'O serviço retornou uma avaliação inválida.');
   const data = value.data;
   if (!isRecord(data))
     throw new ApiError('INVALID_RESPONSE', 'O serviço retornou um pedido inválido.');
@@ -114,6 +123,7 @@ function readOrder(value: unknown): CustomerOrder {
   const orderTotals = totals as Record<'subtotal' | 'deliveryFee' | 'discount' | 'total', number>;
   return {
     id: value.id,
+    rating: value.rating as number | null | undefined,
     code: value.code,
     status: value.status as OrderStatus,
     fulfillment: value.fulfillment as CustomerOrder['fulfillment'],

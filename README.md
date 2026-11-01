@@ -55,6 +55,13 @@ como referência dos componentes usados nas telas comerciais.
 
 ## Próximas etapas
 
+A [auditoria de 01/11/2026](docs/auditoria-2026-11-01.md) registra correções,
+verificações do banco configurado, limites de segurança/SEO e como repetir a
+regressão. `npm run test:browser` gera o build e executa autenticação, conta,
+localização, comparação com o legado, compras e verificações automatizadas de
+acessibilidade. Requer Microsoft Edge e usa a porta local 4174; as evidências
+ficam em `tmp/audit/migration`.
+
 A [integração com Neon](docs/backend-neon.md) contém as APIs do React, configurações
 de ambiente, tratamento de falhas e permissões. O [banco comercial](docs/banco-de-dados.md)
 inclui migrações, catálogo existente, pedidos transacionais, cupons e fidelidade.

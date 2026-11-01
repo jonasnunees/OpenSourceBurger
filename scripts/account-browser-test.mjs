@@ -113,7 +113,7 @@ await page.route('**/api/**', async (route) => {
   await route.fulfill({ json: { data } });
 });
 async function navigate(path) {
-  await page.goto(`http://127.0.0.1:5173/base.html#${path}`);
+  await page.goto(`${process.env.MIGRATION_TEST_URL || 'http://127.0.0.1:4174/base.html'}#${path}`);
 }
 async function fits() {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

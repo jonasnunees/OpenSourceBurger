@@ -7,7 +7,11 @@ export async function handleRequest(
   operation: () => Promise<unknown>,
 ): Promise<Response> {
   const requestId = randomUUID();
-  const headers = { 'Cache-Control': 'no-store', 'X-Request-Id': requestId };
+  const headers = {
+    'Cache-Control': 'no-store',
+    'X-Request-Id': requestId,
+    'X-Content-Type-Options': 'nosniff',
+  };
   if (!methods.includes(request.method)) {
     return Response.json(
       { error: { code: 'METHOD_NOT_ALLOWED', message: 'Método não permitido.', requestId } },
@@ -64,7 +68,8 @@ export function handleGet(request: Request, operation: () => Promise<unknown>) {
 }
 
 export async function readBody(request: Request): Promise<Record<string, unknown>> {
-  if (!request.headers.get('content-type')?.startsWith('application/json'))
+  const mediaType = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase();
+  if (mediaType !== 'application/json')
     throw new ApiError('INVALID_INPUT', 'Envie dados JSON.', 400);
   // Limita também corpo sem Content-Length, antes de fazer parse.
   const reader = request.body?.getReader();

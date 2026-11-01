@@ -47,7 +47,8 @@ await page.route('https://www.google.com/maps/**', (route) =>
     contentType: 'text/html',
   }),
 );
-await mkdir('docs/evidencias-migracao', { recursive: true });
+const output = process.env.MIGRATION_TEST_OUTPUT || 'docs/evidencias-migracao';
+await mkdir(output, { recursive: true });
 try {
   for (const [width, height] of [
     [360, 800],
@@ -94,7 +95,7 @@ try {
     assert.equal(await page.evaluate(() => document.body.style.overflow), '');
     if (width === 360 || (width === 1024 && height === 768))
       await page.screenshot({
-        path: `docs/evidencias-migracao/location-react-${width}x${height}.png`,
+        path: `${output}/location-react-${width}x${height}.png`,
         fullPage: true,
       });
     console.log(`OK ${width}x${height}`);

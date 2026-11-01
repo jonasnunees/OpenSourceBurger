@@ -79,7 +79,7 @@
   padding: 14px 28px;
   border-radius: 999px;
   background: var(--color-brand);
-  color: white;
+  color: #161616;
   font-family: var(--font-display);
   font-size: 1.05rem;
   font-weight: 700;
@@ -201,7 +201,7 @@
   min-height: 56px;
   border-radius: 999px;
   background: var(--color-brand);
-  color: white;
+  color: #161616;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -766,8 +766,7 @@
   position: relative;
 }
 .promotion-reveal {
-  opacity: 0;
-  filter: blur(12px);
+  opacity: 1;
   transform: translateY(40px);
   transition:
     opacity 0.8s ease,
@@ -845,6 +844,7 @@
 .promotion-cta {
   display: block;
   background: #e67e22;
+  color: #161616;
   font-family: var(--font-display);
   font-size: 0.875rem;
   font-weight: 700;
@@ -907,7 +907,7 @@
   min-height: 49px;
   padding: 14px 4px;
   border-bottom: 3px solid transparent;
-  color: rgb(255 255 255 / 0.45);
+  color: #b3b3b3;
   font: 700 0.75rem var(--font-display);
   letter-spacing: 1.2px;
   text-transform: uppercase;

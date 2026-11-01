@@ -53,7 +53,7 @@ await page.route('https://viacep.com.br/**', (route) =>
     json: { logradouro: 'Rua Teste', bairro: 'Centro', localidade: 'Cidade', uf: 'RJ' },
   }),
 );
-const base = 'http://127.0.0.1:4174/base.html';
+const base = process.env.MIGRATION_TEST_URL || 'http://127.0.0.1:4174/base.html';
 await page.goto(base + '#/login?redirect=%2Fmeus-pedidos');
 assert.equal(await page.getByText('Continuar como visitante', { exact: true }).count(), 0);
 await page.goto(base + '?token=expired#/redefinir-senha');
@@ -104,7 +104,15 @@ await page.getByText('Aceite a Política de Privacidade.', { exact: true }).wait
 await page.getByLabel('Li e aceito os Termos de Uso').check();
 await page.getByLabel('Li e aceito a Política de Privacidade (LGPD)').check();
 await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
-await page.getByRole('heading', { name: 'Conta criada!' }).waitFor();
+await page
+  .getByRole('heading', { name: 'Conta criada!' })
+  .waitFor()
+  .catch(async (error) => {
+    console.error(await page.locator('main').innerText());
+    console.error({ profileCalls, addressCalls });
+    await browser.close();
+    throw error;
+  });
 assert.equal(profileCalls, 1);
 assert.equal(addressCalls, 1);
 await page.goto(base + '#/recuperar-senha?redirect=%2Fmodalidade');
