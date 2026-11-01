@@ -10,6 +10,7 @@ import { Button } from '../../components/ui/Button';
 import { formatCurrency } from '../../utils/format-currency';
 import { money } from '../../utils/money';
 import type { ApiToken } from '../../services/api-client';
+import { orderWhatsAppUrl } from './order-whatsapp';
 
 const statuses: Record<string, string> = {
   pending: 'Aguardando atendimento',
@@ -96,6 +97,23 @@ export function ConfirmationPage({ token }: { token?: ApiToken }) {
         <span>Código</span>
         <strong>{receipt.code}</strong>
       </div>
+      {receipt.status === 'pending' && store.status === 'ready' && store.data.settings.phone && (
+        <div className="space-y-3">
+          <p>Para a segunda confirmação, envie o resumo do pedido pelo WhatsApp da loja.</p>
+          <a
+            className="purchase-primary"
+            href={orderWhatsAppUrl(store.data.settings.phone, receipt)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Confirmar pedido no Whatsapp
+          </a>
+          <p className="text-sm text-muted">
+            O WhatsApp abrirá com a mensagem preenchida. Toque em enviar e aguarde a confirmação da
+            loja.
+          </p>
+        </div>
+      )}
       <p role="status">
         Pedido {receipt.code} — {statuses[receipt.status] ?? receipt.status}
       </p>
