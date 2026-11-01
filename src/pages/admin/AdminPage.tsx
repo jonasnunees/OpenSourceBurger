@@ -68,14 +68,19 @@ function RevenueChart({ title, rows }: { title: string; rows: Series }) {
           {
             label: 'Faturamento (R$)',
             data: rows.map((r) => Number(r.value) / 100),
-            backgroundColor: '#ea580c',
+            backgroundColor: '#e67e22',
+            borderRadius: 4,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        scales: { y: { beginAtZero: true } },
+        plugins: { legend: { labels: { color: '#d8d8d8' } } },
+        scales: {
+          x: { ticks: { color: '#b3b3b3' }, grid: { color: '#ffffff0d' } },
+          y: { beginAtZero: true, ticks: { color: '#b3b3b3' }, grid: { color: '#ffffff1a' } },
+        },
       },
     });
     return () => chart.destroy();
@@ -245,27 +250,33 @@ export function AdminPage() {
     );
   return (
     <section className="admin">
-      <h1 tabIndex={-1}>Administração</h1>
-      <p>
-        {role === 'admin'
-          ? 'Administrador · acesso total'
-          : role === 'employee'
-            ? 'Funcionário · operação de pedidos'
-            : 'Acesso restrito à equipe'}
-      </p>
-      <button
-        disabled={busy}
-        onClick={async () => {
-          await sendApiData('/api/staff-login', 'DELETE', {});
-          setRole('');
-          setTab('orders');
-          setOrders([]);
-          setRows([]);
-          setDashboard(null);
-        }}
-      >
-        Sair da administração
-      </button>
+      <header className="admin-heading">
+        <div>
+          <span className="admin-kicker">Gestão da loja</span>
+          <h1 tabIndex={-1}>Administração</h1>
+          <p className="admin-role">
+            {role === 'admin'
+              ? 'Administrador · acesso total'
+              : role === 'employee'
+                ? 'Funcionário · operação de pedidos'
+                : 'Acesso restrito à equipe'}
+          </p>
+        </div>
+        <button
+          className="admin-signout"
+          disabled={busy}
+          onClick={async () => {
+            await sendApiData('/api/staff-login', 'DELETE', {});
+            setRole('');
+            setTab('orders');
+            setOrders([]);
+            setRows([]);
+            setDashboard(null);
+          }}
+        >
+          Sair da administração
+        </button>
+      </header>
       {error && (
         <p role="alert" className="admin-error">
           {error}
@@ -300,7 +311,8 @@ export function AdminPage() {
             ))}
           </nav>
           {(tab === 'orders' || tab === 'dashboard') && (
-            <div className="admin-card">
+            <section className="admin-card admin-filters" aria-label="Filtros do período">
+              <h2>Período da consulta</h2>
               <div className="admin-actions">
                 <button onClick={() => period(1)}>Hoje</button>
                 <button onClick={() => period(7)}>7 dias</button>
@@ -350,16 +362,36 @@ export function AdminPage() {
                 )}
               </div>
               <small>Datas da loja: Brasília. Até 366 dias por consulta.</small>
-            </div>
+            </section>
           )}
-          <button disabled={busy} onClick={() => void load()}>
-            Atualizar
-          </button>
+          <div className="admin-toolbar">
+            <h2>
+              {
+                (
+                  {
+                    orders: 'Pedidos',
+                    dashboard: 'Visão geral',
+                    coupons: 'Cupons',
+                    products: 'Cardápio',
+                    staff: 'Equipe',
+                    audit: 'Histórico',
+                  } as Record<string, string>
+                )[tab]
+              }
+            </h2>
+            <button disabled={busy} onClick={() => void load()}>
+              {busy ? 'Atualizando…' : 'Atualizar'}
+            </button>
+          </div>
           {busy && <p role="status">Carregando…</p>}
           {tab === 'orders' && (
             <>
               {orders.map((order) => (
-                <article className="admin-card" key={order.id}>
+                <article
+                  className="admin-card admin-order"
+                  data-status={order.status}
+                  key={order.id}
+                >
                   <h2>
                     #{order.code} · {statuses[order.status]}
                   </h2>
@@ -442,7 +474,12 @@ export function AdminPage() {
                   )}
                 </article>
               ))}
-              {!busy && !orders.length && <p>Nenhum pedido neste período.</p>}
+              {!busy && !orders.length && (
+                <div className="admin-empty">
+                  <h3>Nenhum pedido neste período</h3>
+                  <p>Os pedidos recebidos aparecem aqui. Experimente consultar outro período.</p>
+                </div>
+              )}
               <div className="admin-actions">
                 <button disabled={busy || offset === 0} onClick={() => setOffset(offset - 50)}>
                   Anterior
