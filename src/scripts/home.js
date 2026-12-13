@@ -2,7 +2,10 @@ import { serviceHours } from "../config/store.js";
 import { mountNavigation } from "../components/navigation.js";
 
 mountNavigation(document.querySelector("[data-navigation]"), {
-  destinations: { "Termos de Uso": "pages/termos-de-uso.html" },
+  destinations: {
+    "Termos de Uso": "pages/termos-de-uso.html",
+    "Política de Privacidade": "pages/politica-de-privacidade.html",
+  },
 });
 
 function createTime(value) {

@@ -79,3 +79,10 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Não apresentar recursos planejados como disponíveis nem tratar abertura do WhatsApp como confirmação de pedido.
 - Manter os estilos de documentos legais em `src/styles/legal.css`, usando a paleta global, numeração em destaque, separadores entre seções e largura de leitura limitada nas duas orientações móveis.
 - Manter o cabeçalho compartilhado (`.site-header`) em `src/styles/global.css`, sem depender dos estilos da página inicial.
+
+## Política de Privacidade
+
+- Manter o conteúdo estático e semântico em `pages/politica-de-privacidade.html`, com nove seções baseadas na referência fornecida e no texto da branch principal.
+- Reutilizar o menu compartilhado e conectar os destinos de Política de Privacidade e Termos de Uso nas páginas implementadas.
+- Descrever recursos ainda indisponíveis de forma condicional e informar os serviços externos efetivamente utilizados nesta versão.
+- Reutilizar `src/styles/legal.css` para a apresentação, sem duplicar estilos dos documentos legais.
