@@ -1,5 +1,12 @@
 # Diretrizes do OpenSourceBurger
 
+## Carrinho
+
+- Usar `carrinho-390x844.webp` e `carrinho-vazio-390x844.webp` como referências para `pages/carrinho.html`. Seguir as etapas HTML, CSS e JavaScript, com concordância antes de cada etapa.
+- Preparar estado vazio com acesso ao cardápio, lista de itens com quantidade, detalhes, personalização e remoção, além de resumo com subtotal e total dos produtos. Disponibilizar Meus Cupons pelo login e Adicionar mais produtos pelo cardápio.
+- Reutilizar a seleção compartilhada entre cardápio e promoções na etapa de JavaScript, revalidando produtos e preços. Não apresentar itens fictícios nem presumir carrinho vazio antes da leitura. Manter controles dependentes de JavaScript desativados na etapa de HTML.
+- Informar que a taxa de entrega depende da modalidade e do endereço. Manter Finalizar pedido desativado enquanto o envio online estiver indisponível.
+
 Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. Deve ser consultado antes de implementar ou alterar telas. Novas decisões devem ser registradas aqui; propostas ainda não aprovadas não devem ser tratadas como regras.
 
 ## Dispositivos e orientação

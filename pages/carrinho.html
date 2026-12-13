@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- Permite leitura e zoom nas duas orientações do celular. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Revise os produtos, as personalizações e os valores da sua seleção no Open Source Burger.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Meu carrinho</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <header class="site-header cart-header">
+      <!-- O menu compartilhado será montado na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Meu carrinho</p>
+      <!-- Identifica a página atual; a contagem só aparece após ler a seleção real. -->
+      <a href="carrinho.html" aria-current="page" aria-label="Meu carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <span data-cart-count hidden></span>
+      </a>
+    </header>
+
+    <main id="conteudo-principal" class="cart-page">
+      <h1 id="titulo-carrinho" tabindex="-1">Meu carrinho</h1>
+      <p>Revise os produtos, as personalizações e os valores antes de continuar.</p>
+
+      <!-- Não presume que o carrinho esteja vazio antes de consultar o armazenamento.
+           O script escolherá o estado correto após carregar e validar os produtos. -->
+      <p id="aviso-carrinho" data-cart-status role="status" aria-atomic="true">A consulta ao carrinho será disponibilizada na etapa de JavaScript.</p>
+      <button type="button" data-cart-retry hidden disabled>Tentar novamente</button>
+
+      <section class="cart-empty" data-cart-empty aria-labelledby="titulo-carrinho-vazio" hidden>
+        <h2 id="titulo-carrinho-vazio">Seu carrinho está vazio</h2>
+        <p>Escolha seus produtos para começar um pedido.</p>
+        <a class="cart-action" href="cardapio.html">Explorar cardápio</a>
+      </section>
+
+      <!-- A lista e os valores ficam vazios até serem preenchidos com dados reais.
+           O total dos produtos será calculado em centavos, sem taxa de entrega. -->
+      <div class="cart-content" data-cart-content hidden>
+        <section aria-labelledby="titulo-itens-carrinho">
+          <h2 id="titulo-itens-carrinho" class="visually-hidden">Produtos selecionados</h2>
+          <ul class="cart-items" data-cart-items></ul>
+        </section>
+
+        <section class="cart-summary" aria-labelledby="titulo-resumo-pedido">
+          <h2 id="titulo-resumo-pedido">Resumo do pedido</h2>
+          <a href="login.html">Meus Cupons</a>
+          <p data-cart-item-count></p>
+          <dl>
+            <div>
+              <dt>Subtotal</dt>
+              <dd data-cart-subtotal></dd>
+            </div>
+            <div>
+              <dt>Total dos produtos</dt>
+              <dd data-cart-total></dd>
+            </div>
+          </dl>
+          <p>A taxa de entrega será definida após a escolha da modalidade e do endereço.</p>
+          <!-- Não existe fechamento de pedido nesta versão: a ação permanece desativada. -->
+          <button type="button" class="cart-action" aria-describedby="aviso-finalizacao" disabled>Finalizar pedido</button>
+          <p id="aviso-finalizacao">O envio de pedidos online ainda não está disponível nesta versão.</p>
+          <a href="cardapio.html">Adicionar mais produtos</a>
+        </section>
+      </div>
+
+      <!-- template guarda um modelo invisível. Cada cópia receberá os dados do item
+           e nomes acessíveis que identifiquem o produto nos controles repetidos. -->
+      <template id="modelo-item-carrinho">
+        <li class="cart-item">
+          <article class="cart-item-card">
+            <h2 data-cart-item-name></h2>
+            <p>Unid.: <span data-cart-item-price></span></p>
+            <div class="cart-quantity" role="group" aria-label="Quantidade do produto">
+              <button type="button" data-cart-decrease aria-label="Diminuir quantidade" disabled>−</button>
+              <label>
+                <span class="visually-hidden">Quantidade</span>
+                <input type="number" data-cart-quantity min="1" max="99" step="1" inputmode="numeric" disabled>
+              </label>
+              <button type="button" data-cart-increase aria-label="Aumentar quantidade" disabled>+</button>
+            </div>
+            <details data-cart-item-details>
+              <summary>Detalhes e observações</summary>
+              <ul data-cart-item-options></ul>
+              <p data-cart-item-notes hidden></p>
+            </details>
+            <p>Total do item (<span data-cart-item-quantity></span> ×): <strong data-cart-item-total></strong></p>
+            <button type="button" data-cart-customize disabled>Personalizar meu pedido</button>
+            <button type="button" class="cart-remove" data-cart-remove disabled>Remover</button>
+          </article>
+        </li>
+      </template>
+
+      <!-- Informa alterações de quantidade e remoções sem deslocar o foco. -->
+      <p data-cart-feedback role="status" aria-atomic="true"></p>
+    </main>
+    <noscript>Ative o JavaScript para consultar e alterar os produtos do carrinho. <a href="cardapio.html">Voltar ao cardápio</a>.</noscript>
+  </body>
+</html>
