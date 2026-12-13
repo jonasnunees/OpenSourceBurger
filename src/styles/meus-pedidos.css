@@ -1,0 +1,256 @@
+/* Reserva espaço para o menu compartilhado até a etapa de JavaScript. */
+.pedidos-header [data-navigation] {
+  min-width: 2.5rem;
+}
+
+.pedidos-header > p {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.pedidos-header > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  border-radius: 0.5rem;
+}
+
+/* A coluna permanece fluida nas duas orientações e respeita os recortes da tela. */
+.meus-pedidos {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 1.75rem max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+.meus-pedidos h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 10vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+/* O aviso da prévia continua visível; o CSS não revela os estados ainda sem dados. */
+.pedidos-aviso {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-warning);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.pedidos-aviso h2 {
+  color: var(--color-warning);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.pedidos-aviso p {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.meus-pedidos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-brand);
+  border-radius: 0.25rem;
+}
+
+.pedidos-aviso a {
+  margin-top: 0.5rem;
+  font-weight: 800;
+}
+
+/* Mensagens vazias não acrescentam um espaço entre o aviso e o histórico. */
+[data-pedidos-mensagem]:empty {
+  display: none;
+}
+
+[data-pedidos-mensagem]:not(:empty) {
+  margin-top: 1rem;
+  color: var(--color-muted);
+}
+
+.pedidos-historico {
+  margin-top: 1.5rem;
+}
+
+.pedidos-lista,
+.pedido-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada pedido tem a superfície escura, a borda discreta e os cantos da referência. */
+.pedido-cartao {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.pedido-cartao h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.pedido-cartao header p {
+  margin-top: 0.125rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* O selo identifica a situação por texto, sem depender somente da cor. */
+.pedido-situacao {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 0.875rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 2rem;
+  background: color-mix(in srgb, var(--color-brand) 15%, var(--color-surface));
+  color: var(--color-brand);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+[data-pedido-modalidade] {
+  margin-top: 1rem;
+}
+
+.pedido-total {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+}
+
+/* O marcador nativo permanece visível e acompanha a abertura dos detalhes.
+   O resumo reserva ao menos 44px para toque e recebe o foco global do projeto. */
+.pedido-detalhes {
+  margin-top: 1.25rem;
+}
+
+.pedido-detalhes summary {
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  border-radius: 0.25rem;
+  color: var(--color-brand);
+  font-weight: 800;
+  transition: color 160ms ease;
+}
+
+.pedido-detalhes[open] summary {
+  margin-bottom: 1rem;
+}
+
+.pedido-detalhes h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.pedido-item {
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.pedido-item p + p,
+.pedido-item ul {
+  margin-top: 0.375rem;
+}
+
+.pedido-item p:not(:first-child),
+.pedido-item ul {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.pedido-item ul {
+  padding-left: 1.25rem;
+}
+
+/* O estado vazio concentra o convite ao cardápio, mantendo a volta à conta abaixo. */
+.pedidos-vazio {
+  margin-top: 3rem;
+  text-align: center;
+}
+
+.pedidos-vazio h2 {
+  max-width: 19rem;
+  margin-inline: auto;
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.pedidos-vazio p {
+  max-width: 21rem;
+  margin: 1rem auto 0;
+  color: var(--color-muted);
+}
+
+.pedidos-vazio a {
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.pedidos-voltar {
+  margin-top: 1rem;
+}
+
+.pedidos-vazio:not([hidden]) ~ .pedidos-voltar {
+  margin-top: 2rem;
+}
+
+@media (hover: hover) {
+  .meus-pedidos a[href]:hover,
+  .pedido-detalhes summary:hover {
+    color: var(--color-warning);
+  }
+
+  .pedidos-header > a:hover {
+    background: var(--color-field);
+  }
+}
+
+/* Reduz espaços em celulares estreitos sem diminuir os alvos de toque. */
+@media (max-width: 22rem) {
+  .pedidos-header {
+    gap: 0.5rem;
+  }
+
+  .meus-pedidos {
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+  }
+
+  .pedido-cartao {
+    padding: 1rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .meus-pedidos {
+    padding-top: 1rem;
+  }
+
+  .pedidos-vazio {
+    margin-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pedido-detalhes summary {
+    transition: none;
+  }
+}
