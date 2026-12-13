@@ -191,11 +191,6 @@ for (const product of catalog) {
   const image = card.querySelector("[data-product-image]");
   const asset = catalogImages[product.id];
   image.src = new URL(asset.path, new URL("../config/cardapio.js", import.meta.url)).href;
-  if (asset.cell !== undefined) {
-    image.classList.add("catalog-image-sheet");
-    image.style.setProperty("--image-column", asset.cell % 8);
-    image.style.setProperty("--image-row", Math.floor(asset.cell / 8));
-  }
   image.addEventListener("error", () => {
     image.hidden = true;
     const notice = document.createElement("span");

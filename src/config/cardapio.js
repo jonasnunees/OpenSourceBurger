@@ -612,16 +612,12 @@ export const catalogPresentation = [
   }
 ];
 
-// Cada produto reutiliza um arquivo existente ou uma célula do painel de imagens.
-// O painel evita guardar dezenas de cópias de uma mesma imagem composta.
 export const catalogImages = {
   "acai-sorvete": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 0
+    "path": "../assets/images/products/acai-sorvete.webp"
   },
   "so-sorvete": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 1
+    "path": "../assets/images/products/so-sorvete.webp"
   },
   "acai": {
     "path": "../assets/images/rewards/reward-21.png"
@@ -630,8 +626,7 @@ export const catalogImages = {
     "path": "../assets/images/rewards/reward-34.png"
   },
   "catupiry-burguer-artesanal": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 2
+    "path": "../assets/images/products/catupiry-burguer-artesanal.webp"
   },
   "burguer-bacon-artesanal": {
     "path": "../assets/images/rewards/reward-31.png"
@@ -706,233 +701,177 @@ export const catalogImages = {
     "path": "../assets/images/rewards/reward-13.png"
   },
   "coca-zero-1-5l": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 3
+    "path": "../assets/images/products/coca-zero-1-5l.webp"
   },
   "guarana-1-5l": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 4
+    "path": "../assets/images/products/guarana-1-5l.webp"
   },
   "mineirinho-2l": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 5
+    "path": "../assets/images/products/mineirinho-2l.webp"
   },
   "coca-600ml": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 6
+    "path": "../assets/images/products/coca-600ml.webp"
   },
   "coca-lata": {
     "path": "../assets/images/rewards/reward-6.png"
   },
   "coca-zero-lata": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 7
+    "path": "../assets/images/products/coca-zero-lata.webp"
   },
   "guarana-lata": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 8
+    "path": "../assets/images/products/guarana-lata.webp"
   },
   "guaravita": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 9
+    "path": "../assets/images/products/guaravita.webp"
   },
   "del-valle-maracuja": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 10
+    "path": "../assets/images/products/del-valle-maracuja.webp"
   },
   "del-valle-pessego": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 11
+    "path": "../assets/images/products/del-valle-pessego.webp"
   },
   "del-valle-uva": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 12
+    "path": "../assets/images/products/del-valle-uva.webp"
   },
   "agua-1-5l": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 13
+    "path": "../assets/images/products/agua-1-5l.webp"
   },
   "tonica-citrus": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 14
+    "path": "../assets/images/products/tonica-citrus.webp"
   },
   "tonica-antartica": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 15
+    "path": "../assets/images/products/tonica-antartica.webp"
   },
   "agua-gas": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 16
+    "path": "../assets/images/products/agua-gas.webp"
   },
   "agua-500ml": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 17
+    "path": "../assets/images/products/agua-500ml.webp"
   },
   "sorvete-chocolate": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 18
+    "path": "../assets/images/products/sorvete-chocolate.webp"
   },
   "sorvete-flocos": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 19
+    "path": "../assets/images/products/sorvete-flocos.webp"
   },
   "sorvete-milho-verde": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 20
+    "path": "../assets/images/products/sorvete-milho-verde.webp"
   },
   "sorvete-morango": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 21
+    "path": "../assets/images/products/sorvete-morango.webp"
   },
   "sorvete-napolitano": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 22
+    "path": "../assets/images/products/sorvete-napolitano.webp"
   },
   "picole-acai": {
     "path": "../assets/images/rewards/reward-2.png"
   },
   "picole-amendoim": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 23
+    "path": "../assets/images/products/picole-amendoim.webp"
   },
   "picole-chiclete": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 24
+    "path": "../assets/images/products/picole-chiclete.webp"
   },
   "picole-chocolate": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 25
+    "path": "../assets/images/products/picole-chocolate.webp"
   },
   "picole-coco": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 26
+    "path": "../assets/images/products/picole-coco.webp"
   },
   "picole-graviola": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 27
+    "path": "../assets/images/products/picole-graviola.webp"
   },
   "picole-leite-cond": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 28
+    "path": "../assets/images/products/picole-leite-cond.webp"
   },
   "picole-leite-ninho": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 29
+    "path": "../assets/images/products/picole-leite-ninho.webp"
   },
   "picole-limao": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 30
+    "path": "../assets/images/products/picole-limao.webp"
   },
   "picole-maracuja": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 31
+    "path": "../assets/images/products/picole-maracuja.webp"
   },
   "picole-morango": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 32
+    "path": "../assets/images/products/picole-morango.webp"
   },
   "picole-mousse-maracuja": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 33
+    "path": "../assets/images/products/picole-mousse-maracuja.webp"
   },
   "picole-pedacinho-ceu": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 34
+    "path": "../assets/images/products/picole-pedacinho-ceu.webp"
   },
   "picole-tapioca-coco": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 35
+    "path": "../assets/images/products/picole-tapioca-coco.webp"
   },
   "picole-uva": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 36
+    "path": "../assets/images/products/picole-uva.webp"
   },
   "kibon-magnum-menos-acucar": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 37
+    "path": "../assets/images/products/kibon-magnum-menos-acucar.webp"
   },
   "kibon-magnum-chocolate": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 38
+    "path": "../assets/images/products/kibon-magnum-chocolate.webp"
   },
   "kibon-magnum-branco": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 39
+    "path": "../assets/images/products/kibon-magnum-branco.webp"
   },
   "kibon-magnum-praline": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 40
+    "path": "../assets/images/products/kibon-magnum-praline.webp"
   },
   "kibon-magnum-cookies": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 41
+    "path": "../assets/images/products/kibon-magnum-cookies.webp"
   },
   "kibon-mini-chicabon": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 42
+    "path": "../assets/images/products/kibon-mini-chicabon.webp"
   },
   "kibon-mini-eskibon": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 43
+    "path": "../assets/images/products/kibon-mini-eskibon.webp"
   },
   "kibon-cornetto-mms": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 44
+    "path": "../assets/images/products/kibon-cornetto-mms.webp"
   },
   "kibon-brigadeiro": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 45
+    "path": "../assets/images/products/kibon-brigadeiro.webp"
   },
   "kibon-tablito": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 46
+    "path": "../assets/images/products/kibon-tablito.webp"
   },
   "kibon-chicabon-menos-acucar": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 47
+    "path": "../assets/images/products/kibon-chicabon-menos-acucar.webp"
   },
   "kibon-chicabon": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 48
+    "path": "../assets/images/products/kibon-chicabon.webp"
   },
   "kibon-eskibon": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 49
+    "path": "../assets/images/products/kibon-eskibon.webp"
   },
   "pe-de-moleque": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 50
+    "path": "../assets/images/products/pe-de-moleque.webp"
   },
   "bala-halls-morango": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 51
+    "path": "../assets/images/products/bala-halls-morango.webp"
   },
   "jujuba": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 52
+    "path": "../assets/images/products/jujuba.webp"
   },
   "bala-unidade": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 53
+    "path": "../assets/images/products/bala-unidade.webp"
   },
   "promo_1": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 54
+    "path": "../assets/images/promotions/picoles.webp"
   },
   "promo_2": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 55
+    "path": "../assets/images/promotions/super-combo.webp"
   },
   "promo_3": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 56
+    "path": "../assets/images/promotions/combo-familia.webp"
   },
   "promo_4": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 57
+    "path": "../assets/images/promotions/acai.webp"
   },
   "promo_6": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 59
+    "path": "../assets/images/promotions/sanduiche-duplo.webp"
   }
 };

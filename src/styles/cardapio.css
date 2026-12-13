@@ -167,23 +167,13 @@
   object-fit: contain;
 }
 
-/* As imagens antigas são reutilizadas diretamente. As novas ocupam células de
-   uma única imagem: o recorte visual evita criar arquivos duplicados. */
+/* Cada produto usa um arquivo individual, exibido inteiro sem recortes de vizinhos. */
 .catalog-thumbnail > img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.catalog-thumbnail > .catalog-image-sheet {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 800%;
-  height: 800%;
-  max-width: none;
-  object-fit: fill;
-  transform: translate(calc(var(--image-column) * -12.5%), calc(var(--image-row) * -12.5%));
-}
 
 .catalog-image-unavailable {
   display: block;
