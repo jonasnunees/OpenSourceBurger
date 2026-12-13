@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- A página pode receber um link privado e deve permanecer fora dos buscadores. -->
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Redefina a senha da sua conta do Open Source Burger ou solicite um novo link de recuperação.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Redefinir senha</title>
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <header class="site-header senha-header">
+      <!-- O menu será montado pelo componente compartilhado na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Redefinir senha</p>
+      <a href="carrinho.html" aria-label="Meu carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </a>
+    </header>
+
+    <main id="conteudo-principal" class="senha">
+      <div class="senha-introducao">
+        <a href="../index.html" aria-label="Open Source Burger - Página inicial">
+          <img src="../src/assets/images/logo.webp" alt="Open Source Burger" width="64" height="64">
+        </a>
+      </div>
+
+      <!-- Sem validação de um link pelo servidor, somente o estado de indisponibilidade aparece. -->
+      <section class="senha-estado" data-link-invalido aria-labelledby="titulo-link-invalido">
+        <h1 id="titulo-link-invalido" tabindex="-1">Link inválido ou expirado</h1>
+        <p>Este link de redefinição de senha não é mais válido. Solicite um novo link.</p>
+        <p class="senha-links"><a href="recuperar-senha.html">Solicitar novo link</a></p>
+      </section>
+
+      <!-- Estrutura reservada para um link validado pelo backend; nunca confiar apenas na URL.
+           O formulário permanece oculto e desativado enquanto não existir essa integração. -->
+      <section class="senha-estado" data-link-valido aria-labelledby="titulo-redefinicao" hidden>
+        <h2 id="titulo-redefinicao" tabindex="-1">Redefinir minha senha</h2>
+        <p>Escolha uma nova senha para acessar sua conta.</p>
+        <form class="senha-formulario" aria-labelledby="titulo-redefinicao" aria-describedby="aviso-redefinicao">
+          <p id="aviso-redefinicao" role="status" aria-atomic="true" tabindex="-1">A alteração de senha ainda não está disponível.</p>
+          <div class="senha-campo">
+            <label for="nova-senha">Nova senha</label>
+            <input type="password" id="nova-senha" name="nova-senha" autocomplete="new-password" required disabled>
+          </div>
+          <div class="senha-campo">
+            <label for="confirmar-senha">Confirmar nova senha</label>
+            <input type="password" id="confirmar-senha" name="confirmar-senha" autocomplete="new-password" required disabled>
+          </div>
+          <button type="button" class="senha-mostrar" aria-controls="nova-senha confirmar-senha" aria-pressed="false" disabled>Mostrar senhas</button>
+          <button type="submit" class="senha-enviar" disabled>Salvar nova senha</button>
+        </form>
+        <p class="senha-links"><a href="login.html">Voltar para o login</a></p>
+      </section>
+    </main>
+  </body>
+</html>

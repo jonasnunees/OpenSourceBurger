@@ -55,12 +55,12 @@
         <button type="submit" class="login-submit" disabled>Entrar</button>
       </form>
 
-      <!-- Sem rotas de cadastro ou recuperação, não criamos links para páginas inexistentes. -->
+      <!-- A recuperação já possui página própria; o cadastro continua indisponível. -->
       <div class="login-account-options" aria-describedby="aviso-cadastro">
         <a role="link" aria-disabled="true" title="Em breve">Criar conta</a>
-        <a role="link" aria-disabled="true" title="Em breve">Esqueci a senha</a>
+        <a href="recuperar-senha.html">Esqueci a senha</a>
       </div>
-      <p id="aviso-cadastro">O cadastro e a recuperação de senha estarão disponíveis em breve.</p>
+      <p id="aviso-cadastro">O cadastro estará disponível em breve. A recuperação de senha está em prévia, sem envio de e-mails.</p>
     </main>
     <script type="module" src="../src/scripts/login.js"></script>
   </body>

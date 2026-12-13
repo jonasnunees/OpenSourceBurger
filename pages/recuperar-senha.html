@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- Estas telas de conta não devem aparecer nos resultados dos buscadores. -->
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Solicite a recuperação da senha da sua conta do Open Source Burger.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Recuperar senha</title>
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <header class="site-header senha-header">
+      <!-- O menu será montado pelo componente compartilhado na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Recuperar senha</p>
+      <a href="carrinho.html" aria-label="Meu carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </a>
+    </header>
+
+    <main id="conteudo-principal" class="senha">
+      <section class="senha-introducao" aria-labelledby="titulo-recuperacao">
+        <a href="../index.html" aria-label="Open Source Burger - Página inicial">
+          <img src="../src/assets/images/logo.webp" alt="Open Source Burger" width="64" height="64">
+        </a>
+        <h1 id="titulo-recuperacao" tabindex="-1">Esqueci minha senha</h1>
+        <p>Informe seu e-mail abaixo para iniciar a redefinição da senha</p>
+      </section>
+
+      <!-- Os controles desativados impedem o envio antes de existir integração real. -->
+      <form class="senha-formulario" aria-labelledby="titulo-recuperacao" aria-describedby="aviso-recuperacao">
+        <p id="aviso-recuperacao" role="status" aria-atomic="true" tabindex="-1">Esta tela é uma prévia. O envio do link de recuperação ainda não está disponível.</p>
+        <div class="senha-campo">
+          <label for="email-recuperacao">E-mail cadastrado</label>
+          <input type="email" id="email-recuperacao" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required disabled>
+        </div>
+        <button type="submit" class="senha-enviar" disabled>Enviar link</button>
+      </form>
+
+      <p class="senha-links"><a href="login.html">Voltar para o login</a></p>
+    </main>
+  </body>
+</html>

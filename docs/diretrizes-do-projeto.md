@@ -275,3 +275,10 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Gerar dist limpo e exclusivamente público. Compartilhar os cabeçalhos de segurança entre servidor local e Vercel; registrar falhas do catálogo sem detalhes internos nem dados de clientes.
 - Login e Carrinho não devem ser indexados. Gerar canonical, Open Graph, robots.txt e sitemap.xml a partir de PUBLIC_SITE_URL HTTPS configurada. Sem domínio configurado e em previews da Vercel, manter o build fora dos buscadores. Não inventar dados estruturados comerciais.
 - Executar npm test e npm run build antes de concluir alterações; cobrir regras de fidelidade, paginação acima de 40 itens, restauração entre páginas, falhas de rede/armazenamento e isolamento de arquivos privados. Validar interfaces móveis nas duas orientações.
+
+## Recuperação e redefinição de senha
+
+- Usar as referências recuperar-senha-390x844.webp e redefinir-senha-390x844.webp para pages/recuperar-senha.html e pages/redefinir-senha.html. Implementar HTML, CSS e JavaScript em etapas, com concordância antes de cada etapa.
+- Conectar Esqueci a senha no login e oferecer retorno ao login e solicitação de novo link. Preparar e-mail cadastrado, nova senha e confirmação com rótulos e autocomplete apropriados.
+- Na etapa de HTML, manter controles desativados e o formulário de nova senha oculto; apresentar o estado de link inválido ou expirado. Reservar o contêiner do menu compartilhado para a etapa de JavaScript. Não simular envio de e-mail, validar tokens apenas no navegador nem anunciar alteração de senha sem integração real.
+- Manter as duas páginas fora do sitemap e dos buscadores. Na redefinição, usar no-referrer para não transmitir o endereço do link na navegação.
