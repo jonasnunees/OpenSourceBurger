@@ -282,3 +282,5 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Conectar Esqueci a senha no login e oferecer retorno ao login e solicitação de novo link. Preparar e-mail cadastrado, nova senha e confirmação com rótulos e autocomplete apropriados.
 - Na etapa de HTML, manter controles desativados e o formulário de nova senha oculto; apresentar o estado de link inválido ou expirado. Reservar o contêiner do menu compartilhado para a etapa de JavaScript. Não simular envio de e-mail, validar tokens apenas no navegador nem anunciar alteração de senha sem integração real.
 - Manter as duas páginas fora do sitemap e dos buscadores. Na redefinição, usar no-referrer para não transmitir o endereço do link na navegação.
+
+- Compartilhar a apresentação das telas de senha em src/styles/senha.css, usando fontes e cores globais, título com borda laranja, cartão de formulário e ação principal laranja. Preservar avisos da prévia e contraste dos controles desativados, áreas de toque, foco visível e rolagem nas duas orientações, sem alturas fixas.
