@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Confira as promoções do Open Source Burger e as condições de entrega e retirada de cada oferta.">
+    <title>Open Source Burger | Promoções</title>
+    <meta name="theme-color" content="#060a0f">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <!-- O menu compartilhado será inserido aqui na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Promoções</p>
+    </header>
+
+    <main id="conteudo-principal" class="promotions-page">
+      <h1 id="titulo-promocoes" tabindex="-1">Promoções</h1>
+      <p id="aviso-promocoes">As ofertas e suas condições serão exibidas quando o carregamento das promoções estiver disponível.</p>
+      <p>O envio de pedidos online ainda não está disponível nesta versão.</p>
+
+      <!-- A lista receberá os cartões das seis ofertas da branch principal.
+           Textos, imagens e vínculos com os produtos ficarão na configuração;
+           preços serão consultados na fonte compartilhada, sem duplicação. -->
+      <section aria-labelledby="titulo-ofertas">
+        <h2 id="titulo-ofertas" class="visually-hidden">Ofertas disponíveis</h2>
+        <ul class="promotions-list" data-promotions-list></ul>
+        <p data-promotions-empty hidden>Nenhuma promoção disponível. Volte mais tarde para conferir as ofertas.</p>
+      </section>
+
+      <!-- template é um modelo invisível que o script copiará para cada oferta.
+           A imagem só receberá seu endereço ao criar o cartão, evitando links quebrados. -->
+      <template id="modelo-promocao">
+        <li class="promotion-item">
+          <article class="promotion-card">
+            <div class="promotion-figure" data-promotion-figure></div>
+            <div class="promotion-body">
+              <h2 class="promotion-title" data-promotion-title></h2>
+              <p class="promotion-badge">
+                <span aria-hidden="true">⚠</span>
+                <span data-promotion-condition></span>
+              </p>
+              <p class="promotion-detail" data-promotion-detail></p>
+              <p class="promotion-price" data-promotion-price></p>
+              <!-- A ação só poderá ser habilitada quando a seleção local estiver integrada. -->
+              <button type="button" class="promotion-action" data-promotion-add disabled>Adicionar ao pedido</button>
+            </div>
+          </article>
+        </li>
+      </template>
+      <template id="modelo-imagem-promocao">
+        <img width="640" height="320" loading="lazy" decoding="async" alt="">
+      </template>
+
+      <!-- Comunica o resultado das ações sem deslocar o foco do usuário. -->
+      <p class="promotion-feedback" role="status" aria-live="polite" aria-atomic="true" data-promotion-feedback></p>
+    </main>
+    <noscript>Ative o JavaScript para consultar as promoções e suas condições.</noscript>
+  </body>
+</html>

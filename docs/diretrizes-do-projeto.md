@@ -185,3 +185,10 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Nesta versão, a barra apresenta Revisar pedido e abre o resumo local, sem transmitir ou confirmar pedidos. Mostrar o total dos produtos sem incluir taxa de entrega. Disponibilizar Cardápio no menu compartilhado e o acesso Ver cardápio na página inicial, mantendo explícita a indisponibilidade do envio online.
 
 - Manter Promoções como opção independente no menu, sem apontar para o cardápio. Enquanto a página própria não estiver implementada nesta branch, manter a opção indisponível, sem criar um destino inexistente.
+
+## Promoções
+
+- Recriar a página independente em `pages/promocoes.html`, usando `main:src/pages/promotions/PromotionsPage.tsx` e `promotion-content.ts` como referências, sem inserir promoções nas abas ou na busca do cardápio.
+- Seguir as etapas HTML, CSS e JavaScript. Na etapa de HTML, preparar cabeçalho, contêiner do menu compartilhado, lista de ofertas, modelos dos cartões e das imagens, estado vazio e região de mensagens acessíveis. Manter ações dependentes de JavaScript desativadas.
+- Preservar as seis ofertas de referência e suas condições de entrega e retirada: picolés, Super Combo, Combo Família, açaí, pizza e sanduíche duplo. Na etapa de JavaScript, manter apresentação fora do HTML e consultar preços em `src/config/produtos.js`, vinculando os identificadores `promo_1` a `promo_6`.
+- Conectar o destino Promoções no menu compartilhado na etapa de JavaScript. Não simular envio ou confirmação de pedidos e não anunciar validade diária sem uma regra de vigência definida nesta versão.
