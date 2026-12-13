@@ -295,3 +295,5 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Preparar seções conforme os dados disponíveis: ingredientes, grupos de opções, adicionais, observações rápidas e livres e Leve Também. Não inventar ingredientes, sugestões ou vínculos de acompanhamentos ausentes no catálogo atual.
 - Na etapa de JavaScript, restaurar as escolhas do item, permitir alterar quantidade, recalcular o total e salvar alterações preservando variantes distintas. Validar limites com os produtos e preços atuais da API; acompanhamentos entram como itens separados, sem cobrança duplicada.
 - Preservar o limite atual de 500 caracteres para observações, incluindo sugestões rápidas. Manter as novas estruturas ocultas e os novos controles desativados até sua integração; não simular funcionamento.
+
+- Manter os estilos do editor em `src/styles/carrinho.css`: modal com altura da área visível, cabeçalho e rodapé fora da área rolável, abas com rolagem horizontal e destaque por `aria-selected`, ação principal laranja e campos com cores globais. Respeitar áreas seguras, foco visível, movimento reduzido e espaços menores em paisagem.
