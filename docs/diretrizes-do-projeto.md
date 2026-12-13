@@ -66,6 +66,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 - Gerar o menu em `src/components/navigation.js`, por meio de `mountNavigation`, sem duplicar sua estrutura nas páginas HTML. Cada página fornece um contêiner e importa o componente em seu módulo.
 - Manter a apresentação em `src/styles/navigation.css`, carregado pelas páginas que usam o componente.
+- O logo do menu deve ser um link acessível para `index.html`, com o destino resolvido a partir do módulo compartilhado para funcionar em qualquer página e em hospedagens com subdiretórios.
 - Seguir a referência `menu-navegacao-390x844.webp`: painel lateral com logo, opções com ícones e links legais no rodapé.
 - Abrir da esquerda para a direita e fechar no sentido inverso, com transição suave do painel e do fundo escurecido, respeitando movimento reduzido.
 - Usar `dialog` nativo para conter o foco; permitir fechar pelo botão, pela tecla Esc e pelo fundo, retornando o foco ao acionador. Permitir rolagem em paisagem.

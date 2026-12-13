@@ -84,6 +84,7 @@ body:has(.navigation-dialog[open]) {
   border-bottom: 1px solid var(--color-line);
 }
 
+.navigation-home { display: inline-flex; }
 .navigation-header img { width: 10rem; }
 .navigation-header form { margin: 0; }
 .navigation-close {

@@ -43,6 +43,10 @@ export function mountNavigation(container, { destinations = {} } = {}) {
   dialog.setAttribute("aria-label", "Menu de navegação");
   const header = document.createElement("div");
   header.className = "navigation-header";
+  const homeLink = document.createElement("a");
+  homeLink.className = "navigation-home";
+  homeLink.href = new URL("../../index.html", import.meta.url).href;
+  homeLink.setAttribute("aria-label", "Open Source Burger - Página inicial");
   const logo = document.createElement("img");
   logo.src = new URL("../assets/images/logo.webp", import.meta.url).href;
   logo.alt = "Open Source Burger";
@@ -55,7 +59,8 @@ export function mountNavigation(container, { destinations = {} } = {}) {
   close.autofocus = true;
   close.textContent = "×";
   form.append(close);
-  header.append(logo, form);
+  homeLink.append(logo);
+  header.append(homeLink, form);
 
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Navegação principal");
