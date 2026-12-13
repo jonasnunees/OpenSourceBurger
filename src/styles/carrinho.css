@@ -1,0 +1,336 @@
+/* Reserva o espaço do menu até o componente compartilhado ser montado. */
+.cart-header [data-navigation] {
+  min-width: 2.5rem;
+}
+
+.cart-header > p {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.cart-header > a {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  text-decoration: none;
+}
+
+.cart-header [data-cart-count] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: 1rem;
+  background: var(--color-danger);
+  color: var(--color-on-brand);
+  font: 800 0.75rem/1.5 var(--font-body);
+}
+
+/* Protege o conteúdo das bordas e das áreas ocupadas pelo recorte do celular. */
+.cart-page {
+  --cart-spacing: 1.25rem;
+  padding: 1.75rem max(var(--cart-spacing), env(safe-area-inset-right))
+    calc(3.5rem + env(safe-area-inset-bottom)) max(var(--cart-spacing), env(safe-area-inset-left));
+}
+
+/* Evita que display: grid ou flex torne visíveis os estados ainda ocultos. */
+.cart-page [hidden],
+.cart-header [hidden] {
+  display: none;
+}
+
+.cart-page h1 {
+  margin-bottom: 1.25rem;
+  font: 800 2rem/1.15 var(--font-display);
+}
+
+.cart-page > p,
+.cart-empty > p {
+  color: var(--color-muted);
+}
+
+.cart-page > p + p,
+.cart-page > [data-cart-retry] {
+  margin-top: 1rem;
+}
+
+/* Regiões vazias de mensagens não devem criar espaços extras no layout. */
+.cart-page [role="status"]:empty {
+  display: none;
+}
+
+.cart-content,
+.cart-items {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.cart-content {
+  margin-top: 1.5rem;
+}
+
+.cart-content > section,
+.cart-item-card > * {
+  min-width: 0;
+}
+
+.cart-items {
+  padding: 0;
+  list-style: none;
+}
+
+.cart-item-card,
+.cart-summary {
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+/* Na largura da referência, nome e quantidade dividem o topo do cartão.
+   minmax permite quebrar nomes longos sem empurrar os controles para fora. */
+.cart-item-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+}
+
+.cart-item-card h2,
+.cart-summary h2 {
+  font: 700 1.5rem/1.2 var(--font-display);
+}
+
+.cart-item-card > p:first-of-type {
+  grid-column: 1;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.cart-quantity {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-items: start;
+  gap: 0.5rem;
+}
+
+.cart-page button,
+.cart-action {
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-content);
+  font: 800 1rem/1.4 var(--font-body);
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.cart-quantity button,
+.cart-quantity input {
+  width: 2.75rem;
+  min-height: 3.125rem;
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.cart-quantity input {
+  max-width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-field);
+  color: var(--color-content);
+  font: inherit;
+  appearance: textfield;
+}
+
+/* Os botões de quantidade substituem as setas nativas do campo numérico. */
+.cart-quantity input::-webkit-inner-spin-button,
+.cart-quantity input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
+.cart-item-card > details,
+.cart-item-card > p:last-of-type,
+.cart-item-card > button {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+}
+
+.cart-item-card > details {
+  margin-block: 1.5rem 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.cart-item-card summary {
+  padding-block: 0.25rem;
+}
+
+.cart-item-card details ul {
+  padding-left: 1.25rem;
+  margin-top: 0.75rem;
+}
+
+.cart-item-card details p {
+  margin-top: 0.75rem;
+  white-space: pre-wrap;
+}
+
+.cart-item-card > p:last-of-type {
+  font-weight: 800;
+}
+
+.cart-item-card > button {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.cart-page .cart-remove {
+  margin-top: 0.5rem;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+/* O resumo acompanha a rolagem da página para não cobrir os produtos
+   nem reduzir o espaço disponível no celular em paisagem. */
+.cart-summary {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+.cart-summary a {
+  color: var(--color-brand);
+}
+
+.cart-summary > a:first-of-type {
+  justify-self: start;
+  margin-block: 0.5rem;
+}
+
+.cart-summary dl {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+}
+
+.cart-summary dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cart-summary dd {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.cart-summary dl > div:last-child {
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+.cart-summary > p:not([data-cart-item-count]) {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.cart-page .cart-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  text-align: center;
+  text-decoration: none;
+}
+
+.cart-summary > a:last-child {
+  justify-self: center;
+  padding-block: 0.5rem;
+  text-align: center;
+}
+
+.cart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 3rem;
+  text-align: center;
+}
+
+.cart-empty h2 {
+  max-width: 18rem;
+  font: 800 2.125rem/1.1 var(--font-display);
+}
+
+.cart-empty > p {
+  max-width: 21rem;
+}
+
+/* Diferencia ações indisponíveis sem ocultar o texto que explica sua condição. */
+.cart-page button:disabled,
+.cart-page input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .cart-page button:not(:disabled):hover {
+    background: var(--color-field);
+  }
+
+  .cart-page .cart-action:not(:disabled):hover {
+    border-color: var(--color-brand-hover);
+    background: var(--color-brand-hover);
+  }
+}
+
+/* Em telas estreitas ou com texto ampliado, a quantidade ganha sua própria linha. */
+@media (max-width: 23rem) {
+  .cart-item-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-quantity {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 0.75rem;
+  }
+
+  .cart-summary dl > div {
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+}
+
+/* Mantém a leitura em uma coluna nas duas orientações, encurtando o vazio
+   em paisagem e limitando a largura dos cartões em celulares mais largos. */
+@media (orientation: landscape) {
+  .cart-page {
+    max-width: 48rem;
+    margin-inline: auto;
+  }
+
+  .cart-empty {
+    margin-top: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-page button,
+  .cart-action {
+    transition: none;
+  }
+}

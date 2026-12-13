@@ -2,6 +2,8 @@
 
 ## Carrinho
 
+- Manter a apresentação em `src/styles/carrinho.css`, reutilizando fontes e cores globais. Usar cartões para itens e resumo, destaque laranja nas ações principais e vermelho na remoção. Adaptar controles a telas estreitas e manter a leitura em uma coluna nas duas orientações, com áreas seguras, foco visível, estados desativados e respeito ao movimento reduzido.
+
 - Usar `carrinho-390x844.webp` e `carrinho-vazio-390x844.webp` como referências para `pages/carrinho.html`. Seguir as etapas HTML, CSS e JavaScript, com concordância antes de cada etapa.
 - Preparar estado vazio com acesso ao cardápio, lista de itens com quantidade, detalhes, personalização e remoção, além de resumo com subtotal e total dos produtos. Disponibilizar Meus Cupons pelo login e Adicionar mais produtos pelo cardápio.
 - Reutilizar a seleção compartilhada entre cardápio e promoções na etapa de JavaScript, revalidando produtos e preços. Não apresentar itens fictícios nem presumir carrinho vazio antes da leitura. Manter controles dependentes de JavaScript desativados na etapa de HTML.
