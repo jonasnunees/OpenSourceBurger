@@ -1,0 +1,320 @@
+/* Reserva o espaço do menu que será montado pelo componente compartilhado. */
+.catalog-header [data-navigation] {
+  min-width: 2.5rem;
+}
+
+.catalog-header > p {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.catalog-header [data-open-cart] {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-content);
+}
+
+.catalog-header [data-cart-count] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: 1rem;
+  background: var(--color-danger);
+  color: var(--color-on-brand);
+  font: 800 0.75rem/1.5 var(--font-body);
+}
+
+/* A largura se adapta à orientação. O espaço inferior protege o último produto
+   quando a barra de pedido for exibida pelo script. */
+.catalog {
+  --catalog-spacing: 1.25rem;
+  --catalog-thumbnail-size: 6rem;
+  --catalog-order-space: 5.5rem;
+  padding-bottom: calc(var(--catalog-order-space) + env(safe-area-inset-bottom));
+}
+
+/* Mantém elementos com hidden ocultos mesmo quando outra regra usa flex ou grid. */
+.catalog [hidden],
+.catalog-header [hidden] {
+  display: none;
+}
+
+.catalog-search {
+  padding: 0.75rem max(var(--catalog-spacing), env(safe-area-inset-right)) 0.75rem max(var(--catalog-spacing), env(safe-area-inset-left));
+}
+
+.catalog-search input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-field);
+  color: var(--color-content);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.catalog-search input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+/* Apenas a faixa de categorias pode rolar horizontalmente, sem alargar a página. */
+.catalog-tabs {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-muted) var(--color-surface);
+  border-block: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.catalog-tabs > :is(a, button) {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--color-content);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.catalog-tabs > :is(a, button):hover {
+  color: var(--color-brand);
+}
+
+.catalog-tabs > :is(a, button):focus-visible {
+  outline-offset: -5px;
+}
+
+/* A âncora destaca uma categoria sem script. Quando as abas forem ativadas,
+   aria-selected será a única fonte do destaque para evitar duas abas selecionadas. */
+.catalog:not(:has([role="tablist"])):not(:has(.catalog-panel:target)) #aba-gelados,
+.catalog:not(:has([role="tablist"])):has(#gelados:target) #aba-gelados,
+.catalog:not(:has([role="tablist"])):has(#artesanais:target) #aba-artesanais,
+.catalog:not(:has([role="tablist"])):has(#tradicionais:target) #aba-tradicionais,
+.catalog:not(:has([role="tablist"])):has(#batatas:target) #aba-batatas,
+.catalog:not(:has([role="tablist"])):has(#bebidas:target) #aba-bebidas,
+.catalog:not(:has([role="tablist"])):has(#sorvetes:target) #aba-sorvetes,
+.catalog:not(:has([role="tablist"])):has(#picoles:target) #aba-picoles,
+.catalog:not(:has([role="tablist"])):has(#picoles-kibon:target) #aba-picoles-kibon,
+.catalog:not(:has([role="tablist"])):has(#doces:target) #aba-doces,
+.catalog:not(:has([role="tablist"])):has(#promocoes:target) #aba-promocoes,
+.catalog-tabs > [aria-selected="true"] {
+  border-bottom-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+.catalog-panel {
+  scroll-margin-top: 1rem;
+}
+
+.catalog-panel > h2 {
+  padding: 1rem max(var(--catalog-spacing), env(safe-area-inset-right)) 0.5rem max(var(--catalog-spacing), env(safe-area-inset-left));
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.catalog-products {
+  padding: 0;
+  list-style: none;
+}
+
+/* A imagem ocupa a coluna da esquerda; informações e quantidade ficam à direita.
+   minmax permite que nomes longos quebrem linha sem alargar a tela. */
+.catalog-product {
+  display: grid;
+  grid-template-columns: var(--catalog-thumbnail-size) minmax(0, 1fr);
+  gap: 0.5rem 1rem;
+  align-items: start;
+  padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.75rem env(safe-area-inset-left);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.catalog-thumbnail {
+  grid-row: span 2;
+  align-self: center;
+  width: var(--catalog-thumbnail-size);
+  height: var(--catalog-thumbnail-size);
+  padding: 0.25rem;
+  background: var(--color-surface);
+  object-fit: contain;
+}
+
+.catalog-product-info {
+  min-width: 0;
+}
+
+.catalog-product-info h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.catalog-price {
+  color: var(--color-brand);
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-description {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.catalog-description:empty,
+.catalog-results:empty {
+  display: none;
+}
+
+.catalog [data-product-unavailable] {
+  margin-top: 0.25rem;
+  color: var(--color-warning);
+  font-size: 0.8125rem;
+}
+
+/* Cada botão mantém área de toque própria de pelo menos 44 px. */
+.catalog-quantity {
+  display: inline-flex;
+  grid-column: 2;
+  justify-self: end;
+  align-items: center;
+  min-height: 2.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: 2rem;
+}
+
+.catalog-quantity button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.375rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-brand);
+  font: 800 1.25rem var(--font-body);
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.catalog-quantity button:enabled:hover {
+  background: var(--color-field);
+}
+
+.catalog-quantity [data-product-quantity] {
+  min-width: 1.75rem;
+  padding-inline: 0.125rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog button:disabled,
+.catalog-header button:disabled,
+.catalog input:disabled {
+  cursor: not-allowed;
+}
+
+.catalog-quantity button:disabled {
+  opacity: 0.4;
+}
+
+.catalog-results,
+.catalog [data-catalog-unavailable],
+.catalog [data-empty-results],
+.catalog #aviso-carrinho {
+  padding: 1rem max(var(--catalog-spacing), env(safe-area-inset-right)) 1rem max(var(--catalog-spacing), env(safe-area-inset-left));
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* Fixa a barra no rodapé e respeita a área reservada aos controles do celular. */
+.catalog-order-bar {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+
+.catalog-order-bar > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  font: 800 1.375rem var(--font-display);
+  cursor: pointer;
+}
+
+.catalog-order-badge {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-order-bar :focus-visible {
+  outline-color: var(--color-on-brand);
+  outline-offset: 2px;
+}
+
+/* Em paisagem, coloca os controles ao lado do texto para reduzir a altura dos itens.
+   A largura mínima evita comprimir o conteúdo quando a pessoa aumenta o zoom. */
+@media (orientation: landscape) and (min-width: 36rem) {
+  .catalog-product {
+    grid-template-columns: var(--catalog-thumbnail-size) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .catalog-thumbnail {
+    grid-row: auto;
+  }
+
+  .catalog-quantity {
+    grid-column: 3;
+  }
+}
+
+/* Retira as transições para quem prefere reduzir movimentos. */
+@media (prefers-reduced-motion: reduce) {
+  .catalog-tabs > :is(a, button),
+  .catalog-quantity button {
+    transition: none;
+  }
+}
