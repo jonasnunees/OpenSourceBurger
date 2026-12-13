@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Conheça os prêmios e o regulamento do programa de fidelidade do Open Source Burger e consulte seus pontos.">
+    <title>Open Source Burger | Programa de Fidelidade</title>
+    <meta name="theme-color" content="#060a0f">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navigation.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div data-navigation></div>
+      <p>Programa de Fidelidade</p>
+    </header>
+
+    <main id="conteudo-principal" class="loyalty">
+      <h1 class="visually-hidden">Programa de Fidelidade</h1>
+
+      <!-- O JavaScript transformará os links em controles de abas acessíveis.
+           Até lá, todas as seções permanecem disponíveis por âncoras. -->
+      <nav class="loyalty-tabs" aria-label="Seções do programa de fidelidade">
+        <a id="aba-premios" href="#premios">Prêmios</a>
+        <a id="aba-meus-pontos" href="#meus-pontos">Meus pontos</a>
+        <a id="aba-regulamento" href="#regulamento">Regulamento</a>
+      </nav>
+
+      <section id="premios" class="loyalty-panel" aria-labelledby="titulo-premios">
+        <h2 id="titulo-premios" class="visually-hidden">Prêmios</h2>
+
+        <div class="loyalty-search" role="search" aria-label="Buscar prêmios">
+          <label for="buscar-premio">Pesquisar prêmios</label>
+          <input type="search" id="buscar-premio" name="premio" placeholder="Pesquisar..." aria-controls="lista-premios" autocomplete="off" disabled>
+        </div>
+
+        <ul id="lista-premios" class="loyalty-rewards" aria-label="Prêmios e pontos necessários"></ul>
+        <p id="resultado-premios" class="loyalty-results" role="status" aria-atomic="true"></p>
+        <p data-rewards-unavailable>A consulta de prêmios estará disponível após a implementação desta funcionalidade.</p>
+        <div data-rewards-sentinel aria-hidden="true"></div>
+        <button type="button" data-load-more hidden>Mostrar mais prêmios</button>
+
+        <template id="modelo-premio">
+          <li class="loyalty-reward">
+            <span class="loyalty-thumbnail" data-reward-icon aria-hidden="true"></span>
+            <div class="loyalty-reward-info">
+              <h3 class="loyalty-reward-name" data-reward-name></h3>
+              <p class="loyalty-reward-points"><span data-reward-points></span> pontos</p>
+            </div>
+          </li>
+        </template>
+      </section>
+
+      <section id="meus-pontos" class="loyalty-panel" aria-labelledby="titulo-meus-pontos">
+        <h2 id="titulo-meus-pontos">Meus pontos</h2>
+        <p>Entre na sua conta para consultar seus pontos no programa de fidelidade.</p>
+        <p data-account-unavailable>O acesso à conta e a consulta do saldo estarão disponíveis após a implementação dessas funcionalidades.</p>
+        <p id="estado-pontos" role="status" aria-atomic="true"></p>
+        <!-- Exibir o saldo somente após uma consulta autenticada bem-sucedida. -->
+        <div class="loyalty-summary" data-points-summary hidden>
+          <p>Pontos disponíveis</p>
+          <p class="loyalty-summary-value"><strong data-points-balance></strong></p>
+        </div>
+      </section>
+
+      <section id="regulamento" class="loyalty-panel" aria-labelledby="titulo-regulamento">
+        <h2 id="titulo-regulamento">Regulamento</h2>
+        <p>Acumule pontos para alcançar os prêmios do programa de fidelidade.</p>
+
+        <h3>Como os pontos são calculados</h3>
+        <p>Você ganha 1 ponto a cada R$ 2 completos do valor gasto, após o arredondamento descrito abaixo. A mesma proporção vale para todos os produtos.</p>
+        <ol>
+          <li>Primeiro, arredondamos o valor gasto para um valor inteiro em reais: de 00 a 50 centavos, para baixo; de 51 a 99 centavos, para cima.</li>
+          <li>Depois, dividimos o valor arredondado por 2. Apenas a parte inteira do resultado é convertida em pontos.</li>
+        </ol>
+
+        <table class="loyalty-examples">
+          <caption>Exemplos de cálculo dos pontos</caption>
+          <thead>
+            <tr>
+              <th scope="col">Valor gasto</th>
+              <th scope="col">Valor arredondado</th>
+              <th scope="col">Pontos ganhos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>R$ 1,50</td><td>R$ 1</td><td>0</td></tr>
+            <tr><td>R$ 1,51</td><td>R$ 2</td><td>1</td></tr>
+            <tr><td>R$ 2,50</td><td>R$ 2</td><td>1</td></tr>
+            <tr><td>R$ 3,50</td><td>R$ 3</td><td>1</td></tr>
+            <tr><td>R$ 3,51</td><td>R$ 4</td><td>2</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Consulta de pontos e prêmios</h3>
+        <p>A consulta dos seus pontos exige acesso à sua conta. Na aba Prêmios, cada item informa a quantidade de pontos necessária para alcançá-lo.</p>
+      </section>
+    </main>
+    <noscript>A pesquisa, o carregamento dos prêmios e a consulta dos pontos precisam de JavaScript. Você pode consultar o regulamento nesta página.</noscript>
+  </body>
+</html>

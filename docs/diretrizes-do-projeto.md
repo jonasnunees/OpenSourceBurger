@@ -112,3 +112,15 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Gerar a lista e a contagem em `src/scripts/delivery-area.js` e manter a filtragem independente do DOM em `src/scripts/delivery-filter.js`.
 - Buscar por parte do nome sem diferenciar maiúsculas ou acentos; informar a quantidade de resultados e quando nenhum bairro for encontrado.
 - Reutilizar o menu compartilhado e conectar a página às demais telas implementadas.
+
+## Programa de Fidelidade
+
+- Manter a estrutura e o regulamento em `pages/programa-fidelidade.html`, com três abas: Prêmios, Meus pontos e Regulamento. Usar a imagem `programa-fidelidade-390x844.webp` e a organização da branch principal como referências, priorizando as decisões registradas aqui.
+- Mostrar inicialmente 10 prêmios e acrescentar lotes de 10 conforme a rolagem. Manter uma alternativa acessível para carregar mais prêmios.
+- Manter a pesquisa e aplicá-la a todos os prêmios, inclusive aos que ainda não foram exibidos. Reiniciar o carregamento gradual quando a busca mudar.
+- Ao acessar Meus pontos sem uma sessão autenticada, redirecionar para o login e, após a autenticação, retornar à consulta de pontos. Nunca simular autenticação ou saldo.
+- A regra é única para todos os produtos: 1 ponto por R$ 2 completos, após arredondar o valor gasto para reais inteiros. Centavos de 00 a 50 arredondam para baixo; de 51 a 99, para cima. Dividir o valor arredondado por 2 e considerar apenas a parte inteira dos pontos.
+- Exemplos aprovados: R$ 1,50 resulta em 0 ponto; R$ 1,51 em 1 ponto; R$ 2,50 em 1 ponto; R$ 3,50 em 1 ponto; R$ 3,51 em 2 pontos.
+- Essa regra substitui os multiplicadores por categoria e o arredondamento para baixo por item existentes na branch principal. Não copiar condições adicionais de crédito ou resgate sem definição para esta versão.
+- Manter catálogo e configurações fora do HTML, centralizar a regra de cálculo em um módulo sem dependências do DOM e deixar a coordenação da interface para o script da página.
+- Na etapa de HTML, manter as três seções disponíveis por âncoras e preparar os contêineres para os dados dinâmicos. Implementar a apresentação e os comportamentos nas respectivas etapas de CSS e JavaScript; não criar links para telas de login ainda inexistentes.
