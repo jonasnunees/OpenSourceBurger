@@ -1,9 +1,10 @@
+import { prepararEditor } from "./editor-personalizacao.js";
+import { alterarItem } from "./regras-personalizacao.js";
 import { criarGruposOpcoes, ajustarEscolha } from "./opcoes-produto.js";
 // Coordena o carrinho; catálogo, validação e armazenamento são compartilhados.
 import { mountNavigation } from "../components/navegacao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { readSelection, saveSelection } from "./selecao-pedido.js";
-import { prepareItem } from "./regras-cardapio.js";
 
 mountNavigation(document.querySelector("[data-navigation]"));
 
@@ -17,7 +18,6 @@ const empty = document.querySelector("[data-cart-empty]");
 const dialog = document.querySelector(".cart-editor");
 const form = document.querySelector("[data-cart-edit-form]");
 const groups = document.querySelector("[data-cart-groups]");
-const notes = document.querySelector("#observacoes-item");
 const editError = document.querySelector("[data-cart-edit-error]");
 const editPrice = document.querySelector("[data-cart-edit-price]");
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -27,6 +27,9 @@ let selection = [];
 let editingIndex = -1;
 let returnFocus;
 let loading = false;
+let editor;
+// A validação manual revela a aba do campo inválido antes de dar foco nele.
+form.noValidate = true;
 
 function quantityOf(id) {
   return selection.filter((item) => item.productId === id).reduce((sum, item) => sum + item.quantity, 0);
@@ -127,11 +130,24 @@ function readChoices() {
   ]));
 }
 
+// A prévia usa a mesma validação do salvamento, incluindo quantidades e extras.
+function updatedSelection() {
+  return alterarItem(selection, editingIndex, editor.product, readChoices(), editor.readQuantity(), editor.readNotes(), editor.readCompanions(), products);
+}
+
 function updatePrice() {
+  if (!editor) return;
   try {
-    const product = products.find((entry) => entry.id === selection[editingIndex].productId);
-    editPrice.textContent = `Valor por unidade: ${money(prepareItem(product, readChoices()).price)}`;
-  } catch (error) { editPrice.textContent = error.message; }
+    const next = updatedSelection();
+    const previousTotal = selection.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const nextTotal = next.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const previousItem = selection[editingIndex];
+    editPrice.textContent = `Total da personalização: ${money(nextTotal - previousTotal + previousItem.price * previousItem.quantity)}`;
+    editError.textContent = "";
+  } catch (error) {
+    editPrice.textContent = "Complete as escolhas para calcular o total.";
+    editError.textContent = error.message;
+  }
 }
 
 function openEditor(index, trigger) {
@@ -140,11 +156,12 @@ function openEditor(index, trigger) {
   const item = selection[index];
   const product = products.find((entry) => entry.id === item.productId);
   document.querySelector("#titulo-edicao").textContent = product.name;
-  notes.value = item.notes ?? "";
   editError.textContent = "";
-  groups.replaceChildren(...criarGruposOpcoes(product, item.selections));
+  editor = prepararEditor(dialog, product, item, products.map((entry) => ({ ...entry, selectedQuantity: quantityOf(entry.id) })),
+    99 - quantityOf(item.productId) + item.quantity, updatePrice);
   updatePrice();
   dialog.showModal();
+  dialog.querySelector(".personalization-content").scrollTop = 0;
 }
 
 // Aplica exclusividade e limites já definidos pelo catálogo, sem criar regras locais.
@@ -156,18 +173,11 @@ groups.addEventListener("change", (event) => {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  editor.revealInvalid();
+  if (!form.reportValidity()) return;
   try {
-    const item = selection[editingIndex];
-    const product = products.find((entry) => entry.id === item.productId);
-    const prepared = prepareItem(product, readChoices());
-    const updated = { ...prepared, quantity: item.quantity, notes: notes.value.trim() };
-    // Une variantes que ficaram iguais, preservando observações diferentes.
-    const existing = selection.find((entry, index) => index !== editingIndex && entry.productId === updated.productId &&
-      (entry.notes ?? "") === updated.notes && JSON.stringify(entry.selections) === JSON.stringify(updated.selections));
-    if (existing) {
-      existing.quantity += updated.quantity;
-      selection.splice(editingIndex, 1);
-    } else selection[editingIndex] = updated;
+    const next = updatedSelection();
+    selection = next;
     persist("Personalização atualizada.");
     dialog.close();
     render();
@@ -189,6 +199,7 @@ dialog.addEventListener("click", (event) => {
 async function load() {
   if (loading) return;
   loading = true;
+  if (dialog.open) dialog.close();
   const fromRetry = document.activeElement === retry;
   content.hidden = true;
   empty.hidden = true;

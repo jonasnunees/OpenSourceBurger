@@ -297,3 +297,6 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Preservar o limite atual de 500 caracteres para observações, incluindo sugestões rápidas. Manter as novas estruturas ocultas e os novos controles desativados até sua integração; não simular funcionamento.
 
 - Manter os estilos do editor em `src/styles/carrinho.css`: modal com altura da área visível, cabeçalho e rodapé fora da área rolável, abas com rolagem horizontal e destaque por `aria-selected`, ação principal laranja e campos com cores globais. Respeitar áreas seguras, foco visível, movimento reduzido e espaços menores em paisagem.
+
+- Recuperar os dados de apresentação do histórico em `src/config/personalizacao.js`, sem preços locais: ingredientes, observações rápidas e identificadores de acompanhamentos já existentes na versão anterior. Exibir acompanhamentos somente quando encontrados na API atual; opções obrigatórias exigem a personalização própria do produto.
+- Coordenar as seções e abas acessíveis em `src/scripts/editor-personalizacao.js` e a alteração atômica sem DOM em `src/scripts/regras-personalizacao.js`. Validar todas as escolhas antes de substituir a seleção, limitar o produto a 99 unidades somando variantes, e incluir acompanhamentos separadamente uma única vez ao salvar. Cancelar não altera o carrinho.
