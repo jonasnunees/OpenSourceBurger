@@ -41,7 +41,6 @@ const list = document.querySelector("#lista-premios");
 const template = document.querySelector("#modelo-premio");
 const results = document.querySelector("#resultado-premios");
 const moreButton = document.querySelector("[data-load-more]");
-const pointsState = document.querySelector("#estado-pontos");
 const number = new Intl.NumberFormat("pt-BR");
 let filtered = [];
 let visibleCount = 0;
@@ -98,10 +97,7 @@ function selectTab(id) {
     tabs[index].setAttribute("aria-selected", String(selected));
     tabs[index].tabIndex = selected ? 0 : -1;
   });
-  if (activePanel === "meus-pontos") {
-    // Ainda não há login nem serviço de saldo nesta branch; informa a indisponibilidade sem inventar pontos.
-    pointsState.textContent = "A consulta dos seus pontos ainda não está disponível.";
-  }
+  // Meus pontos mantém o aviso e o link do HTML, sem redirecionar ou simular saldo.
 }
 
 // Lê a parte da URL após # para restaurar a aba indicada pelo endereço.
@@ -138,7 +134,7 @@ moreButton.addEventListener("click", () => appendRewards({ animate: true }));
 window.addEventListener("hashchange", readHash);
 window.addEventListener("popstate", readHash);
 document.querySelector("[data-rewards-unavailable]").hidden = true;
-document.querySelector("[data-account-unavailable]").hidden = true;
+// O aviso sobre login e cadastro permanece visível enquanto a autenticação não existir.
 // Preenche o primeiro lote antes de restaurar a aba da URL, mesmo quando o link aponta para outra seção.
 selectTab("premios");
 resetSearch();

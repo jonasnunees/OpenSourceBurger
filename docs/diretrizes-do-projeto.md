@@ -163,3 +163,5 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Não criar destinos inexistentes para cadastro, recuperação de senha ou carrinho. Comunicar a indisponibilidade dessas opções.
 - Na etapa de JavaScript, conectar Minha Conta, Meus Cupons e Meus Pedidos no menu compartilhado à tela de login enquanto não houver autenticação. A futura integração deve verificar a sessão real antes de permitir acesso às páginas da conta; links de navegação não substituem autorização no backend.
 - Em Meus pontos, apresentar aviso de que é preciso entrar para consultar os pontos, link para o login e orientação para criar uma conta e acumular pontos.
+
+- Na etapa de JavaScript do login, habilitar a interação local somente depois de bloquear o envio do formulário. Entrar deve explicar que o acesso está indisponível; Mostrar senha alterna a visibilidade e comunica seu estado. Não persistir os valores e limpar a prévia ao sair ou retornar pelo histórico. Manter cadastro e recuperação desativados até existirem destinos reais.

@@ -16,7 +16,7 @@
   </head>
   <body>
     <header class="site-header login-header">
-      <!-- O menu será montado pelo componente compartilhado na etapa de JavaScript. -->
+      <!-- O módulo da página monta o menu usando o componente compartilhado. -->
       <div data-navigation></div>
       <p>Entrar</p>
       <!-- O carrinho ainda não tem destino implementado. -->
@@ -36,10 +36,10 @@
         <p>Faça login para aproveitar nossos benefícios</p>
       </section>
 
-      <!-- Os campos ficam desativados nesta versão visual para não coletar nem enviar credenciais.
-           A integração futura habilitará o formulário após implementar a autenticação real. -->
+      <!-- O script habilita a interação local somente após bloquear o envio do formulário.
+           Sem JavaScript, os controles permanecem desativados. Não há autenticação real. -->
       <form class="login-form" aria-labelledby="titulo-login" aria-describedby="aviso-login">
-        <p id="aviso-login">Esta tela é uma prévia. O acesso à conta ainda não está disponível.</p>
+        <p id="aviso-login" role="status" aria-atomic="true" tabindex="-1">Esta tela é uma prévia. Não use dados reais: o acesso à conta ainda não está disponível.</p>
         <div class="login-field">
           <label for="email">E-mail</label>
           <input type="email" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required disabled>
@@ -48,7 +48,7 @@
           <label for="senha">Senha</label>
           <input type="password" id="senha" name="senha" autocomplete="current-password" required disabled>
         </div>
-        <!-- Mostrar senha será habilitado quando o comportamento estiver implementado. -->
+        <!-- O botão alterna a visibilidade da senha sem enviar o formulário. -->
         <button type="button" class="login-show-password" aria-controls="senha" aria-pressed="false" disabled>Mostrar senha</button>
         <button type="submit" class="login-submit" disabled>Entrar</button>
       </form>
@@ -60,5 +60,6 @@
       </div>
       <p id="aviso-cadastro">O cadastro e a recuperação de senha estarão disponíveis em breve.</p>
     </main>
+    <script type="module" src="../src/scripts/login.js"></script>
   </body>
 </html>
