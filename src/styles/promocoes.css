@@ -1,0 +1,178 @@
+/* Mantém a coluna de ofertas da referência, com espaço para as áreas seguras do celular. */
+.promotions-page {
+  width: 100%;
+  max-width: 42.5rem;
+  margin-inline: auto;
+  padding: 1.5rem max(1.25rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+.promotions-page > h1 {
+  margin-bottom: 1rem;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.15;
+}
+
+/* Os avisos continuam legíveis enquanto o conteúdo dinâmico não estiver conectado. */
+.promotions-page > p,
+.promotions-page [data-promotions-empty] {
+  margin-bottom: 1rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.promotions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.promotion-item,
+.promotion-body {
+  min-width: 0;
+}
+
+.promotion-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+
+/* A proporção reserva espaço antes da imagem carregar, evitando saltos na leitura. */
+.promotion-figure {
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  background: var(--color-field);
+}
+
+.promotion-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.promotion-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1rem 0;
+}
+
+.promotion-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+/* O selo usa a cor de aviso global para destacar entrega e retirada. */
+.promotion-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  padding: 0.375rem 0.75rem;
+  border-radius: 1rem;
+  background: var(--color-warning);
+  color: var(--color-on-brand);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.promotion-detail {
+  width: 100%;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.promotion-price {
+  color: var(--color-brand);
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+
+/* A ação ocupa a base do cartão como na referência, com área confortável para toque. */
+.promotion-action {
+  align-self: stretch;
+  min-height: 3rem;
+  margin-inline: -1rem;
+  padding: 0.875rem 1rem;
+  border: 0;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.promotion-action:enabled:hover,
+.promotion-action:enabled:active {
+  background: var(--color-brand-hover);
+}
+
+.promotion-action:focus-visible {
+  outline-offset: -4px;
+}
+
+.promotion-action:disabled {
+  background: var(--color-field);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+/* Mensagens ficam no fluxo da página, sem encobrir cartões em telas baixas. */
+.promotion-feedback:not(:empty) {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+}
+
+.promotions-page ~ noscript {
+  display: block;
+  padding: 0 1.25rem 1.5rem;
+  color: var(--color-warning);
+}
+
+/* Em paisagem, a imagem fica ao lado do conteúdo para reduzir a altura do cartão.
+   minmax(0, ...) permite que textos longos quebrem sem alargar a página. */
+@media (orientation: landscape) and (min-width: 36rem) {
+  .promotion-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .promotion-figure {
+    aspect-ratio: auto;
+    min-height: 12rem;
+  }
+
+  .promotion-action {
+    margin-top: auto;
+  }
+}
+
+@media (min-width: 30rem) {
+  .promotion-title {
+    font-size: 1.65rem;
+  }
+}
+
+/* Respeita quem prefere interações sem movimento. */
+@media (prefers-reduced-motion: reduce) {
+  .promotion-action {
+    transition: none;
+  }
+}
