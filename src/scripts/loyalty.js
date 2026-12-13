@@ -1,7 +1,7 @@
 import { setupBackToTop } from "./back-to-top.js";
 import { mountNavigation } from "../components/navigation.js";
 import { loyaltyRewards, rewardsPageSize } from "../config/loyalty.js";
-import { filterRewards, rewardIcon } from "./loyalty-rules.js";
+import { filterRewards } from "./loyalty-rules.js";
 
 mountNavigation(document.querySelector("[data-navigation]"), {
   destinations: {
@@ -51,7 +51,8 @@ function appendRewards({ animate = false } = {}) {
     const row = template.content.cloneNode(true);
     row.querySelector("[data-reward-name]").textContent = reward.name;
     row.querySelector("[data-reward-points]").textContent = number.format(reward.requiredPoints);
-    row.querySelector("[data-reward-icon]").textContent = rewardIcon(reward.name);
+    const image = row.querySelector("[data-reward-image]");
+    image.src = reward.imageUrl;
     const item = row.querySelector("li");
     if (animate) item.classList.add("loyalty-reward-entering");
     firstNewRow ??= item;

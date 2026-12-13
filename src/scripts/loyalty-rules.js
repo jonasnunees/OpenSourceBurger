@@ -16,14 +16,3 @@ export function filterRewards(rewards, query) {
   const term = normalize(query);
   return rewards.filter(({ name }) => normalize(name).includes(term));
 }
-
-export function rewardIcon(name) {
-  const text = normalize(name);
-  const icons = [
-    ["batata", "🍟"], ["picole", "🍦"], ["sorvete", "🍨"],
-    ["acai", "🫐"], ["pacoca", "🍬"], ["refrigerante", "🥤"],
-    ["coca", "🥤"], ["copo", "☕"], ["cobertura", "🍫"],
-    ["fone", "🎧"], ["caixa de som", "🔊"],
-  ];
-  return icons.find(([word]) => text.includes(word))?.[1] ?? "🍔";
-}
