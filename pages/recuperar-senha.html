@@ -19,7 +19,7 @@
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="site-header senha-header">
-      <!-- O menu será montado pelo componente compartilhado na etapa de JavaScript. -->
+      <!-- O módulo da página monta o menu com o componente compartilhado. -->
       <div data-navigation></div>
       <p>Recuperar senha</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
@@ -38,9 +38,10 @@
         <p>Informe seu e-mail abaixo para iniciar a redefinição da senha</p>
       </section>
 
-      <!-- Os controles desativados impedem o envio antes de existir integração real. -->
+      <!-- Sem JavaScript, os controles ficam desativados. O módulo bloqueia o envio
+           antes de permitir a interação local com esta prévia. -->
       <form class="senha-formulario" aria-labelledby="titulo-recuperacao" aria-describedby="aviso-recuperacao">
-        <p id="aviso-recuperacao" role="status" aria-atomic="true" tabindex="-1">Esta tela é uma prévia. O envio do link de recuperação ainda não está disponível.</p>
+        <p id="aviso-recuperacao" role="status" aria-atomic="true" tabindex="-1">Esta tela é uma prévia. Não use dados reais: o envio do link de recuperação ainda não está disponível.</p>
         <div class="senha-campo">
           <label for="email-recuperacao">E-mail cadastrado</label>
           <input type="email" id="email-recuperacao" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required disabled>
@@ -50,5 +51,6 @@
 
       <p class="senha-links"><a href="login.html">Voltar para o login</a></p>
     </main>
+    <script type="module" src="../src/scripts/senha.js"></script>
   </body>
 </html>

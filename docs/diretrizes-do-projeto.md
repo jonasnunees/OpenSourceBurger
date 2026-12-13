@@ -284,3 +284,6 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Manter as duas páginas fora do sitemap e dos buscadores. Na redefinição, usar no-referrer para não transmitir o endereço do link na navegação.
 
 - Compartilhar a apresentação das telas de senha em src/styles/senha.css, usando fontes e cores globais, título com borda laranja, cartão de formulário e ação principal laranja. Preservar avisos da prévia e contraste dos controles desativados, áreas de toque, foco visível e rolagem nas duas orientações, sem alturas fixas.
+
+- Compartilhar o comportamento em src/scripts/senha.js: montar o menu, bloquear o envio antes de habilitar a prévia de recuperação e informar explicitamente que nenhum e-mail foi enviado. Não consultar existência de conta, enviar ou armazenar dados. Limpar os campos ao sair e voltar pelo histórico.
+- Enquanto não houver validação pelo backend, manter a redefinição oculta e desativada, independentemente de parâmetros ou fragmentos da URL. Não simular link válido ou alteração de senha.
