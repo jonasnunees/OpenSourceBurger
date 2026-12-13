@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Consulte os bairros atendidos e as taxas de entrega do Open Source Burger em São Pedro da Aldeia/RJ.">
+    <title>Open Source Burger | Área de Entrega</title>
+    <meta name="theme-color" content="#060a0f">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navigation.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div data-navigation></div>
+      <p>Área de Entrega</p>
+    </header>
+
+    <main id="conteudo-principal" class="delivery-area">
+      <h1>Área de Entrega</h1>
+
+      <div class="delivery-city">
+        <label for="cidade">Cidade</label>
+        <select id="cidade" name="cidade">
+          <option value="sao-pedro-da-aldeia-rj">São Pedro da Aldeia/RJ</option>
+        </select>
+      </div>
+
+      <section aria-labelledby="titulo-bairros">
+        <h2 id="titulo-bairros">Bairros Atendidos</h2>
+
+        <div class="delivery-search" role="search" aria-label="Buscar bairro atendido">
+          <label for="buscar-bairro">Buscar bairro</label>
+          <input type="search" id="buscar-bairro" name="bairro" placeholder="Pesquisar bairro..." aria-controls="lista-bairros" autocomplete="off">
+        </div>
+
+        <!-- Conteúdo da referência; será centralizado na configuração na etapa JavaScript. -->
+        <dl id="lista-bairros" class="delivery-neighborhoods" aria-label="Bairros e taxas de entrega">
+          <div><dt>Baleia</dt><dd>R$ 3,00</dd></div>
+          <div><dt>Base Aero Naval</dt><dd>R$ 10,00</dd></div>
+          <div><dt>Boqueirão</dt><dd>R$ 3,00</dd></div>
+          <div><dt>Camerum</dt><dd>R$ 4,00</dd></div>
+          <div><dt>Centro</dt><dd>R$ 5,00</dd></div>
+          <div><dt>Estação</dt><dd>R$ 10,00</dd></div>
+          <div><dt>Fluminense</dt><dd>R$ 10,00</dd></div>
+          <div><dt>Mossoró</dt><dd>R$ 4,00</dd></div>
+          <div><dt>Nova São Pedro</dt><dd>R$ 5,00</dd></div>
+          <div><dt>Poço Fundo</dt><dd>R$ 3,00</dd></div>
+          <div><dt>Ponta da Areia</dt><dd>R$ 3,00</dd></div>
+          <div><dt>Porto da Aldeia</dt><dd>R$ 4,00</dd></div>
+          <div><dt>Praia do Sudoeste</dt><dd>R$ 3,00</dd></div>
+          <div><dt>São José</dt><dd>R$ 10,00</dd></div>
+        </dl>
+        <p id="resultado-bairros" class="delivery-results" role="status" aria-atomic="true">14 bairros encontrados.</p>
+      </section>
+    </main>
+  </body>
+</html>
