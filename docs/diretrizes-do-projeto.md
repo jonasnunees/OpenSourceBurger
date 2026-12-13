@@ -169,6 +169,14 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - No regulamento, distinguir pontos ganhos nas compras de pontos necessários para resgate. Identificar a tabela como exemplos de acúmulo e apresentar separadamente o exemplo de um prêmio de R$ 10 por 100 pontos, alcançado com quatro compras de R$ 50.
 
 
+## Meus cupons
+
+- Usar `meus-cupons-390x844.webp` como referência de `pages/meus-cupons.html`. Seguir as etapas HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
+- Preparar cabeçalho com contêiner do menu compartilhado e link real para o carrinho, formulário de código, lista de cupons e estado vazio com acesso às promoções. Não simular contagem de itens.
+- Enquanto login e validação de descontos não estiverem integrados, informar que a página é uma prévia e manter campo e aplicação desativados. Não simular sessão, cupons ou descontos, nem afirmar que a conta está sem cupons antes de uma consulta real; deixar o estado vazio preparado e oculto.
+- Preservar os acessos pessoais pelo login no menu compartilhado. A futura consulta e aplicação exigem autenticação e validação no backend.
+- Não indexar Meus cupons nem incluí-la no sitemap. Manter HTML semântico, comentários claros e região acessível para mensagens futuras.
+
 ## Minha conta
 
 - Conectar o menu compartilhado em `src/scripts/minha-conta.js`, preservando os acessos pessoais pelo login. Usar navegação nativa para login, carrinho e Meus pontos; não simular sessão, carregar dados pessoais ou habilitar Sair antes da integração real de autenticação e autorização no backend.

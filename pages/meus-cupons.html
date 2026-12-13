@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- A área pessoal não deve aparecer nos resultados dos buscadores. -->
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Consulte seus cupons de desconto no Open Source Burger.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Meus cupons</title>
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <header class="site-header cupons-header">
+      <!-- O menu será montado pelo componente compartilhado na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Meus cupons</p>
+      <a href="carrinho.html" aria-label="Meu carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </a>
+    </header>
+
+    <main id="conteudo-principal" class="meus-cupons">
+      <h1 id="titulo-meus-cupons">Meus cupons</h1>
+      <p>Seus cupons de desconto disponíveis</p>
+
+      <!-- Sem autenticação, esta estrutura não consulta nem inventa cupons pessoais. -->
+      <aside class="cupons-aviso" aria-labelledby="titulo-aviso-cupons">
+        <h2 id="titulo-aviso-cupons">Cupons ainda indisponíveis</h2>
+        <p>Esta página é uma prévia. A consulta e a aplicação de cupons estarão disponíveis após a integração do login e da validação dos descontos.</p>
+        <a href="login.html">Ir para o login</a>
+      </aside>
+
+      <section class="cupons-resgate" aria-labelledby="titulo-resgate-cupom">
+        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Zm8 0v3m0 3v4m0 3v3" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <h2 id="titulo-resgate-cupom">Tem um cupom do Instagram?</h2>
+        <p>Digite o código divulgado nos stories para aplicar o desconto no seu carrinho quando o recurso estiver disponível.</p>
+
+        <!-- O campo e a ação ficam desativados para impedir envios nesta etapa.
+             O exemplo indica apenas o formato, sem prometer um desconto válido. -->
+        <form aria-labelledby="titulo-resgate-cupom" aria-describedby="aviso-aplicacao-cupom">
+          <label for="codigo-cupom">Código do cupom</label>
+          <input id="codigo-cupom" name="codigo-cupom" type="text" placeholder="Ex: STORY10" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled>
+          <button type="button" data-cupom-aplicar disabled>Aplicar cupom</button>
+          <p id="aviso-aplicacao-cupom">A aplicação de cupons ainda não está disponível. Nenhum desconto será aplicado nesta prévia.</p>
+        </form>
+        <!-- A futura validação poderá comunicar o resultado sem deslocar o foco. -->
+        <p role="status" aria-atomic="true" data-cupom-mensagem></p>
+      </section>
+
+      <section class="cupons-disponiveis" aria-labelledby="titulo-cupons-disponiveis">
+        <h2 id="titulo-cupons-disponiveis" class="visually-hidden">Seus cupons</h2>
+        <!-- A lista será preenchida somente com dados reais e acesso autorizado. -->
+        <ul class="cupons-lista" data-cupons-lista hidden></ul>
+
+        <!-- O estado vazio fica preparado para a consulta futura. Sem consultar
+             uma conta real, não podemos afirmar que ela está sem cupons. -->
+        <div class="cupons-vazio" data-cupons-vazio hidden>
+          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Zm8 0v3m0 3v4m0 3v3" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+          <h3>Nenhum cupom disponível</h3>
+          <p>Você não possui cupons no momento. Fique de olho nas nossas promoções!</p>
+        </div>
+        <p data-cupons-indisponiveis>Seus cupons poderão ser consultados após a integração do acesso à conta.</p>
+        <a class="cupons-promocoes" href="promocoes.html">Ver promoções</a>
+      </section>
+    </main>
+  </body>
+</html>
