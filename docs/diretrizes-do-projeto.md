@@ -137,7 +137,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Usar `src/config/products.js` como fonte única de preços em centavos nesta branch, importados de `main:database/seed.json`. O futuro cardápio deve consumir essa mesma fonte; alterações na outra branch não se propagam automaticamente.
 - Vincular prêmios por identificadores de produto e opção, com quantidade explícita. Para variantes elegíveis de um prêmio genérico, usar o maior preço entre elas. Não reutilizar multiplicadores por categoria da branch principal.
 - Calcular os resgates em `src/scripts/loyalty-rules.js`; ordenar os itens disponíveis por pontos e deixar indisponíveis ao final. Preços ausentes ou inválidos nunca geram resgate gratuito.
-- Paçoca, cobertura 270g, Combo 1 e brindes sem correspondência inequívoca precisam de preço de referência cadastrado. Até lá, exibir indisponibilidade sem inventar valores.
+- Para demonstração, usar preços fictícios próximos ao varejo nos seis itens sem correspondência: paçoca R$ 1,00; cobertura 270g R$ 14,90; copo térmico R$ 39,90; Combo 1 R$ 29,90; fone de ouvido R$ 49,90; caixa de som R$ 49,90. Identificar com `demoPrice` e registrar a referência em `src/config/loyalty.js`. Substituir pelos valores do cliente real antes do uso comercial; manter a proteção de indisponibilidade para valores ausentes ou inválidos.
 - Mudanças nos preços recalculam os pontos exigidos pelos prêmios, preservando o saldo acumulado. Explicar essa condição no regulamento.
 - O cálculo atual ocorre ao carregar a página; futura integração administrativa deve recalcular a partir do catálogo atualizado e validar valores no backend ao resgatar.
 

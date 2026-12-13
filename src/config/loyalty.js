@@ -5,13 +5,16 @@ import { priceRewards } from "../scripts/loyalty-rules.js";
 export const rewardsPageSize = 10;
 export { loyaltyPolicy } from "./loyalty-policy.js";
 
-// Referências sem preço permanecem indisponíveis até o cadastro do valor.
+// Valores marcados com demoPrice são fictícios, baseados em pesquisa de varejo.
+// Substituir pelos preços do cliente real. Sem valor válido, o item fica indisponível.
 export const rewardDefinitions = [
   {
     "id": "reward-1",
     "name": "1 Unid de Paçoca",
     "quantity": 1,
-    "referencePriceCents": null
+    "referencePriceCents": 100,
+    "demoPrice": true,
+    "priceReference": "https://docestiade.com.br/pacocas/?produto=pacoca-rolha"
   },
   {
     "id": "reward-2",
@@ -113,7 +116,9 @@ export const rewardDefinitions = [
     "id": "reward-7",
     "name": "1 Unid de Cobertura 270g",
     "quantity": 1,
-    "referencePriceCents": null
+    "referencePriceCents": 1490,
+    "demoPrice": true,
+    "priceReference": "https://superkan.com.br/cobertura-para-sorvete-trivialy-chocolate-270g/7898012381162/d"
   },
   {
     "id": "reward-8",
@@ -215,7 +220,9 @@ export const rewardDefinitions = [
     "id": "reward-20",
     "name": "1 Unid de Copo Térmico",
     "quantity": 1,
-    "referencePriceCents": null
+    "referencePriceCents": 3990,
+    "demoPrice": true,
+    "priceReference": "https://lojasjalima.com/produtos/copo-termico-473ml-aco-inox/"
   },
   {
     "id": "reward-21",
@@ -322,7 +329,9 @@ export const rewardDefinitions = [
     "id": "reward-33",
     "name": "1 Unid de Combo 1",
     "quantity": 1,
-    "referencePriceCents": null
+    "referencePriceCents": 2990,
+    "demoPrice": true,
+    "priceReference": "https://rei-cheff.ola.click/products"
   },
   {
     "id": "reward-34",
@@ -344,13 +353,17 @@ export const rewardDefinitions = [
     "id": "reward-36",
     "name": "1 Unid de Fone de Ouvido",
     "quantity": 1,
-    "referencePriceCents": null
+    "referencePriceCents": 4990,
+    "demoPrice": true,
+    "priceReference": "https://www.amazon.com.br/"
   },
   {
     "id": "reward-37",
     "name": "1 Unid de Caixa de Som",
     "quantity": 1,
-    "referencePriceCents": null
+    "referencePriceCents": 4990,
+    "demoPrice": true,
+    "priceReference": "https://quantumstore.com.br/produtos/mini-caixa-de-som-portatil-bluetooth/"
   },
   {
     "id": "reward-38",
