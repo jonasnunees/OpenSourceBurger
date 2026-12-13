@@ -17,12 +17,14 @@ export function readSelection(catalog = products) {
         if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) continue;
         const product = catalog.find((product) => product.id === item.productId);
         const prepared = prepareItem(product, item.selections);
+        // Observações são texto simples, limitado para não armazenar conteúdo excessivo.
+        const notes = typeof item.notes === "string" ? item.notes.trim().slice(0, 500) : "";
         // Agrupa variantes repetidas e aplica o limite ao produto inteiro.
         const quantity = restored.filter((entry) => entry.productId === item.productId).reduce((sum, entry) => sum + entry.quantity, 0);
         if (quantity + item.quantity > 99) continue;
-        const existing = restored.find((entry) => entry.productId === item.productId && JSON.stringify(entry.selections) === JSON.stringify(prepared.selections));
+        const existing = restored.find((entry) => entry.productId === item.productId && (entry.notes ?? "") === notes && JSON.stringify(entry.selections) === JSON.stringify(prepared.selections));
         if (existing) existing.quantity += item.quantity;
-        else restored.push({ ...prepared, quantity: item.quantity });
+        else restored.push({ ...prepared, quantity: item.quantity, notes });
       } catch { /* Descarta apenas o item removido, inválido ou indisponível. */ }
     }
   }

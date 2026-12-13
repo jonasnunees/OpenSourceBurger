@@ -16,7 +16,7 @@
   </head>
   <body>
     <header class="site-header cart-header">
-      <!-- O menu compartilhado será montado na etapa de JavaScript. -->
+      <!-- O componente compartilhado monta o menu sem duplicar sua estrutura. -->
       <div data-navigation></div>
       <p>Meu carrinho</p>
       <!-- Identifica a página atual; a contagem só aparece após ler a seleção real. -->
@@ -33,8 +33,8 @@
       <p>Revise os produtos, as personalizações e os valores antes de continuar.</p>
 
       <!-- Não presume que o carrinho esteja vazio antes de consultar o armazenamento.
-           O script escolherá o estado correto após carregar e validar os produtos. -->
-      <p id="aviso-carrinho" data-cart-status role="status" aria-atomic="true">A consulta ao carrinho será disponibilizada na etapa de JavaScript.</p>
+           O script escolhe o estado correto após carregar e validar os produtos. -->
+      <p id="aviso-carrinho" data-cart-status role="status" aria-atomic="true">Carregando carrinho.</p>
       <button type="button" data-cart-retry hidden disabled>Tentar novamente</button>
 
       <section class="cart-empty" data-cart-empty aria-labelledby="titulo-carrinho-vazio" hidden>
@@ -103,6 +103,22 @@
       <!-- Informa alterações de quantidade e remoções sem deslocar o foco. -->
       <p data-cart-feedback role="status" aria-atomic="true"></p>
     </main>
+    <!-- O diálogo nativo mantém o foco durante a edição e permite cancelar com Esc. -->
+    <dialog class="cart-editor" aria-labelledby="titulo-edicao">
+      <div class="cart-editor-header">
+        <h2 id="titulo-edicao"></h2>
+        <form method="dialog"><button type="submit" autofocus>Fechar</button></form>
+      </div>
+      <form data-cart-edit-form>
+        <div data-cart-groups></div>
+        <label for="observacoes-item">Observações (opcional)</label>
+        <textarea id="observacoes-item" maxlength="500" rows="3" placeholder="Ex.: cortar ao meio"></textarea>
+        <p data-cart-edit-error role="alert"></p>
+        <p data-cart-edit-price role="status"></p>
+        <button type="submit">Salvar personalização</button>
+      </form>
+    </dialog>
     <noscript>Ative o JavaScript para consultar e alterar os produtos do carrinho. <a href="cardapio.html">Voltar ao cardápio</a>.</noscript>
+    <script type="module" src="../src/scripts/carrinho.js"></script>
   </body>
 </html>

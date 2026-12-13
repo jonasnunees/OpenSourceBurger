@@ -2,6 +2,10 @@
 
 ## Carrinho
 
+- Implementar a interface em `src/scripts/carrinho.js`, consultando `/api/produtos` antes de restaurar a seleção compartilhada. Recalcular preços e descartar produtos/opções inválidos; em falhas da API, preservar o armazenamento e oferecer nova tentativa, sem substituir pelos preços locais.
+- Permitir alterar quantidades inteiras de 1 a 99, com limite por produto somando variantes, remover itens e editar opções e observações em diálogo nativo. Preservar observações de até 500 caracteres ao navegar; agrupar somente variantes com opções e observações iguais. Informar falhas de armazenamento sem bloquear a seleção em memória.
+- Conectar Meu Carrinho no menu compartilhado e os controles de revisão do cardápio à página do carrinho, substituindo a abertura do resumo local nesses acessos. Restaurar dados ao retornar pelo histórico. Manter finalização desativada e não transmitir pedidos.
+
 - Manter a apresentação em `src/styles/carrinho.css`, reutilizando fontes e cores globais. Usar cartões para itens e resumo, destaque laranja nas ações principais e vermelho na remoção. Adaptar controles a telas estreitas e manter a leitura em uma coluna nas duas orientações, com áreas seguras, foco visível, estados desativados e respeito ao movimento reduzido.
 
 - Usar `carrinho-390x844.webp` e `carrinho-vazio-390x844.webp` como referências para `pages/carrinho.html`. Seguir as etapas HTML, CSS e JavaScript, com concordância antes de cada etapa.

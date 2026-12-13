@@ -40,7 +40,7 @@ function addPromotion(product) {
   try {
     const prepared = prepareItem(product);
     if (quantityOf(product.id) >= 99) return;
-    const existing = selection.find((item) => item.productId === product.id);
+    const existing = selection.find((item) => item.productId === product.id && !item.notes);
     if (existing) existing.quantity += 1;
     else selection.push({ ...prepared, quantity: 1 });
     const persisted = saveSelection(selection);

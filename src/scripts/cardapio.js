@@ -58,8 +58,8 @@ function iniciarCardapio(products) {
     const opener = document.querySelector("[data-open-cart]");
     opener.disabled = false;
     opener.setAttribute("aria-label", `Revisar pedido, ${count} itens`);
-    opener.setAttribute("aria-controls", review.id);
-    opener.setAttribute("aria-haspopup", "dialog");
+    opener.removeAttribute("aria-controls");
+    opener.removeAttribute("aria-haspopup");
     document.querySelector("[data-close-order]").disabled = count === 0;
     if (review.open) renderReview();
   }
@@ -67,7 +67,7 @@ function iniciarCardapio(products) {
   function addProduct(product, choices = {}) {
     if (quantityOf(product.id) >= 99) return;
     const item = prepareItem(product, choices);
-    const existing = selection.find((entry) => entry.productId === item.productId && JSON.stringify(entry.selections) === JSON.stringify(item.selections));
+    const existing = selection.find((entry) => entry.productId === item.productId && !entry.notes && JSON.stringify(entry.selections) === JSON.stringify(item.selections));
     if (existing) existing.quantity += 1;
     else selection.push({ ...item, quantity: 1 });
     updateSelection();
@@ -248,7 +248,7 @@ function iniciarCardapio(products) {
   }
 
   for (const trigger of document.querySelectorAll("[data-open-cart], [data-close-order]")) {
-    trigger.addEventListener("click", () => { renderReview(); showDialog(review, trigger); });
+    trigger.addEventListener("click", () => { location.href = new URL("../../pages/carrinho.html", import.meta.url).href; });
   }
 
   // Sem termo de busca, mostra somente a categoria ativa. A pesquisa percorre todas.

@@ -40,6 +40,7 @@ function createLink(label, href, className) {
 export function mountNavigation(container, { destinations = {} } = {}) {
   destinations = {
     ...destinations,
+    "Meu Carrinho": new URL("../../pages/carrinho.html", import.meta.url).href,
     "Promoções": new URL("../../pages/promocoes.html", import.meta.url).href,
     "Cardápio": new URL("../../pages/cardapio.html", import.meta.url).href,
     "Pedir pelo WhatsApp": whatsappOrderUrl,
