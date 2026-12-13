@@ -1,7 +1,9 @@
 import { serviceHours } from "../config/store.js";
 import { mountNavigation } from "../components/navigation.js";
 
-mountNavigation(document.querySelector("[data-navigation]"));
+mountNavigation(document.querySelector("[data-navigation]"), {
+  destinations: { "Termos de Uso": "termos-de-uso.html" },
+});
 
 function createTime(value) {
   const time = document.createElement("time");

@@ -68,3 +68,10 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Abrir da esquerda para a direita e fechar no sentido inverso, com transição suave do painel e do fundo escurecido, respeitando movimento reduzido.
 - Usar `dialog` nativo para conter o foco; permitir fechar pelo botão, pela tecla Esc e pelo fundo, retornando o foco ao acionador. Permitir rolagem em paisagem.
 - Receber os destinos pelo parâmetro `destinations`, usando o texto da opção como chave. Enquanto não houver página ou destino real, manter a opção com `aria-disabled`, sem inventar URLs.
+
+## Termos de Uso
+
+- Manter o conteúdo estático e semântico em `termos-de-uso.html`, com nove seções baseadas na referência fornecida e no texto da branch principal.
+- Reutilizar o menu compartilhado e disponibilizar seu destino nas páginas inicial e de termos. Manter destinos ainda não implementados desativados.
+- Não apresentar recursos planejados como disponíveis nem tratar abertura do WhatsApp como confirmação de pedido.
+- Esta etapa contempla HTML e integração com o menu; a estilização específica da página será feita na etapa de CSS.
