@@ -1,0 +1,104 @@
+.location {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--header-height));
+  min-height: calc(100dvh - var(--header-height));
+}
+
+.location-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) 1.5rem max(1.5rem, env(safe-area-inset-left));
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.location-address {
+  max-width: 30rem;
+  font-size: 1rem;
+  font-style: normal;
+}
+
+.location-route {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 19.25rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 2rem;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 180ms ease;
+}
+
+.location-route::before {
+  content: "";
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4Z M22 2 11 13'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (hover: hover) {
+  .location-route:hover {
+    background: var(--color-brand-hover);
+  }
+}
+
+.location-route:active {
+  background: var(--color-brand-hover);
+}
+
+.location-map {
+  display: flex;
+  flex: 1;
+  min-height: 20rem;
+  background: var(--color-field);
+}
+
+.location-map [data-location-map] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.location-map p {
+  max-width: 25rem;
+  padding: 2rem max(1.5rem, env(safe-area-inset-right)) 2rem max(1.5rem, env(safe-area-inset-left));
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.location-map iframe {
+  display: block;
+  width: 100%;
+  min-height: 20rem;
+  border: 0;
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .location-info {
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-route {
+    transition: none;
+  }
+}
