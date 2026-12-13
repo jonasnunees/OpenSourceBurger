@@ -28,6 +28,13 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 - Evitar scripts embutidos, manipuladores de eventos no HTML e dependências desnecessárias. Nunca incluir segredos no código público.
 - Verificar as telas públicas nas duas orientações móveis, incluindo legibilidade, acesso aos controles e ausência de cortes.
 
-## Referência inicial
+## Identidade visual e CSS
+
+- Preservar a identidade visual da branch principal: Nunito para textos e navegação (pesos 400 a 800) e Barlow Condensed para títulos e ações de destaque (700 e 800), carregadas pelo Google Fonts com `display=swap` e fallback `sans-serif`.
+- Centralizar fontes e cores em variáveis CSS no arquivo `src/styles/global.css`. Manter os estilos específicos da página inicial em `src/styles/home.css`.
+- Paleta: destaque `#E67E22`, interação `#D35400`, fundo `#060A0F`, superfície `#1A1A1A`, texto `#FFFFFF`, texto secundário `#B3B3B3`, campos `#1E2028`, erro `#EF5350`, aviso `#FFD180` e sucesso `#81C784`. Usar texto escuro `#161616` sobre o laranja para preservar a legibilidade.
+- Usar Flexbox ou Grid conforme a necessidade da composição; nenhum substitui o outro. A composição inicial usa Flexbox.
+
+## Referência visual
 
 A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual da página inicial em retrato. A versão em paisagem deverá adaptar essa composição conforme as regras deste documento.

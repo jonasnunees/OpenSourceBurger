@@ -8,11 +8,17 @@
       content="Conheça a Open Source Burger e consulte os horários de atendimento e os prazos estimados de entrega e retirada."
     >
     <title>Open Source Burger | Início</title>
+    <meta name="theme-color" content="#060a0f">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="src/styles/global.css">
+    <link rel="stylesheet" href="src/styles/home.css">
   </head>
   <body>
-    <header>
-      <details>
-        <summary>Menu de navegação</summary>
+    <header class="site-header">
+      <details class="site-menu">
+        <summary><span class="menu-icon" aria-hidden="true">☰</span><span class="visually-hidden">Menu de navegação</span></summary>
         <nav aria-label="Navegação principal">
           <ul>
             <li><a href="index.html" aria-current="page">Início</a></li>
@@ -23,21 +29,21 @@
       <p>Open Source Burger</p>
     </header>
 
-    <main id="conteudo-principal">
-      <h1>Open Source Burger</h1>
-      <img src="src/assets/images/logo.webp" alt="" fetchpriority="high">
-      <p>Sabor que conecta!</p>
+    <main id="conteudo-principal" class="home">
+      <h1 class="visually-hidden">Open Source Burger</h1>
+      <img class="home-logo" src="src/assets/images/logo.webp" alt="" fetchpriority="high">
+      <p class="home-tagline">Sabor que conecta!</p>
 
       <!-- Substituir pelo link do cardápio quando a página estiver implementada. -->
-      <p>
-        <a role="link" aria-disabled="true" aria-describedby="pedido-indisponivel">
+      <p class="home-action">
+        <a class="order-button" role="link" aria-disabled="true" aria-describedby="pedido-indisponivel">
           Faça seu pedido online
         </a>
       </p>
-      <p id="pedido-indisponivel">Pedidos online ainda não disponíveis nesta versão.</p>
+      <p id="pedido-indisponivel" class="order-notice">Pedidos online ainda não disponíveis nesta versão.</p>
 
-      <section aria-labelledby="titulo-atendimento">
-        <h2 id="titulo-atendimento">Informações de atendimento</h2>
+      <section class="service-info" aria-labelledby="titulo-atendimento">
+        <h2 id="titulo-atendimento" class="visually-hidden">Informações de atendimento</h2>
         <!-- Prazos e horários transcritos da referência; validar antes da publicação. -->
         <ul>
           <li>
