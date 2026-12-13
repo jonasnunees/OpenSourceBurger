@@ -50,7 +50,9 @@ function appendRewards({ animate = false } = {}) {
   for (const reward of next) {
     const row = template.content.cloneNode(true);
     row.querySelector("[data-reward-name]").textContent = reward.name;
-    row.querySelector("[data-reward-points]").textContent = number.format(reward.requiredPoints);
+    row.querySelector(".loyalty-reward-points").textContent = reward.available
+      ? `${number.format(reward.requiredPoints)} pontos`
+      : "Temporariamente indisponível — valor pendente";
     const image = row.querySelector("[data-reward-image]");
     image.src = reward.imageUrl;
     const item = row.querySelector("li");

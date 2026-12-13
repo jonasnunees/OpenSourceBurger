@@ -1,233 +1,370 @@
-// Catálogo preservado da branch principal.
-export const rewardsPageSize = 10;
+import { loyaltyPolicy } from "./loyalty-policy.js";
+import { products } from "./products.js";
+import { priceRewards } from "../scripts/loyalty-rules.js";
 
-export const loyaltyRewards = [
+export const rewardsPageSize = 10;
+export { loyaltyPolicy } from "./loyalty-policy.js";
+
+// Referências sem preço permanecem indisponíveis até o cadastro do valor.
+export const rewardDefinitions = [
   {
     "id": "reward-1",
-    "imageUrl": new URL("../assets/images/rewards/reward-1.png", import.meta.url).href,
     "name": "1 Unid de Paçoca",
-    "requiredPoints": 50
+    "quantity": 1,
+    "referencePriceCents": null
   },
   {
     "id": "reward-2",
-    "imageUrl": new URL("../assets/images/rewards/reward-2.png", import.meta.url).href,
     "name": "1 Unid de Picolé",
-    "requiredPoints": 70
+    "quantity": 1,
+    "productIds": [
+      "picole-acai",
+      "picole-amendoim",
+      "picole-chiclete",
+      "picole-chocolate",
+      "picole-coco",
+      "picole-graviola",
+      "picole-leite-cond",
+      "picole-leite-ninho",
+      "picole-limao",
+      "picole-maracuja",
+      "picole-morango",
+      "picole-mousse-maracuja",
+      "picole-pedacinho-ceu",
+      "picole-tapioca-coco",
+      "picole-uva"
+    ]
   },
   {
     "id": "reward-3",
-    "imageUrl": new URL("../assets/images/rewards/reward-3.png", import.meta.url).href,
     "name": "2 Unids de Picolé",
-    "requiredPoints": 130
+    "quantity": 2,
+    "productIds": [
+      "picole-acai",
+      "picole-amendoim",
+      "picole-chiclete",
+      "picole-chocolate",
+      "picole-coco",
+      "picole-graviola",
+      "picole-leite-cond",
+      "picole-leite-ninho",
+      "picole-limao",
+      "picole-maracuja",
+      "picole-morango",
+      "picole-mousse-maracuja",
+      "picole-pedacinho-ceu",
+      "picole-tapioca-coco",
+      "picole-uva"
+    ]
   },
   {
     "id": "reward-4",
-    "imageUrl": new URL("../assets/images/rewards/reward-4.png", import.meta.url).href,
     "name": "3 Unids de Picolé",
-    "requiredPoints": 200
+    "quantity": 3,
+    "productIds": [
+      "picole-acai",
+      "picole-amendoim",
+      "picole-chiclete",
+      "picole-chocolate",
+      "picole-coco",
+      "picole-graviola",
+      "picole-leite-cond",
+      "picole-leite-ninho",
+      "picole-limao",
+      "picole-maracuja",
+      "picole-morango",
+      "picole-mousse-maracuja",
+      "picole-pedacinho-ceu",
+      "picole-tapioca-coco",
+      "picole-uva"
+    ]
   },
   {
     "id": "reward-5",
-    "imageUrl": new URL("../assets/images/rewards/reward-5.png", import.meta.url).href,
     "name": "5 Unids de Picolé",
-    "requiredPoints": 300
+    "quantity": 5,
+    "productIds": [
+      "picole-acai",
+      "picole-amendoim",
+      "picole-chiclete",
+      "picole-chocolate",
+      "picole-coco",
+      "picole-graviola",
+      "picole-leite-cond",
+      "picole-leite-ninho",
+      "picole-limao",
+      "picole-maracuja",
+      "picole-morango",
+      "picole-mousse-maracuja",
+      "picole-pedacinho-ceu",
+      "picole-tapioca-coco",
+      "picole-uva"
+    ]
   },
   {
     "id": "reward-6",
-    "imageUrl": new URL("../assets/images/rewards/reward-6.png", import.meta.url).href,
     "name": "1 Unid de Refrigerante Lata",
-    "requiredPoints": 350
+    "quantity": 1,
+    "productIds": [
+      "coca-lata"
+    ]
   },
   {
     "id": "reward-7",
-    "imageUrl": new URL("../assets/images/rewards/reward-7.png", import.meta.url).href,
     "name": "1 Unid de Cobertura 270g",
-    "requiredPoints": 400
+    "quantity": 1,
+    "referencePriceCents": null
   },
   {
     "id": "reward-8",
-    "imageUrl": new URL("../assets/images/rewards/reward-8.png", import.meta.url).href,
     "name": "1 Unid de Batata Pequena",
-    "requiredPoints": 500
+    "quantity": 1,
+    "productIds": [
+      "batata-pequena"
+    ]
   },
   {
     "id": "reward-9",
-    "imageUrl": new URL("../assets/images/rewards/reward-9.png", import.meta.url).href,
     "name": "1 Unid de Hambúrguer",
-    "requiredPoints": 500
+    "quantity": 1,
+    "productIds": [
+      "hamburguer"
+    ]
   },
   {
     "id": "reward-10",
-    "imageUrl": new URL("../assets/images/rewards/reward-10.png", import.meta.url).href,
     "name": "1 Unid de Batata Grande",
-    "requiredPoints": 600
+    "quantity": 1,
+    "productIds": [
+      "batata-grande"
+    ]
   },
   {
     "id": "reward-11",
-    "imageUrl": new URL("../assets/images/rewards/reward-11.png", import.meta.url).href,
     "name": "1 Unid de X-Burguer",
-    "requiredPoints": 600
+    "quantity": 1,
+    "productIds": [
+      "x-burguer"
+    ]
   },
   {
     "id": "reward-12",
-    "imageUrl": new URL("../assets/images/rewards/reward-12.png", import.meta.url).href,
     "name": "1 Unid de Egg Burguer",
-    "requiredPoints": 700
+    "quantity": 1,
+    "productIds": [
+      "egg-burguer"
+    ]
   },
   {
     "id": "reward-13",
-    "imageUrl": new URL("../assets/images/rewards/reward-13.png", import.meta.url).href,
     "name": "1 Unid de Coca Cola 1.5L",
-    "requiredPoints": 750
+    "quantity": 1,
+    "productIds": [
+      "coca-1-5l"
+    ]
   },
   {
     "id": "reward-14",
-    "imageUrl": new URL("../assets/images/rewards/reward-14.png", import.meta.url).href,
     "name": "1 Unid de X-Frango",
-    "requiredPoints": 850
+    "quantity": 1,
+    "productIds": [
+      "x-frango"
+    ]
   },
   {
     "id": "reward-15",
-    "imageUrl": new URL("../assets/images/rewards/reward-15.png", import.meta.url).href,
     "name": "1 Unid de Bacon Burguer",
-    "requiredPoints": 850
+    "quantity": 1,
+    "productIds": [
+      "bacon-burguer"
+    ]
   },
   {
     "id": "reward-16",
-    "imageUrl": new URL("../assets/images/rewards/reward-16.png", import.meta.url).href,
     "name": "1 Unid de Calabresa Burguer",
-    "requiredPoints": 850
+    "quantity": 1,
+    "productIds": [
+      "calabresa-burguer"
+    ]
   },
   {
     "id": "reward-17",
-    "imageUrl": new URL("../assets/images/rewards/reward-17.png", import.meta.url).href,
     "name": "1 Unid de Burguer Picanha",
-    "requiredPoints": 900
+    "quantity": 1,
+    "productIds": [
+      "burguer-picanha"
+    ]
   },
   {
     "id": "reward-18",
-    "imageUrl": new URL("../assets/images/rewards/reward-18.png", import.meta.url).href,
     "name": "1 Unid de Egg Bacon",
-    "requiredPoints": 900
+    "quantity": 1,
+    "productIds": [
+      "egg-bacon"
+    ]
   },
   {
     "id": "reward-19",
-    "imageUrl": new URL("../assets/images/rewards/reward-19.png", import.meta.url).href,
     "name": "1 Unid de X-Tudo",
-    "requiredPoints": 950
+    "quantity": 1,
+    "productIds": [
+      "x-tudo"
+    ]
   },
   {
     "id": "reward-20",
-    "imageUrl": new URL("../assets/images/rewards/reward-20.png", import.meta.url).href,
     "name": "1 Unid de Copo Térmico",
-    "requiredPoints": 1100
+    "quantity": 1,
+    "referencePriceCents": null
   },
   {
     "id": "reward-21",
-    "imageUrl": new URL("../assets/images/rewards/reward-21.png", import.meta.url).href,
     "name": "1 Unid de Açaí 1L",
-    "requiredPoints": 1100
+    "quantity": 1,
+    "productIds": [
+      "acai"
+    ],
+    "optionId": "tam-1l"
   },
   {
     "id": "reward-22",
-    "imageUrl": new URL("../assets/images/rewards/reward-22.png", import.meta.url).href,
     "name": "1 Unid de Bacon Picanha",
-    "requiredPoints": 1100
+    "quantity": 1,
+    "productIds": [
+      "bacon-picanha"
+    ]
   },
   {
     "id": "reward-23",
-    "imageUrl": new URL("../assets/images/rewards/reward-23.png", import.meta.url).href,
     "name": "1 Unid de X-Tudo Picanha",
-    "requiredPoints": 1150
+    "quantity": 1,
+    "productIds": [
+      "x-tudo-picanha"
+    ]
   },
   {
     "id": "reward-24",
-    "imageUrl": new URL("../assets/images/rewards/reward-24.png", import.meta.url).href,
     "name": "1 Unid de Duplo Picanha",
-    "requiredPoints": 1150
+    "quantity": 1,
+    "productIds": [
+      "duplo-picanha"
+    ]
   },
   {
     "id": "reward-25",
-    "imageUrl": new URL("../assets/images/rewards/reward-25.png", import.meta.url).href,
     "name": "1 Unid de X-Tudão",
-    "requiredPoints": 1200
+    "quantity": 1,
+    "productIds": [
+      "x-tudao"
+    ]
   },
   {
     "id": "reward-26",
-    "imageUrl": new URL("../assets/images/rewards/reward-26.png", import.meta.url).href,
     "name": "1 Unid de Duplo Burguer",
-    "requiredPoints": 1200
+    "quantity": 1,
+    "productIds": [
+      "duplo-burguer"
+    ]
   },
   {
     "id": "reward-27",
-    "imageUrl": new URL("../assets/images/rewards/reward-27.png", import.meta.url).href,
     "name": "1 Unid de Duplo Cheese Artesanal",
-    "requiredPoints": 1250
+    "quantity": 1,
+    "productIds": [
+      "duplo-cheese-artesanal"
+    ]
   },
   {
     "id": "reward-28",
-    "imageUrl": new URL("../assets/images/rewards/reward-28.png", import.meta.url).href,
     "name": "1 Unid de Batata Gigante",
-    "requiredPoints": 1300
+    "quantity": 1,
+    "productIds": [
+      "batata-gigante"
+    ]
   },
   {
     "id": "reward-29",
-    "imageUrl": new URL("../assets/images/rewards/reward-29.png", import.meta.url).href,
     "name": "1 Unid de Pote de Sorvete",
-    "requiredPoints": 1350
+    "quantity": 1,
+    "productIds": [
+      "sorvete-chocolate",
+      "sorvete-flocos",
+      "sorvete-milho-verde",
+      "sorvete-morango",
+      "sorvete-napolitano"
+    ]
   },
   {
     "id": "reward-30",
-    "imageUrl": new URL("../assets/images/rewards/reward-30.png", import.meta.url).href,
     "name": "1 Unid de Batata Grande Premium",
-    "requiredPoints": 1350
+    "quantity": 1,
+    "productIds": [
+      "batata-premium-grande"
+    ]
   },
   {
     "id": "reward-31",
-    "imageUrl": new URL("../assets/images/rewards/reward-31.png", import.meta.url).href,
     "name": "1 Unid de Burguer Bacon Artesanal",
-    "requiredPoints": 1350
+    "quantity": 1,
+    "productIds": [
+      "burguer-bacon-artesanal"
+    ]
   },
   {
     "id": "reward-32",
-    "imageUrl": new URL("../assets/images/rewards/reward-32.png", import.meta.url).href,
     "name": "1 Unid de Triplo X",
-    "requiredPoints": 1400
+    "quantity": 1,
+    "productIds": [
+      "triplo-x"
+    ]
   },
   {
     "id": "reward-33",
-    "imageUrl": new URL("../assets/images/rewards/reward-33.png", import.meta.url).href,
     "name": "1 Unid de Combo 1",
-    "requiredPoints": 1500
+    "quantity": 1,
+    "referencePriceCents": null
   },
   {
     "id": "reward-34",
-    "imageUrl": new URL("../assets/images/rewards/reward-34.png", import.meta.url).href,
     "name": "1 Unid de Burguer Bacon Duplo Artesanal",
-    "requiredPoints": 1650
+    "quantity": 1,
+    "productIds": [
+      "burguer-bacon-duplo-artesanal"
+    ]
   },
   {
     "id": "reward-35",
-    "imageUrl": new URL("../assets/images/rewards/reward-35.png", import.meta.url).href,
     "name": "1 Unid de Batata Gigante Premium",
-    "requiredPoints": 1700
+    "quantity": 1,
+    "productIds": [
+      "batata-premium-gigante"
+    ]
   },
   {
     "id": "reward-36",
-    "imageUrl": new URL("../assets/images/rewards/reward-36.png", import.meta.url).href,
     "name": "1 Unid de Fone de Ouvido",
-    "requiredPoints": 1800
+    "quantity": 1,
+    "referencePriceCents": null
   },
   {
     "id": "reward-37",
-    "imageUrl": new URL("../assets/images/rewards/reward-37.png", import.meta.url).href,
     "name": "1 Unid de Caixa de Som",
-    "requiredPoints": 2000
+    "quantity": 1,
+    "referencePriceCents": null
   },
   {
     "id": "reward-38",
-    "imageUrl": new URL("../assets/images/rewards/reward-38.png", import.meta.url).href,
     "name": "1 Unid de Cheese Burguer Artesanal",
-    "requiredPoints": 2500
+    "quantity": 1,
+    "productIds": [
+      "cheese-burguer-artesanal"
+    ]
   }
 ];
+
+export const loyaltyRewards = priceRewards(rewardDefinitions, products, loyaltyPolicy)
+  .map((reward) => ({
+    ...reward,
+    imageUrl: new URL(`../assets/images/rewards/${reward.id}.png`, import.meta.url).href,
+  }))
+  .sort((a, b) => (a.requiredPoints ?? Infinity) - (b.requiredPoints ?? Infinity));

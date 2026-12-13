@@ -129,3 +129,14 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Integração pendente: esta branch ainda não possui login, autenticação nem consulta de saldo. Enquanto esses recursos não existirem, informar a indisponibilidade em Meus pontos, sem criar rota inexistente ou saldo fictício. O fluxo de login e retorno continua sendo o comportamento previsto para a integração futura.
 
 - Usar uma imagem própria para cada prêmio em `src/assets/images/rewards/`, substituindo emojis. Associar a imagem ao item em `src/config/loyalty.js`, com URL resolvida a partir do módulo para funcionar em subdiretórios. Usar miniaturas de 256 × 256 px, transparência, carregamento adiado e dimensões explícitas; o nome adjacente já identifica o prêmio para leitores de tela.
+
+### Cálculo automático dos pontos de resgate
+
+- Retorno aprovado de 5% em valor de venda de produtos (500 pontos-base), com pontos de resgate arredondados para cima em múltiplos de 5. Não representa cashback nem garantia sobre a margem.
+- Centralizar os parâmetros em `src/config/loyalty-policy.js`. Manter 1 ponto por R$ 2 e o arredondamento de compras já aprovado.
+- Usar `src/config/products.js` como fonte única de preços em centavos nesta branch, importados de `main:database/seed.json`. O futuro cardápio deve consumir essa mesma fonte; alterações na outra branch não se propagam automaticamente.
+- Vincular prêmios por identificadores de produto e opção, com quantidade explícita. Para variantes elegíveis de um prêmio genérico, usar o maior preço entre elas. Não reutilizar multiplicadores por categoria da branch principal.
+- Calcular os resgates em `src/scripts/loyalty-rules.js`; ordenar os itens disponíveis por pontos e deixar indisponíveis ao final. Preços ausentes ou inválidos nunca geram resgate gratuito.
+- Paçoca, cobertura 270g, Combo 1 e brindes sem correspondência inequívoca precisam de preço de referência cadastrado. Até lá, exibir indisponibilidade sem inventar valores.
+- Mudanças nos preços recalculam os pontos exigidos pelos prêmios, preservando o saldo acumulado. Explicar essa condição no regulamento.
+- O cálculo atual ocorre ao carregar a página; futura integração administrativa deve recalcular a partir do catálogo atualizado e validar valores no backend ao resgatar.
