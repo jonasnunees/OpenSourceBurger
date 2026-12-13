@@ -14,7 +14,8 @@ mountNavigation(document.querySelector("[data-navigation]"), {
   },
 });
 
-const catalog = catalogPresentation.map((presentation) => ({
+// Promoções pertencem à página própria e não entram na busca nem na seleção do cardápio.
+const catalog = catalogPresentation.filter((presentation) => presentation.categoryId !== "promotions").map((presentation) => ({
   ...products.find((product) => product.id === presentation.id),
   ...presentation,
 }));

@@ -124,7 +124,6 @@
 .catalog:not(:has([role="tablist"])):has(#picoles:target) #aba-picoles,
 .catalog:not(:has([role="tablist"])):has(#picoles-kibon:target) #aba-picoles-kibon,
 .catalog:not(:has([role="tablist"])):has(#doces:target) #aba-doces,
-.catalog:not(:has([role="tablist"])):has(#promocoes:target) #aba-promocoes,
 .catalog-tabs > [aria-selected="true"] {
   border-bottom-color: var(--color-brand);
   color: var(--color-brand);

@@ -172,7 +172,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 - Usar `cardapio-390x844.webp` como referência visual e consultar a branch principal para as demais categorias e produtos.
 - Implementar em etapas: HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
-- Manter a estrutura em `pages/cardapio.html`, com as categorias Gelados, Artesanais, Tradicionais, Batatas, Bebidas, Sorvetes, Picolés, Kibon, Doces e Promoções.
+- Manter a estrutura em `pages/cardapio.html`, com as categorias Gelados, Artesanais, Tradicionais, Batatas, Bebidas, Sorvetes, Picolés, Kibon e Doces. Promoções pertencem a uma página própria, como na branch principal, e não devem aparecer como aba ou resultado da busca do cardápio.
 - Na etapa de HTML, disponibilizar categorias por âncoras, listas vazias para conteúdo dinâmico e um modelo de produto com imagem, nome, preço, descrição e controles de quantidade. Manter pesquisa e ações dependentes de JavaScript desativadas.
 - Consumir os preços de `src/config/produtos.js`, compartilhados com o programa de fidelidade. Manter dados de produtos fora do HTML.
 - Reaproveitar as imagens existentes que correspondam aos produtos e criar imagens para os itens restantes, sem duplicar arquivos. Preparar imagens com dimensões explícitas, carregamento adiado e alternativa textual adequada.
@@ -182,4 +182,6 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - No catálogo, apresentar o menor preço válido dos tamanhos disponíveis para itens personalizáveis. Validar escolhas obrigatórias, limites e opções exclusivas antes de adicionar à seleção; calcular valores em centavos a partir da fonte compartilhada.
 - Os 88 produtos usam 28 imagens existentes e 60 imagens novas organizadas em um painel 8 × 8 em `src/assets/images/products/catalogo.webp`. Usar o índice de célula configurado para recortar visualmente cada imagem, sem duplicar arquivos.
 - Permitir montar e revisar a seleção local em modais nativos, com retorno de foco, rolagem interna, fechamento por Esc e transições que respeitem movimento reduzido. Persistir a seleção no sessionStorage da aba, revalidando opções e recalculando preços ao restaurar. O armazenamento pode falhar sem impedir a seleção em memória.
-- Nesta versão, a barra apresenta Revisar pedido e abre o resumo local, sem transmitir ou confirmar pedidos. Mostrar o total dos produtos sem incluir taxa de entrega. Disponibilizar Cardápio e Promoções no menu compartilhado e o acesso Ver cardápio na página inicial, mantendo explícita a indisponibilidade do envio online.
+- Nesta versão, a barra apresenta Revisar pedido e abre o resumo local, sem transmitir ou confirmar pedidos. Mostrar o total dos produtos sem incluir taxa de entrega. Disponibilizar Cardápio no menu compartilhado e o acesso Ver cardápio na página inicial, mantendo explícita a indisponibilidade do envio online.
+
+- Manter Promoções como opção independente no menu, sem apontar para o cardápio. Enquanto a página própria não estiver implementada nesta branch, manter a opção indisponível, sem criar um destino inexistente.
