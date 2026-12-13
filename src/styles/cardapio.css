@@ -157,13 +157,40 @@
 }
 
 .catalog-thumbnail {
+  position: relative;
+  overflow: hidden;
   grid-row: span 2;
   align-self: center;
   width: var(--catalog-thumbnail-size);
   height: var(--catalog-thumbnail-size);
-  padding: 0.25rem;
+  padding: 0;
   background: var(--color-surface);
   object-fit: contain;
+}
+
+/* As imagens antigas são reutilizadas diretamente. As novas ocupam células de
+   uma única imagem: o recorte visual evita criar arquivos duplicados. */
+.catalog-thumbnail > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.catalog-thumbnail > .catalog-image-sheet {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 800%;
+  height: 800%;
+  max-width: none;
+  object-fit: fill;
+  transform: translate(calc(var(--image-column) * -12.5%), calc(var(--image-row) * -12.5%));
+}
+
+.catalog-image-unavailable {
+  display: block;
+  padding: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
 }
 
 .catalog-product-info {
@@ -294,6 +321,103 @@
   outline-offset: 2px;
 }
 
+/* Modais de personalização e revisão: altura limitada e rolagem interna permitem
+   alcançar todos os controles mesmo com teclado aberto ou celular em paisagem. */
+.catalog-dialog {
+  width: min(32rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-page);
+  color: var(--color-content);
+  font: inherit;
+  opacity: 0;
+  transform: translateY(0.5rem);
+  transition: opacity 180ms ease, transform 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+}
+
+.catalog-dialog[open] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.catalog-dialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+  opacity: 0;
+  transition: opacity 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+}
+
+.catalog-dialog[open]::backdrop { opacity: 1; }
+
+@starting-style {
+  .catalog-dialog[open] { opacity: 0; transform: translateY(0.5rem); }
+  .catalog-dialog[open]::backdrop { opacity: 0; }
+}
+
+.catalog-dialog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.catalog-dialog h2 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+}
+
+.catalog-dialog form { margin: 0; }
+
+.catalog-dialog button {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-field);
+  color: var(--color-content);
+  font: inherit;
+  cursor: pointer;
+}
+
+.catalog-dialog fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+}
+
+.catalog-dialog legend { font-weight: 800; }
+
+.catalog-dialog label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.375rem;
+  cursor: pointer;
+}
+
+.catalog-dialog input { accent-color: var(--color-brand); flex-shrink: 0; }
+.catalog-dialog [data-customization-error] { color: var(--color-danger); }
+.catalog-dialog [data-customization-error]:empty { display: none; }
+.catalog-dialog [data-customization-price],
+.catalog-dialog [data-cart-total] { margin-block: 1rem; font-weight: 800; }
+.catalog-dialog .catalog-primary {
+  width: 100%;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 800;
+}
+
+.catalog-dialog [data-cart-items] { padding: 0; list-style: none; }
+.catalog-dialog [data-cart-items] li { padding-block: 1rem; border-bottom: 1px solid var(--color-line); }
+.catalog-dialog [data-cart-items] li > p + p { margin-block: 0.5rem; color: var(--color-muted); font-size: 0.875rem; }
+
 /* Em paisagem, coloca os controles ao lado do texto para reduzir a altura dos itens.
    A largura mínima evita comprimir o conteúdo quando a pessoa aumenta o zoom. */
 @media (orientation: landscape) and (min-width: 36rem) {
@@ -314,7 +438,9 @@
 /* Retira as transições para quem prefere reduzir movimentos. */
 @media (prefers-reduced-motion: reduce) {
   .catalog-tabs > :is(a, button),
-  .catalog-quantity button {
+  .catalog-quantity button,
+  .catalog-dialog,
+  .catalog-dialog::backdrop {
     transition: none;
   }
 }

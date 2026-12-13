@@ -38,7 +38,12 @@ function createLink(label, href, className) {
 
 /** Monta uma única instância por contêiner. Destinos relativos à página atual. */
 export function mountNavigation(container, { destinations = {} } = {}) {
-  destinations = { ...destinations, "Pedir pelo WhatsApp": whatsappOrderUrl };
+  destinations = {
+    ...destinations,
+    "Cardápio": new URL("../../pages/cardapio.html", import.meta.url).href,
+    "Promoções": new URL("../../pages/cardapio.html#promocoes", import.meta.url).href,
+    "Pedir pelo WhatsApp": whatsappOrderUrl,
+  };
   // Aplica a mesma decisão em todas as páginas que usam o componente compartilhado.
   for (const label of accountLabels) destinations[label] = loginUrl;
   if (!container || container.querySelector(".navigation-trigger")) return;

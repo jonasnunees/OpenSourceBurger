@@ -107,7 +107,9 @@
           <article class="catalog-product">
             <!-- O nome ao lado já identifica o produto; alt vazio evita leitura repetida.
                  O endereço será preenchido com uma imagem existente ou criada para o item. -->
-            <img class="catalog-thumbnail" data-product-image alt="" width="96" height="96" loading="lazy" decoding="async">
+            <span class="catalog-thumbnail" aria-hidden="true">
+              <img data-product-image alt="" width="96" height="96" loading="lazy" decoding="async">
+            </span>
             <div class="catalog-product-info">
               <h3 data-product-name></h3>
               <p class="catalog-price" data-product-price></p>
@@ -123,16 +125,39 @@
         </li>
       </template>
 
-      <!-- A contagem começa em zero. A barra será mostrada quando houver itens reais
-           selecionados; o fechamento depende de uma futura implementação do carrinho. -->
+      <!-- A barra aparece quando houver itens selecionados e abre uma revisão local.
+           Esta versão ainda não transmite nem confirma pedidos. -->
       <div class="catalog-order-bar" data-order-bar hidden>
         <button type="button" data-close-order aria-describedby="aviso-carrinho" disabled>
-          <span class="catalog-order-badge"><span data-order-count>0</span> <span>itens</span></span>
-          <span>Fechar pedido</span>
+          <span class="catalog-order-badge"><span data-order-count>0</span> <span data-order-unit>itens</span></span>
+          <span>Revisar pedido</span>
         </button>
       </div>
-      <p id="aviso-carrinho">O carrinho e o fechamento do pedido ainda não estão disponíveis nesta versão.</p>
+      <p id="aviso-carrinho">Você pode montar e revisar sua seleção. O envio e o fechamento do pedido ainda não estão disponíveis nesta versão.</p>
     </main>
-    <noscript>Ative o JavaScript para carregar os produtos e pesquisar no cardápio quando essa funcionalidade estiver disponível.</noscript>
+    <!-- dialog mantém o foco no modal e oferece fechamento nativo pela tecla Esc. -->
+    <dialog id="personalizar-produto" class="catalog-dialog" aria-labelledby="titulo-personalizacao">
+      <div class="catalog-dialog-header">
+        <h2 id="titulo-personalizacao"></h2>
+        <form method="dialog"><button type="submit" autofocus>Fechar</button></form>
+      </div>
+      <form id="formulario-personalizacao">
+        <div data-option-groups></div>
+        <p data-customization-error role="alert"></p>
+        <p data-customization-price></p>
+        <button class="catalog-primary" type="submit">Adicionar à seleção</button>
+      </form>
+    </dialog>
+    <dialog id="revisar-pedido" class="catalog-dialog" aria-labelledby="titulo-revisao">
+      <div class="catalog-dialog-header">
+        <h2 id="titulo-revisao">Revisar pedido</h2>
+        <form method="dialog"><button type="submit" autofocus>Continuar escolhendo</button></form>
+      </div>
+      <ul data-cart-items></ul>
+      <p data-cart-total role="status" aria-atomic="true"></p>
+      <p>Esta é uma seleção para demonstração. O envio e o fechamento do pedido ainda não estão disponíveis.</p>
+    </dialog>
+    <noscript>Ative o JavaScript para carregar os produtos e pesquisar no cardápio.</noscript>
+    <script type="module" src="../src/scripts/cardapio.js"></script>
   </body>
 </html>
