@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- A conta contém informações pessoais e não deve aparecer em buscadores. -->
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Consulte seus dados e os acessos da sua conta no Open Source Burger.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Minha conta</title>
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <header class="site-header">
+      <!-- Na etapa de JavaScript, o componente compartilhado montará o menu aqui. -->
+      <div data-navigation></div>
+      <p>Minha conta</p>
+      <a href="carrinho.html" aria-label="Meu carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </a>
+    </header>
+
+    <main id="conteudo-principal" class="minha-conta">
+      <h1 id="titulo-minha-conta">Minha conta</h1>
+
+      <!-- Este aviso permanece visível enquanto não existir autenticação real.
+           Os campos abaixo são espaços para a integração, sem dados de exemplo. -->
+      <aside class="conta-aviso" aria-labelledby="titulo-aviso-conta">
+        <h2 id="titulo-aviso-conta">Acesso à conta ainda indisponível</h2>
+        <p>Esta página é uma prévia. A consulta e a alteração dos seus dados estarão disponíveis após a integração do login.</p>
+        <a href="login.html">Ir para o login</a>
+      </aside>
+
+      <section class="conta-perfil" aria-labelledby="titulo-perfil">
+        <h2 id="titulo-perfil">Seus dados</h2>
+        <dl>
+          <div>
+            <dt>Nome</dt>
+            <dd data-conta-nome>Disponível após entrar na conta</dd>
+          </div>
+          <div>
+            <dt>E-mail</dt>
+            <dd data-conta-email>Disponível após entrar na conta</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="conta-acessos" aria-labelledby="titulo-acessos">
+        <h2 id="titulo-acessos">Acessos da minha conta</h2>
+        <dl>
+          <div>
+            <dt>Telefone</dt>
+            <dd data-conta-telefone>Disponível após entrar na conta</dd>
+          </div>
+        </dl>
+        <!-- Links sem destino ficam indisponíveis até suas páginas existirem.
+             Meus pontos já possui uma página com orientação para quem não entrou. -->
+        <nav aria-label="Acessos da minha conta">
+          <ul class="conta-links">
+            <li><a role="link" aria-disabled="true" aria-describedby="aviso-acessos">Meus dados</a></li>
+            <li><a href="programa-fidelidade.html#meus-pontos">Meus pontos</a></li>
+            <li><a role="link" aria-disabled="true" aria-describedby="aviso-acessos">Meus cupons</a></li>
+            <li><a role="link" aria-disabled="true" aria-describedby="aviso-acessos">Alterar senha</a></li>
+            <li><a class="conta-acao" role="link" aria-disabled="true" aria-describedby="aviso-acessos">Gerenciar endereços</a></li>
+            <li><a class="conta-acao" role="link" aria-disabled="true" aria-describedby="aviso-acessos">Ver meus pedidos</a></li>
+          </ul>
+        </nav>
+        <p id="aviso-acessos">Os acessos desativados ainda não estão disponíveis nesta versão.</p>
+      </section>
+
+      <footer class="conta-sessao">
+        <p>A exclusão de conta ainda não está disponível.</p>
+        <!-- Sem sessão real, Sair não deve simular o encerramento de um acesso. -->
+        <button type="button" data-conta-sair disabled aria-describedby="aviso-sair">Sair</button>
+        <p id="aviso-sair">O encerramento da sessão estará disponível com a integração do login.</p>
+      </footer>
+    </main>
+  </body>
+</html>

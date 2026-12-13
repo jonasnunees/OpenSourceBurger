@@ -169,6 +169,14 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - No regulamento, distinguir pontos ganhos nas compras de pontos necessários para resgate. Identificar a tabela como exemplos de acúmulo e apresentar separadamente o exemplo de um prêmio de R$ 10 por 100 pontos, alcançado com quatro compras de R$ 50.
 
 
+## Minha conta
+
+- Usar `minha-conta-390x844.webp` como referência de `pages/minha-conta.html`. Seguir as etapas HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
+- Preparar nome, e-mail e telefone para dados reais, sem copiar os dados de demonstração da imagem. Enquanto não houver autenticação, apresentar aviso de prévia e acesso ao login.
+- Incluir acessos a Meus dados, Meus pontos, Meus cupons, Alterar senha, Gerenciar endereços e Ver meus pedidos. Conectar Meus pontos à aba existente; manter destinos ainda inexistentes indisponíveis, sem inventar URLs.
+- Manter Sair desativado enquanto não houver sessão real e informar que a exclusão de conta ainda não está disponível. Preservar o redirecionamento do menu para o login nesta etapa; a estrutura da página não concede acesso a dados pessoais.
+- Não indexar Minha conta nem incluí-la no sitemap. Preparar o contêiner do menu compartilhado e o link real para o carrinho, sem simular contagem de itens.
+
 ## Login e acesso à conta
 
 - Usar `login-390x844.webp` como referência visual de `pages/login.html`, com adaptações para celular em retrato e paisagem.
