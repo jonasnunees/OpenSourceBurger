@@ -1,0 +1,16 @@
+# Dependências e cache local.
+node_modules/
+.npm-cache/
+
+# Arquivos gerados e temporários.
+dist/
+output/
+tmp/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Credenciais e configurações locais.
+.env*
+!.env.example
+.vercel/
