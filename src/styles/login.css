@@ -8,7 +8,7 @@
   letter-spacing: 0.08em;
 }
 
-.login-header > button {
+.login-header > a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -139,7 +139,7 @@
 /* Preserva o contraste da prévia sem sugerir que os controles já estão funcionando. */
 .login button:disabled,
 .login input:disabled,
-.login-header > button:disabled {
+.login-header > a[aria-disabled="true"] {
   opacity: 1;
   cursor: not-allowed;
 }

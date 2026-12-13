@@ -2,16 +2,8 @@
 import { serviceHours } from "../config/estabelecimento.js";
 import { mountNavigation } from "../components/navegacao.js";
 
-// Insere o menu no contêiner marcado no HTML. Os caminhos abaixo partem desta página.
-mountNavigation(document.querySelector("[data-navigation]"), {
-  destinations: {
-    "Programa de Fidelidade": "pages/programa-fidelidade.html",
-    "Localização": "pages/localizacao.html",
-    "Área de Entrega": "pages/area-de-entrega.html",
-    "Termos de Uso": "pages/termos-de-uso.html",
-    "Política de Privacidade": "pages/politica-de-privacidade.html",
-  },
-});
+// Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
+mountNavigation(document.querySelector("[data-navigation]"));
 
 // Cria uma marcação de horário que pode ser entendida tanto por pessoas quanto pelo navegador.
 function createTime(value) {

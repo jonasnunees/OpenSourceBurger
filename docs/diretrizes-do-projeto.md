@@ -159,7 +159,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 - Retorno aprovado de 5% em valor de venda de produtos (500 pontos-base), com pontos de resgate arredondados para cima em múltiplos de 5. Não representa cashback nem garantia sobre a margem.
 - Centralizar os parâmetros em `src/config/politica-de-fidelidade.js`. Manter 1 ponto por R$ 2 e o arredondamento de compras já aprovado.
-- Usar `src/config/produtos.js` como fonte única de preços em centavos nesta branch, importados de `main:database/seed.json`. O futuro cardápio deve consumir essa mesma fonte; alterações na outra branch não se propagam automaticamente.
+- Usar GET /api/produtos como fonte única dos preços comerciais. src/config/produtos.js permanece somente como referência de testes; nunca deve substituir a API nas páginas.
 - Vincular prêmios por identificadores de produto e opção, com quantidade explícita. Para variantes elegíveis de um prêmio genérico, usar o maior preço entre elas. Não reutilizar multiplicadores por categoria da branch principal.
 - Calcular os resgates em `src/scripts/regras-de-fidelidade.js`; ordenar os itens disponíveis por pontos e deixar indisponíveis ao final. Preços ausentes ou inválidos nunca geram resgate gratuito.
 - Para demonstração, usar preços fictícios próximos ao varejo nos seis itens sem correspondência: paçoca R$ 1,00; cobertura 270g R$ 14,90; copo térmico R$ 39,90; Combo 1 R$ 29,90; fone de ouvido R$ 49,90; caixa de som R$ 49,90. Identificar com `demoPrice` e registrar a referência em `src/config/fidelidade.js`. Substituir pelos valores do cliente real antes do uso comercial; manter a proteção de indisponibilidade para valores ausentes ou inválidos.
@@ -189,7 +189,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Implementar em etapas: HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
 - Manter a estrutura em `pages/cardapio.html`, com as categorias Gelados, Artesanais, Tradicionais, Batatas, Bebidas, Sorvetes, Picolés, Kibon e Doces. Promoções pertencem a uma página própria, como na branch principal, e não devem aparecer como aba ou resultado da busca do cardápio.
 - Na etapa de HTML, disponibilizar categorias por âncoras, listas vazias para conteúdo dinâmico e um modelo de produto com imagem, nome, preço, descrição e controles de quantidade. Manter pesquisa e ações dependentes de JavaScript desativadas.
-- Consumir os preços de `src/config/produtos.js`, compartilhados com o programa de fidelidade. Manter dados de produtos fora do HTML.
+- Consumir os preços de GET /api/produtos, compartilhados com Promoções, Carrinho e Fidelidade. Manter dados comerciais fora do HTML.
 - Reaproveitar as imagens existentes que correspondam aos produtos e criar imagens para os itens restantes, sem duplicar arquivos. Preparar imagens com dimensões explícitas, carregamento adiado e alternativa textual adequada.
 - Reutilizar o menu compartilhado na etapa de JavaScript. Preparar a contagem do carrinho sem simular itens selecionados e não criar destinos inexistentes para o carrinho ou fechamento do pedido.
 - Manter os estilos do cardápio em `src/styles/cardapio.css`, usando as fontes e cores globais. Permitir rolagem horizontal apenas na faixa de categorias, com destaque de uma única aba por vez. Organizar imagem, informações e quantidade em Grid; em paisagem, posicionar os controles ao lado das informações quando houver largura suficiente. Reservar espaço para a barra de pedido fixa no rodapé, respeitar áreas seguras do celular e a preferência por movimento reduzido.
@@ -205,7 +205,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 - Recriar a página independente em `pages/promocoes.html`, usando `main:src/pages/promotions/PromotionsPage.tsx` e `promotion-content.ts` como referências, sem inserir promoções nas abas ou na busca do cardápio.
 - Seguir as etapas HTML, CSS e JavaScript. Na etapa de HTML, preparar cabeçalho, contêiner do menu compartilhado, lista de ofertas, modelos dos cartões e das imagens, estado vazio e região de mensagens acessíveis. Manter ações dependentes de JavaScript desativadas.
-- Preservar cinco ofertas e suas condições de entrega e retirada: picolés, Super Combo, Combo Família, açaí e sanduíche duplo. Remover a pizza: os lanches salgados deste projeto são hambúrgueres e batata frita. Na etapa de JavaScript, manter apresentação fora do HTML e consultar preços em `src/config/produtos.js`, vinculando os identificadores `promo_1`, `promo_2`, `promo_3`, `promo_4` e `promo_6`.
+- Preservar cinco ofertas e suas condições de entrega e retirada: picolés, Super Combo, Combo Família, açaí e sanduíche duplo. Remover a pizza: os lanches salgados deste projeto são hambúrgueres e batata frita. Na etapa de JavaScript, manter apresentação fora do HTML e consultar preços em GET /api/produtos, vinculando os identificadores `promo_1`, `promo_2`, `promo_3`, `promo_4` e `promo_6`.
 - Conectar o destino Promoções no menu compartilhado na etapa de JavaScript. Não simular envio ou confirmação de pedidos e não anunciar validade diária sem uma regra de vigência definida nesta versão.
 
 - Manter a apresentação em `src/styles/promocoes.css`, reutilizando fontes e cores globais: coluna de cartões com imagem na proporção 2:1, títulos em destaque, selo de entrega/retirada e ação na base. Em paisagem com largura suficiente, posicionar imagem ao lado do conteúdo. Respeitar áreas seguras, foco visível, estados desativados e movimento reduzido.
@@ -231,3 +231,14 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Excluir promoções das abas e da pesquisa do cardápio. A API inclui as ofertas existentes para revalidar a seleção compartilhada, exceto a pizza removida desta versão.
 - Restaurar a seleção do cardápio com os produtos recebidos da API, recalculando preços e descartando itens ou opções que não existem mais. Nunca usar os preços locais silenciosamente após falha de carregamento.
 - Apresentar carregamento, catálogo vazio e falha com botão Tentar novamente. Habilitar pesquisa e revisão somente após carregar o catálogo. Pedidos continuam restritos à seleção local, sem envio.
+
+## Auditoria e prevenção de regressões — 13/12/2026
+
+- A autorização desta revisão abrange HTML, CSS, JavaScript, testes e configuração de publicação, conforme aprovado pelo usuário.
+- Exigir catálogo explícito ao restaurar a seleção. Revalidar preços e disponibilidade com a API nas páginas de produtos, promoções, carrinho e prêmios. Retornos pelo histórico devem buscar dados atuais; falhas não podem substituir preços por dados locais nem apagar a seleção salva.
+- Preservar a seleção em memória quando a gravação falhar, mesmo se a leitura de um valor antigo continuar disponível; avisar sobre possível perda ao navegar.
+- Compartilhar a criação e os limites das opções em src/scripts/opcoes-produto.js, a paginação sem DOM em src/scripts/paginacao.js e os destinos comuns no componente de navegação.
+- Manter link de pular para o conteúdo, foco contrastante e acesso ao carrinho também no login. Priorizar a primeira imagem visível e reservar as dimensões do logo.
+- Gerar dist limpo e exclusivamente público. Compartilhar os cabeçalhos de segurança entre servidor local e Vercel; registrar falhas do catálogo sem detalhes internos nem dados de clientes.
+- Login e Carrinho não devem ser indexados. Gerar canonical, Open Graph, robots.txt e sitemap.xml a partir de PUBLIC_SITE_URL HTTPS configurada. Sem domínio configurado e em previews da Vercel, manter o build fora dos buscadores. Não inventar dados estruturados comerciais.
+- Executar npm test e npm run build antes de concluir alterações; cobrir regras de fidelidade, paginação acima de 40 itens, restauração entre páginas, falhas de rede/armazenamento e isolamento de arquivos privados. Validar interfaces móveis nas duas orientações.

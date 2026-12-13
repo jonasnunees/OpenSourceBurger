@@ -2,16 +2,8 @@
 import { storeLocation, storeDirectionsUrl, storeMapUrl } from "../config/estabelecimento.js";
 import { mountNavigation } from "../components/navegacao.js";
 
-// Insere o menu no contêiner marcado no HTML. Os caminhos abaixo partem desta página.
-mountNavigation(document.querySelector("[data-navigation]"), {
-  destinations: {
-    "Programa de Fidelidade": "programa-fidelidade.html",
-    "Localização": "localizacao.html",
-    "Área de Entrega": "area-de-entrega.html",
-    "Termos de Uso": "termos-de-uso.html",
-    "Política de Privacidade": "politica-de-privacidade.html",
-  },
-});
+// Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
+mountNavigation(document.querySelector("[data-navigation]"));
 
 // textContent insere o endereço como texto, sem interpretá-lo como código HTML.
 document.querySelector(".location-address").textContent = storeLocation.address;
@@ -32,6 +24,6 @@ const map = document.createElement("iframe");
 map.title = `Mapa da região: ${storeLocation.address}`;
 map.src = storeMapUrl;
 map.loading = "lazy";
-map.referrerPolicy = "no-referrer-when-downgrade";
+map.referrerPolicy = "strict-origin-when-cross-origin";
 map.allowFullscreen = true;
 document.querySelector("[data-location-map]").replaceChildren(map);

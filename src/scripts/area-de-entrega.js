@@ -3,16 +3,8 @@ import { deliveryCities } from "../config/entrega.js";
 import { filterNeighborhoods } from "./filtro-de-entrega.js";
 import { mountNavigation } from "../components/navegacao.js";
 
-// Insere o menu no contêiner marcado no HTML. Os caminhos abaixo partem desta página.
-mountNavigation(document.querySelector("[data-navigation]"), {
-  destinations: {
-    "Programa de Fidelidade": "programa-fidelidade.html",
-    "Localização": "localizacao.html",
-    "Área de Entrega": "area-de-entrega.html",
-    "Termos de Uso": "termos-de-uso.html",
-    "Política de Privacidade": "politica-de-privacidade.html",
-  },
-});
+// Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
+mountNavigation(document.querySelector("[data-navigation]"));
 
 // Guarda referências aos campos e à lista para atualizar a tela sem recarregá-la.
 const citySelect = document.querySelector("#cidade");

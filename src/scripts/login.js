@@ -1,15 +1,7 @@
 // Coordena a prévia do login; não autentica, armazena ou envia os dados preenchidos.
 import { mountNavigation } from "../components/navegacao.js";
 
-mountNavigation(document.querySelector("[data-navigation]"), {
-  destinations: {
-    "Programa de Fidelidade": "programa-fidelidade.html",
-    "Localização": "localizacao.html",
-    "Área de Entrega": "area-de-entrega.html",
-    "Termos de Uso": "termos-de-uso.html",
-    "Política de Privacidade": "politica-de-privacidade.html",
-  },
-});
+mountNavigation(document.querySelector("[data-navigation]"));
 
 const form = document.querySelector(".login-form");
 const password = document.querySelector("#senha");

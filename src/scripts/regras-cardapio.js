@@ -22,7 +22,7 @@ export function startingPrice(product) {
 // Valida cada grupo, inclusive as escolhas exclusivas como "Sem cobertura".
 // Recebe identificadores, não preços informados pela interface ou pelo armazenamento.
 export function prepareItem(product, selections = {}) {
-  if (!product || startingPrice(product) === null) throw new Error("Produto indisponível.");
+  if (!product || product.available === false || startingPrice(product) === null) throw new Error("Produto indisponível.");
   let price = product.price;
   let extras = 0;
   const names = [];
@@ -43,7 +43,8 @@ export function prepareItem(product, selections = {}) {
     }
     if (group.replacesBasePrice && options.length) price = options[0].price;
     else extras += options.reduce((total, option) => total + option.price, 0);
-    validated[group.id] = ids;
+    // A ordem das opções não cria variantes diferentes para a mesma escolha.
+    validated[group.id] = group.options.filter((option) => ids.includes(option.id)).map((option) => option.id);
     names.push(...options.map((option) => option.name));
   }
   price += extras;

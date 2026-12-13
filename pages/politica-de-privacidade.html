@@ -3,6 +3,7 @@
   <head>
     <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
     <meta charset="utf-8">
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Conheça a Política de Privacidade do Open Source Burger: dados pessoais, finalidades, compartilhamento e exercício de direitos.">
     <title>Open Source Burger | Política de Privacidade</title>
@@ -17,6 +18,7 @@
     <link rel="stylesheet" href="../src/styles/legal.css">
   </head>
   <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="site-header">
       <!-- O componente de navegação insere aqui o botão e o menu compartilhado. -->
       <div data-navigation></div>
@@ -127,9 +129,10 @@
             Armazenamento no aparelho e serviços externos
           </h2>
           <p>
-            Nesta versão informativa, o site não implementa conta, carrinho ou armazenamento local
-            de pedidos. Quando esses recursos estiverem disponíveis, o armazenamento no navegador
-            poderá manter o carrinho e dados temporários necessários à continuidade do pedido.
+            O carrinho mantém produtos, quantidades, personalizações e observações no sessionStorage,
+            armazenamento temporário da aba do navegador. Esses dados não são enviados como pedido
+            ao estabelecimento. Limpar os dados do site ou encerrar a sessão da aba pode apagar a seleção.
+            A tela de login é demonstrativa e não envia nem armazena as credenciais preenchidas.
             O uso de cookies ou identificadores de autenticação deverá ser informado conforme o
             serviço efetivamente adotado.
           </p>
@@ -144,9 +147,11 @@
             em contato com servidores do Google, que podem receber o endereço IP e informações
             técnicas da requisição. Consulte a
             <a href="https://policies.google.com/privacy">Política de Privacidade do Google</a>.
-            Integrações de consulta de CEP, mapas e envio de pedidos pelo WhatsApp não estão
-            disponíveis nesta versão. Antes de sua ativação, esta política deverá informar os
-            serviços utilizados e os dados envolvidos.
+            A página de localização incorpora o Google Maps, que pode receber o endereço IP e dados
+            técnicos ao carregar o mapa. O link de WhatsApp abre uma conversa com mensagem inicial;
+            você decide se deseja enviá-la. O carrinho não é transmitido por esse link.
+            A hospedagem utiliza a Vercel e o catálogo público é consultado no Neon por meio do servidor.
+            A consulta não envia sua seleção nem as observações ao banco. A consulta de CEP permanece indisponível.
           </p>
         </section>
         <section class="legal-section" aria-labelledby="privacidade-5">

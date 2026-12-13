@@ -1,3 +1,4 @@
+import { criarGruposOpcoes, ajustarEscolha } from "./opcoes-produto.js";
 // Coordena a tela. Preços, apresentação e regras permanecem em módulos separados.
 import { readSelection, saveSelection } from "./selecao-pedido.js";
 import { carregarProdutos, prepararCatalogo } from "./catalogo-remoto.js";
@@ -5,15 +6,7 @@ import { catalogImages } from "../config/cardapio.js";
 import { filterProducts, normalizeSearch, startingPrice, prepareItem } from "./regras-cardapio.js";
 import { mountNavigation } from "../components/navegacao.js";
 
-mountNavigation(document.querySelector("[data-navigation]"), {
-  destinations: {
-    "Programa de Fidelidade": "programa-fidelidade.html",
-    "Localização": "localizacao.html",
-    "Área de Entrega": "area-de-entrega.html",
-    "Termos de Uso": "termos-de-uso.html",
-    "Política de Privacidade": "politica-de-privacidade.html",
-  },
-});
+mountNavigation(document.querySelector("[data-navigation]"));
 
 // Inicia os controles somente depois de receber os preços reais do banco.
 function iniciarCardapio(products) {
@@ -26,7 +19,6 @@ function iniciarCardapio(products) {
   const results = document.querySelector("#resultado-produtos");
   const customization = document.querySelector("#personalizar-produto");
   const customizationForm = document.querySelector("#formulario-personalizacao");
-  const review = document.querySelector("#revisar-pedido");
   const template = document.querySelector("#modelo-produto");
   const cards = new Map();
   let selectedCategory = panels[0].id;
@@ -40,7 +32,9 @@ function iniciarCardapio(products) {
 
   // Persiste apenas a seleção nesta aba, sem login, saldo fictício ou dados pessoais.
   function updateSelection() {
-    saveSelection(selection);
+    if (!saveSelection(selection)) {
+      document.querySelector("[data-storage-feedback]").textContent = "Não foi possível salvar a seleção. Os itens podem ser perdidos ao sair desta página.";
+    }
     const count = selection.reduce((sum, item) => sum + item.quantity, 0);
     for (const product of catalog) {
       const card = cards.get(product.id);
@@ -57,11 +51,10 @@ function iniciarCardapio(products) {
     document.querySelector("[data-order-unit]").textContent = count === 1 ? "item" : "itens";
     const opener = document.querySelector("[data-open-cart]");
     opener.disabled = false;
-    opener.setAttribute("aria-label", `Revisar pedido, ${count} itens`);
+    opener.setAttribute("aria-label", `Revisar pedido, ${count} ${count === 1 ? "item" : "itens"}`);
     opener.removeAttribute("aria-controls");
     opener.removeAttribute("aria-haspopup");
     document.querySelector("[data-close-order]").disabled = count === 0;
-    if (review.open) renderReview();
   }
 
   function addProduct(product, choices = {}) {
@@ -87,9 +80,8 @@ function iniciarCardapio(products) {
     dialog.showModal();
   }
 
-  // O fechamento nativo devolve o foco; este retorno explícito também cobre botões
-  // de remoção que podem desaparecer durante uma atualização da revisão.
-  for (const dialog of [customization, review]) {
+  // Devolve o foco ao botão que abriu a personalização.
+  for (const dialog of [customization]) {
     dialog.addEventListener("close", () => {
       if (modalTrigger?.isConnected && !modalTrigger.closest("[hidden]")) modalTrigger.focus();
       else document.querySelector("[data-open-cart]").focus();
@@ -118,54 +110,13 @@ function iniciarCardapio(products) {
     currentProduct = product;
     document.querySelector("#titulo-personalizacao").textContent = product.name;
     document.querySelector("[data-customization-error]").textContent = "";
-    const groups = product.optionGroups.map((group) => {
-      const fieldset = document.createElement("fieldset");
-      const legend = document.createElement("legend");
-      legend.textContent = `${group.name} — de ${group.minSelections} a ${group.maxSelections} escolha(s)`;
-      fieldset.append(legend);
-      for (const option of group.options) {
-        const label = document.createElement("label");
-        const input = document.createElement("input");
-        input.type = group.maxSelections === 1 ? "radio" : "checkbox";
-        input.name = group.id;
-        input.value = option.id;
-        input.disabled = !option.available;
-        input.required = input.type === "radio" && group.minSelections > 0;
-        // Grupos opcionais de escolha única também podem voltar ao estado sem escolha.
-        label.append(input, document.createTextNode(`${option.name}${option.price ? ` (${group.replacesBasePrice ? "" : "+ "}${money(option.price)})` : ""}${option.available ? "" : " — indisponível"}`));
-        fieldset.append(label);
-      }
-      if (group.maxSelections === 1 && group.minSelections === 0) {
-        const label = document.createElement("label");
-        const input = document.createElement("input");
-        input.type = "radio";
-        input.name = group.id;
-        input.value = "";
-        input.checked = true;
-        label.append(input, "Não selecionar");
-        fieldset.append(label);
-      }
-      return fieldset;
-    });
-    document.querySelector("[data-option-groups]").replaceChildren(...groups);
+    document.querySelector("[data-option-groups]").replaceChildren(...criarGruposOpcoes(product));
     updateCustomizationPrice();
     showDialog(customization, trigger);
   }
 
   customizationForm.addEventListener("change", (event) => {
-    const input = event.target;
-    const group = currentProduct.optionGroups.find((group) => group.id === input.name);
-    if (!group) return;
-    const controls = [...customizationForm.elements].filter((control) => control.name === group.id);
-    const chosen = group.options.find((option) => option.id === input.value);
-    if (input.checked && chosen?.exclusive) controls.forEach((control) => { if (control !== input) control.checked = false; });
-    else if (input.checked) controls.forEach((control) => { if (group.options.find((option) => option.id === control.value)?.exclusive) control.checked = false; });
-    const error = document.querySelector("[data-customization-error]");
-    error.textContent = "";
-    if (controls.filter((control) => control.checked).length > group.maxSelections) {
-      input.checked = false;
-      error.textContent = `${group.name}: escolha até ${group.maxSelections} opções.`;
-    }
+    document.querySelector("[data-customization-error]").textContent = ajustarEscolha(currentProduct, customizationForm, event.target);
     updateCustomizationPrice();
   });
 
@@ -187,6 +138,7 @@ function iniciarCardapio(products) {
     card.querySelector("[data-product-unavailable]").hidden = price !== null;
     const image = card.querySelector("[data-product-image]");
     const asset = catalogImages[product.id];
+    if (product === catalog[0]) { image.loading = "eager"; image.fetchPriority = "high"; }
     if (asset) image.src = new URL(asset.path, new URL("../config/cardapio.js", import.meta.url)).href;
     else {
       image.hidden = true;
@@ -214,37 +166,6 @@ function iniciarCardapio(products) {
     decrease.addEventListener("click", () => removeProduct(product.id));
     cards.set(product.id, card);
     document.querySelector(`[data-category="${product.categoryId}"]`).append(card);
-  }
-
-  function renderReview() {
-    const list = document.querySelector("[data-cart-items]");
-    const focusedIndex = [...list.children].findIndex((row) => row.contains(document.activeElement));
-    list.replaceChildren(...selection.map((item, index) => {
-      const row = document.createElement("li");
-      const product = products.find((product) => product.id === item.productId);
-      const text = document.createElement("p");
-      text.textContent = `${item.quantity} × ${product.name} — ${money(item.price * item.quantity)}`;
-      const detail = document.createElement("p");
-      detail.textContent = item.description;
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.textContent = "Remover uma unidade";
-      remove.setAttribute("aria-label", `Remover uma unidade de ${product.name}${item.description ? `, ${item.description}` : ""}`);
-      remove.addEventListener("click", () => {
-        if (item.quantity > 1) item.quantity -= 1;
-        else selection.splice(index, 1);
-        updateSelection();
-      });
-      row.append(text, detail, remove);
-      return row;
-    }));
-    document.querySelector("[data-cart-total]").textContent = selection.length
-      ? `Total dos produtos: ${money(selection.reduce((sum, item) => sum + item.price * item.quantity, 0))}. Não inclui entrega.`
-      : "Sua seleção está vazia.";
-    if (focusedIndex >= 0) {
-      const target = list.children[Math.min(focusedIndex, list.children.length - 1)]?.querySelector("button") ?? review.querySelector("button");
-      target.focus();
-    }
   }
 
   for (const trigger of document.querySelectorAll("[data-open-cart], [data-close-order]")) {
@@ -321,21 +242,17 @@ function iniciarCardapio(products) {
   results.classList.add("visually-hidden");
   updateSelection();
   restoreCategory();
-
-  // Ao voltar pelo histórico, recupera alterações feitas na página de promoções.
-  window.addEventListener("pageshow", (event) => {
-    if (!event.persisted) return;
-    selection = readSelection(products);
-    updateSelection();
-  });
-
 }
 
 // Não usa preços locais como substitutos silenciosos quando a API falha.
 // O usuário pode tentar novamente sem recarregar toda a página.
 const aviso = document.querySelector("[data-catalog-unavailable]");
 const tentarNovamente = document.querySelector("[data-retry-catalog]");
+let carregando = false;
 async function carregarCardapio() {
+  if (carregando) return;
+  carregando = true;
+  const fromRetry = document.activeElement === tentarNovamente;
   aviso.hidden = false;
   aviso.textContent = "Carregando produtos…";
   tentarNovamente.hidden = true;
@@ -343,13 +260,18 @@ async function carregarCardapio() {
   try {
     const produtos = await carregarProdutos();
     iniciarCardapio(produtos);
+    if (fromRetry) document.querySelector("#titulo-cardapio").focus();
   } catch {
     aviso.hidden = false;
     aviso.textContent = "Não foi possível carregar o cardápio. Verifique sua conexão e tente novamente.";
     tentarNovamente.hidden = false;
   } finally {
+    carregando = false;
     document.querySelector("#categorias-cardapio").setAttribute("aria-busy", "false");
   }
 }
 tentarNovamente.addEventListener("click", carregarCardapio);
 carregarCardapio();
+
+// Um retorno pelo histórico deve consultar os preços atuais e reconstruir os eventos uma única vez.
+window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });

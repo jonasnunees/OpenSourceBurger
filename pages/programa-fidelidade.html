@@ -3,6 +3,7 @@
   <head>
     <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
     <meta charset="utf-8">
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Conheça os prêmios e o regulamento do programa de fidelidade do Open Source Burger e consulte seus pontos.">
     <title>Open Source Burger | Programa de Fidelidade</title>
@@ -16,6 +17,7 @@
     <link rel="stylesheet" href="../src/styles/fidelidade.css">
   </head>
   <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="site-header">
       <!-- O componente de navegação insere aqui o botão e o menu compartilhado. -->
       <div data-navigation></div>
@@ -44,7 +46,8 @@
 
         <ul id="lista-premios" class="loyalty-rewards" aria-label="Prêmios e pontos necessários"></ul>
         <p id="resultado-premios" class="loyalty-results" role="status" aria-atomic="true"></p>
-        <p data-rewards-unavailable>A consulta de prêmios estará disponível após a implementação desta funcionalidade.</p>
+        <p data-rewards-unavailable role="status" aria-atomic="true">Carregando prêmios.</p>
+        <button type="button" data-rewards-retry hidden>Tentar novamente</button>
         <button type="button" data-load-more hidden>Mostrar mais prêmios</button>
 
         <!-- Modelo copiado para cada prêmio; seu conteúdo só aparece quando inserido na lista pelo script. -->

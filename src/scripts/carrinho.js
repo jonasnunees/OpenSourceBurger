@@ -1,18 +1,11 @@
+import { criarGruposOpcoes, ajustarEscolha } from "./opcoes-produto.js";
 // Coordena o carrinho; catálogo, validação e armazenamento são compartilhados.
 import { mountNavigation } from "../components/navegacao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { readSelection, saveSelection } from "./selecao-pedido.js";
 import { prepareItem } from "./regras-cardapio.js";
 
-mountNavigation(document.querySelector("[data-navigation]"), {
-  destinations: {
-    "Programa de Fidelidade": "programa-fidelidade.html",
-    "Localização": "localizacao.html",
-    "Área de Entrega": "area-de-entrega.html",
-    "Termos de Uso": "termos-de-uso.html",
-    "Política de Privacidade": "politica-de-privacidade.html",
-  },
-});
+mountNavigation(document.querySelector("[data-navigation]"));
 
 const list = document.querySelector("[data-cart-items]");
 const template = document.querySelector("#modelo-item-carrinho");
@@ -149,48 +142,15 @@ function openEditor(index, trigger) {
   document.querySelector("#titulo-edicao").textContent = product.name;
   notes.value = item.notes ?? "";
   editError.textContent = "";
-  groups.replaceChildren(...product.optionGroups.map((group) => {
-    const fieldset = document.createElement("fieldset");
-    const legend = document.createElement("legend");
-    legend.textContent = `${group.name}: de ${group.minSelections} a ${group.maxSelections} escolha(s)`;
-    fieldset.append(legend);
-    const options = group.maxSelections === 1 && group.minSelections === 0
-      ? [...group.options, { id: "", name: "Não selecionar", price: 0, available: true }] : group.options;
-    for (const option of options) {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = group.maxSelections === 1 ? "radio" : "checkbox";
-      input.name = group.id;
-      input.value = option.id;
-      input.checked = option.id ? item.selections[group.id]?.includes(option.id) : !item.selections[group.id]?.length;
-      input.disabled = !option.available;
-      label.append(input, document.createTextNode(`${option.name}${option.price ? ` (${group.replacesBasePrice ? "" : "+ "}${money(option.price)})` : ""}${option.available ? "" : " — indisponível"}`));
-      fieldset.append(label);
-    }
-    return fieldset;
-  }));
+  groups.replaceChildren(...criarGruposOpcoes(product, item.selections));
   updatePrice();
   dialog.showModal();
 }
 
 // Aplica exclusividade e limites já definidos pelo catálogo, sem criar regras locais.
 groups.addEventListener("change", (event) => {
-  const input = event.target;
   const product = products.find((entry) => entry.id === selection[editingIndex].productId);
-  const group = product.optionGroups.find((entry) => entry.id === input.name);
-  if (!group) return;
-  const controls = [...groups.querySelectorAll("input")].filter((control) => control.name === group.id);
-  if (input.checked) {
-    const exclusive = group.options.find((option) => option.id === input.value)?.exclusive;
-    for (const control of controls) {
-      if (control !== input && (exclusive || group.options.find((option) => option.id === control.value)?.exclusive)) control.checked = false;
-    }
-  }
-  editError.textContent = "";
-  if (controls.filter((control) => control.checked && control.value).length > group.maxSelections) {
-    input.checked = false;
-    editError.textContent = `Escolha até ${group.maxSelections} opções em ${group.name}.`;
-  }
+  editError.textContent = ajustarEscolha(product, groups, event.target);
   updatePrice();
 });
 

@@ -39,6 +39,13 @@ function createLink(label, href, className) {
 /** Monta uma única instância por contêiner. Destinos relativos à página atual. */
 export function mountNavigation(container, { destinations = {} } = {}) {
   destinations = {
+    ...Object.fromEntries(Object.entries({
+      "Programa de Fidelidade": "programa-fidelidade.html",
+      "Localização": "localizacao.html",
+      "Área de Entrega": "area-de-entrega.html",
+      "Termos de Uso": "termos-de-uso.html",
+      "Política de Privacidade": "politica-de-privacidade.html",
+    }).map(([label, page]) => [label, new URL(`../../pages/${page}`, import.meta.url).href])),
     ...destinations,
     "Meu Carrinho": new URL("../../pages/carrinho.html", import.meta.url).href,
     "Promoções": new URL("../../pages/promocoes.html", import.meta.url).href,

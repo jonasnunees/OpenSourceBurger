@@ -3,6 +3,8 @@
   <head>
     <!-- Configura a leitura em português e a adaptação às duas orientações do celular. -->
     <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Acesse sua conta do Open Source Burger para aproveitar os benefícios do programa de fidelidade.">
     <meta name="theme-color" content="#060a0f">
@@ -15,16 +17,16 @@
     <link rel="stylesheet" href="../src/styles/login.css">
   </head>
   <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="site-header login-header">
       <!-- O módulo da página monta o menu usando o componente compartilhado. -->
       <div data-navigation></div>
       <p>Entrar</p>
-      <!-- O carrinho ainda não tem destino implementado. -->
-      <button type="button" aria-label="Meu carrinho (em breve)" disabled>
+      <a href="carrinho.html" aria-label="Meu carrinho">
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
         </svg>
-      </button>
+      </a>
     </header>
 
     <main id="conteudo-principal" class="login">

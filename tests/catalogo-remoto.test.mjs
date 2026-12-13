@@ -47,3 +47,14 @@ test("API aceita somente leitura e não divulga detalhes em falhas", async () =>
   const bloqueado = await executar("POST", () => assert.fail("Não executar consulta"));
   assert.equal(bloqueado.statusCode, 405);
 });
+
+test("diagnóstico de falhas registra somente evento e duração", async () => {
+  const eventos = [];
+  const resposta = { setHeader() {}, end() {} };
+  const handler = criarRotaProdutos(async () => { throw new Error("senha-confidencial"); }, (evento) => eventos.push(evento));
+  await handler({ method: "GET" }, resposta);
+  assert.equal(eventos[0].evento, "catalogo_indisponivel");
+  assert.ok(eventos[0].duracaoMs >= 0);
+  assert.deepEqual(Object.keys(eventos[0]).sort(), ["duracaoMs", "evento"]);
+  assert.ok(!JSON.stringify(eventos).includes("senha-confidencial"));
+});

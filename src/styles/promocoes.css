@@ -122,6 +122,7 @@
 }
 
 .promotion-action:focus-visible {
+  outline-color: var(--color-on-brand);
   outline-offset: -4px;
 }
 

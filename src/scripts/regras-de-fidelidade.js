@@ -51,11 +51,11 @@ export function priceRewards(definitions, products, policy = loyaltyPolicy) {
     if (reward.productIds?.length) {
       const prices = reward.productIds.map((id) => {
         const product = byId.get(id);
-        if (!product) return null;
+        if (!product || product.available === false) return null;
 // Sem opção específica, usa o preço do produto; com optionId, procura o preço da escolha indicada.
         if (!reward.optionId) return product.price;
         return product.optionGroups?.flatMap((group) => group.options)
-          .find((option) => option.id === reward.optionId)?.price;
+          .find((option) => option.id === reward.optionId && option.available !== false)?.price;
       });
       // Usa o maior preço entre variantes elegíveis para manter o retorno no limite.
       unitPrice = prices.every((price) => Number.isSafeInteger(price) && price > 0)

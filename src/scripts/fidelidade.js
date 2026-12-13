@@ -1,19 +1,13 @@
+import { carregarProdutos } from "./catalogo-remoto.js";
+import { proximoLote } from "./paginacao.js";
 // Controla as abas, a pesquisa e a exibição dos prêmios; os cálculos ficam em outro módulo.
 import { setupBackToTop } from "./voltar-ao-topo.js";
 import { mountNavigation } from "../components/navegacao.js";
-import { loyaltyRewards, rewardsPageSize } from "../config/fidelidade.js";
+import { prepararPremios, rewardsPageSize } from "../config/fidelidade.js";
 import { filterRewards } from "./regras-de-fidelidade.js";
 
-// Insere o menu no contêiner marcado no HTML. Os caminhos abaixo partem desta página.
-mountNavigation(document.querySelector("[data-navigation]"), {
-  destinations: {
-    "Programa de Fidelidade": "programa-fidelidade.html",
-    "Localização": "localizacao.html",
-    "Área de Entrega": "area-de-entrega.html",
-    "Termos de Uso": "termos-de-uso.html",
-    "Política de Privacidade": "politica-de-privacidade.html",
-  },
-});
+// Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
+mountNavigation(document.querySelector("[data-navigation]"));
 
 // Converte os links do HTML em botões de abas e associa cada um ao painel correspondente.
 const tabsContainer = document.querySelector(".loyalty-tabs");
@@ -42,6 +36,7 @@ const template = document.querySelector("#modelo-premio");
 const results = document.querySelector("#resultado-premios");
 const moreButton = document.querySelector("[data-load-more]");
 const number = new Intl.NumberFormat("pt-BR");
+let loyaltyRewards = [];
 let filtered = [];
 let visibleCount = 0;
 let activePanel;
@@ -50,7 +45,7 @@ function appendRewards({ animate = false } = {}) {
   if (activePanel !== "premios") return;
 // Agrupa as novas linhas em memória antes de inseri-las juntas na lista.
   const fragment = document.createDocumentFragment();
-  const next = filtered.slice(visibleCount, visibleCount + rewardsPageSize);
+  const { lote: next, totalExibido, terminou: finished } = proximoLote(filtered, visibleCount, rewardsPageSize);
   let firstNewRow;
   for (const reward of next) {
     const row = template.content.cloneNode(true);
@@ -66,8 +61,7 @@ function appendRewards({ animate = false } = {}) {
     fragment.append(row);
   }
   list.append(fragment);
-  visibleCount += next.length;
-  const finished = visibleCount >= filtered.length;
+  visibleCount = totalExibido;
 // Antes de ocultar o botão que está com foco, transfere o foco ao primeiro item novo, sem mover a página.
   if (finished && document.activeElement === moreButton && firstNewRow) {
     firstNewRow.tabIndex = -1;
@@ -127,17 +121,47 @@ tabs.forEach((tab, index) => {
 });
 
 // Ativa os controles somente após preparar a interface e conecta os eventos de busca e navegação.
-search.disabled = false;
 search.addEventListener("input", resetSearch);
 moreButton.setAttribute("aria-controls", list.id);
 moreButton.addEventListener("click", () => appendRewards({ animate: true }));
 window.addEventListener("hashchange", readHash);
 window.addEventListener("popstate", readHash);
-document.querySelector("[data-rewards-unavailable]").hidden = true;
+
 // O aviso sobre login e cadastro permanece visível enquanto a autenticação não existir.
 // Preenche o primeiro lote antes de restaurar a aba da URL, mesmo quando o link aponta para outra seção.
 selectTab("premios");
-resetSearch();
 readHash();
+const notice = document.querySelector("[data-rewards-unavailable]");
+const retry = document.querySelector("[data-rewards-retry]");
+let loading = false;
+async function loadRewards() {
+  if (loading) return;
+  loading = true;
+  const fromRetry = document.activeElement === retry;
+  retry.hidden = true;
+  notice.hidden = false;
+  notice.textContent = "Carregando prêmios e preços atuais.";
+  list.setAttribute("aria-busy", "true");
+  try {
+    loyaltyRewards = prepararPremios(await carregarProdutos());
+    // Preenche os prêmios mesmo se a URL inicial abrir o regulamento ou Meus pontos.
+    const selected = activePanel;
+    activePanel = "premios";
+    resetSearch();
+    activePanel = selected;
+    search.disabled = false;
+    notice.hidden = true;
+    if (fromRetry) search.focus();
+  } catch {
+    notice.textContent = "Não foi possível carregar os prêmios. Tente novamente.";
+    retry.hidden = false;
+  } finally {
+    loading = false;
+    list.setAttribute("aria-busy", "false");
+  }
+}
+retry.addEventListener("click", loadRewards);
+window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+loadRewards();
 
 setupBackToTop({ targetSelector: "#loyalty-title" });

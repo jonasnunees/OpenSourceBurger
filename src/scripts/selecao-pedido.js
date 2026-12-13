@@ -1,14 +1,15 @@
 // Compartilha a seleção entre cardápio e promoções, sem depender dos elementos da tela.
-import { products } from "../config/produtos.js";
 import { prepareItem } from "./regras-cardapio.js";
 
 const storageKey = "open-source-burger:selecao:v1";
 let memorySelection = [];
+let unsaved = false;
 
 // Nunca confia nos preços salvos: revalida as opções e usa o preço atual do produto.
-export function readSelection(catalog = products) {
+export function readSelection(catalog) {
+  if (!Array.isArray(catalog)) throw new TypeError("Informe o catálogo atualizado para restaurar a seleção.");
   let saved = memorySelection;
-  try { saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]"); }
+  try { if (!unsaved) saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]"); }
   catch { /* Se o armazenamento falhar, conserva a seleção em memória nesta página. */ }
   const restored = [];
   if (Array.isArray(saved)) {
@@ -36,9 +37,11 @@ export function saveSelection(selection) {
   memorySelection = selection;
   try {
     sessionStorage.setItem(storageKey, JSON.stringify(selection));
+    unsaved = false;
     return true;
   } catch {
     // A interface deve avisar que navegar pode perder a seleção quando não houver armazenamento.
+    unsaved = true;
     return false;
   }
 }

@@ -3,6 +3,7 @@
   <head>
     <!-- Configura o idioma, a leitura e a adaptação às duas orientações do celular. -->
     <meta charset="utf-8">
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Conheça o cardápio do Open Source Burger: açaí, hambúrgueres, batatas, bebidas, sorvetes, picolés e doces.">
     <meta name="theme-color" content="#060a0f">
@@ -15,6 +16,7 @@
     <link rel="stylesheet" href="../src/styles/cardapio.css">
   </head>
   <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="site-header catalog-header">
       <!-- O componente compartilhado será montado aqui na etapa de JavaScript. -->
       <div data-navigation></div>
@@ -121,7 +123,7 @@
         </li>
       </template>
 
-      <!-- A barra aparece quando houver itens selecionados e abre uma revisão local.
+      <!-- A barra aparece quando houver itens selecionados e leva ao carrinho.
            Esta versão ainda não transmite nem confirma pedidos. -->
       <div class="catalog-order-bar" data-order-bar hidden>
         <button type="button" data-close-order aria-describedby="aviso-carrinho" disabled>
@@ -130,6 +132,7 @@
         </button>
       </div>
       <p id="aviso-carrinho">Você pode montar e revisar sua seleção. O envio e o fechamento do pedido ainda não estão disponíveis nesta versão.</p>
+      <p data-storage-feedback role="status" aria-atomic="true"></p>
     </main>
     <!-- dialog mantém o foco no modal e oferece fechamento nativo pela tecla Esc. -->
     <dialog id="personalizar-produto" class="catalog-dialog" aria-labelledby="titulo-personalizacao">
@@ -143,15 +146,6 @@
         <p data-customization-price></p>
         <button class="catalog-primary" type="submit">Adicionar à seleção</button>
       </form>
-    </dialog>
-    <dialog id="revisar-pedido" class="catalog-dialog" aria-labelledby="titulo-revisao">
-      <div class="catalog-dialog-header">
-        <h2 id="titulo-revisao">Revisar pedido</h2>
-        <form method="dialog"><button type="submit" autofocus>Continuar escolhendo</button></form>
-      </div>
-      <ul data-cart-items></ul>
-      <p data-cart-total role="status" aria-atomic="true"></p>
-      <p>Esta é uma seleção para demonstração. O envio e o fechamento do pedido ainda não estão disponíveis.</p>
     </dialog>
     <noscript>Ative o JavaScript para carregar os produtos e pesquisar no cardápio.</noscript>
     <script type="module" src="../src/scripts/cardapio.js"></script>

@@ -1,3 +1,4 @@
+import { securityHeaders } from "../server/cabecalhos.js";
 import { createServer } from "node:http";
 import { readFile, realpath } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
@@ -15,6 +16,7 @@ const tipos = {
 // A mesma rota funciona localmente e como função na Vercel.
 // A lista de caminhos públicos impede baixar credenciais ou código do backend.
 const servidor = createServer(async (requisicao, resposta) => {
+  for (const [name, value] of Object.entries(securityHeaders)) resposta.setHeader(name, value);
   try {
     const caminho = decodeURIComponent(new URL(requisicao.url, "http://localhost").pathname);
     if (caminho === "/api/produtos") {

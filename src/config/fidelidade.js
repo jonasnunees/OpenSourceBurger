@@ -1,6 +1,5 @@
 // Relaciona os prêmios aos produtos e prepara o catálogo exibido na página de fidelidade.
 import { loyaltyPolicy } from "./politica-de-fidelidade.js";
-import { products } from "./produtos.js";
 import { priceRewards } from "../scripts/regras-de-fidelidade.js";
 
 // Quantidade exibida inicialmente e a cada clique em Mostrar mais prêmios.
@@ -381,9 +380,11 @@ export const rewardDefinitions = [
 
 // Calcula os pontos com os preços atuais, associa uma imagem por identificador e ordena pelos pontos.
 // ?? Infinity coloca itens sem pontos válidos ao final; import.meta.url resolve imagens a partir deste arquivo.
-export const loyaltyRewards = priceRewards(rewardDefinitions, products, loyaltyPolicy)
-  .map((reward) => ({
-    ...reward,
-    imageUrl: new URL(`../assets/images/rewards/${reward.id}.png`, import.meta.url).href,
-  }))
-  .sort((a, b) => (a.requiredPoints ?? Infinity) - (b.requiredPoints ?? Infinity));
+export function prepararPremios(products) {
+  return priceRewards(rewardDefinitions, products, loyaltyPolicy)
+    .map((reward) => ({
+      ...reward,
+      imageUrl: new URL(`../assets/images/rewards/${reward.id}.png`, import.meta.url).href,
+    }))
+    .sort((a, b) => (a.requiredPoints ?? Infinity) - (b.requiredPoints ?? Infinity));
+}
