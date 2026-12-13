@@ -1,9 +1,9 @@
-import { loyaltyPolicy } from "./loyalty-policy.js";
-import { products } from "./products.js";
-import { priceRewards } from "../scripts/loyalty-rules.js";
+import { loyaltyPolicy } from "./politica-de-fidelidade.js";
+import { products } from "./produtos.js";
+import { priceRewards } from "../scripts/regras-de-fidelidade.js";
 
 export const rewardsPageSize = 10;
-export { loyaltyPolicy } from "./loyalty-policy.js";
+export { loyaltyPolicy } from "./politica-de-fidelidade.js";
 
 // Valores marcados com demoPrice são fictícios, baseados em pesquisa de varejo.
 // Substituir pelos preços do cliente real. Sem valor válido, o item fica indisponível.

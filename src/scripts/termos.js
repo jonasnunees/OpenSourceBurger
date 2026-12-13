@@ -1,5 +1,5 @@
-import { setupBackToTop } from "./back-to-top.js";
-import { mountNavigation } from "../components/navigation.js";
+import { setupBackToTop } from "./voltar-ao-topo.js";
+import { mountNavigation } from "../components/navegacao.js";
 
 mountNavigation(document.querySelector("[data-navigation]"), {
   destinations: {

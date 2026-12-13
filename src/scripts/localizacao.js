@@ -1,5 +1,5 @@
-import { storeLocation, storeDirectionsUrl, storeMapUrl } from "../config/store.js";
-import { mountNavigation } from "../components/navigation.js";
+import { storeLocation, storeDirectionsUrl, storeMapUrl } from "../config/estabelecimento.js";
+import { mountNavigation } from "../components/navegacao.js";
 
 mountNavigation(document.querySelector("[data-navigation]"), {
   destinations: {

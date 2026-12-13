@@ -1,6 +1,6 @@
-import { deliveryCities } from "../config/delivery.js";
-import { filterNeighborhoods } from "./delivery-filter.js";
-import { mountNavigation } from "../components/navigation.js";
+import { deliveryCities } from "../config/entrega.js";
+import { filterNeighborhoods } from "./filtro-de-entrega.js";
+import { mountNavigation } from "../components/navegacao.js";
 
 mountNavigation(document.querySelector("[data-navigation]"), {
   destinations: {

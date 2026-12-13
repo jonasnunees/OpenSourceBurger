@@ -103,4 +103,4 @@ export function mountNavigation(container, { destinations = {} } = {}) {
     trigger.focus();
   });
 }
-import { whatsappOrderUrl } from "../config/store.js";
+import { whatsappOrderUrl } from "../config/estabelecimento.js";

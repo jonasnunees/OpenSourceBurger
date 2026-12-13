@@ -1,7 +1,7 @@
-import { setupBackToTop } from "./back-to-top.js";
-import { mountNavigation } from "../components/navigation.js";
-import { loyaltyRewards, rewardsPageSize } from "../config/loyalty.js";
-import { filterRewards } from "./loyalty-rules.js";
+import { setupBackToTop } from "./voltar-ao-topo.js";
+import { mountNavigation } from "../components/navegacao.js";
+import { loyaltyRewards, rewardsPageSize } from "../config/fidelidade.js";
+import { filterRewards } from "./regras-de-fidelidade.js";
 
 mountNavigation(document.querySelector("[data-navigation]"), {
   destinations: {

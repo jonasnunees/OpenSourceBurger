@@ -20,6 +20,8 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 
 ## Organização e separação de responsabilidades
 
+- Padronizar os nomes dos arquivos HTML, CSS e JavaScript em português, sem acentos e com hífens entre palavras quando necessário. Manter os nomes das pastas existentes.
+
 - Manter apenas `index.html` como página HTML na raiz. Organizar todas as demais páginas HTML em `pages/`, mantendo estilos, scripts, componentes e configurações em `src/`.
 
 - Aplicar a separação de responsabilidades em toda implementação ou alteração para facilitar a manutenção e a evolução do projeto.
@@ -43,7 +45,7 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 ## Identidade visual e CSS
 
 - Preservar a identidade visual da branch principal: Nunito para textos e navegação (pesos 400 a 800) e Barlow Condensed para títulos e ações de destaque (700 e 800), carregadas pelo Google Fonts com `display=swap` e fallback `sans-serif`.
-- Centralizar fontes e cores em variáveis CSS no arquivo `src/styles/global.css`. Manter os estilos específicos da página inicial em `src/styles/home.css`.
+- Centralizar fontes e cores em variáveis CSS no arquivo `src/styles/global.css`. Manter os estilos específicos da página inicial em `src/styles/inicio.css`.
 - Paleta: destaque `#E67E22`, interação `#D35400`, fundo `#060A0F`, superfície `#1A1A1A`, texto `#FFFFFF`, texto secundário `#B3B3B3`, campos `#1E2028`, erro `#EF5350`, aviso `#FFD180` e sucesso `#81C784`. Usar texto escuro `#161616` sobre o laranja para preservar a legibilidade.
 - Usar Flexbox ou Grid conforme a necessidade da composição; nenhum substitui o outro. A composição inicial usa Flexbox.
 
@@ -59,13 +61,13 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Permitir fechar pela tecla Esc, manter o foco no modal enquanto aberto e retornar ao acionador ao fechar.
 - O modal deve permitir rolagem em telas baixas, inclusive em paisagem.
 - A abertura e o fechamento do modal devem ter transições suaves e curtas, incluindo o fundo escurecido, respeitando a preferência por movimento reduzido.
-- Centralizar os dias e intervalos de atendimento em `src/config/store.js`, sem dependências do DOM. Importar essa configuração em `src/scripts/home.js`, responsável por gerar as linhas da tabela e controlar o modal. O HTML deve manter apenas a estrutura da tabela.
+- Centralizar os dias e intervalos de atendimento em `src/config/estabelecimento.js`, sem dependências do DOM. Importar essa configuração em `src/scripts/inicio.js`, responsável por gerar as linhas da tabela e controlar o modal. O HTML deve manter apenas a estrutura da tabela.
 - Usar módulos nativos do JavaScript (`export` e `import`) para compartilhar configurações entre páginas.
 
 ## Menu de navegação compartilhado
 
-- Gerar o menu em `src/components/navigation.js`, por meio de `mountNavigation`, sem duplicar sua estrutura nas páginas HTML. Cada página fornece um contêiner e importa o componente em seu módulo.
-- Manter a apresentação em `src/styles/navigation.css`, carregado pelas páginas que usam o componente.
+- Gerar o menu em `src/components/navegacao.js`, por meio de `mountNavigation`, sem duplicar sua estrutura nas páginas HTML. Cada página fornece um contêiner e importa o componente em seu módulo.
+- Manter a apresentação em `src/styles/navegacao.css`, carregado pelas páginas que usam o componente.
 - O logo do menu deve ser um link acessível para `index.html`, com o destino resolvido a partir do módulo compartilhado para funcionar em qualquer página e em hospedagens com subdiretórios.
 - Seguir a referência `menu-navegacao-390x844.webp`: painel lateral com logo, opções com ícones e links legais no rodapé.
 - Abrir da esquerda para a direita e fechar no sentido inverso, com transição suave do painel e do fundo escurecido, respeitando movimento reduzido.
@@ -75,7 +77,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 ## Pedidos pelo WhatsApp
 
 - Ativar a opção “Pedir pelo WhatsApp” no menu compartilhado de todas as páginas, usando o número `+5522981104103`.
-- Centralizar o telefone e o link em `src/config/store.js`. Abrir a conversa com uma mensagem de interesse em fazer um pedido; o cliente precisa enviar a mensagem no WhatsApp, e a abertura não confirma o pedido.
+- Centralizar o telefone e o link em `src/config/estabelecimento.js`. Abrir a conversa com uma mensagem de interesse em fazer um pedido; o cliente precisa enviar a mensagem no WhatsApp, e a abertura não confirma o pedido.
 - Manter o botão “Faça seu pedido online” reservado ao cardápio, ainda indisponível nesta versão.
 
 ## Termos de Uso
@@ -97,19 +99,19 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 - Disponibilizar o botão de voltar ao topo nas páginas de Termos de Uso, Política de Privacidade e Programa de Fidelidade. Avaliar outras páginas futuramente, conforme a necessidade.
 - Exibir o botão após a rolagem de uma altura de tela, com entrada e saída suaves por opacidade e deslocamento, além de rolagem suave. Respeitar a preferência por movimento reduzido e impedir interação e foco enquanto oculto.
-- Compartilhar o comportamento em `src/scripts/back-to-top.js`, manter os estilos compartilhados em `src/styles/back-to-top.css` e retornar o foco ao título da página ao acionar o botão. Permitir configurar o seletor do título sem duplicar o comportamento.
+- Compartilhar o comportamento em `src/scripts/voltar-ao-topo.js`, manter os estilos compartilhados em `src/styles/voltar-ao-topo.css` e retornar o foco ao título da página ao acionar o botão. Permitir configurar o seletor do título sem duplicar o comportamento.
 
 ## Localização
 
-- Centralizar endereço e URLs de mapa e rota em `src/config/store.js`, sem duplicar esses dados no HTML.
-- Montar o menu compartilhado, preencher o endereço e gerar o link de rota e o mapa em `src/scripts/location.js`.
+- Centralizar endereço e URLs de mapa e rota em `src/config/estabelecimento.js`, sem duplicar esses dados no HTML.
+- Montar o menu compartilhado, preencher o endereço e gerar o link de rota e o mapa em `src/scripts/localizacao.js`.
 - Usar o endereço disponível para mostrar a região, sem inventar número ou coordenadas do estabelecimento.
 - Disponibilizar Localização no menu de todas as páginas implementadas. O mapa deve ter título acessível e o link de rota deve abrir em nova aba com aviso acessível.
 
 ## Área de Entrega
 
-- Manter cidade, bairros e taxas em `src/config/delivery.js`, sem duplicar os dados no HTML.
-- Gerar a lista e a contagem em `src/scripts/delivery-area.js` e manter a filtragem independente do DOM em `src/scripts/delivery-filter.js`.
+- Manter cidade, bairros e taxas em `src/config/entrega.js`, sem duplicar os dados no HTML.
+- Gerar a lista e a contagem em `src/scripts/area-de-entrega.js` e manter a filtragem independente do DOM em `src/scripts/filtro-de-entrega.js`.
 - Buscar por parte do nome sem diferenciar maiúsculas ou acentos; informar a quantidade de resultados e quando nenhum bairro for encontrado.
 - Reutilizar o menu compartilhado e conectar a página às demais telas implementadas.
 
@@ -124,20 +126,20 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Essa regra substitui os multiplicadores por categoria e o arredondamento para baixo por item existentes na branch principal. Não copiar condições adicionais de crédito ou resgate sem definição para esta versão.
 - Manter catálogo e configurações fora do HTML, centralizar a regra de cálculo em um módulo sem dependências do DOM e deixar a coordenação da interface para o script da página.
 - Na etapa de HTML, manter as três seções disponíveis por âncoras e preparar os contêineres para os dados dinâmicos. Implementar a apresentação e os comportamentos nas respectivas etapas de CSS e JavaScript; não criar links para telas de login ainda inexistentes.
-- Implementar a interface em `src/scripts/loyalty.js`, o catálogo e o tamanho dos lotes em `src/config/loyalty.js` e o cálculo e a filtragem em `src/scripts/loyalty-rules.js`. Receber valores monetários em centavos inteiros no cálculo.
+- Implementar a interface em `src/scripts/fidelidade.js`, o catálogo e o tamanho dos lotes em `src/config/fidelidade.js` e o cálculo e a filtragem em `src/scripts/regras-de-fidelidade.js`. Receber valores monetários em centavos inteiros no cálculo.
 - Ocultar Mostrar mais prêmios quando todos os resultados estiverem visíveis; ao remover o botão focado, transferir o foco ao primeiro prêmio revelado sem deslocar a página. Manter abas acessíveis por teclado e sincronizadas com o histórico da página.
 - Integração pendente: esta branch ainda não possui login, autenticação nem consulta de saldo. Enquanto esses recursos não existirem, informar a indisponibilidade em Meus pontos, sem criar rota inexistente ou saldo fictício. O fluxo de login e retorno continua sendo o comportamento previsto para a integração futura.
 
-- Usar uma imagem própria para cada prêmio em `src/assets/images/rewards/`, substituindo emojis. Associar a imagem ao item em `src/config/loyalty.js`, com URL resolvida a partir do módulo para funcionar em subdiretórios. Usar miniaturas de 256 × 256 px, transparência, carregamento adiado e dimensões explícitas; o nome adjacente já identifica o prêmio para leitores de tela.
+- Usar uma imagem própria para cada prêmio em `src/assets/images/rewards/`, substituindo emojis. Associar a imagem ao item em `src/config/fidelidade.js`, com URL resolvida a partir do módulo para funcionar em subdiretórios. Usar miniaturas de 256 × 256 px, transparência, carregamento adiado e dimensões explícitas; o nome adjacente já identifica o prêmio para leitores de tela.
 
 ### Cálculo automático dos pontos de resgate
 
 - Retorno aprovado de 5% em valor de venda de produtos (500 pontos-base), com pontos de resgate arredondados para cima em múltiplos de 5. Não representa cashback nem garantia sobre a margem.
-- Centralizar os parâmetros em `src/config/loyalty-policy.js`. Manter 1 ponto por R$ 2 e o arredondamento de compras já aprovado.
-- Usar `src/config/products.js` como fonte única de preços em centavos nesta branch, importados de `main:database/seed.json`. O futuro cardápio deve consumir essa mesma fonte; alterações na outra branch não se propagam automaticamente.
+- Centralizar os parâmetros em `src/config/politica-de-fidelidade.js`. Manter 1 ponto por R$ 2 e o arredondamento de compras já aprovado.
+- Usar `src/config/produtos.js` como fonte única de preços em centavos nesta branch, importados de `main:database/seed.json`. O futuro cardápio deve consumir essa mesma fonte; alterações na outra branch não se propagam automaticamente.
 - Vincular prêmios por identificadores de produto e opção, com quantidade explícita. Para variantes elegíveis de um prêmio genérico, usar o maior preço entre elas. Não reutilizar multiplicadores por categoria da branch principal.
-- Calcular os resgates em `src/scripts/loyalty-rules.js`; ordenar os itens disponíveis por pontos e deixar indisponíveis ao final. Preços ausentes ou inválidos nunca geram resgate gratuito.
-- Para demonstração, usar preços fictícios próximos ao varejo nos seis itens sem correspondência: paçoca R$ 1,00; cobertura 270g R$ 14,90; copo térmico R$ 39,90; Combo 1 R$ 29,90; fone de ouvido R$ 49,90; caixa de som R$ 49,90. Identificar com `demoPrice` e registrar a referência em `src/config/loyalty.js`. Substituir pelos valores do cliente real antes do uso comercial; manter a proteção de indisponibilidade para valores ausentes ou inválidos.
+- Calcular os resgates em `src/scripts/regras-de-fidelidade.js`; ordenar os itens disponíveis por pontos e deixar indisponíveis ao final. Preços ausentes ou inválidos nunca geram resgate gratuito.
+- Para demonstração, usar preços fictícios próximos ao varejo nos seis itens sem correspondência: paçoca R$ 1,00; cobertura 270g R$ 14,90; copo térmico R$ 39,90; Combo 1 R$ 29,90; fone de ouvido R$ 49,90; caixa de som R$ 49,90. Identificar com `demoPrice` e registrar a referência em `src/config/fidelidade.js`. Substituir pelos valores do cliente real antes do uso comercial; manter a proteção de indisponibilidade para valores ausentes ou inválidos.
 - Mudanças nos preços recalculam os pontos exigidos pelos prêmios, preservando o saldo acumulado. Explicar essa condição no regulamento.
 - O cálculo atual ocorre ao carregar a página; futura integração administrativa deve recalcular a partir do catálogo atualizado e validar valores no backend ao resgatar.
 

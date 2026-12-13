@@ -1,4 +1,4 @@
-import { loyaltyPolicy } from "../config/loyalty-policy.js";
+import { loyaltyPolicy } from "../config/politica-de-fidelidade.js";
 
 /** Recebe centavos inteiros para evitar imprecisão de valores monetários. */
 export function calculateLoyaltyPoints(amountCents) {
