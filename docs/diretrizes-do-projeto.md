@@ -171,6 +171,8 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Meus cupons
 
+- Manter a apresentação em `src/styles/meus-cupons.css`, reutilizando fontes e cores globais, cartão escuro, campo com borda e ação laranja. Adaptar uma coluna às duas orientações móveis, respeitar áreas seguras, foco visível e alvos de toque de pelo menos 44px. Preservar o aviso de prévia e a legibilidade dos controles desativados; não revelar o estado vazio apenas para reproduzir a imagem.
+
 - Usar `meus-cupons-390x844.webp` como referência de `pages/meus-cupons.html`. Seguir as etapas HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
 - Preparar cabeçalho com contêiner do menu compartilhado e link real para o carrinho, formulário de código, lista de cupons e estado vazio com acesso às promoções. Não simular contagem de itens.
 - Enquanto login e validação de descontos não estiverem integrados, informar que a página é uma prévia e manter campo e aplicação desativados. Não simular sessão, cupons ou descontos, nem afirmar que a conta está sem cupons antes de uma consulta real; deixar o estado vazio preparado e oculto.

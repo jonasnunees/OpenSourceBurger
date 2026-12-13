@@ -1,0 +1,232 @@
+/* Reserva o lugar do menu até sua montagem na etapa de JavaScript. */
+.cupons-header [data-navigation] {
+  min-width: 2.5rem;
+}
+
+.cupons-header > p {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cupons-header > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  border-radius: 0.5rem;
+}
+
+/* A coluna acompanha a largura do celular e permite rolagem livre em paisagem.
+   As áreas seguras evitam que o recorte da tela encubra o conteúdo. */
+.meus-cupons {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 1.75rem max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+.meus-cupons h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 10vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.meus-cupons > p {
+  margin-top: 0.375rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* O aviso permanece legível e visível enquanto a página for uma prévia. */
+.cupons-aviso {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-warning);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+}
+
+.cupons-aviso h2 {
+  color: var(--color-warning);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.cupons-aviso p {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.cupons-aviso a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  color: var(--color-brand);
+  font-weight: 800;
+}
+
+/* O cartão reproduz a superfície escura e os cantos suaves da referência. */
+.cupons-resgate {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+}
+
+.cupons-resgate > svg {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.75rem;
+  border-radius: 0.625rem;
+  background: var(--color-field);
+  color: var(--color-brand);
+}
+
+.cupons-resgate h2 {
+  margin-top: 1.25rem;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.cupons-resgate > p {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.cupons-resgate form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.cupons-resgate label {
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.cupons-resgate input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.625rem;
+  background: var(--color-field);
+  color: var(--color-content);
+  font: inherit;
+}
+
+.cupons-resgate input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.cupons-resgate button {
+  min-height: 3rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 0.5rem;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-weight: 800;
+}
+
+/* A indisponibilidade tem explicação em texto; a opacidade não reduz a leitura. */
+.cupons-resgate :disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+}
+
+#aviso-aplicacao-cupom {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+/* Uma região de mensagens vazia não deve criar espaço extra no cartão. */
+[data-cupom-mensagem]:empty {
+  display: none;
+}
+
+.cupons-disponiveis {
+  margin-top: 3rem;
+  text-align: center;
+}
+
+.cupons-disponiveis p {
+  color: var(--color-muted);
+}
+
+.cupons-vazio > svg {
+  display: block;
+  margin-inline: auto;
+  color: var(--color-muted);
+}
+
+.cupons-vazio h3 {
+  max-width: 16rem;
+  margin: 1.5rem auto 0;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  line-height: 1.15;
+}
+
+.cupons-vazio p {
+  margin-top: 1rem;
+}
+
+.cupons-promocoes {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  padding-inline: 0.5rem;
+  color: var(--color-brand);
+}
+
+@media (hover: hover) {
+  .meus-cupons a[href]:hover {
+    color: var(--color-warning);
+  }
+
+  .cupons-header > a:hover {
+    background: var(--color-field);
+  }
+}
+
+/* Reduz apenas os espaços em telas pequenas, preservando os alvos de toque. */
+@media (max-width: 22rem) {
+  .cupons-header {
+    gap: 0.5rem;
+  }
+
+  .meus-cupons {
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .meus-cupons {
+    padding-top: 1rem;
+  }
+
+  .cupons-disponiveis {
+    margin-top: 2rem;
+  }
+}
