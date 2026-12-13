@@ -3,6 +3,7 @@ import { mountNavigation } from "../components/navigation.js";
 
 mountNavigation(document.querySelector("[data-navigation]"), {
   destinations: {
+    "Programa de Fidelidade": "pages/programa-fidelidade.html",
     "Localização": "pages/localizacao.html",
     "Área de Entrega": "pages/area-de-entrega.html",
     "Termos de Uso": "pages/termos-de-uso.html",

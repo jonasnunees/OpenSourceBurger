@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/styles/global.css">
     <link rel="stylesheet" href="../src/styles/navigation.css">
+    <link rel="stylesheet" href="../src/styles/back-to-top.css">
     <link rel="stylesheet" href="../src/styles/loyalty.css">
   </head>
   <body>
@@ -20,7 +21,7 @@
     </header>
 
     <main id="conteudo-principal" class="loyalty">
-      <h1 class="visually-hidden">Programa de Fidelidade</h1>
+      <h1 id="loyalty-title" class="visually-hidden" tabindex="-1">Programa de Fidelidade</h1>
 
       <!-- O JavaScript transformará os links em controles de abas acessíveis.
            Até lá, todas as seções permanecem disponíveis por âncoras. -->
@@ -41,7 +42,6 @@
         <ul id="lista-premios" class="loyalty-rewards" aria-label="Prêmios e pontos necessários"></ul>
         <p id="resultado-premios" class="loyalty-results" role="status" aria-atomic="true"></p>
         <p data-rewards-unavailable>A consulta de prêmios estará disponível após a implementação desta funcionalidade.</p>
-        <div data-rewards-sentinel aria-hidden="true"></div>
         <button type="button" data-load-more hidden>Mostrar mais prêmios</button>
 
         <template id="modelo-premio">
@@ -101,5 +101,11 @@
       </section>
     </main>
     <noscript>A pesquisa, o carregamento dos prêmios e a consulta dos pontos precisam de JavaScript. Você pode consultar o regulamento nesta página.</noscript>
+    <button class="back-to-top" type="button" data-back-to-top aria-label="Voltar ao topo" inert>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="m5 12 7-7 7 7M12 5v15" />
+      </svg>
+    </button>
+    <script type="module" src="../src/scripts/loyalty.js"></script>
   </body>
 </html>

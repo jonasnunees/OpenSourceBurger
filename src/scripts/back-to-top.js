@@ -1,7 +1,7 @@
 /** Ativa o retorno ao topo somente nas páginas que fornecem o botão. */
-export function setupBackToTop() {
+export function setupBackToTop({ targetSelector = "#legal-titulo" } = {}) {
   const button = document.querySelector("[data-back-to-top]");
-  const title = document.querySelector("#legal-titulo");
+  const title = document.querySelector(targetSelector);
   if (!button || !title) return;
 
   function updateVisibility() {

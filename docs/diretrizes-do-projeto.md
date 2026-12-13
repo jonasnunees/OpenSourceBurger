@@ -95,9 +95,9 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Voltar ao topo
 
-- Disponibilizar o botão de voltar ao topo apenas nas páginas de Termos de Uso e Política de Privacidade. Avaliar outras páginas futuramente, conforme a necessidade.
+- Disponibilizar o botão de voltar ao topo nas páginas de Termos de Uso, Política de Privacidade e Programa de Fidelidade. Avaliar outras páginas futuramente, conforme a necessidade.
 - Exibir o botão após a rolagem de uma altura de tela, com entrada e saída suaves por opacidade e deslocamento, além de rolagem suave. Respeitar a preferência por movimento reduzido e impedir interação e foco enquanto oculto.
-- Compartilhar o comportamento em `src/scripts/back-to-top.js`, manter os estilos em `src/styles/legal.css` e retornar o foco ao título do documento ao acionar o botão.
+- Compartilhar o comportamento em `src/scripts/back-to-top.js`, manter os estilos compartilhados em `src/styles/back-to-top.css` e retornar o foco ao título da página ao acionar o botão. Permitir configurar o seletor do título sem duplicar o comportamento.
 
 ## Localização
 
@@ -116,11 +116,14 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 ## Programa de Fidelidade
 
 - Manter a estrutura e o regulamento em `pages/programa-fidelidade.html`, com três abas: Prêmios, Meus pontos e Regulamento. Usar a imagem `programa-fidelidade-390x844.webp` e a organização da branch principal como referências, priorizando as decisões registradas aqui.
-- Mostrar inicialmente 10 prêmios e acrescentar lotes de 10 conforme a rolagem. Manter uma alternativa acessível para carregar mais prêmios.
-- Manter a pesquisa e aplicá-la a todos os prêmios, inclusive aos que ainda não foram exibidos. Reiniciar o carregamento gradual quando a busca mudar.
+- Mostrar inicialmente 10 prêmios. A cada clique em Mostrar mais prêmios, revelar o próximo lote de até 10 itens com uma animação suave, respeitando a preferência por movimento reduzido. Não carregar automaticamente pela rolagem. Repetir o botão enquanto houver resultados restantes, inclusive se o catálogo ultrapassar 40 itens.
+- Manter a pesquisa e aplicá-la a todos os prêmios, inclusive aos que ainda não foram exibidos. Voltar ao limite inicial de 10 resultados quando a busca mudar.
 - Ao acessar Meus pontos sem uma sessão autenticada, redirecionar para o login e, após a autenticação, retornar à consulta de pontos. Nunca simular autenticação ou saldo.
 - A regra é única para todos os produtos: 1 ponto por R$ 2 completos, após arredondar o valor gasto para reais inteiros. Centavos de 00 a 50 arredondam para baixo; de 51 a 99, para cima. Dividir o valor arredondado por 2 e considerar apenas a parte inteira dos pontos.
 - Exemplos aprovados: R$ 1,50 resulta em 0 ponto; R$ 1,51 em 1 ponto; R$ 2,50 em 1 ponto; R$ 3,50 em 1 ponto; R$ 3,51 em 2 pontos.
 - Essa regra substitui os multiplicadores por categoria e o arredondamento para baixo por item existentes na branch principal. Não copiar condições adicionais de crédito ou resgate sem definição para esta versão.
 - Manter catálogo e configurações fora do HTML, centralizar a regra de cálculo em um módulo sem dependências do DOM e deixar a coordenação da interface para o script da página.
 - Na etapa de HTML, manter as três seções disponíveis por âncoras e preparar os contêineres para os dados dinâmicos. Implementar a apresentação e os comportamentos nas respectivas etapas de CSS e JavaScript; não criar links para telas de login ainda inexistentes.
+- Implementar a interface em `src/scripts/loyalty.js`, o catálogo e o tamanho dos lotes em `src/config/loyalty.js` e o cálculo e a filtragem em `src/scripts/loyalty-rules.js`. Receber valores monetários em centavos inteiros no cálculo.
+- Ocultar Mostrar mais prêmios quando todos os resultados estiverem visíveis; ao remover o botão focado, transferir o foco ao primeiro prêmio revelado sem deslocar a página. Manter abas acessíveis por teclado e sincronizadas com o histórico da página.
+- Integração pendente: esta branch ainda não possui login, autenticação nem consulta de saldo. Enquanto esses recursos não existirem, informar a indisponibilidade em Meus pontos, sem criar rota inexistente ou saldo fictício. O fluxo de login e retorno continua sendo o comportamento previsto para a integração futura.

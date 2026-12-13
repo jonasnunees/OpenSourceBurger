@@ -2,7 +2,7 @@
   --loyalty-spacing: 1rem;
   max-width: 42rem;
   margin-inline: auto;
-  padding-bottom: max(2rem, env(safe-area-inset-bottom));
+  padding-bottom: max(6rem, env(safe-area-inset-bottom));
 }
 
 .loyalty-tabs {
@@ -43,18 +43,13 @@
 }
 
 /* Before JavaScript adds tab semantics, highlight the current anchor. */
-.loyalty:not(:has(.loyalty-panel:target)) #aba-premios,
-.loyalty:has(#premios:target) #aba-premios,
-.loyalty:has(#meus-pontos:target) #aba-meus-pontos,
-.loyalty:has(#regulamento:target) #aba-regulamento,
+.loyalty:not(:has([role="tablist"])):not(:has(.loyalty-panel:target)) #aba-premios,
+.loyalty:not(:has([role="tablist"])):has(#premios:target) #aba-premios,
+.loyalty:not(:has([role="tablist"])):has(#meus-pontos:target) #aba-meus-pontos,
+.loyalty:not(:has([role="tablist"])):has(#regulamento:target) #aba-regulamento,
 .loyalty .loyalty-tabs > [aria-selected="true"] {
   border-bottom-color: var(--color-brand);
   color: var(--color-content);
-}
-
-.loyalty:has([role="tablist"]) .loyalty-tabs > [aria-selected="false"] {
-  border-bottom-color: transparent;
-  color: var(--color-muted);
 }
 
 .loyalty-panel {
@@ -117,6 +112,21 @@
   border-bottom: 1px solid var(--color-line);
 }
 
+.loyalty-reward-entering {
+  animation: loyalty-reward-reveal 350ms ease-out both;
+}
+
+@keyframes loyalty-reward-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .loyalty-thumbnail {
   display: flex;
   flex: 0 0 5rem;
@@ -170,7 +180,6 @@
 }
 
 .loyalty [data-load-more] {
-  display: block;
   width: 100%;
   min-height: 3rem;
   margin-top: 1rem;
@@ -278,6 +287,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .loyalty-reward-entering {
+    animation: none;
+  }
+
   .loyalty-tabs > :is(a, button) {
     transition: none;
   }
