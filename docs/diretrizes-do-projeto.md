@@ -20,6 +20,8 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 
 ## Organização e separação de responsabilidades
 
+- Manter apenas `index.html` como página HTML na raiz. Organizar todas as demais páginas HTML em `pages/`, mantendo estilos, scripts, componentes e configurações em `src/`.
+
 - Aplicar a separação de responsabilidades em toda implementação ou alteração para facilitar a manutenção e a evolução do projeto.
 - Manter o HTML responsável pela estrutura semântica e pelo conteúdo estático, o CSS pela apresentação e o JavaScript pelos comportamentos e pela geração de conteúdo dinâmico.
 - Manter configurações da lanchonete em `src/config/`, com uma única fonte para cada informação, sem dependências do DOM. As páginas devem importar esses dados em vez de duplicá-los.
@@ -71,7 +73,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Termos de Uso
 
-- Manter o conteúdo estático e semântico em `termos-de-uso.html`, com nove seções baseadas na referência fornecida e no texto da branch principal.
+- Manter o conteúdo estático e semântico em `pages/termos-de-uso.html`, com nove seções baseadas na referência fornecida e no texto da branch principal.
 - Reutilizar o menu compartilhado e disponibilizar seu destino nas páginas inicial e de termos. Manter destinos ainda não implementados desativados.
 - Não apresentar recursos planejados como disponíveis nem tratar abertura do WhatsApp como confirmação de pedido.
 - Manter os estilos de documentos legais em `src/styles/legal.css`, usando a paleta global, numeração em destaque, separadores entre seções e largura de leitura limitada nas duas orientações móveis.
