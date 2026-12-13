@@ -32,6 +32,14 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 - Compartilhar código usado por mais de uma página por meio de módulos nativos do JavaScript (`export` e `import`), mantendo o código específico próximo da página ou funcionalidade correspondente.
 - Criar arquivos e abstrações conforme existirem responsabilidades distintas ou necessidade de reutilização, evitando fragmentação sem benefício para a manutenção.
 
+## Clareza do código e dos comentários
+
+- Escrever código limpo, organizado e fácil de acompanhar, de modo que uma pessoa iniciante em programação consiga entender o que está sendo executado.
+- Usar nomes descritivos para variáveis, funções e demais elementos, mantendo funções com responsabilidades claras e evitando soluções desnecessariamente complexas.
+- Comentar o código em português, com linguagem clara e acessível, explicando a finalidade de cada parte e o funcionamento das etapas, regras, cálculos e comportamentos implementados.
+- Explicar termos técnicos quando forem necessários e tornar explícitos os motivos de decisões que não sejam evidentes pela leitura do código. Evitar comentários vagos ou que apenas repitam a instrução sem ajudar na compreensão.
+- Ao alterar uma implementação, atualizar os comentários correspondentes para que continuem corretos e coerentes com o comportamento atual.
+
 ## Qualidade do desenvolvimento
 
 - Usar HTML semântico, hierarquia coerente de títulos e elementos nativos adequados à função: links para navegação e botões para ações.
