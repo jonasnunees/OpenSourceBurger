@@ -1253,12 +1253,6 @@ export const products = [
     "optionGroups": []
   },
   {
-    "id": "promo_5",
-    "name": "Pizza + Refrigerante 2L",
-    "price": 5990,
-    "optionGroups": []
-  },
-  {
     "id": "promo_6",
     "name": "Sanduíche Duplo",
     "price": 2990,

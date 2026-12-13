@@ -3,7 +3,7 @@
   width: 100%;
   max-width: 42.5rem;
   margin-inline: auto;
-  padding: 1.5rem max(1.25rem, env(safe-area-inset-right)) max(1.5rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  padding: 1.5rem max(1.25rem, env(safe-area-inset-right)) max(5.5rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
 }
 
 .promotions-page > h1 {
@@ -155,8 +155,8 @@
   }
 
   .promotion-figure {
-    aspect-ratio: auto;
-    min-height: 12rem;
+    aspect-ratio: 2 / 1;
+    align-self: start;
   }
 
   .promotion-action {
@@ -173,6 +173,29 @@
 /* Respeita quem prefere interações sem movimento. */
 @media (prefers-reduced-motion: reduce) {
   .promotion-action {
+    transition: none;
+  }
+}
+
+
+/* Como na branch principal, os cartões sobem 40px ao entrar na área visível.
+   A classe só é aplicada quando o navegador consegue observar a rolagem. */
+.promotion-reveal {
+  transform: translateY(40px);
+  transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* A lista usa li: selecionar o primeiro item evita tratar todos os artigos
+   como primeiro filho e, por isso, cancelar a animação em todos os cartões. */
+.promotion-item:first-child .promotion-card,
+.promotion-card.is-revealed,
+.promotion-card:focus-within {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promotion-reveal {
+    transform: none;
     transition: none;
   }
 }

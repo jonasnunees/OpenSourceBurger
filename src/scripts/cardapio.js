@@ -1,4 +1,5 @@
 // Coordena a tela. Preços, apresentação e regras permanecem em módulos separados.
+import { readSelection, saveSelection } from "./selecao-pedido.js";
 import { products } from "../config/produtos.js";
 import { catalogPresentation, catalogImages } from "../config/cardapio.js";
 import { filterProducts, normalizeSearch, startingPrice, prepareItem } from "./regras-cardapio.js";
@@ -14,7 +15,8 @@ mountNavigation(document.querySelector("[data-navigation]"), {
   },
 });
 
-// Promoções pertencem à página própria e não entram na busca nem na seleção do cardápio.
+// Promoções pertencem à página própria e não entram nas abas nem na busca do cardápio.
+// A revisão do pedido usa todos os produtos, incluindo ofertas adicionadas na outra página.
 const catalog = catalogPresentation.filter((presentation) => presentation.categoryId !== "promotions").map((presentation) => ({
   ...products.find((product) => product.id === presentation.id),
   ...presentation,
@@ -33,23 +35,7 @@ const cards = new Map();
 let selectedCategory = panels[0].id;
 let currentProduct;
 let modalTrigger;
-let selection = [];
-const storageKey = "open-source-burger:selecao:v1";
-
-// Recupera somente itens que continuam válidos no catálogo atual, recalculando preços.
-// Falhas de armazenamento não impedem o uso da seleção em memória nesta página.
-try {
-  const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]");
-  if (Array.isArray(saved)) {
-    for (const item of saved.slice(0, 200)) {
-      try {
-        if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) continue;
-        const product = catalog.find((product) => product.id === item.productId);
-        selection.push({ ...prepareItem(product, item.selections), quantity: item.quantity });
-      } catch { /* Ignora apenas o item removido ou com escolhas que deixaram de ser válidas. */ }
-    }
-  }
-} catch { /* Armazenamento indisponível ou dados antigos: começa com seleção vazia. */ }
+let selection = readSelection();
 
 function quantityOf(id) {
   return selection.filter((item) => item.productId === id).reduce((sum, item) => sum + item.quantity, 0);
@@ -57,8 +43,7 @@ function quantityOf(id) {
 
 // Persiste apenas a seleção nesta aba, sem login, saldo fictício ou dados pessoais.
 function updateSelection() {
-  try { sessionStorage.setItem(storageKey, JSON.stringify(selection)); }
-  catch { /* A seleção continua utilizável em memória se o navegador bloquear a gravação. */ }
+  saveSelection(selection);
   const count = selection.reduce((sum, item) => sum + item.quantity, 0);
   for (const product of catalog) {
     const card = cards.get(product.id);
@@ -237,7 +222,7 @@ function renderReview() {
   const focusedIndex = [...list.children].findIndex((row) => row.contains(document.activeElement));
   list.replaceChildren(...selection.map((item, index) => {
     const row = document.createElement("li");
-    const product = catalog.find((product) => product.id === item.productId);
+    const product = products.find((product) => product.id === item.productId);
     const text = document.createElement("p");
     text.textContent = `${item.quantity} × ${product.name} — ${money(item.price * item.quantity)}`;
     const detail = document.createElement("p");
@@ -337,3 +322,10 @@ document.querySelector("[data-catalog-unavailable]").hidden = true;
 results.classList.add("visually-hidden");
 updateSelection();
 restoreCategory();
+
+// Ao voltar pelo histórico, recupera alterações feitas na página de promoções.
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  selection = readSelection();
+  updateSelection();
+});

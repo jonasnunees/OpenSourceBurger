@@ -604,13 +604,6 @@ export const catalogPresentation = [
     "customizable": false
   },
   {
-    "id": "promo_5",
-    "categoryId": "promotions",
-    "description": "",
-    "startingPrice": false,
-    "customizable": false
-  },
-  {
     "id": "promo_6",
     "categoryId": "promotions",
     "description": "",
@@ -937,10 +930,6 @@ export const catalogImages = {
   "promo_4": {
     "path": "../assets/images/products/catalogo.webp",
     "cell": 57
-  },
-  "promo_5": {
-    "path": "../assets/images/products/catalogo.webp",
-    "cell": 58
   },
   "promo_6": {
     "path": "../assets/images/products/catalogo.webp",

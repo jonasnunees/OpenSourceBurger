@@ -105,7 +105,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Voltar ao topo
 
-- Disponibilizar o botão de voltar ao topo nas páginas de Termos de Uso, Política de Privacidade e Programa de Fidelidade. Avaliar outras páginas futuramente, conforme a necessidade.
+- Disponibilizar o botão de voltar ao topo nas páginas de Termos de Uso, Política de Privacidade, Programa de Fidelidade e Promoções. Avaliar outras páginas futuramente, conforme a necessidade.
 - Exibir o botão após a rolagem de uma altura de tela, com entrada e saída suaves por opacidade e deslocamento, além de rolagem suave. Respeitar a preferência por movimento reduzido e impedir interação e foco enquanto oculto.
 - Compartilhar o comportamento em `src/scripts/voltar-ao-topo.js`, manter os estilos compartilhados em `src/styles/voltar-ao-topo.css` e retornar o foco ao título da página ao acionar o botão. Permitir configurar o seletor do título sem duplicar o comportamento.
 
@@ -190,7 +190,15 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 - Recriar a página independente em `pages/promocoes.html`, usando `main:src/pages/promotions/PromotionsPage.tsx` e `promotion-content.ts` como referências, sem inserir promoções nas abas ou na busca do cardápio.
 - Seguir as etapas HTML, CSS e JavaScript. Na etapa de HTML, preparar cabeçalho, contêiner do menu compartilhado, lista de ofertas, modelos dos cartões e das imagens, estado vazio e região de mensagens acessíveis. Manter ações dependentes de JavaScript desativadas.
-- Preservar as seis ofertas de referência e suas condições de entrega e retirada: picolés, Super Combo, Combo Família, açaí, pizza e sanduíche duplo. Na etapa de JavaScript, manter apresentação fora do HTML e consultar preços em `src/config/produtos.js`, vinculando os identificadores `promo_1` a `promo_6`.
+- Preservar cinco ofertas e suas condições de entrega e retirada: picolés, Super Combo, Combo Família, açaí e sanduíche duplo. Remover a pizza: os lanches salgados deste projeto são hambúrgueres e batata frita. Na etapa de JavaScript, manter apresentação fora do HTML e consultar preços em `src/config/produtos.js`, vinculando os identificadores `promo_1`, `promo_2`, `promo_3`, `promo_4` e `promo_6`.
 - Conectar o destino Promoções no menu compartilhado na etapa de JavaScript. Não simular envio ou confirmação de pedidos e não anunciar validade diária sem uma regra de vigência definida nesta versão.
 
 - Manter a apresentação em `src/styles/promocoes.css`, reutilizando fontes e cores globais: coluna de cartões com imagem na proporção 2:1, títulos em destaque, selo de entrega/retirada e ação na base. Em paisagem com largura suficiente, posicionar imagem ao lado do conteúdo. Respeitar áreas seguras, foco visível, estados desativados e movimento reduzido.
+
+- Implementar a interface em `src/scripts/promocoes.js` e os textos em `src/config/promocoes.js`. Usar uma imagem individual por promoção em `src/assets/images/promotions/`, vinculada na configuração. Não usar recortes ou ampliações do painel de produtos na página de promoções.
+- Compartilhar leitura, validação e gravação da seleção em `src/scripts/selecao-pedido.js`. A revisão do cardápio deve incluir promoções, preservando a exclusão delas nas abas e na pesquisa. Recalcular preços ao restaurar, limitar a 99 unidades por produto e atualizar o estado ao voltar pelo histórico.
+- Adicionar ofertas apenas à seleção local, sem exibir o link “Ir ao cardápio e revisar o pedido” no final da página. Se o armazenamento falhar, informar que a seleção pode ser perdida ao navegar. Ofertas sem preço válido permanecem desativadas.
+
+- Reproduzir a entrada dos cartões durante a rolagem da branch principal: deslocamento vertical de 40px com transição de 800ms, observado por `IntersectionObserver` com limiar de 15% e margem inferior de -50px. Animar uma vez por cartão; manter o primeiro visível, revelar ao receber foco e dispensar o efeito quando houver preferência por movimento reduzido ou o navegador não suportar o observador.
+
+- Na página de Promoções, reutilizar o botão e os estilos compartilhados de voltar ao topo, apontando o retorno de foco para `#titulo-promocoes`. Reservar espaço inferior para o botão não encobrir a última ação da lista ao chegar ao final.

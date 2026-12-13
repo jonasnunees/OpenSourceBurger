@@ -1,0 +1,42 @@
+// Compartilha a seleção entre cardápio e promoções, sem depender dos elementos da tela.
+import { products } from "../config/produtos.js";
+import { prepareItem } from "./regras-cardapio.js";
+
+const storageKey = "open-source-burger:selecao:v1";
+let memorySelection = [];
+
+// Nunca confia nos preços salvos: revalida as opções e usa o preço atual do produto.
+export function readSelection() {
+  let saved = memorySelection;
+  try { saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]"); }
+  catch { /* Se o armazenamento falhar, conserva a seleção em memória nesta página. */ }
+  const restored = [];
+  if (Array.isArray(saved)) {
+    for (const item of saved.slice(0, 200)) {
+      try {
+        if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) continue;
+        const product = products.find((product) => product.id === item.productId);
+        const prepared = prepareItem(product, item.selections);
+        // Agrupa variantes repetidas e aplica o limite ao produto inteiro.
+        const quantity = restored.filter((entry) => entry.productId === item.productId).reduce((sum, entry) => sum + entry.quantity, 0);
+        if (quantity + item.quantity > 99) continue;
+        const existing = restored.find((entry) => entry.productId === item.productId && JSON.stringify(entry.selections) === JSON.stringify(prepared.selections));
+        if (existing) existing.quantity += item.quantity;
+        else restored.push({ ...prepared, quantity: item.quantity });
+      } catch { /* Descarta apenas o item removido, inválido ou indisponível. */ }
+    }
+  }
+  memorySelection = restored;
+  return restored;
+}
+
+export function saveSelection(selection) {
+  memorySelection = selection;
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify(selection));
+    return true;
+  } catch {
+    // A interface deve avisar que navegar pode perder a seleção quando não houver armazenamento.
+    return false;
+  }
+}
