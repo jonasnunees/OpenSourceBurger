@@ -311,3 +311,5 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Manter as três páginas fora dos buscadores e do sitemap. A futura leitura e alteração exigem autenticação e autorização no servidor, sem confiar em identificadores recebidos pela URL.
 
 - Compartilhar a apresentação de Meus dados, Meus endereços e Novo/editar endereço em src/styles/dados-conta.css. Usar cartões escuros, campos arredondados e ações principais laranja com variáveis globais. Preservar avisos, estados ocultos e controles desativados; manter uma coluna nas duas orientações, áreas seguras, foco visível e alvos de toque de pelo menos 44px, sem alturas fixas ou animações desnecessárias.
+
+- Compartilhar o comportamento das três telas em src/scripts/dados-conta.js: montar o menu, impedir envio dos formulários e limpar os campos ao sair e retornar pelo histórico. Manter campos, consulta de CEP e gravações desativados até integração real. Não consultar APIs pessoais, armazenar dados, simular sessão ou confiar em IDs da URL; manter navegação nativa nos acessos existentes.

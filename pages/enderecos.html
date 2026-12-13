@@ -19,7 +19,7 @@
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="site-header conta-interna-header">
-      <!-- O menu compartilhado será montado na etapa de JavaScript. -->
+      <!-- O módulo compartilhado monta o menu neste contêiner. -->
       <div data-navigation></div>
       <p>Meus endereços</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
@@ -79,5 +79,7 @@
         <button type="button" data-confirmar-exclusao disabled>Excluir endereço</button>
       </dialog>
     </main>
+    <!-- Conecta o menu e protege a prévia sem consultar ou salvar dados pessoais. -->
+    <script type="module" src="../src/scripts/dados-conta.js"></script>
   </body>
 </html>
