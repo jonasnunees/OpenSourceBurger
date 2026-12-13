@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <!-- As telas da conta contêm dados pessoais e ficam fora dos buscadores. -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Cadastre ou edite seu endereço de entrega no Open Source Burger.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Novo endereço</title>
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Nunito:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <header class="site-header">
+      <!-- O menu compartilhado será montado na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Novo endereço</p>
+      <a href="carrinho.html" aria-label="Meu carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </a>
+    </header>
+    <main id="conteudo-principal" class="conta-interna">
+      <h1 id="titulo-pagina">Novo endereço</h1>
+      <aside class="conta-aviso" aria-labelledby="titulo-previa">
+        <h2 id="titulo-previa">Recurso ainda indisponível</h2>
+        <p id="aviso-previa">Esta página é uma prévia. A consulta e a alteração dos seus dados e endereços estarão disponíveis após a integração do login. Nenhum dado será enviado ou salvo nesta etapa.</p>
+        <a href="login.html">Ir para o login</a>
+      </aside>
+      <!-- O título será alterado para Editar endereço somente depois que um
+           endereço da conta for carregado. Parâmetros da URL não autorizam acesso. -->
+      <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-previa">
+        <fieldset disabled>
+          <legend>Dados do endereço</legend>
+          <label for="destinatario">Destinatário / identificação</label>
+          <input id="destinatario" name="destinatario" type="text" autocomplete="shipping name" maxlength="150" required>
+          <label for="cep">CEP</label>
+          <input id="cep" name="cep" type="text" inputmode="numeric" autocomplete="shipping postal-code" pattern="[0-9]{8}" maxlength="8" required aria-describedby="aviso-cep">
+          <p id="aviso-cep">Informe os 8 números do CEP, sem hífen.</p>
+          <button type="button" data-consultar-cep disabled>Consultar CEP</button>
+          <p role="status" aria-atomic="true" data-cep-mensagem></p>
+          <label for="rua">Rua</label>
+          <input id="rua" name="rua" type="text" autocomplete="shipping address-line1" maxlength="200" required>
+          <label for="numero">Número</label>
+          <input id="numero" name="numero" type="text" maxlength="20" required>
+          <label for="complemento">Complemento (opcional)</label>
+          <input id="complemento" name="complemento" type="text" autocomplete="shipping address-line2" maxlength="200">
+          <label for="bairro">Bairro</label>
+          <input id="bairro" name="bairro" type="text" maxlength="150" required>
+          <label for="cidade">Cidade</label>
+          <input id="cidade" name="cidade" type="text" autocomplete="shipping address-level2" maxlength="150" required>
+          <label for="uf">UF</label>
+          <input id="uf" name="uf" type="text" autocomplete="shipping address-level1" minlength="2" maxlength="2" pattern="[A-Za-z]{2}" required>
+          <label for="referencia">Ponto de referência (opcional)</label>
+          <input id="referencia" name="referencia" type="text" maxlength="200">
+          <!-- O primeiro endereço será definido como padrão pelas regras da
+               integração futura. A prévia não presume o estado da conta. -->
+          <label class="conta-checkbox" for="padrao">
+            <input id="padrao" name="padrao" type="checkbox">
+            Usar como endereço padrão
+          </label>
+          <button type="submit" disabled>Salvar endereço</button>
+        </fieldset>
+        <a href="enderecos.html">Cancelar</a>
+      </form>
+      <p role="status" aria-atomic="true" data-endereco-mensagem></p>
+      <!-- A identificação da conta só será apresentada com sessão real. -->
+      <p data-endereco-conta hidden></p>
+    </main>
+  </body>
+</html>

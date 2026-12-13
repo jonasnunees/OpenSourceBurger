@@ -300,3 +300,12 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 - Recuperar os dados de apresentação do histórico em `src/config/personalizacao.js`, sem preços locais: ingredientes, observações rápidas e identificadores de acompanhamentos já existentes na versão anterior. Exibir acompanhamentos somente quando encontrados na API atual; opções obrigatórias exigem a personalização própria do produto.
 - Coordenar as seções e abas acessíveis em `src/scripts/editor-personalizacao.js` e a alteração atômica sem DOM em `src/scripts/regras-personalizacao.js`. Validar todas as escolhas antes de substituir a seleção, limitar o produto a 99 unidades somando variantes, e incluir acompanhamentos separadamente uma única vez ao salvar. Cancelar não altera o carrinho.
+
+## Dados pessoais e endereços da conta
+
+- Usar as referências meus-dados-390x844.webp, enderecos-390x844.webp e editar-endereco-390x844.webp para pages/meus-dados.html, pages/enderecos.html e pages/editar-endereco.html. Basear campos e fluxo em 71f7417:src/pages/account/ProfilePage.tsx e AddressPages.tsx. Seguir as etapas HTML, CSS e JavaScript com concordância antes de cada etapa.
+- Preparar nome completo, e-mail somente leitura, telefone opcional e preferência por ofertas. No endereço, preparar destinatário, CEP, consulta de CEP, rua, número, complemento, bairro, cidade, UF, referência e opção de padrão.
+- Preservar como referência funcional o limite de 5 endereços, edição, definição de padrão e exclusão confirmada. O endereço padrão exige outro padrão antes da exclusão; aplicar e validar essas regras no backend na futura integração.
+- Na etapa de HTML, manter formulários, consulta de CEP e gravações desativados, com aviso de prévia e acesso ao login. Preparar lista, modelo de cartão e estados de carregamento, falha e vazio ocultos. Não copiar dados fictícios, presumir lista vazia ou simular sessão e persistência.
+- Conectar Meus dados e Gerenciar endereços em Minha conta e permitir navegação entre lista e formulário. Preparar o contêiner do menu compartilhado para JavaScript. Não consultar dados pessoais nesta etapa; acessos pessoais do menu continuam pelo login.
+- Manter as três páginas fora dos buscadores e do sitemap. A futura leitura e alteração exigem autenticação e autorização no servidor, sem confiar em identificadores recebidos pela URL.

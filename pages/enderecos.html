@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <!-- As telas da conta contêm dados pessoais e ficam fora dos buscadores. -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Gerencie seus endereços de entrega no Open Source Burger.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Meus endereços</title>
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Nunito:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <header class="site-header">
+      <!-- O menu compartilhado será montado na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Meus endereços</p>
+      <a href="carrinho.html" aria-label="Meu carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </a>
+    </header>
+    <main id="conteudo-principal" class="conta-interna">
+      <h1 id="titulo-pagina">Meus endereços</h1>
+      <aside class="conta-aviso" aria-labelledby="titulo-previa">
+        <h2 id="titulo-previa">Recurso ainda indisponível</h2>
+        <p id="aviso-previa">Esta página é uma prévia. A consulta e a alteração dos seus dados e endereços estarão disponíveis após a integração do login. Nenhum dado será enviado ou salvo nesta etapa.</p>
+        <a href="login.html">Ir para o login</a>
+      </aside>
+      <!-- Os estados só serão exibidos após uma consulta real à conta.
+           Sem consulta, não afirmar que o cliente não tem endereços. -->
+      <p role="status" aria-atomic="true" data-enderecos-mensagem></p>
+      <p data-enderecos-carregando hidden>Carregando endereços…</p>
+      <div data-enderecos-erro hidden>
+        <p>Não foi possível carregar seus endereços.</p>
+        <button type="button" data-enderecos-tentar disabled>Tentar novamente</button>
+      </div>
+      <section data-enderecos-vazio aria-labelledby="titulo-sem-enderecos" hidden>
+        <h2 id="titulo-sem-enderecos">Nenhum endereço cadastrado</h2>
+        <p>Cadastre um endereço para agilizar seus próximos pedidos com entrega.</p>
+      </section>
+      <ul class="enderecos-lista" data-enderecos-lista aria-label="Endereços cadastrados" hidden></ul>
+      <p data-enderecos-limite hidden>Limite de 5 endereços atingido. Exclua um endereço para cadastrar outro.</p>
+      <nav class="conta-acoes" aria-label="Ações dos endereços">
+        <a href="editar-endereco.html">Novo endereço</a>
+        <a href="minha-conta.html">Voltar para minha conta</a>
+      </nav>
+      <!-- O modelo não aparece na página. Dados e destinos de edição serão
+           preenchidos com segurança após a consulta autenticada. -->
+      <template id="modelo-endereco">
+        <li class="endereco-cartao">
+          <h2 data-endereco-destinatario></h2>
+          <p data-endereco-padrao hidden>Padrão</p>
+          <p data-endereco-logradouro></p>
+          <p data-endereco-cep></p>
+          <p data-endereco-complemento hidden></p>
+          <p data-endereco-referencia hidden></p>
+          <div class="conta-acoes">
+            <a data-endereco-editar role="link" aria-disabled="true">Editar</a>
+            <button type="button" data-endereco-definir-padrao disabled>Definir como padrão</button>
+            <button type="button" data-endereco-excluir disabled>Excluir</button>
+          </div>
+          <p data-endereco-aviso-padrao hidden>Para excluir o endereço padrão, defina outro como padrão primeiro.</p>
+        </li>
+      </template>
+      <!-- A exclusão futura precisará de confirmação e autorização no servidor. -->
+      <dialog aria-labelledby="titulo-excluir-endereco" data-excluir-endereco>
+        <h2 id="titulo-excluir-endereco">Excluir endereço</h2>
+        <p>Deseja excluir este endereço?</p>
+        <form method="dialog"><button type="submit">Cancelar</button></form>
+        <button type="button" data-confirmar-exclusao disabled>Excluir endereço</button>
+      </dialog>
+    </main>
+  </body>
+</html>
