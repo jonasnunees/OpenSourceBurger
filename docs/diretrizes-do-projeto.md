@@ -38,3 +38,12 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 ## Referência visual
 
 A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual da página inicial em retrato. A versão em paisagem deverá adaptar essa composição conforme as regras deste documento.
+
+## Horários de atendimento
+
+- Atendimento de terça-feira a domingo, das 18h às 23h59. Segunda-feira fechado.
+- O intervalo de 00h a 23h59 era exclusivo dos testes e não representa o atendimento.
+- A consulta dos horários deve abrir um modal com todos os dias da semana, usando `dialog` nativo, título acessível e botão de fechar.
+- Permitir fechar pela tecla Esc, manter o foco no modal enquanto aberto e retornar ao acionador ao fechar (ou ao botão do menu quando ele tiver sido recolhido).
+- O modal deve permitir rolagem em telas baixas, inclusive em paisagem.
+- A abertura e o fechamento do modal devem ter transições suaves e curtas, incluindo o fundo escurecido, respeitando a preferência por movimento reduzido.

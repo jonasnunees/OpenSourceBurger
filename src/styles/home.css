@@ -48,7 +48,8 @@
   list-style: none;
 }
 
-.site-menu a {
+.site-menu a,
+.site-menu .hours-trigger {
   display: flex;
   align-items: center;
   min-height: 2.75rem;
@@ -133,32 +134,159 @@
   list-style: none;
 }
 
-.service-info details {
-  margin-top: 1.25rem;
+.hours-trigger,
+.hours-close {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
-.service-info summary {
+.hours-trigger {
+  background: transparent;
+  text-align: inherit;
+}
+
+.site-menu .hours-trigger {
+  width: 100%;
+}
+
+.service-info .hours-trigger {
+  margin-top: 1.25rem;
   min-height: 2.75rem;
-  padding-block: 0.75rem;
+  padding: 0.75rem;
   text-decoration: underline;
   text-underline-offset: 0.25rem;
   font-size: 1rem;
 }
 
-.service-info details p {
-  padding: 1rem;
+.hours-dialog,
+.hours-dialog::backdrop {
+  --hours-transition-duration: 220ms;
+}
+
+body:has(.hours-dialog[open]) {
+  overflow: hidden;
+}
+
+.hours-dialog {
+  opacity: 0;
+  transform: translateY(0.75rem) scale(0.98);
+  transition:
+    opacity var(--hours-transition-duration) ease,
+    transform var(--hours-transition-duration) ease,
+    display var(--hours-transition-duration) allow-discrete,
+    overlay var(--hours-transition-duration) allow-discrete;
+  width: min(30rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1.25rem;
+  overflow-y: auto;
   border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
+  border-radius: 1rem;
   background: var(--color-surface);
+  color: var(--color-content);
+}
+
+.hours-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.hours-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+  opacity: 0;
+  transition:
+    opacity var(--hours-transition-duration) ease,
+    display var(--hours-transition-duration) allow-discrete,
+    overlay var(--hours-transition-duration) allow-discrete;
+}
+
+.hours-dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .hours-dialog[open] {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+
+  .hours-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hours-dialog,
+  .hours-dialog::backdrop {
+    transition: none;
+    transform: none;
+  }
+}
+
+.hours-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.hours-dialog h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.hours-dialog form {
+  margin: 0;
+}
+
+.hours-close {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 700;
+}
+
+.hours-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.hours-table th,
+.hours-table td {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.hours-table th {
+  text-align: left;
+  font-weight: 600;
+}
+
+.hours-table td {
+  padding-left: 0.75rem;
+  text-align: right;
+}
+
+.hours-table time {
+  white-space: nowrap;
 }
 
 @media (hover: hover) {
   .site-menu a:hover,
+  .site-menu .hours-trigger:hover,
   .site-menu > summary:hover {
     background: var(--color-field);
   }
 
-  .service-info summary:hover {
+  .service-info .hours-trigger:hover {
     color: var(--color-brand);
   }
 }

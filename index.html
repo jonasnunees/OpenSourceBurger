@@ -22,7 +22,7 @@
         <nav aria-label="Navegação principal">
           <ul>
             <li><a href="index.html" aria-current="page">Início</a></li>
-            <li><a href="#horarios">Horários de atendimento</a></li>
+            <li><button type="button" class="hours-trigger" data-open-hours aria-haspopup="dialog" aria-controls="horarios">Horários de atendimento</button></li>
           </ul>
         </nav>
       </details>
@@ -44,7 +44,7 @@
 
       <section class="service-info" aria-labelledby="titulo-atendimento">
         <h2 id="titulo-atendimento" class="visually-hidden">Informações de atendimento</h2>
-        <!-- Prazos e horários transcritos da referência; validar antes da publicação. -->
+        <!-- Prazos estimados transcritos da referência; validar antes da publicação. -->
         <ul>
           <li>
             <time datetime="PT30M">30 minutos</time> — tempo estimado de entrega
@@ -53,19 +53,37 @@
             <time datetime="PT20M">20 minutos</time> — retirada e consumo no local
           </li>
           <li>
-            Horário de atendimento: das <time datetime="00:00">00:00</time>
+            Terça a domingo: das <time datetime="18:00">18:00</time>
             às <time datetime="23:59">23:59</time>
           </li>
         </ul>
 
-        <details id="horarios">
-          <summary>Confira os horários de atendimento</summary>
-          <p>
-            Atendimento das <time datetime="00:00">00:00</time>
-            às <time datetime="23:59">23:59</time>.
-          </p>
-        </details>
+        <button type="button" class="hours-trigger" data-open-hours aria-haspopup="dialog" aria-controls="horarios">
+          Confira os horários de atendimento
+        </button>
       </section>
     </main>
+    <dialog id="horarios" class="hours-dialog" aria-labelledby="hours-title">
+      <div class="hours-dialog-header">
+        <h2 id="hours-title">Horários de atendimento</h2>
+        <form method="dialog">
+          <button type="submit" class="hours-close" autofocus>Fechar</button>
+        </form>
+      </div>
+      <table class="hours-table">
+        <caption class="visually-hidden">Atendimento por dia da semana</caption>
+        <thead class="visually-hidden"><tr><th scope="col">Dia</th><th scope="col">Horário</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">Segunda-feira</th><td>Fechado</td></tr>
+            <tr><th scope="row">Terça-feira</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
+            <tr><th scope="row">Quarta-feira</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
+            <tr><th scope="row">Quinta-feira</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
+            <tr><th scope="row">Sexta-feira</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
+            <tr><th scope="row">Sábado</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
+            <tr><th scope="row">Domingo</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
+        </tbody>
+      </table>
+    </dialog>
+    <script src="src/scripts/home.js" defer></script>
   </body>
 </html>
