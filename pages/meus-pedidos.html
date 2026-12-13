@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- O histórico pertence à conta e não deve aparecer nos buscadores. -->
+    <meta charset="utf-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Consulte o histórico e os detalhes dos seus pedidos no Open Source Burger.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Meus pedidos</title>
+    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
+    <header class="site-header pedidos-header">
+      <!-- O menu será montado pelo componente compartilhado na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Meus pedidos</p>
+      <a href="carrinho.html" aria-label="Meu carrinho">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </a>
+    </header>
+
+    <main id="conteudo-principal" class="meus-pedidos">
+      <h1 id="titulo-meus-pedidos">Meus pedidos</h1>
+
+      <!-- O aviso evita confundir a prévia com uma consulta ao histórico da conta. -->
+      <aside class="pedidos-aviso" aria-labelledby="titulo-aviso-pedidos">
+        <h2 id="titulo-aviso-pedidos">Histórico de pedidos ainda indisponível</h2>
+        <p>Esta página é uma prévia. A consulta dos seus pedidos estará disponível após a integração do login e do histórico da conta.</p>
+        <a href="login.html">Ir para o login</a>
+      </aside>
+
+      <!-- A futura consulta poderá comunicar carregamento ou falhas sem mover o foco. -->
+      <p role="status" aria-atomic="true" data-pedidos-mensagem></p>
+
+      <section class="pedidos-historico" aria-labelledby="titulo-historico-pedidos" hidden data-pedidos-historico>
+        <h2 id="titulo-historico-pedidos" class="visually-hidden">Histórico de pedidos</h2>
+        <!-- Somente pedidos reais, retornados com acesso autorizado, preencherão a lista. -->
+        <ul class="pedidos-lista" data-pedidos-lista></ul>
+      </section>
+
+      <!-- Só revelar este estado depois de consultar a conta e receber uma lista vazia. -->
+      <section class="pedidos-vazio" aria-labelledby="titulo-pedidos-vazio" hidden data-pedidos-vazio>
+        <h2 id="titulo-pedidos-vazio">Você ainda não fez pedidos</h2>
+        <p>Seus pedidos aparecerão aqui quando estiverem registrados na sua conta.</p>
+        <a href="cardapio.html">Explorar cardápio</a>
+      </section>
+
+      <a class="pedidos-voltar" href="minha-conta.html">Voltar para minha conta</a>
+
+      <!-- Um template é um modelo inativo: seus campos não aparecem na página.
+           A integração futura preencherá os dados antes de inserir cada cartão na lista. -->
+      <template id="modelo-pedido">
+        <li>
+          <article class="pedido-cartao">
+            <header>
+              <h2>Pedido <span data-pedido-numero></span></h2>
+              <!-- Preencher também datetime com a data em formato padronizado. -->
+              <p><time data-pedido-data></time></p>
+            </header>
+            <p class="pedido-situacao" data-pedido-situacao></p>
+            <p data-pedido-modalidade></p>
+            <p class="pedido-total"><strong>Total: <span data-pedido-total></span></strong></p>
+
+            <!-- details e summary oferecem expansão nativa, inclusive pelo teclado.
+                 Acrescentar o número ao resumo para distinguir os pedidos da lista. -->
+            <details class="pedido-detalhes">
+              <summary>Ver detalhes do pedido <span data-pedido-numero-detalhes></span></summary>
+              <h3>Itens do pedido</h3>
+              <ul class="pedido-itens" data-pedido-itens></ul>
+            </details>
+          </article>
+        </li>
+      </template>
+
+      <!-- Cada item mantém quantidade, preço e personalizações do pedido registrado. -->
+      <template id="modelo-item-pedido">
+        <li class="pedido-item">
+          <p><strong data-pedido-item-nome></strong></p>
+          <p>Quantidade: <span data-pedido-item-quantidade></span></p>
+          <p>Total do item: <span data-pedido-item-total></span></p>
+          <ul data-pedido-item-opcoes hidden></ul>
+          <p data-pedido-item-observacao hidden></p>
+        </li>
+      </template>
+    </main>
+  </body>
+</html>

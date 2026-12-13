@@ -169,6 +169,15 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - No regulamento, distinguir pontos ganhos nas compras de pontos necessários para resgate. Identificar a tabela como exemplos de acúmulo e apresentar separadamente o exemplo de um prêmio de R$ 10 por 100 pontos, alcançado com quatro compras de R$ 50.
 
 
+## Meus pedidos
+
+- Usar `meus-pedidos-390x844.webp` e `meus-pedidos-com-pedido-390x844.webp` como referências de `pages/meus-pedidos.html`. Seguir as etapas HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
+- Preparar cabeçalho com contêiner do menu compartilhado e acesso real ao carrinho, histórico em lista, estado vazio com acesso ao cardápio e retorno para Minha conta. Não simular contagem do carrinho.
+- Preparar modelos inativos para o cartão e os itens do pedido, com número, data, situação, modalidade e total. Usar `details` e `summary` para os detalhes expansíveis, com quantidade, valores, opções e observações dos itens.
+- Enquanto não houver autenticação e consulta reais, apresentar aviso de prévia e acesso ao login. Manter histórico e estado vazio ocultos, sem copiar pedidos de demonstração, afirmar ausência de pedidos ou tratar a seleção local e a abertura do WhatsApp como pedidos confirmados.
+- Preservar os acessos pessoais pelo login no menu compartilhado. A futura consulta exige autenticação e autorização no backend; a estrutura da página não concede acesso ao histórico.
+- Não indexar Meus pedidos nem incluí-la no sitemap. Preparar região acessível para mensagens e manter comentários claros em português.
+
 ## Meus cupons
 
 - Conectar o menu compartilhado em `src/scripts/meus-cupons.js` e impedir o envio nativo do formulário, mantendo campo e aplicação desativados até a integração real. Usar navegação nativa para login, carrinho e promoções, sem armazenar códigos ou consultar dados pessoais nesta prévia. Não alterar a seleção do pedido nem simular descontos.
