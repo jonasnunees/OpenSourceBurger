@@ -128,7 +128,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Manter a estrutura e o regulamento em `pages/programa-fidelidade.html`, com três abas: Prêmios, Meus pontos e Regulamento. Usar a imagem `programa-fidelidade-390x844.webp` e a organização da branch principal como referências, priorizando as decisões registradas aqui.
 - Mostrar inicialmente 10 prêmios. A cada clique em Mostrar mais prêmios, revelar o próximo lote de até 10 itens com uma animação suave, respeitando a preferência por movimento reduzido. Não carregar automaticamente pela rolagem. Repetir o botão enquanto houver resultados restantes, inclusive se o catálogo ultrapassar 40 itens.
 - Manter a pesquisa e aplicá-la a todos os prêmios, inclusive aos que ainda não foram exibidos. Voltar ao limite inicial de 10 resultados quando a busca mudar.
-- Ao acessar Meus pontos sem uma sessão autenticada, redirecionar para o login e, após a autenticação, retornar à consulta de pontos. Nunca simular autenticação ou saldo.
+- Ao acessar Meus pontos sem uma sessão autenticada, manter a aba aberta e informar que é necessário estar logado para consultar os pontos, com link para o login. Orientar quem ainda não tem conta a criar uma para acumular pontos. Nunca simular autenticação ou saldo.
 - A regra é única para todos os produtos: 1 ponto por R$ 2 completos, após arredondar o valor gasto para reais inteiros. Centavos de 00 a 50 arredondam para baixo; de 51 a 99, para cima. Dividir o valor arredondado por 2 e considerar apenas a parte inteira dos pontos.
 - Exemplos aprovados: R$ 1,50 resulta em 0 ponto; R$ 1,51 em 1 ponto; R$ 2,50 em 1 ponto; R$ 3,50 em 1 ponto; R$ 3,51 em 2 pontos.
 - Essa regra substitui os multiplicadores por categoria e o arredondamento para baixo por item existentes na branch principal. Não copiar condições adicionais de crédito ou resgate sem definição para esta versão.
@@ -136,7 +136,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Na etapa de HTML, manter as três seções disponíveis por âncoras e preparar os contêineres para os dados dinâmicos. Implementar a apresentação e os comportamentos nas respectivas etapas de CSS e JavaScript; não criar links para telas de login ainda inexistentes.
 - Implementar a interface em `src/scripts/fidelidade.js`, o catálogo e o tamanho dos lotes em `src/config/fidelidade.js` e o cálculo e a filtragem em `src/scripts/regras-de-fidelidade.js`. Receber valores monetários em centavos inteiros no cálculo.
 - Ocultar Mostrar mais prêmios quando todos os resultados estiverem visíveis; ao remover o botão focado, transferir o foco ao primeiro prêmio revelado sem deslocar a página. Manter abas acessíveis por teclado e sincronizadas com o histórico da página.
-- Integração pendente: esta branch ainda não possui login, autenticação nem consulta de saldo. Enquanto esses recursos não existirem, informar a indisponibilidade em Meus pontos, sem criar rota inexistente ou saldo fictício. O fluxo de login e retorno continua sendo o comportamento previsto para a integração futura.
+- Integração pendente: a tela de login é apenas visual; ainda não há autenticação nem consulta de saldo. Informar essa condição sem apresentar saldo fictício. A aba Meus pontos deve oferecer acesso a `pages/login.html`, sem redirecionamento automático.
 
 - Usar uma imagem própria para cada prêmio em `src/assets/images/rewards/`, substituindo emojis. Associar a imagem ao item em `src/config/fidelidade.js`, com URL resolvida a partir do módulo para funcionar em subdiretórios. Usar miniaturas de 256 × 256 px, transparência, carregamento adiado e dimensões explícitas; o nome adjacente já identifica o prêmio para leitores de tela.
 
@@ -152,3 +152,14 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - O cálculo atual ocorre ao carregar a página; futura integração administrativa deve recalcular a partir do catálogo atualizado e validar valores no backend ao resgatar.
 
 - No regulamento, distinguir pontos ganhos nas compras de pontos necessários para resgate. Identificar a tabela como exemplos de acúmulo e apresentar separadamente o exemplo de um prêmio de R$ 10 por 100 pontos, alcançado com quatro compras de R$ 50.
+
+
+## Login e acesso à conta
+
+- Usar `login-390x844.webp` como referência visual de `pages/login.html`, com adaptações para celular em retrato e paisagem.
+- Implementar por etapas: HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
+- Apresentar logo com acesso à página inicial, e-mail, senha, controle Mostrar senha, botão Entrar e opções Criar conta e Esqueci a senha.
+- Nesta versão, o login é apenas visual. Informar que autenticação, cadastro e recuperação de senha ainda não estão disponíveis; não enviar credenciais nem simular sessão. Na etapa de HTML, manter os campos e botões desativados para impedir envio acidental do formulário.
+- Não criar destinos inexistentes para cadastro, recuperação de senha ou carrinho. Comunicar a indisponibilidade dessas opções.
+- Na etapa de JavaScript, conectar Minha Conta, Meus Cupons e Meus Pedidos no menu compartilhado à tela de login enquanto não houver autenticação. A futura integração deve verificar a sessão real antes de permitir acesso às páginas da conta; links de navegação não substituem autorização no backend.
+- Em Meus pontos, apresentar aviso de que é preciso entrar para consultar os pontos, link para o login e orientação para criar uma conta e acumular pontos.

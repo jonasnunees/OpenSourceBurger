@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- Configura a leitura em português e a adaptação às duas orientações do celular. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Acesse sua conta do Open Source Burger para aproveitar os benefícios do programa de fidelidade.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Entrar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <!-- O menu será montado pelo componente compartilhado na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Entrar</p>
+      <!-- O carrinho ainda não tem destino implementado. -->
+      <button type="button" aria-label="Meu carrinho (em breve)" disabled>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </button>
+    </header>
+
+    <main id="conteudo-principal" class="login">
+      <section class="login-introduction" aria-labelledby="titulo-login">
+        <a href="../index.html" aria-label="Open Source Burger - Página inicial">
+          <img src="../src/assets/images/logo.webp" alt="Open Source Burger" width="64" height="64">
+        </a>
+        <h1 id="titulo-login">Bem-vindo à Lanchonete</h1>
+        <p>Faça login para aproveitar nossos benefícios</p>
+      </section>
+
+      <!-- Os campos ficam desativados nesta versão visual para não coletar nem enviar credenciais.
+           A integração futura habilitará o formulário após implementar a autenticação real. -->
+      <form class="login-form" aria-labelledby="titulo-login" aria-describedby="aviso-login">
+        <p id="aviso-login">Esta tela é uma prévia. O acesso à conta ainda não está disponível.</p>
+        <div class="login-field">
+          <label for="email">E-mail</label>
+          <input type="email" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required disabled>
+        </div>
+        <div class="login-field">
+          <label for="senha">Senha</label>
+          <input type="password" id="senha" name="senha" autocomplete="current-password" required disabled>
+        </div>
+        <!-- Mostrar senha será habilitado quando o comportamento estiver implementado. -->
+        <button type="button" class="login-show-password" aria-controls="senha" aria-pressed="false" disabled>Mostrar senha</button>
+        <button type="submit" class="login-submit" disabled>Entrar</button>
+      </form>
+
+      <!-- Sem rotas de cadastro ou recuperação, não criamos links para páginas inexistentes. -->
+      <div class="login-account-options" aria-describedby="aviso-cadastro">
+        <a role="link" aria-disabled="true" title="Em breve">Criar conta</a>
+        <a role="link" aria-disabled="true" title="Em breve">Esqueci a senha</a>
+      </div>
+      <p id="aviso-cadastro">O cadastro e a recuperação de senha estarão disponíveis em breve.</p>
+    </main>
+  </body>
+</html>
