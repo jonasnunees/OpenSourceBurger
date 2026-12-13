@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/styles/global.css">
     <link rel="stylesheet" href="../src/styles/navigation.css">
+    <link rel="stylesheet" href="../src/styles/delivery-area.css">
   </head>
   <body>
     <header class="site-header">
@@ -23,9 +24,7 @@
 
       <div class="delivery-city">
         <label for="cidade">Cidade</label>
-        <select id="cidade" name="cidade">
-          <option value="sao-pedro-da-aldeia-rj">São Pedro da Aldeia/RJ</option>
-        </select>
+        <select id="cidade" name="cidade"></select>
       </div>
 
       <section aria-labelledby="titulo-bairros">
@@ -36,25 +35,11 @@
           <input type="search" id="buscar-bairro" name="bairro" placeholder="Pesquisar bairro..." aria-controls="lista-bairros" autocomplete="off">
         </div>
 
-        <!-- Conteúdo da referência; será centralizado na configuração na etapa JavaScript. -->
-        <dl id="lista-bairros" class="delivery-neighborhoods" aria-label="Bairros e taxas de entrega">
-          <div><dt>Baleia</dt><dd>R$ 3,00</dd></div>
-          <div><dt>Base Aero Naval</dt><dd>R$ 10,00</dd></div>
-          <div><dt>Boqueirão</dt><dd>R$ 3,00</dd></div>
-          <div><dt>Camerum</dt><dd>R$ 4,00</dd></div>
-          <div><dt>Centro</dt><dd>R$ 5,00</dd></div>
-          <div><dt>Estação</dt><dd>R$ 10,00</dd></div>
-          <div><dt>Fluminense</dt><dd>R$ 10,00</dd></div>
-          <div><dt>Mossoró</dt><dd>R$ 4,00</dd></div>
-          <div><dt>Nova São Pedro</dt><dd>R$ 5,00</dd></div>
-          <div><dt>Poço Fundo</dt><dd>R$ 3,00</dd></div>
-          <div><dt>Ponta da Areia</dt><dd>R$ 3,00</dd></div>
-          <div><dt>Porto da Aldeia</dt><dd>R$ 4,00</dd></div>
-          <div><dt>Praia do Sudoeste</dt><dd>R$ 3,00</dd></div>
-          <div><dt>São José</dt><dd>R$ 10,00</dd></div>
-        </dl>
-        <p id="resultado-bairros" class="delivery-results" role="status" aria-atomic="true">14 bairros encontrados.</p>
+        <dl id="lista-bairros" class="delivery-neighborhoods" aria-label="Bairros e taxas de entrega"></dl>
+        <p id="resultado-bairros" class="delivery-results" role="status" aria-atomic="true"></p>
       </section>
     </main>
+    <noscript>Ative o JavaScript para consultar os bairros e as taxas de entrega.</noscript>
+    <script type="module" src="../src/scripts/delivery-area.js"></script>
   </body>
 </html>

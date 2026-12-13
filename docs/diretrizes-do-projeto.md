@@ -98,3 +98,10 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Disponibilizar o botão de voltar ao topo apenas nas páginas de Termos de Uso e Política de Privacidade. Avaliar outras páginas futuramente, conforme a necessidade.
 - Exibir o botão após a rolagem de uma altura de tela, com entrada e saída suaves por opacidade e deslocamento, além de rolagem suave. Respeitar a preferência por movimento reduzido e impedir interação e foco enquanto oculto.
 - Compartilhar o comportamento em `src/scripts/back-to-top.js`, manter os estilos em `src/styles/legal.css` e retornar o foco ao título do documento ao acionar o botão.
+
+## Área de Entrega
+
+- Manter cidade, bairros e taxas em `src/config/delivery.js`, sem duplicar os dados no HTML.
+- Gerar a lista e a contagem em `src/scripts/delivery-area.js` e manter a filtragem independente do DOM em `src/scripts/delivery-filter.js`.
+- Buscar por parte do nome sem diferenciar maiúsculas ou acentos; informar a quantidade de resultados e quando nenhum bairro for encontrado.
+- Reutilizar o menu compartilhado e conectar a página às demais telas implementadas.
