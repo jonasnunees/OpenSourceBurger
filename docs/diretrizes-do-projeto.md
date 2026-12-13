@@ -74,4 +74,5 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Manter o conteúdo estático e semântico em `termos-de-uso.html`, com nove seções baseadas na referência fornecida e no texto da branch principal.
 - Reutilizar o menu compartilhado e disponibilizar seu destino nas páginas inicial e de termos. Manter destinos ainda não implementados desativados.
 - Não apresentar recursos planejados como disponíveis nem tratar abertura do WhatsApp como confirmação de pedido.
-- Esta etapa contempla HTML e integração com o menu; a estilização específica da página será feita na etapa de CSS.
+- Manter os estilos de documentos legais em `src/styles/legal.css`, usando a paleta global, numeração em destaque, separadores entre seções e largura de leitura limitada nas duas orientações móveis.
+- Manter o cabeçalho compartilhado (`.site-header`) em `src/styles/global.css`, sem depender dos estilos da página inicial.
