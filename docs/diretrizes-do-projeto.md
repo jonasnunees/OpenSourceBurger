@@ -204,3 +204,10 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Reproduzir a entrada dos cartões durante a rolagem da branch principal: deslocamento vertical de 40px com transição de 800ms, observado por `IntersectionObserver` com limiar de 15% e margem inferior de -50px. Animar uma vez por cartão; manter o primeiro visível, revelar ao receber foco e dispensar o efeito quando houver preferência por movimento reduzido ou o navegador não suportar o observador.
 
 - Na página de Promoções, reutilizar o botão e os estilos compartilhados de voltar ao topo, apontando o retorno de foco para `#titulo-promocoes`. Reservar espaço inferior para o botão não encobrir a última ação da lista ao chegar ao final.
+
+## Conexão com o banco de dados
+
+- Reutilizar o projeto Neon OpenSourceBurger e o banco neondb. A conexão fica exclusivamente no backend Node.js, em server/, e usa o papel restrito osb_api, com SSL. Nunca colocar credenciais em src/, HTML ou respostas públicas.
+- Manter DATABASE_URL em .env.local no desenvolvimento e nas variáveis do servidor na hospedagem. Não versionar segredos. Usar api/ para as rotas e scripts/ para execução local, geração do site e verificação do banco, mantendo JavaScript puro.
+- Nesta etapa, disponibilizar somente a conexão e a verificação de leitura. Integrar as páginas por funcionalidade; revisar as regras antigas antes de habilitar gravações, especialmente fidelidade. Não reaplicar migrações ou a carga inicial da main automaticamente.
+- Publicar somente index.html, pages/ e src/ como arquivos estáticos em dist/. As funções da API executam separadamente. Consultar docs/conexao-com-banco.md para execução e hospedagem.

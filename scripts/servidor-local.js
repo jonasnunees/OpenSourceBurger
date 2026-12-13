@@ -1,0 +1,55 @@
+import { createServer } from "node:http";
+import { readFile, realpath } from "node:fs/promises";
+import { extname, resolve, sep } from "node:path";
+import verificarConexao from "../api/conexao.js";
+
+const raiz = await realpath(process.cwd());
+const tipos = {
+  ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8", ".json": "application/json",
+  ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon",
+};
+
+// A mesma rota funciona localmente e como função na Vercel.
+// A lista de caminhos públicos impede baixar credenciais ou código do backend.
+const servidor = createServer(async (requisicao, resposta) => {
+  try {
+    const caminho = decodeURIComponent(new URL(requisicao.url, "http://localhost").pathname);
+    if (caminho === "/api/conexao") {
+      await verificarConexao(requisicao, resposta);
+      return;
+    }
+    if (!["GET", "HEAD"].includes(requisicao.method)) {
+      resposta.writeHead(405, { Allow: "GET, HEAD" }).end();
+      return;
+    }
+    const relativo = caminho === "/" ? "index.html" : caminho.slice(1);
+    if (!/^(index\.html$|pages\/|src\/)/.test(relativo) ||
+        relativo.split("/").some((parte) => parte.startsWith("."))) {
+      resposta.writeHead(404).end();
+      return;
+    }
+    // Resolve também links simbólicos antes de verificar o destino efetivo.
+    const arquivo = await realpath(resolve(raiz, relativo));
+    const publico = arquivo === resolve(raiz, "index.html") ||
+      ["pages", "src"].some((pasta) => arquivo.startsWith(resolve(raiz, pasta) + sep));
+    if (!publico) {
+      resposta.writeHead(404).end();
+      return;
+    }
+    const dados = await readFile(arquivo);
+    resposta.writeHead(200, {
+      "Content-Type": tipos[extname(arquivo)] ?? "application/octet-stream",
+      "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store",
+    });
+    resposta.end(requisicao.method === "HEAD" ? undefined : dados);
+  } catch {
+    resposta.writeHead(404).end();
+  }
+});
+
+// O acesso fica no próprio computador; PORT permite evitar uma porta ocupada.
+servidor.listen(Number(process.env.PORT ?? 3000), "127.0.0.1", () => {
+  console.log(`Projeto disponível em http://127.0.0.1:${servidor.address().port}`);
+});
