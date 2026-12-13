@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <!-- Configura o idioma, a leitura e a adaptação às duas orientações do celular. -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Conheça o cardápio do Open Source Burger: açaí, hambúrgueres, batatas, bebidas, sorvetes, picolés, doces e promoções.">
+    <meta name="theme-color" content="#060a0f">
+    <title>Open Source Burger | Cardápio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../src/styles/global.css">
+    <link rel="stylesheet" href="../src/styles/navegacao.css">
+  </head>
+  <body>
+    <header class="site-header catalog-header">
+      <!-- O componente compartilhado será montado aqui na etapa de JavaScript. -->
+      <div data-navigation></div>
+      <p>Cardápio</p>
+      <!-- Sem uma página de carrinho, o controle não aponta para um destino inexistente. -->
+      <button type="button" data-open-cart aria-label="Meu carrinho (em breve)" aria-describedby="aviso-carrinho" disabled>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        </svg>
+        <span data-cart-count hidden>0</span>
+      </button>
+    </header>
+
+    <main id="conteudo-principal" class="catalog">
+      <h1 id="titulo-cardapio" class="visually-hidden" tabindex="-1">Cardápio</h1>
+
+      <div class="catalog-search" role="search" aria-label="Buscar no cardápio">
+        <label for="buscar-produto">Pesquisar produtos</label>
+        <input type="search" id="buscar-produto" name="produto" placeholder="Pesquisar..." autocomplete="off" aria-controls="categorias-cardapio" aria-describedby="aviso-cardapio" disabled>
+      </div>
+
+      <!-- As âncoras funcionam sem JavaScript. A etapa de comportamento as transformará
+           em abas acessíveis, exibindo uma categoria por vez e permitindo busca global. -->
+      <nav class="catalog-tabs" aria-label="Categorias do cardápio">
+        <a id="aba-gelados" href="#gelados">Gelados</a>
+        <a id="aba-artesanais" href="#artesanais">Artesanais</a>
+        <a id="aba-tradicionais" href="#tradicionais">Tradicionais</a>
+        <a id="aba-batatas" href="#batatas">Batatas</a>
+        <a id="aba-bebidas" href="#bebidas">Bebidas</a>
+        <a id="aba-sorvetes" href="#sorvetes">Sorvetes</a>
+        <a id="aba-picoles" href="#picoles">Picolés</a>
+        <a id="aba-picoles-kibon" href="#picoles-kibon">Kibon</a>
+        <a id="aba-doces" href="#doces">Doces</a>
+        <a id="aba-promocoes" href="#promocoes">Promoções</a>
+      </nav>
+
+      <p id="aviso-cardapio" data-catalog-unavailable>Os produtos e a pesquisa estarão disponíveis após a implementação dos comportamentos do cardápio.</p>
+      <p id="resultado-produtos" class="catalog-results" role="status" aria-atomic="true"></p>
+      <p data-empty-results hidden>Nenhum produto encontrado. Tente pesquisar por outro nome ou ingrediente.</p>
+
+      <!-- Os produtos serão inseridos nas listas a partir da configuração compartilhada.
+           Preços e descrições ficam fora do HTML para evitar informações divergentes. -->
+      <div id="categorias-cardapio" class="catalog-content">
+        <section id="gelados" class="catalog-panel" aria-labelledby="titulo-gelados">
+          <h2 id="titulo-gelados">Gelados</h2>
+          <ul class="catalog-products" data-category="gelados" aria-labelledby="titulo-gelados"></ul>
+        </section>
+        <section id="artesanais" class="catalog-panel" aria-labelledby="titulo-artesanais">
+          <h2 id="titulo-artesanais">Artesanais</h2>
+          <ul class="catalog-products" data-category="artesanais" aria-labelledby="titulo-artesanais"></ul>
+        </section>
+        <section id="tradicionais" class="catalog-panel" aria-labelledby="titulo-tradicionais">
+          <h2 id="titulo-tradicionais">Tradicionais</h2>
+          <ul class="catalog-products" data-category="tradicionais" aria-labelledby="titulo-tradicionais"></ul>
+        </section>
+        <section id="batatas" class="catalog-panel" aria-labelledby="titulo-batatas">
+          <h2 id="titulo-batatas">Batatas</h2>
+          <ul class="catalog-products" data-category="batatas" aria-labelledby="titulo-batatas"></ul>
+        </section>
+        <section id="bebidas" class="catalog-panel" aria-labelledby="titulo-bebidas">
+          <h2 id="titulo-bebidas">Bebidas</h2>
+          <ul class="catalog-products" data-category="bebidas" aria-labelledby="titulo-bebidas"></ul>
+        </section>
+        <section id="sorvetes" class="catalog-panel" aria-labelledby="titulo-sorvetes">
+          <h2 id="titulo-sorvetes">Sorvetes</h2>
+          <ul class="catalog-products" data-category="sorvetes" aria-labelledby="titulo-sorvetes"></ul>
+        </section>
+        <section id="picoles" class="catalog-panel" aria-labelledby="titulo-picoles">
+          <h2 id="titulo-picoles">Picolés</h2>
+          <ul class="catalog-products" data-category="picoles" aria-labelledby="titulo-picoles"></ul>
+        </section>
+        <section id="picoles-kibon" class="catalog-panel" aria-labelledby="titulo-picoles-kibon">
+          <h2 id="titulo-picoles-kibon">Kibon</h2>
+          <ul class="catalog-products" data-category="picoles-kibon" aria-labelledby="titulo-picoles-kibon"></ul>
+        </section>
+        <section id="doces" class="catalog-panel" aria-labelledby="titulo-doces">
+          <h2 id="titulo-doces">Doces</h2>
+          <ul class="catalog-products" data-category="doces" aria-labelledby="titulo-doces"></ul>
+        </section>
+        <section id="promocoes" class="catalog-panel" aria-labelledby="titulo-promocoes">
+          <h2 id="titulo-promocoes">Promoções</h2>
+          <ul class="catalog-products" data-category="promotions" aria-labelledby="titulo-promocoes"></ul>
+        </section>
+      </div>
+
+      <!-- template guarda um modelo invisível. O script fará uma cópia por produto,
+           preenchendo textos, imagem e nomes acessíveis dos controles de quantidade. -->
+      <template id="modelo-produto">
+        <li class="catalog-item">
+          <article class="catalog-product">
+            <!-- O nome ao lado já identifica o produto; alt vazio evita leitura repetida.
+                 O endereço será preenchido com uma imagem existente ou criada para o item. -->
+            <img class="catalog-thumbnail" data-product-image alt="" width="96" height="96" loading="lazy" decoding="async">
+            <div class="catalog-product-info">
+              <h3 data-product-name></h3>
+              <p class="catalog-price" data-product-price></p>
+              <p class="catalog-description" data-product-description></p>
+              <p data-product-unavailable hidden>Indisponível</p>
+            </div>
+            <div class="catalog-quantity" role="group" aria-label="Quantidade do produto">
+              <button type="button" data-decrease aria-label="Remover uma unidade" disabled>−</button>
+              <span data-product-quantity aria-live="polite" aria-atomic="true">0</span>
+              <button type="button" data-increase aria-label="Adicionar uma unidade" disabled>+</button>
+            </div>
+          </article>
+        </li>
+      </template>
+
+      <!-- A contagem começa em zero. A barra será mostrada quando houver itens reais
+           selecionados; o fechamento depende de uma futura implementação do carrinho. -->
+      <div class="catalog-order-bar" data-order-bar hidden>
+        <button type="button" data-close-order aria-describedby="aviso-carrinho" disabled>
+          <span class="catalog-order-badge"><span data-order-count>0</span> <span>itens</span></span>
+          <span>Fechar pedido</span>
+        </button>
+      </div>
+      <p id="aviso-carrinho">O carrinho e o fechamento do pedido ainda não estão disponíveis nesta versão.</p>
+    </main>
+    <noscript>Ative o JavaScript para carregar os produtos e pesquisar no cardápio quando essa funcionalidade estiver disponível.</noscript>
+  </body>
+</html>

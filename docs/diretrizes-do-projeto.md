@@ -167,3 +167,13 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Na etapa de JavaScript do login, habilitar a interação local somente depois de bloquear o envio do formulário. Entrar deve explicar que o acesso está indisponível; Mostrar senha alterna a visibilidade e comunica seu estado. Não persistir os valores e limpar a prévia ao sair ou retornar pelo histórico. Manter cadastro e recuperação desativados até existirem destinos reais.
 
 - Apresentar o acesso ao login em Meus pontos como um botão de destaque laranja, seguindo o estilo das ações do programa. Manter o elemento como link para preservar a navegação nativa.
+
+## Cardápio
+
+- Usar `cardapio-390x844.webp` como referência visual e consultar a branch principal para as demais categorias e produtos.
+- Implementar em etapas: HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
+- Manter a estrutura em `pages/cardapio.html`, com as categorias Gelados, Artesanais, Tradicionais, Batatas, Bebidas, Sorvetes, Picolés, Kibon, Doces e Promoções.
+- Na etapa de HTML, disponibilizar categorias por âncoras, listas vazias para conteúdo dinâmico e um modelo de produto com imagem, nome, preço, descrição e controles de quantidade. Manter pesquisa e ações dependentes de JavaScript desativadas.
+- Consumir os preços de `src/config/produtos.js`, compartilhados com o programa de fidelidade. Manter dados de produtos fora do HTML.
+- Reaproveitar as imagens existentes que correspondam aos produtos e criar imagens para os itens restantes, sem duplicar arquivos. Preparar imagens com dimensões explícitas, carregamento adiado e alternativa textual adequada.
+- Reutilizar o menu compartilhado na etapa de JavaScript. Preparar a contagem do carrinho sem simular itens selecionados e não criar destinos inexistentes para o carrinho ou fechamento do pedido.
