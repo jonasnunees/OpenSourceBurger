@@ -22,13 +22,11 @@
     <main id="conteudo-principal" class="location">
       <section class="location-info" aria-labelledby="titulo-localizacao">
         <h1 id="titulo-localizacao" class="visually-hidden">Localização</h1>
-        <address class="location-address">
-          Estr. do Boqueirão, Baleia, São Pedro da Aldeia - RJ
-        </address>
-        <a class="location-route" href="https://www.google.com/maps/dir/?api=1&amp;destination=Estrada%20do%20Boqueir%C3%A3o%2C%20Baleia%2C%20S%C3%A3o%20Pedro%20da%20Aldeia%20-%20RJ" target="_blank" rel="noopener noreferrer">
+        <address class="location-address"></address>
+        <div data-location-route>
           Traçar rota no mapa
           <span class="visually-hidden">(abre em nova aba)</span>
-        </a>
+        </div>
       </section>
 
       <section class="location-map" aria-labelledby="titulo-mapa">
@@ -38,5 +36,7 @@
         </div>
       </section>
     </main>
+    <noscript>Ative o JavaScript para consultar o endereço, o mapa e a rota.</noscript>
+    <script type="module" src="../src/scripts/location.js"></script>
   </body>
 </html>

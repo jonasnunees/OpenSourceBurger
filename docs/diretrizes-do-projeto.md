@@ -99,6 +99,13 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Exibir o botão após a rolagem de uma altura de tela, com entrada e saída suaves por opacidade e deslocamento, além de rolagem suave. Respeitar a preferência por movimento reduzido e impedir interação e foco enquanto oculto.
 - Compartilhar o comportamento em `src/scripts/back-to-top.js`, manter os estilos em `src/styles/legal.css` e retornar o foco ao título do documento ao acionar o botão.
 
+## Localização
+
+- Centralizar endereço e URLs de mapa e rota em `src/config/store.js`, sem duplicar esses dados no HTML.
+- Montar o menu compartilhado, preencher o endereço e gerar o link de rota e o mapa em `src/scripts/location.js`.
+- Usar o endereço disponível para mostrar a região, sem inventar número ou coordenadas do estabelecimento.
+- Disponibilizar Localização no menu de todas as páginas implementadas. O mapa deve ter título acessível e o link de rota deve abrir em nova aba com aviso acessível.
+
 ## Área de Entrega
 
 - Manter cidade, bairros e taxas em `src/config/delivery.js`, sem duplicar os dados no HTML.
