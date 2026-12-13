@@ -90,6 +90,8 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Termos de Uso
 
+- As páginas de Termos de Uso e Política de Privacidade devem permanecer sempre no modo claro, independentemente da preferência do dispositivo. Aplicar a paleta clara também ao cabeçalho e ao menu dessas páginas, centralizando as cores em `src/styles/global.css`.
+
 - Manter o conteúdo estático e semântico em `pages/termos-de-uso.html`, com nove seções baseadas na referência fornecida e no texto da branch principal.
 - Reutilizar o menu compartilhado e disponibilizar seu destino nas páginas inicial e de termos. Manter destinos ainda não implementados desativados.
 - Não apresentar recursos planejados como disponíveis nem tratar abertura do WhatsApp como confirmação de pedido.

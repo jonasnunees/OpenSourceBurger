@@ -18,6 +18,18 @@
   --header-height: 4.5rem;
 }
 
+/* As páginas legais usam esta paleta fixa, mesmo quando o aparelho prefere o modo escuro.
+   As variáveis também são herdadas pelo cabeçalho, menu e demais componentes da página. */
+:root.tema-claro {
+  color-scheme: only light;
+  --color-page: #ffffff;
+  --color-surface: #f5f5f5;
+  --color-content: #161616;
+  --color-muted: #595959;
+  --color-field: #e9e9e9;
+  --color-line: rgb(0 0 0 / 15%);
+}
+
 /* Inclui bordas e espaçamentos na largura declarada, tornando o tamanho dos elementos mais previsível. */
 *,
 *::before,

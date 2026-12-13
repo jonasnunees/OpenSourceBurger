@@ -1,3 +1,16 @@
+/* Escurece o laranja dos textos pequenos para manter a leitura sobre o fundo claro. */
+.tema-claro .legal-header__badge,
+.tema-claro .legal-section__number,
+.tema-claro .legal-footer a,
+.tema-claro .navigation-link[aria-current="page"] {
+  color: var(--color-brand-hover);
+}
+
+/* Mantém os separadores do menu visíveis também na paleta clara. */
+.tema-claro .navigation-link {
+  border-bottom-color: var(--color-line);
+}
+
 /* Estilos compartilhados pelos documentos legais, com largura limitada para facilitar a leitura. */
 .legal-article {
   max-width: 42rem;
