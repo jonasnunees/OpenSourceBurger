@@ -19,7 +19,7 @@
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="site-header pedidos-header">
-      <!-- O menu será montado pelo componente compartilhado na etapa de JavaScript. -->
+      <!-- O módulo da página monta o componente de navegação compartilhado. -->
       <div data-navigation></div>
       <p>Meus pedidos</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
@@ -93,5 +93,7 @@
         </li>
       </template>
     </main>
+    <!-- Conecta o menu sem simular sessão ou consultar um histórico fictício. -->
+    <script type="module" src="../src/scripts/meus-pedidos.js"></script>
   </body>
 </html>

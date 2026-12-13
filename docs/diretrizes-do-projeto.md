@@ -171,6 +171,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Meus pedidos
 
+- Conectar o menu compartilhado em `src/scripts/meus-pedidos.js`, preservando os acessos pessoais pelo login. Usar navegação nativa para login, carrinho, cardápio e retorno à conta, e expansão nativa com `details` e `summary`. Não consultar nem armazenar pedidos, simular sessão ou transformar a seleção do carrinho em histórico nesta prévia. Manter o aviso visível e os estados de histórico e vazio ocultos até a integração real.
 - Manter a apresentação em `src/styles/meus-pedidos.css`, reutilizando fontes e cores globais. Usar cartões escuros com bordas arredondadas, selo de situação em texto e detalhes em laranja com marcador nativo. Adaptar uma coluna às duas orientações móveis, respeitar áreas seguras, foco visível, alvos de toque de pelo menos 44px e movimento reduzido. Preservar o aviso de prévia e os estados ocultos até uma consulta real.
 - Usar `meus-pedidos-390x844.webp` e `meus-pedidos-com-pedido-390x844.webp` como referências de `pages/meus-pedidos.html`. Seguir as etapas HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
 - Preparar cabeçalho com contêiner do menu compartilhado e acesso real ao carrinho, histórico em lista, estado vazio com acesso ao cardápio e retorno para Minha conta. Não simular contagem do carrinho.
