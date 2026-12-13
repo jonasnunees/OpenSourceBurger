@@ -52,10 +52,6 @@
           <li>
             <time datetime="PT20M">20 minutos</time> — retirada e consumo no local
           </li>
-          <li>
-            Terça a domingo: das <time datetime="18:00">18:00</time>
-            às <time datetime="23:59">23:59</time>
-          </li>
         </ul>
 
         <button type="button" class="hours-trigger" data-open-hours aria-haspopup="dialog" aria-controls="horarios">
@@ -73,17 +69,9 @@
       <table class="hours-table">
         <caption class="visually-hidden">Atendimento por dia da semana</caption>
         <thead class="visually-hidden"><tr><th scope="col">Dia</th><th scope="col">Horário</th></tr></thead>
-        <tbody>
-            <tr><th scope="row">Segunda-feira</th><td>Fechado</td></tr>
-            <tr><th scope="row">Terça-feira</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
-            <tr><th scope="row">Quarta-feira</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
-            <tr><th scope="row">Quinta-feira</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
-            <tr><th scope="row">Sexta-feira</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
-            <tr><th scope="row">Sábado</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
-            <tr><th scope="row">Domingo</th><td><time datetime="18:00">18:00</time> às <time datetime="23:59">23:59</time></td></tr>
-        </tbody>
+        <tbody id="hours-list"></tbody>
       </table>
     </dialog>
-    <script src="src/scripts/home.js" defer></script>
+    <script type="module" src="src/scripts/home.js"></script>
   </body>
 </html>

@@ -47,3 +47,5 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Permitir fechar pela tecla Esc, manter o foco no modal enquanto aberto e retornar ao acionador ao fechar (ou ao botão do menu quando ele tiver sido recolhido).
 - O modal deve permitir rolagem em telas baixas, inclusive em paisagem.
 - A abertura e o fechamento do modal devem ter transições suaves e curtas, incluindo o fundo escurecido, respeitando a preferência por movimento reduzido.
+- Centralizar os dias e intervalos de atendimento em `src/config/store.js`, sem dependências do DOM. Importar essa configuração em `src/scripts/home.js`, responsável por gerar as linhas da tabela e controlar o modal. O HTML deve manter apenas a estrutura da tabela.
+- Usar módulos nativos do JavaScript (`export` e `import`) para compartilhar configurações entre páginas.
