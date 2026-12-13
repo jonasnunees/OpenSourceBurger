@@ -1,0 +1,199 @@
+/* Reserva espaço para o menu até a etapa de JavaScript e mantém o carrinho à direita. */
+.conta-header [data-navigation] {
+  min-width: 2.5rem;
+}
+
+.conta-header > p {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.conta-header > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  border-radius: 0.5rem;
+}
+
+/* Uma coluna preserva a ordem de leitura nas duas orientações, sem altura fixa. */
+.minha-conta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: 1.5rem max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+.minha-conta h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 10vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.minha-conta h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+/* Os cartões repetem as bordas discretas e os cantos arredondados da referência. */
+.conta-perfil,
+.conta-acessos,
+.conta-aviso {
+  min-width: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.minha-conta dl,
+.minha-conta dd {
+  margin: 0;
+}
+
+.conta-perfil dl {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.minha-conta dt {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.conta-perfil dd {
+  margin-top: 0.25rem;
+  font-weight: 800;
+}
+
+.conta-acessos dl {
+  margin-top: 1rem;
+}
+
+.conta-acessos dd {
+  margin-top: 0.25rem;
+}
+
+/* Áreas de toque de pelo menos 44px facilitam o acesso no celular. */
+.conta-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.conta-links a {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-brand);
+  text-decoration: underline;
+}
+
+.conta-links .conta-acao {
+  min-height: 3.125rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+/* A prévia explica os recursos pendentes sem reduzir o contraste dos textos. */
+.conta-aviso {
+  padding: 1rem;
+  border-left: 3px solid var(--color-warning);
+}
+
+.conta-aviso h2 {
+  color: var(--color-warning);
+  font-size: 1rem;
+}
+
+.conta-aviso p,
+#aviso-acessos,
+.conta-sessao p {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.conta-aviso p {
+  margin-top: 0.5rem;
+}
+
+.conta-aviso > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  color: var(--color-brand);
+  font-weight: 800;
+}
+
+#aviso-acessos {
+  margin-top: 1rem;
+}
+
+.conta-sessao button {
+  min-height: 3.125rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-content);
+  font: inherit;
+  font-weight: 800;
+}
+
+#aviso-sair {
+  margin-top: 0.75rem;
+}
+
+.conta-links [aria-disabled="true"],
+.conta-sessao button:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/* Somente links com destino recebem resposta visual à passagem do ponteiro. */
+@media (hover: hover) {
+  .minha-conta a[href]:hover {
+    color: var(--color-warning);
+  }
+
+  .conta-header > a:hover {
+    background: var(--color-field);
+  }
+}
+
+/* Em telas estreitas ou ampliadas, protege a área útil sem cortar os cartões. */
+@media (max-width: 22rem) {
+  .conta-perfil,
+  .conta-acessos {
+    padding: 1rem;
+  }
+
+  .conta-header {
+    gap: 0.5rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .minha-conta {
+    padding-top: 1rem;
+    gap: 1.25rem;
+  }
+}

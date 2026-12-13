@@ -171,6 +171,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Minha conta
 
+- Manter a apresentação em `src/styles/minha-conta.css`, com cartões escuros, acessos em laranja e ações contornadas, reutilizando as variáveis globais. Preservar uma coluna nas duas orientações, áreas seguras, foco visível e controles com área de toque mínima de 44px. Manter os avisos da prévia legíveis e os recursos indisponíveis identificados.
 - Usar `minha-conta-390x844.webp` como referência de `pages/minha-conta.html`. Seguir as etapas HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
 - Preparar nome, e-mail e telefone para dados reais, sem copiar os dados de demonstração da imagem. Enquanto não houver autenticação, apresentar aviso de prévia e acesso ao login.
 - Incluir acessos a Meus dados, Meus pontos, Meus cupons, Alterar senha, Gerenciar endereços e Ver meus pedidos. Conectar Meus pontos à aba existente; manter destinos ainda inexistentes indisponíveis, sem inventar URLs.
