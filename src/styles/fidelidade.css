@@ -190,11 +190,12 @@
   font-size: 0.9375rem;
 }
 
-/* Destaca o controle que solicita o próximo lote de prêmios. */
-.loyalty [data-load-more] {
+/* Compartilha a aparência das ações de destaque: carregar prêmios e acessar o login.
+   O acesso continua sendo um link, pois navega para outra página. */
+.loyalty [data-load-more],
+.loyalty-login-button {
   width: 100%;
   min-height: 3rem;
-  margin-top: 1rem;
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-brand);
   border-radius: 0.5rem;
@@ -205,7 +206,21 @@
   cursor: pointer;
 }
 
-.loyalty [data-load-more]:hover {
+.loyalty [data-load-more] {
+  margin-top: 1rem;
+}
+
+.loyalty-login-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+}
+
+.loyalty [data-load-more]:hover,
+.loyalty-login-button:hover,
+.loyalty-login-button:active {
   background: var(--color-brand-hover);
 }
 

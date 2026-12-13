@@ -165,3 +165,5 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Em Meus pontos, apresentar aviso de que é preciso entrar para consultar os pontos, link para o login e orientação para criar uma conta e acumular pontos.
 
 - Na etapa de JavaScript do login, habilitar a interação local somente depois de bloquear o envio do formulário. Entrar deve explicar que o acesso está indisponível; Mostrar senha alterna a visibilidade e comunica seu estado. Não persistir os valores e limpar a prévia ao sair ou retornar pelo histórico. Manter cadastro e recuperação desativados até existirem destinos reais.
+
+- Apresentar o acesso ao login em Meus pontos como um botão de destaque laranja, seguindo o estilo das ações do programa. Manter o elemento como link para preservar a navegação nativa.
