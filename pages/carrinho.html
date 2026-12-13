@@ -106,21 +106,85 @@
       <!-- Informa alterações de quantidade e remoções sem deslocar o foco. -->
       <p data-cart-feedback role="status" aria-atomic="true"></p>
     </main>
-    <!-- O diálogo nativo mantém o foco durante a edição e permite cancelar com Esc. -->
+    <!-- O diálogo mantém o foco na edição. Os campos já usados continuam ativos;
+         as novas seções serão preenchidas e habilitadas na etapa de JavaScript. -->
     <dialog class="cart-editor" aria-labelledby="titulo-edicao">
       <div class="cart-editor-header">
         <h2 id="titulo-edicao"></h2>
-        <form method="dialog"><button type="submit" autofocus>Fechar</button></form>
+        <form method="dialog"><button type="submit" autofocus aria-label="Fechar personalização">Fechar</button></form>
       </div>
       <form data-cart-edit-form>
-        <div data-cart-groups></div>
-        <label for="observacoes-item">Observações (opcional)</label>
-        <textarea id="observacoes-item" maxlength="500" rows="3" placeholder="Ex.: cortar ao meio"></textarea>
-        <p data-cart-edit-error role="alert"></p>
-        <p data-cart-edit-price role="status"></p>
-        <button type="submit">Salvar personalização</button>
+        <!-- As abas dependerão das informações disponíveis para cada produto.
+             O modelo evita anunciar abas que ainda não têm comportamento. -->
+        <div class="personalization-tabs" data-personalization-tabs hidden></div>
+        <template id="modelo-aba-personalizacao">
+          <button type="button" disabled></button>
+        </template>
+
+        <div class="personalization-content">
+          <p>Ao salvar, serão aplicadas as opções e os preços atuais do cardápio.</p>
+          <section data-personalization-ingredients aria-labelledby="titulo-ingredientes-edicao" hidden>
+            <h3 id="titulo-ingredientes-edicao">Ingredientes do lanche</h3>
+            <p>Para remover um ingrediente, utilize o campo de observação.</p>
+            <ul data-personalization-ingredient-list></ul>
+          </section>
+
+          <!-- O script existente preenche os grupos e preserva suas validações.
+               Na etapa de comportamento, cada grupo poderá ter sua própria aba. -->
+          <div data-cart-groups></div>
+
+          <section data-personalization-notes aria-labelledby="titulo-observacoes-edicao">
+            <h3 id="titulo-observacoes-edicao">Observações</h3>
+            <fieldset data-personalization-quick-notes hidden disabled>
+              <legend>Observações rápidas · Opcional</legend>
+              <div data-personalization-quick-note-list></div>
+            </fieldset>
+            <label for="observacoes-item">Alguma observação? · Opcional</label>
+            <textarea id="observacoes-item" maxlength="500" rows="4" placeholder="Ex.: sem cebola, ponto da carne, embalagem separada…" aria-describedby="limite-observacoes-item"></textarea>
+            <p id="limite-observacoes-item">Até 500 caracteres, incluindo as observações rápidas.</p>
+          </section>
+
+          <section data-personalization-companions aria-labelledby="titulo-acompanhamentos-edicao" hidden>
+            <h3 id="titulo-acompanhamentos-edicao">Leve Também · Opcional</h3>
+            <p>Os produtos escolhidos aqui serão adicionados como itens separados no carrinho.</p>
+            <p data-personalization-companion-status role="status" aria-atomic="true"></p>
+            <button type="button" data-personalization-companion-retry hidden disabled>Tentar novamente</button>
+            <ul data-personalization-companion-list></ul>
+          </section>
+
+          <!-- A quantidade atual continua editável no cartão do carrinho até que
+               os controles abaixo sejam conectados e validados pelo JavaScript. -->
+          <fieldset data-personalization-quantity hidden disabled>
+            <legend>Quantidade do produto</legend>
+            <div class="cart-quantity">
+              <button type="button" data-personalization-decrease aria-label="Diminuir quantidade do produto" disabled>−</button>
+              <label for="quantidade-produto-edicao" class="visually-hidden">Quantidade do produto</label>
+              <input id="quantidade-produto-edicao" data-personalization-quantity-input type="number" min="1" max="99" step="1" inputmode="numeric" value="1" disabled>
+              <button type="button" data-personalization-increase aria-label="Aumentar quantidade do produto" disabled>+</button>
+            </div>
+          </fieldset>
+          <p data-cart-edit-error role="alert"></p>
+        </div>
+        <footer class="personalization-footer">
+          <p data-cart-edit-price role="status" aria-atomic="true"></p>
+          <button type="submit">Salvar alterações</button>
+        </footer>
       </form>
     </dialog>
+    <!-- Cada acompanhamento recebe identificação e limites próprios ao ser carregado. -->
+    <template id="modelo-acompanhamento-personalizacao">
+      <li class="personalization-companion">
+        <img data-companion-image alt="" width="64" height="64" loading="lazy" decoding="async">
+        <h4 data-companion-name></h4>
+        <p data-companion-price></p>
+        <p data-companion-unavailable hidden>Indisponível para adicionar aqui</p>
+        <div class="cart-quantity" role="group" aria-label="Quantidade do acompanhamento">
+          <button type="button" data-companion-decrease aria-label="Diminuir quantidade do acompanhamento" disabled>−</button>
+          <label><span class="visually-hidden">Quantidade do acompanhamento</span><input data-companion-quantity type="number" min="0" max="99" step="1" inputmode="numeric" value="0" disabled></label>
+          <button type="button" data-companion-increase aria-label="Aumentar quantidade do acompanhamento" disabled>+</button>
+        </div>
+      </li>
+    </template>
     <noscript>Ative o JavaScript para consultar e alterar os produtos do carrinho. <a href="cardapio.html">Voltar ao cardápio</a>.</noscript>
     <script type="module" src="../src/scripts/carrinho.js"></script>
   </body>

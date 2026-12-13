@@ -287,3 +287,11 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 - Compartilhar o comportamento em src/scripts/senha.js: montar o menu, bloquear o envio antes de habilitar a prévia de recuperação e informar explicitamente que nenhum e-mail foi enviado. Não consultar existência de conta, enviar ou armazenar dados. Limpar os campos ao sair e voltar pelo histórico.
 - Enquanto não houver validação pelo backend, manter a redefinição oculta e desativada, independentemente de parâmetros ou fragmentos da URL. Não simular link válido ou alteração de senha.
+
+## Personalização e alteração de itens
+
+- Usar a implementação anterior em `71f7417:src/components/catalog/ProductCustomization.tsx` e `CustomizationNotes.tsx`, incluindo as regras introduzidas em `2dbaca0`, como referência funcional. O print produto-personalizacao-modal-390x844.webp é uma referência visual complementar.
+- Seguir as etapas HTML, CSS e JavaScript, com concordância antes de cada etapa. Evoluir o editor existente do carrinho sem interromper a edição atual durante as etapas intermediárias.
+- Preparar seções conforme os dados disponíveis: ingredientes, grupos de opções, adicionais, observações rápidas e livres e Leve Também. Não inventar ingredientes, sugestões ou vínculos de acompanhamentos ausentes no catálogo atual.
+- Na etapa de JavaScript, restaurar as escolhas do item, permitir alterar quantidade, recalcular o total e salvar alterações preservando variantes distintas. Validar limites com os produtos e preços atuais da API; acompanhamentos entram como itens separados, sem cobrança duplicada.
+- Preservar o limite atual de 500 caracteres para observações, incluindo sugestões rápidas. Manter as novas estruturas ocultas e os novos controles desativados até sua integração; não simular funcionamento.
