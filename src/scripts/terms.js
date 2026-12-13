@@ -1,3 +1,4 @@
+import { setupBackToTop } from "./back-to-top.js";
 import { mountNavigation } from "../components/navigation.js";
 
 mountNavigation(document.querySelector("[data-navigation]"), {
@@ -6,3 +7,5 @@ mountNavigation(document.querySelector("[data-navigation]"), {
     "Política de Privacidade": "politica-de-privacidade.html",
   },
 });
+
+setupBackToTop();

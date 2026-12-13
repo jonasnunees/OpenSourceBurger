@@ -22,7 +22,7 @@
     <article class="legal-article" aria-labelledby="legal-titulo">
       <header class="legal-header">
         <span class="legal-header__badge">Documento legal</span>
-        <h1 class="legal-header__title" id="legal-titulo">
+        <h1 class="legal-header__title" id="legal-titulo" tabindex="-1">
           Termos de Uso
         </h1>
         <p class="legal-header__meta">
@@ -232,6 +232,11 @@
       </footer>
     </article>
     </main>
+    <button class="back-to-top" type="button" data-back-to-top aria-label="Voltar ao topo" inert>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="m5 12 7-7 7 7M12 5v15" />
+      </svg>
+    </button>
     <script type="module" src="../src/scripts/terms.js"></script>
   </body>
 </html>
