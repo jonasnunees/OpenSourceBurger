@@ -19,7 +19,7 @@
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="site-header conta-header">
-      <!-- Na etapa de JavaScript, o componente compartilhado montará o menu aqui. -->
+      <!-- O módulo da página monta o menu compartilhado neste contêiner. -->
       <div data-navigation></div>
       <p>Minha conta</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
@@ -84,5 +84,7 @@
         <p id="aviso-sair">O encerramento da sessão estará disponível com a integração do login.</p>
       </footer>
     </main>
+    <!-- O módulo conecta o menu sem simular autenticação ou consultar dados pessoais. -->
+    <script type="module" src="../src/scripts/minha-conta.js"></script>
   </body>
 </html>

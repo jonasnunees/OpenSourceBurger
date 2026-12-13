@@ -171,6 +171,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Minha conta
 
+- Conectar o menu compartilhado em `src/scripts/minha-conta.js`, preservando os acessos pessoais pelo login. Usar navegação nativa para login, carrinho e Meus pontos; não simular sessão, carregar dados pessoais ou habilitar Sair antes da integração real de autenticação e autorização no backend.
 - Manter a apresentação em `src/styles/minha-conta.css`, com cartões escuros, acessos em laranja e ações contornadas, reutilizando as variáveis globais. Preservar uma coluna nas duas orientações, áreas seguras, foco visível e controles com área de toque mínima de 44px. Manter os avisos da prévia legíveis e os recursos indisponíveis identificados.
 - Usar `minha-conta-390x844.webp` como referência de `pages/minha-conta.html`. Seguir as etapas HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
 - Preparar nome, e-mail e telefone para dados reais, sem copiar os dados de demonstração da imagem. Enquanto não houver autenticação, apresentar aviso de prévia e acesso ao login.
