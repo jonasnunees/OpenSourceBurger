@@ -18,6 +18,16 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 - Começar pela estrutura e pelo conteúdo em HTML; depois implementar a apresentação em CSS e os comportamentos necessários em JavaScript.
 - Antes de implementar uma etapa, explicar o que será feito e por quê e aguardar a concordância do usuário.
 
+## Organização e separação de responsabilidades
+
+- Aplicar a separação de responsabilidades em toda implementação ou alteração para facilitar a manutenção e a evolução do projeto.
+- Manter o HTML responsável pela estrutura semântica e pelo conteúdo estático, o CSS pela apresentação e o JavaScript pelos comportamentos e pela geração de conteúdo dinâmico.
+- Manter configurações da lanchonete em `src/config/`, com uma única fonte para cada informação, sem dependências do DOM. As páginas devem importar esses dados em vez de duplicá-los.
+- Separar regras de negócio de renderização e eventos da interface. Regras e cálculos devem poder ser usados sem depender de elementos HTML.
+- Organizar funções e módulos por uma responsabilidade clara. Os scripts das páginas devem coordenar a interface e consumir configurações e regras dos módulos correspondentes.
+- Compartilhar código usado por mais de uma página por meio de módulos nativos do JavaScript (`export` e `import`), mantendo o código específico próximo da página ou funcionalidade correspondente.
+- Criar arquivos e abstrações conforme existirem responsabilidades distintas ou necessidade de reutilização, evitando fragmentação sem benefício para a manutenção.
+
 ## Qualidade do desenvolvimento
 
 - Usar HTML semântico, hierarquia coerente de títulos e elementos nativos adequados à função: links para navegação e botões para ações.
