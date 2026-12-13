@@ -14,18 +14,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="src/styles/global.css">
     <link rel="stylesheet" href="src/styles/home.css">
+    <link rel="stylesheet" href="src/styles/navigation.css">
   </head>
   <body>
     <header class="site-header">
-      <details class="site-menu">
-        <summary><span class="menu-icon" aria-hidden="true">☰</span><span class="visually-hidden">Menu de navegação</span></summary>
-        <nav aria-label="Navegação principal">
-          <ul>
-            <li><a href="index.html" aria-current="page">Início</a></li>
-            <li><button type="button" class="hours-trigger" data-open-hours aria-haspopup="dialog" aria-controls="horarios">Horários de atendimento</button></li>
-          </ul>
-        </nav>
-      </details>
+      <div data-navigation></div>
       <p>Open Source Burger</p>
     </header>
 

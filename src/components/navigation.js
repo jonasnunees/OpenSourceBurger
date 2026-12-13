@@ -1,0 +1,99 @@
+// Os destinos são preenchidos quando as respectivas páginas forem implementadas.
+const items = [
+  ["Cardápio", "M3 5l7-2 4 2 7-2v16l-7 2-4-2-7 2z M10 3v16 M14 5v16"],
+  ["Promoções", "m12 3 3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1z"],
+  ["Meu Carrinho", "M2 3h3l3 13h11l3-10H6 M10 21h.01 M18 21h.01"],
+  ["Meus Pedidos", "M12 7v5H8 M22 12a10 10 0 1 1-10-10 10 10 0 0 1 10 10"],
+  ["Meus Cupons", "M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6z M12 4v3 M12 10v4 M12 17v3"],
+  ["Minha Conta", "M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M5 22v-4a7 7 0 0 1 14 0v4"],
+  ["Programa de Fidelidade", "M3 9h18v4H3z M5 13v9h14v-9 M12 9v13 M12 9C2 9 5 0 9 4z M12 9c10 0 7-9 3-5z"],
+  ["Localização", "M12 22s8-8 8-13a8 8 0 0 0-16 0c0 5 8 13 8 13z M9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0"],
+  ["Área de Entrega", "M12 2a10 10 0 1 1-.01 0"],
+  ["Pedir pelo WhatsApp", "M4 18 2 22l5-1a10 10 0 1 0-3-3 M8 12h.01 M12 12h.01 M16 12h.01"],
+];
+
+function createLink(label, href, className) {
+  const link = document.createElement("a");
+  link.className = className;
+  if (href) {
+    link.href = href;
+    if (new URL(href, location.href).href === location.href) link.setAttribute("aria-current", "page");
+  } else {
+    link.setAttribute("role", "link");
+    link.setAttribute("aria-disabled", "true");
+    link.title = "Em breve";
+  }
+  link.append(document.createTextNode(label));
+  return link;
+}
+
+/** Monta uma única instância por contêiner. Destinos relativos à página atual. */
+export function mountNavigation(container, { destinations = {} } = {}) {
+  if (!container || container.querySelector(".navigation-trigger")) return;
+  const trigger = document.createElement("button");
+  trigger.type = "button";
+  trigger.className = "navigation-trigger";
+  trigger.setAttribute("aria-label", "Abrir menu de navegação");
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M3 12h18 M3 18h18"/></svg>';
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "navigation-dialog";
+  dialog.setAttribute("aria-label", "Menu de navegação");
+  const header = document.createElement("div");
+  header.className = "navigation-header";
+  const logo = document.createElement("img");
+  logo.src = new URL("../assets/images/logo.webp", import.meta.url).href;
+  logo.alt = "Open Source Burger";
+  const form = document.createElement("form");
+  form.method = "dialog";
+  const close = document.createElement("button");
+  close.type = "submit";
+  close.className = "navigation-close";
+  close.setAttribute("aria-label", "Fechar menu de navegação");
+  close.autofocus = true;
+  close.textContent = "×";
+  form.append(close);
+  header.append(logo, form);
+
+  const nav = document.createElement("nav");
+  nav.setAttribute("aria-label", "Navegação principal");
+  const list = document.createElement("ul");
+  for (const [label, path] of items) {
+    const row = document.createElement("li");
+    const link = createLink(label, destinations[label], "navigation-link");
+    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    if (label === "Área de Entrega") icon.classList.add("navigation-area-icon");
+    const shape = document.createElementNS(icon.namespaceURI, "path");
+    shape.setAttribute("d", path);
+    icon.append(shape);
+    link.prepend(icon);
+    row.append(link);
+    list.append(row);
+  }
+  nav.append(list);
+  const footer = document.createElement("footer");
+  footer.className = "navigation-footer";
+  for (const label of ["Termos de Uso", "Política de Privacidade"]) {
+    footer.append(createLink(label, destinations[label], "navigation-legal"));
+  }
+  dialog.append(header, nav, footer);
+  container.append(trigger, dialog);
+
+  trigger.addEventListener("click", () => {
+    dialog.showModal();
+    trigger.setAttribute("aria-expanded", "true");
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) return;
+    const bounds = dialog.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.focus();
+  });
+}

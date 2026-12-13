@@ -15,52 +15,6 @@
   font-weight: 700;
 }
 
-.site-menu > summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  list-style: none;
-  border-radius: 0.5rem;
-}
-
-.site-menu > summary::-webkit-details-marker {
-  display: none;
-}
-
-.menu-icon {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.site-menu nav {
-  position: absolute;
-  z-index: 1;
-  inset: 100% 0 auto;
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-line);
-  box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 35%);
-}
-
-.site-menu ul {
-  padding: 0.5rem 1rem;
-  list-style: none;
-}
-
-.site-menu a,
-.site-menu .hours-trigger {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0.75rem;
-  text-decoration: none;
-}
-
-.site-menu a[aria-current="page"] {
-  color: var(--color-brand);
-}
-
 .home {
   display: flex;
   flex-direction: column;
@@ -145,10 +99,6 @@
 .hours-trigger {
   background: transparent;
   text-align: inherit;
-}
-
-.site-menu .hours-trigger {
-  width: 100%;
 }
 
 .service-info .hours-trigger {
@@ -280,12 +230,6 @@ body:has(.hours-dialog[open]) {
 }
 
 @media (hover: hover) {
-  .site-menu a:hover,
-  .site-menu .hours-trigger:hover,
-  .site-menu > summary:hover {
-    background: var(--color-field);
-  }
-
   .service-info .hours-trigger:hover {
     color: var(--color-brand);
   }

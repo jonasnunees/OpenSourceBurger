@@ -54,8 +54,17 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Atendimento de terça-feira a domingo, das 18h às 23h59. Segunda-feira fechado.
 - O intervalo de 00h a 23h59 era exclusivo dos testes e não representa o atendimento.
 - A consulta dos horários deve abrir um modal com todos os dias da semana, usando `dialog` nativo, título acessível e botão de fechar.
-- Permitir fechar pela tecla Esc, manter o foco no modal enquanto aberto e retornar ao acionador ao fechar (ou ao botão do menu quando ele tiver sido recolhido).
+- Permitir fechar pela tecla Esc, manter o foco no modal enquanto aberto e retornar ao acionador ao fechar.
 - O modal deve permitir rolagem em telas baixas, inclusive em paisagem.
 - A abertura e o fechamento do modal devem ter transições suaves e curtas, incluindo o fundo escurecido, respeitando a preferência por movimento reduzido.
 - Centralizar os dias e intervalos de atendimento em `src/config/store.js`, sem dependências do DOM. Importar essa configuração em `src/scripts/home.js`, responsável por gerar as linhas da tabela e controlar o modal. O HTML deve manter apenas a estrutura da tabela.
 - Usar módulos nativos do JavaScript (`export` e `import`) para compartilhar configurações entre páginas.
+
+## Menu de navegação compartilhado
+
+- Gerar o menu em `src/components/navigation.js`, por meio de `mountNavigation`, sem duplicar sua estrutura nas páginas HTML. Cada página fornece um contêiner e importa o componente em seu módulo.
+- Manter a apresentação em `src/styles/navigation.css`, carregado pelas páginas que usam o componente.
+- Seguir a referência `menu-navegacao-390x844.webp`: painel lateral com logo, opções com ícones e links legais no rodapé.
+- Abrir da esquerda para a direita e fechar no sentido inverso, com transição suave do painel e do fundo escurecido, respeitando movimento reduzido.
+- Usar `dialog` nativo para conter o foco; permitir fechar pelo botão, pela tecla Esc e pelo fundo, retornando o foco ao acionador. Permitir rolagem em paisagem.
+- Receber os destinos pelo parâmetro `destinations`, usando o texto da opção como chave. Enquanto não houver página ou destino real, manter a opção com `aria-disabled`, sem inventar URLs.
