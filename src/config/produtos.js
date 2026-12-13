@@ -1,3 +1,7 @@
+// Catálogo de dados: id identifica o produto, name é o nome e price é o preço em centavos (1000 = R$ 10).
+// optionGroups reúne escolhas como tamanho e adicionais; cada grupo contém sua lista options.
+// minSelections e maxSelections definem limites de escolhas; replacesBasePrice indica substituição do preço base.
+// available indica disponibilidade e exclusive identifica uma opção exclusiva no cadastro.
 // Preços de venda importados de main:database/seed.json. Valores em centavos.
 // Fonte única para o futuro cardápio e para os prêmios vinculados.
 export const products = [

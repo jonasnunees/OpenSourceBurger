@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Conheça os prêmios e o regulamento do programa de fidelidade do Open Source Burger e consulte seus pontos.">
@@ -16,10 +17,12 @@
   </head>
   <body>
     <header class="site-header">
+      <!-- O componente de navegação insere aqui o botão e o menu compartilhado. -->
       <div data-navigation></div>
       <p>Programa de Fidelidade</p>
     </header>
 
+    <!-- Conteúdo principal: os títulos e seções organizam a leitura da página. -->
     <main id="conteudo-principal" class="loyalty">
       <h1 id="loyalty-title" class="visually-hidden" tabindex="-1">Programa de Fidelidade</h1>
 
@@ -44,6 +47,7 @@
         <p data-rewards-unavailable>A consulta de prêmios estará disponível após a implementação desta funcionalidade.</p>
         <button type="button" data-load-more hidden>Mostrar mais prêmios</button>
 
+        <!-- Modelo copiado para cada prêmio; seu conteúdo só aparece quando inserido na lista pelo script. -->
         <template id="modelo-premio">
           <li class="loyalty-reward">
             <span class="loyalty-thumbnail" aria-hidden="true">
@@ -108,11 +112,13 @@
       </section>
     </main>
     <noscript>A pesquisa, o carregamento dos prêmios e a consulta dos pontos precisam de JavaScript. Você pode consultar o regulamento nesta página.</noscript>
+    <!-- O JavaScript controla a exibição deste botão; inert impede foco enquanto oculto. -->
     <button class="back-to-top" type="button" data-back-to-top aria-label="Voltar ao topo" inert>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="m5 12 7-7 7 7M12 5v15" />
       </svg>
     </button>
+    <!-- O módulo conecta os comportamentos da página e permite importar código compartilhado. -->
     <script type="module" src="../src/scripts/fidelidade.js"></script>
   </body>
 </html>

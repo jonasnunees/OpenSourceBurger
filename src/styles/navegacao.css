@@ -1,3 +1,4 @@
+/* Padroniza os botões que abrem e fecham o menu. */
 .navigation-trigger,
 .navigation-close {
   display: flex;
@@ -12,6 +13,7 @@
   cursor: pointer;
 }
 
+/* Os ícones herdam a cor do texto e usam traços em vez de preenchimento. */
 .navigation-trigger svg,
 .navigation-link svg {
   width: 1.375rem;
@@ -24,15 +26,18 @@
   stroke-linejoin: round;
 }
 
+/* Bloqueia a rolagem da página de fundo enquanto o menu está aberto. */
 body:has(.navigation-dialog[open]) {
   overflow: hidden;
 }
 
 .navigation-dialog,
+/* Escurece a página atrás do diálogo; a opacidade permite uma transição suave. */
 .navigation-dialog::backdrop {
   --navigation-duration: 280ms;
 }
 
+/* Mantém o painel à esquerda, com rolagem interna e deslocamento inicial para fora da tela. */
 .navigation-dialog {
   position: fixed;
   inset: 0 auto 0 0;
@@ -69,11 +74,13 @@ body:has(.navigation-dialog[open]) {
 
 .navigation-dialog[open]::backdrop { opacity: 1; }
 
+/* Informa o estado inicial da abertura; display e overlay com allow-discrete permitem animar também o fechamento. */
 @starting-style {
   .navigation-dialog[open] { transform: translateX(-100%); }
   .navigation-dialog[open]::backdrop { opacity: 0; }
 }
 
+/* Reserva espaço para logo e botão de fechar no topo do painel. */
 .navigation-header {
   position: relative;
   display: flex;
@@ -96,6 +103,7 @@ body:has(.navigation-dialog[open]) {
 
 .navigation-dialog nav { padding-top: 0.75rem; }
 .navigation-dialog ul { padding: 0; list-style: none; }
+/* Alinha ícone e texto e mantém cada link confortável para toque. */
 .navigation-link {
   display: flex;
   align-items: center;
@@ -110,6 +118,7 @@ body:has(.navigation-dialog[open]) {
 .navigation-area-icon { stroke-dasharray: 2 3; }
 .navigation-link[aria-current="page"] { color: var(--color-brand); }
 .navigation-dialog a[aria-disabled="true"] { cursor: not-allowed; }
+/* Empurra os links legais para o final do painel quando há espaço livre. */
 .navigation-footer {
   display: flex;
   flex-wrap: wrap;
@@ -128,12 +137,14 @@ body:has(.navigation-dialog[open]) {
   text-decoration: underline;
 }
 
+/* Aplica o efeito de passar o ponteiro somente em dispositivos que oferecem essa interação. */
 @media (hover: hover) {
   .navigation-trigger:hover,
   .navigation-close:hover,
   .navigation-link[href]:hover { background: var(--color-field); }
 }
 
+/* Respeita a preferência do dispositivo por reduzir movimentos, retirando animações e transições. */
 @media (prefers-reduced-motion: reduce) {
   .navigation-dialog,
   .navigation-dialog::backdrop { transition: none; }

@@ -1,3 +1,4 @@
+/* Limita a largura de leitura; safe-area-inset reserva espaço para recortes e bordas do aparelho. */
 .delivery-area {
   max-width: 42rem;
   margin-inline: auto;
@@ -12,6 +13,7 @@
   line-height: 1.2;
 }
 
+/* Organiza rótulos e campos em coluna, permitindo que encolham sem ultrapassar a tela. */
 .delivery-city,
 .delivery-search {
   display: flex;
@@ -25,6 +27,7 @@
   font-weight: 800;
 }
 
+/* Padroniza os campos de cidade e pesquisa com área confortável para toque. */
 .delivery-area select,
 .delivery-area input {
   width: 100%;
@@ -60,6 +63,7 @@
   margin: 1.5rem 0 0;
 }
 
+/* Cada linha aproxima o nome do bairro à esquerda e a taxa à direita. */
 .delivery-neighborhoods > div {
   display: flex;
   align-items: center;
@@ -81,6 +85,7 @@
   min-width: 0;
 }
 
+/* Desenha o marcador decorativo com uma máscara SVG, que usa a cor atual do texto. */
 .delivery-neighborhoods dt::before {
   content: "";
   flex: 0 0 1.25rem;
@@ -90,6 +95,7 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
+/* Mantém o valor da taxa inteiro na mesma linha para facilitar a comparação. */
 .delivery-neighborhoods dd {
   flex-shrink: 0;
   margin: 0;
@@ -104,6 +110,7 @@
   color: var(--color-muted);
 }
 
+/* Reduz espaçamentos em telas de pouca altura para facilitar o uso com o celular na horizontal. */
 @media (orientation: landscape) and (max-height: 32rem) {
   .delivery-area {
     padding-top: 1.25rem;

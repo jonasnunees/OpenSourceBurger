@@ -1,3 +1,5 @@
+/* Fixa o botão perto da borda inferior, respeitando a área segura do aparelho.
+   Começa transparente e sem interação; visibility só muda após terminar a animação de saída. */
 .back-to-top {
   position: fixed;
   right: max(1.25rem, env(safe-area-inset-right));
@@ -19,6 +21,7 @@
   transition: opacity 220ms ease, transform 220ms ease, background-color 180ms ease, visibility 0s linear 220ms;
 }
 
+/* O JavaScript adiciona esta classe após a rolagem; o botão reaparece com transição suave. */
 .back-to-top.is-visible {
   opacity: 1;
   visibility: visible;
@@ -27,6 +30,7 @@
   transition-delay: 0s;
 }
 
+/* Desenha a seta com a cor do botão e mantém o ícone dentro da área disponível. */
 .back-to-top svg {
   width: 100%;
   height: 100%;
@@ -37,6 +41,7 @@
   stroke-linejoin: round;
 }
 
+/* Aplica o efeito de passar o ponteiro somente em dispositivos que oferecem essa interação. */
 @media (hover: hover) {
   .back-to-top.is-visible:hover {
     background: var(--color-brand-hover);
@@ -44,6 +49,7 @@
   }
 }
 
+/* Respeita a preferência do dispositivo por reduzir movimentos, retirando animações e transições. */
 @media (prefers-reduced-motion: reduce) {
   .back-to-top {
     transition: none;

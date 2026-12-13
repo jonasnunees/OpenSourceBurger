@@ -1,3 +1,4 @@
+/* Estilos compartilhados pelos documentos legais, com largura limitada para facilitar a leitura. */
 .legal-article {
   max-width: 42rem;
   margin-inline: auto;
@@ -8,6 +9,7 @@
 
 .legal-header,
 .legal-body,
+/* Agrupa o conteúdo de cada assunto e mantém uma separação visual entre as seções. */
 .legal-section {
   display: flex;
   flex-direction: column;
@@ -19,6 +21,7 @@
   margin-bottom: 2rem;
 }
 
+/* Usa o destaque da marca no símbolo inicial e nos números das seções. */
 .legal-header__badge,
 .legal-section__number {
   color: var(--color-brand);
@@ -78,6 +81,7 @@
   line-height: 1.5;
 }
 
+/* Organiza os links complementares ao final do documento. */
 .legal-footer {
   display: flex;
   flex-wrap: wrap;
@@ -98,12 +102,14 @@
   cursor: not-allowed;
 }
 
+/* Aplica o efeito de passar o ponteiro somente em dispositivos que oferecem essa interação. */
 @media (hover: hover) {
   .legal-footer a[href]:hover {
     color: var(--color-content);
   }
 }
 
+/* Reduz espaçamentos em telas de pouca altura para facilitar o uso com o celular na horizontal. */
 @media (orientation: landscape) and (max-height: 35rem) {
   .legal-article {
     padding-top: 1.5rem;

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Consulte o endereço do Open Source Burger em São Pedro da Aldeia/RJ e trace sua rota no mapa.">
@@ -15,13 +16,16 @@
   </head>
   <body>
     <header class="site-header">
+      <!-- O componente de navegação insere aqui o botão e o menu compartilhado. -->
       <div data-navigation></div>
       <p>Localização</p>
     </header>
 
+    <!-- Conteúdo principal: os títulos e seções organizam a leitura da página. -->
     <main id="conteudo-principal" class="location">
       <section class="location-info" aria-labelledby="titulo-localizacao">
         <h1 id="titulo-localizacao" class="visually-hidden">Localização</h1>
+        <!-- O script preenche o endereço e transforma o bloco seguinte no link de rota. -->
         <address class="location-address"></address>
         <div data-location-route>
           Traçar rota no mapa
@@ -31,12 +35,14 @@
 
       <section class="location-map" aria-labelledby="titulo-mapa">
         <h2 id="titulo-mapa" class="visually-hidden">Mapa da região</h2>
+        <!-- O mapa incorporado substitui este conteúdo quando o módulo é executado. -->
         <div data-location-map>
           <p>Consulte a região pelo link “Traçar rota no mapa”.</p>
         </div>
       </section>
     </main>
     <noscript>Ative o JavaScript para consultar o endereço, o mapa e a rota.</noscript>
+    <!-- O módulo conecta os comportamentos da página e permite importar código compartilhado. -->
     <script type="module" src="../src/scripts/localizacao.js"></script>
   </body>
 </html>

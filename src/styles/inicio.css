@@ -1,3 +1,4 @@
+/* Organiza o conteúdo inicial em coluna e centraliza a composição na tela. */
 .home {
   display: flex;
   flex-direction: column;
@@ -30,6 +31,7 @@
   margin-top: 1.75rem;
 }
 
+/* Apresentação da ação principal; o atributo aria-disabled informa a indisponibilidade do cardápio. */
 .order-button {
   display: flex;
   align-items: center;
@@ -58,6 +60,7 @@
   font-size: 0.8125rem;
 }
 
+/* Agrupa prazos e acesso aos horários com espaçamento próprio. */
 .service-info {
   margin-top: 1.75rem;
   font-size: 0.875rem;
@@ -93,15 +96,18 @@
   font-size: 1rem;
 }
 
+/* Duração compartilhada pelo modal e pelo fundo escurecido. */
 .hours-dialog,
 .hours-dialog::backdrop {
   --hours-transition-duration: 220ms;
 }
 
+/* Impede que a página de trás role enquanto o modal de horários estiver aberto. */
 body:has(.hours-dialog[open]) {
   overflow: hidden;
 }
 
+/* Limita o modal à tela e permite rolar seu conteúdo em aparelhos com pouca altura. */
 .hours-dialog {
   opacity: 0;
   transform: translateY(0.75rem) scale(0.98);
@@ -140,6 +146,7 @@ body:has(.hours-dialog[open]) {
   opacity: 1;
 }
 
+/* Define o ponto inicial da animação quando o navegador passa a exibir o diálogo. */
 @starting-style {
   .hours-dialog[open] {
     opacity: 0;
@@ -151,6 +158,7 @@ body:has(.hours-dialog[open]) {
   }
 }
 
+/* Respeita a preferência do dispositivo por reduzir movimentos, retirando animações e transições. */
 @media (prefers-reduced-motion: reduce) {
   .hours-dialog,
   .hours-dialog::backdrop {
@@ -186,6 +194,7 @@ body:has(.hours-dialog[open]) {
   font-weight: 700;
 }
 
+/* Mantém os dias e horários organizados em colunas legíveis. */
 .hours-table {
   width: 100%;
   border-collapse: collapse;
@@ -212,12 +221,14 @@ body:has(.hours-dialog[open]) {
   white-space: nowrap;
 }
 
+/* Aplica o efeito de passar o ponteiro somente em dispositivos que oferecem essa interação. */
 @media (hover: hover) {
   .service-info .hours-trigger:hover {
     color: var(--color-brand);
   }
 }
 
+/* Reduz espaçamentos em telas de pouca altura para facilitar o uso com o celular na horizontal. */
 @media (orientation: landscape) and (max-height: 35rem) {
   .home {
     padding-block: 1.5rem;

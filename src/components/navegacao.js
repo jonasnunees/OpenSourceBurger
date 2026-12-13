@@ -1,4 +1,6 @@
+// Cria o menu compartilhado com elementos HTML, evitando repetir sua estrutura nas páginas.
 // Os destinos são preenchidos quando as respectivas páginas forem implementadas.
+// Cada item contém o texto do link e as coordenadas do desenho SVG usado como ícone.
 const items = [
   ["Cardápio", "M3 5l7-2 4 2 7-2v16l-7 2-4-2-7 2z M10 3v16 M14 5v16"],
   ["Promoções", "m12 3 3 6 6 1-4.5 4.5 1 6.5-5.5-3-5.5 3 1-6.5L3 10l6-1z"],
@@ -12,6 +14,7 @@ const items = [
   ["Pedir pelo WhatsApp", "M4 18 2 22l5-1a10 10 0 1 0-3-3 M8 12h.01 M12 12h.01 M16 12h.01"],
 ];
 
+// Cria um link real quando há destino; caso contrário, comunica que a opção ainda está indisponível.
 function createLink(label, href, className) {
   const link = document.createElement("a");
   link.className = className;
@@ -31,6 +34,7 @@ function createLink(label, href, className) {
 export function mountNavigation(container, { destinations = {} } = {}) {
   destinations = { ...destinations, "Pedir pelo WhatsApp": whatsappOrderUrl };
   if (!container || container.querySelector(".navigation-trigger")) return;
+// Cria o botão de abertura e informa às tecnologias assistivas que ele controla um diálogo.
   const trigger = document.createElement("button");
   trigger.type = "button";
   trigger.className = "navigation-trigger";
@@ -39,6 +43,7 @@ export function mountNavigation(container, { destinations = {} } = {}) {
   trigger.setAttribute("aria-expanded", "false");
   trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M3 12h18 M3 18h18"/></svg>';
 
+// O diálogo nativo mantém o foco dentro do menu aberto e permite fechar com Esc.
   const dialog = document.createElement("dialog");
   dialog.className = "navigation-dialog";
   dialog.setAttribute("aria-label", "Menu de navegação");
@@ -46,12 +51,14 @@ export function mountNavigation(container, { destinations = {} } = {}) {
   header.className = "navigation-header";
   const homeLink = document.createElement("a");
   homeLink.className = "navigation-home";
+// Resolve o caminho a partir deste módulo para funcionar também em páginas dentro de subpastas.
   homeLink.href = new URL("../../index.html", import.meta.url).href;
   homeLink.setAttribute("aria-label", "Open Source Burger - Página inicial");
   const logo = document.createElement("img");
   logo.src = new URL("../assets/images/logo.webp", import.meta.url).href;
   logo.alt = "Open Source Burger";
   const form = document.createElement("form");
+// Um formulário com method dialog fecha o diálogo ao enviar, sem fazer requisição ao servidor.
   form.method = "dialog";
   const close = document.createElement("button");
   close.type = "submit";
@@ -63,6 +70,7 @@ export function mountNavigation(container, { destinations = {} } = {}) {
   homeLink.append(logo);
   header.append(homeLink, form);
 
+// Gera os links e ícones. O namespace SVG informa ao navegador que estes elementos são desenhos vetoriais.
   const nav = document.createElement("nav");
   nav.setAttribute("aria-label", "Navegação principal");
   const list = document.createElement("ul");
@@ -81,6 +89,7 @@ export function mountNavigation(container, { destinations = {} } = {}) {
     list.append(row);
   }
   nav.append(list);
+// Acrescenta os links legais ao rodapé e insere o menu completo no contêiner da página.
   const footer = document.createElement("footer");
   footer.className = "navigation-footer";
   for (const label of ["Termos de Uso", "Política de Privacidade"]) {
@@ -89,12 +98,14 @@ export function mountNavigation(container, { destinations = {} } = {}) {
   dialog.append(header, nav, footer);
   container.append(trigger, dialog);
 
+// Conecta abertura e fechamento e mantém aria-expanded coerente com o estado do menu.
   trigger.addEventListener("click", () => {
     dialog.showModal();
     trigger.setAttribute("aria-expanded", "true");
   });
   dialog.addEventListener("click", (event) => {
     if (event.target !== dialog) return;
+// Compara o clique com os limites do painel para fechar apenas quando o usuário clicar no fundo externo.
     const bounds = dialog.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
   });
@@ -103,4 +114,5 @@ export function mountNavigation(container, { destinations = {} } = {}) {
     trigger.focus();
   });
 }
+// Importa o endereço compartilhado do WhatsApp; módulos resolvem as importações antes de executar o restante.
 import { whatsappOrderUrl } from "../config/estabelecimento.js";

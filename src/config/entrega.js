@@ -1,3 +1,4 @@
+// Cidades e bairros atendidos. Neste arquivo, fee representa a taxa de entrega em reais.
 export const deliveryCities = [
   {
     id: "sao-pedro-da-aldeia-rj",

@@ -1,3 +1,4 @@
+/* Variáveis compartilhadas: concentram fontes e cores para manter a identidade visual em todas as páginas. */
 :root {
   color-scheme: dark;
   --font-body: "Nunito", sans-serif;
@@ -17,12 +18,14 @@
   --header-height: 4.5rem;
 }
 
+/* Inclui bordas e espaçamentos na largura declarada, tornando o tamanho dos elementos mais previsível. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* Define a aparência básica herdada pelas páginas; os arquivos específicos complementam estas regras. */
 body {
   margin: 0;
   background: var(--color-page);
@@ -51,11 +54,13 @@ summary {
   cursor: pointer;
 }
 
+/* Destaca o controle que recebe foco durante a navegação por teclado. */
 :focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 4px;
 }
 
+/* Oculta visualmente sem retirar o texto da leitura por tecnologias assistivas. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -68,6 +73,7 @@ summary {
   border: 0;
 }
 
+/* Cabeçalho compartilhado com as mesmas medidas em todas as páginas. */
 .site-header {
   position: relative;
   display: flex;

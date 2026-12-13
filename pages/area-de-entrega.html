@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Consulte os bairros atendidos e as taxas de entrega do Open Source Burger em São Pedro da Aldeia/RJ.">
@@ -15,13 +16,16 @@
   </head>
   <body>
     <header class="site-header">
+      <!-- O componente de navegação insere aqui o botão e o menu compartilhado. -->
       <div data-navigation></div>
       <p>Área de Entrega</p>
     </header>
 
+    <!-- Conteúdo principal: os títulos e seções organizam a leitura da página. -->
     <main id="conteudo-principal" class="delivery-area">
       <h1>Área de Entrega</h1>
 
+      <!-- As cidades vêm da configuração de entrega, sem duplicar os dados neste HTML. -->
       <div class="delivery-city">
         <label for="cidade">Cidade</label>
         <select id="cidade" name="cidade"></select>
@@ -35,11 +39,13 @@
           <input type="search" id="buscar-bairro" name="bairro" placeholder="Pesquisar bairro..." aria-controls="lista-bairros" autocomplete="off">
         </div>
 
+        <!-- dl relaciona bairros às taxas; role status anuncia a contagem quando a busca muda. -->
         <dl id="lista-bairros" class="delivery-neighborhoods" aria-label="Bairros e taxas de entrega"></dl>
         <p id="resultado-bairros" class="delivery-results" role="status" aria-atomic="true"></p>
       </section>
     </main>
     <noscript>Ative o JavaScript para consultar os bairros e as taxas de entrega.</noscript>
+    <!-- O módulo conecta os comportamentos da página e permite importar código compartilhado. -->
     <script type="module" src="../src/scripts/area-de-entrega.js"></script>
   </body>
 </html>

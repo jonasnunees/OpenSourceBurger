@@ -1,3 +1,4 @@
+/* Contêiner da página: controla largura e espaçamento sem impor layout de desktop. */
 .loyalty {
   --loyalty-spacing: 1rem;
   max-width: 42rem;
@@ -5,6 +6,7 @@
   padding-bottom: max(6rem, env(safe-area-inset-bottom));
 }
 
+/* Distribui as opções de navegação entre Prêmios, Meus pontos e Regulamento. */
 .loyalty-tabs {
   display: flex;
   border-bottom: 1px solid var(--color-line);
@@ -42,7 +44,8 @@
   outline-offset: -5px;
 }
 
-/* Before JavaScript adds tab semantics, highlight the current anchor. */
+/* Sem o JavaScript, destaca o link indicado pela âncora da URL.
+   Com as abas ativas, usa somente aria-selected para evitar duas opções destacadas ao mesmo tempo. */
 .loyalty:not(:has([role="tablist"])):not(:has(.loyalty-panel:target)) #aba-premios,
 .loyalty:not(:has([role="tablist"])):has(#premios:target) #aba-premios,
 .loyalty:not(:has([role="tablist"])):has(#meus-pontos:target) #aba-meus-pontos,
@@ -61,10 +64,12 @@
   border-top: 1px solid var(--color-line);
 }
 
+/* Garante que painéis e controles marcados como ocultos não ocupem espaço. */
 .loyalty [hidden] {
   display: none;
 }
 
+/* Organiza a busca e seu rótulo antes da lista de prêmios. */
 .loyalty-search {
   position: relative;
   margin-bottom: 1rem;
@@ -104,6 +109,7 @@
   list-style: none;
 }
 
+/* Organiza cada prêmio com miniatura, nome e pontos necessários. */
 .loyalty-reward {
   display: flex;
   align-items: center;
@@ -112,6 +118,7 @@
   border-bottom: 1px solid var(--color-line);
 }
 
+/* Anima somente os itens novos revelados pelo botão Mostrar mais prêmios. */
 .loyalty-reward-entering {
   animation: loyalty-reward-reveal 350ms ease-out both;
 }
@@ -140,6 +147,7 @@
   padding: 0.25rem;
 }
 
+/* Ajusta a imagem à miniatura preservando suas proporções. */
 .loyalty-thumbnail img {
   width: 100%;
   height: 100%;
@@ -168,6 +176,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Evita espaço vazio quando ainda não existe mensagem de resultado. */
 .loyalty-results:empty,
 #estado-pontos:empty {
   display: none;
@@ -181,6 +190,7 @@
   font-size: 0.9375rem;
 }
 
+/* Destaca o controle que solicita o próximo lote de prêmios. */
 .loyalty [data-load-more] {
   width: 100%;
   min-height: 3rem;
@@ -230,6 +240,7 @@
   font-weight: 800;
 }
 
+/* Apresentação reservada ao saldo, que só será exibido após integração autenticada. */
 .loyalty-summary {
   margin-top: 1.5rem;
   padding: 1.5rem;
@@ -248,6 +259,7 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Tabela do regulamento para comparar gasto, arredondamento e pontos ganhos. */
 .loyalty-examples {
   width: 100%;
   margin-block: 1.5rem;
@@ -278,6 +290,7 @@
   font-weight: 800;
 }
 
+/* Reduz espaçamentos em telas de pouca altura para facilitar o uso com o celular na horizontal. */
 @media (orientation: landscape) and (max-height: 32rem) {
   .loyalty-tabs > :is(a, button) {
     min-height: 2.75rem;
@@ -288,6 +301,7 @@
   }
 }
 
+/* Respeita a preferência do dispositivo por reduzir movimentos, retirando animações e transições. */
 @media (prefers-reduced-motion: reduce) {
   .loyalty-reward-entering {
     animation: none;

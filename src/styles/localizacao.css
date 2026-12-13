@@ -1,3 +1,4 @@
+/* Organiza endereço, ação de rota e mapa na página móvel. */
 .location {
   display: flex;
   flex-direction: column;
@@ -15,12 +16,14 @@
   text-align: center;
 }
 
+/* Apresenta o endereço sem o itálico padrão do elemento address. */
 .location-address {
   max-width: 30rem;
   font-size: 1rem;
   font-style: normal;
 }
 
+/* Transforma o link de rota em uma ação de destaque com área adequada para toque. */
 .location-route {
   display: inline-flex;
   align-items: center;
@@ -42,6 +45,7 @@
   transition: background-color 180ms ease;
 }
 
+/* Acrescenta um ícone decorativo usando máscara SVG, sem incluir texto extra na leitura. */
 .location-route::before {
   content: "";
   flex: 0 0 1.25rem;
@@ -51,6 +55,7 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4Z M22 2 11 13'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
+/* Aplica o efeito de passar o ponteiro somente em dispositivos que oferecem essa interação. */
 @media (hover: hover) {
   .location-route:hover {
     background: var(--color-brand-hover);
@@ -61,6 +66,7 @@
   background: var(--color-brand-hover);
 }
 
+/* Reserva a região do mapa e mantém seu conteúdo dentro dos limites da página. */
 .location-map {
   display: flex;
   flex: 1;
@@ -83,6 +89,7 @@
   text-align: center;
 }
 
+/* Faz o mapa incorporado ocupar o espaço disponível no contêiner. */
 .location-map iframe {
   display: block;
   width: 100%;
@@ -90,6 +97,7 @@
   border: 0;
 }
 
+/* Reduz espaçamentos em telas de pouca altura para facilitar o uso com o celular na horizontal. */
 @media (orientation: landscape) and (max-height: 32rem) {
   .location-info {
     gap: 1rem;
@@ -97,6 +105,7 @@
   }
 }
 
+/* Respeita a preferência do dispositivo por reduzir movimentos, retirando animações e transições. */
 @media (prefers-reduced-motion: reduce) {
   .location-route {
     transition: none;

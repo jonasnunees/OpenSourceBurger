@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
@@ -18,10 +19,12 @@
   </head>
   <body>
     <header class="site-header">
+      <!-- O componente de navegação insere aqui o botão e o menu compartilhado. -->
       <div data-navigation></div>
       <p>Open Source Burger</p>
     </header>
 
+    <!-- Conteúdo principal: os títulos e seções organizam a leitura da página. -->
     <main id="conteudo-principal" class="home">
       <h1 class="visually-hidden">Open Source Burger</h1>
       <img class="home-logo" src="src/assets/images/logo.webp" alt="" fetchpriority="high">
@@ -52,6 +55,7 @@
         </button>
       </section>
     </main>
+    <!-- O formulário fecha o modal nativo; a lista de horários é preenchida pelo JavaScript. -->
     <dialog id="horarios" class="hours-dialog" aria-labelledby="hours-title">
       <div class="hours-dialog-header">
         <h2 id="hours-title">Horários de atendimento</h2>
@@ -65,6 +69,7 @@
         <tbody id="hours-list"></tbody>
       </table>
     </dialog>
+    <!-- O módulo conecta os comportamentos da página e permite importar código compartilhado. -->
     <script type="module" src="src/scripts/inicio.js"></script>
   </body>
 </html>
