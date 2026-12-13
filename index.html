@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Conheça a Open Source Burger e consulte os horários de atendimento e os prazos estimados de entrega e retirada."
+    >
+    <title>Open Source Burger | Início</title>
+  </head>
+  <body>
+    <header>
+      <details>
+        <summary>Menu de navegação</summary>
+        <nav aria-label="Navegação principal">
+          <ul>
+            <li><a href="index.html" aria-current="page">Início</a></li>
+            <li><a href="#horarios">Horários de atendimento</a></li>
+          </ul>
+        </nav>
+      </details>
+      <p>Open Source Burger</p>
+    </header>
+
+    <main id="conteudo-principal">
+      <h1>Open Source Burger</h1>
+      <img src="src/assets/images/logo.webp" alt="" fetchpriority="high">
+      <p>Sabor que conecta!</p>
+
+      <!-- Substituir pelo link do cardápio quando a página estiver implementada. -->
+      <p>
+        <a role="link" aria-disabled="true" aria-describedby="pedido-indisponivel">
+          Faça seu pedido online
+        </a>
+      </p>
+      <p id="pedido-indisponivel">Pedidos online ainda não disponíveis nesta versão.</p>
+
+      <section aria-labelledby="titulo-atendimento">
+        <h2 id="titulo-atendimento">Informações de atendimento</h2>
+        <!-- Prazos e horários transcritos da referência; validar antes da publicação. -->
+        <ul>
+          <li>
+            <time datetime="PT30M">30 minutos</time> — tempo estimado de entrega
+          </li>
+          <li>
+            <time datetime="PT20M">20 minutos</time> — retirada e consumo no local
+          </li>
+          <li>
+            Horário de atendimento: das <time datetime="00:00">00:00</time>
+            às <time datetime="23:59">23:59</time>
+          </li>
+        </ul>
+
+        <details id="horarios">
+          <summary>Confira os horários de atendimento</summary>
+          <p>
+            Atendimento das <time datetime="00:00">00:00</time>
+            às <time datetime="23:59">23:59</time>.
+          </p>
+        </details>
+      </section>
+    </main>
+  </body>
+</html>
