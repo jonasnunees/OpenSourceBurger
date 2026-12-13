@@ -10,6 +10,22 @@ export async function obterBanco() {
   return neon(url);
 }
 
+// Retorna somente dados comerciais públicos. A ordenação segue o cadastro;
+// itens indisponíveis não voltam para a seleção por meio de preços locais.
+export async function listarProdutos() {
+  const sql = await obterBanco();
+  const [produtos] = await sql.transaction([sql`SELECT p.id, p.category_id AS "categoryId", p.name, p.description,
+    p.price_cents AS price, p.option_groups AS "optionGroups",
+    p.starting_price AS "startingPrice", p.customizable, p.available
+    FROM osb.products p JOIN osb.categories c ON c.id = p.category_id
+    WHERE p.available = true AND p.id <> 'promo_5'
+    ORDER BY c.position, p.position, p.id`], {
+      readOnly: true,
+      fetchOptions: { signal: AbortSignal.timeout(10000) },
+    });
+  return produtos;
+}
+
 // Confere acesso real ao catálogo em uma transação somente de leitura.
 // Não consulta clientes, pedidos, senhas ou sessões e não altera o banco.
 export async function verificarBanco() {

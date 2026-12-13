@@ -211,3 +211,10 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Manter DATABASE_URL em .env.local no desenvolvimento e nas variáveis do servidor na hospedagem. Não versionar segredos. Usar api/ para as rotas e scripts/ para execução local, geração do site e verificação do banco, mantendo JavaScript puro.
 - Nesta etapa, disponibilizar somente a conexão e a verificação de leitura. Integrar as páginas por funcionalidade; revisar as regras antigas antes de habilitar gravações, especialmente fidelidade. Não reaplicar migrações ou a carga inicial da main automaticamente.
 - Publicar somente index.html, pages/ e src/ como arquivos estáticos em dist/. As funções da API executam separadamente. Consultar docs/conexao-com-banco.md para execução e hospedagem.
+
+### Cardápio conectado
+
+- Carregar produtos disponíveis por GET /api/produtos, consultando o Neon exclusivamente no backend. Nomes, descrições, preços em centavos, disponibilidade e opções vêm do banco; preservar as imagens individuais locais por identificador. Produtos novos sem imagem devem mostrar aviso textual.
+- Excluir promoções das abas e da pesquisa do cardápio. A API inclui as ofertas existentes para revalidar a seleção compartilhada, exceto a pizza removida desta versão.
+- Restaurar a seleção do cardápio com os produtos recebidos da API, recalculando preços e descartando itens ou opções que não existem mais. Nunca usar os preços locais silenciosamente após falha de carregamento.
+- Apresentar carregamento, catálogo vazio e falha com botão Tentar novamente. Habilitar pesquisa e revisão somente após carregar o catálogo. Pedidos continuam restritos à seleção local, sem envio.

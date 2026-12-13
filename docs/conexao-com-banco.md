@@ -17,3 +17,11 @@ O servidor local disponibiliza apenas `index.html`, `pages/` e `src/`. `.env.loc
 ## Escopo desta etapa
 
 A conexão e a verificação estão disponíveis. As páginas ainda usam as configurações locais e o login continua visual. Produtos, autenticação, pedidos e fidelidade serão integrados por funcionalidade, com validação e autorização no backend. As regras antigas do banco, especialmente as de fidelidade, precisam ser revisadas antes de habilitar gravações na nova versão. Não executar as migrações ou a carga inicial da `main` automaticamente sobre a base existente.
+
+## Cardápio conectado
+
+O cardápio agora consulta `GET /api/produtos`. Execute `npm run dev` e acesse `/pages/cardapio.html`; abrir o HTML diretamente ou pelo Live Server não executa o backend. Na Vercel, configure DATABASE_URL para que a função possa consultar o Neon.
+
+A API retorna apenas os dados comerciais dos produtos disponíveis. As imagens individuais continuam locais. Na falha de rede, o cardápio permite tentar novamente e não oferece preços locais como substitutos. A restauração da seleção usa os preços e opções recebidos do banco.
+
+Esta etapa integra o cardápio. As páginas de promoções e fidelidade ainda usam suas configurações locais; sua migração será feita separadamente. Nenhuma compra, autenticação ou gravação foi habilitada.

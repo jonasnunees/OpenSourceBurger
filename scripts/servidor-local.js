@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile, realpath } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import verificarConexao from "../api/conexao.js";
+import listarProdutos from "../api/produtos.js";
 
 const raiz = await realpath(process.cwd());
 const tipos = {
@@ -16,6 +17,10 @@ const tipos = {
 const servidor = createServer(async (requisicao, resposta) => {
   try {
     const caminho = decodeURIComponent(new URL(requisicao.url, "http://localhost").pathname);
+    if (caminho === "/api/produtos") {
+      await listarProdutos(requisicao, resposta);
+      return;
+    }
     if (caminho === "/api/conexao") {
       await verificarConexao(requisicao, resposta);
       return;

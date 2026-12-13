@@ -6,7 +6,7 @@ const storageKey = "open-source-burger:selecao:v1";
 let memorySelection = [];
 
 // Nunca confia nos preços salvos: revalida as opções e usa o preço atual do produto.
-export function readSelection() {
+export function readSelection(catalog = products) {
   let saved = memorySelection;
   try { saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]"); }
   catch { /* Se o armazenamento falhar, conserva a seleção em memória nesta página. */ }
@@ -15,7 +15,7 @@ export function readSelection() {
     for (const item of saved.slice(0, 200)) {
       try {
         if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) continue;
-        const product = products.find((product) => product.id === item.productId);
+        const product = catalog.find((product) => product.id === item.productId);
         const prepared = prepareItem(product, item.selections);
         // Agrupa variantes repetidas e aplica o limite ao produto inteiro.
         const quantity = restored.filter((entry) => entry.productId === item.productId).reduce((sum, entry) => sum + entry.quantity, 0);
