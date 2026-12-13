@@ -1,0 +1,178 @@
+/* Mantém o cabeçalho compartilhado e reserva o espaço do futuro botão do menu. */
+.login-header [data-navigation] {
+  min-width: 2.5rem;
+}
+
+.login-header > p {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.login-header > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-content);
+}
+
+/* Limita a largura de leitura, sem fixar altura ou impedir a rolagem e o zoom. */
+.login {
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 3rem max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+}
+
+.login-introduction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.login-introduction > a {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  border-radius: 0.25rem;
+}
+
+.login-introduction img {
+  width: 3.25rem;
+  height: 3.25rem;
+  object-fit: contain;
+}
+
+.login-introduction h1 {
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 2px solid var(--color-brand);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.login-introduction p {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* Mantém os campos em uma coluna, inclusive quando o texto é ampliado. */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+/* Mantém o aviso da prévia legível para explicar os controles desativados. */
+#aviso-login {
+  color: var(--color-warning);
+  font-size: 0.8125rem;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.login-field label {
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.login-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-field);
+  color: var(--color-content);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.login-form button {
+  min-height: 2.75rem;
+  font: inherit;
+}
+
+.login-show-password {
+  align-self: flex-start;
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: 0.875rem;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.login-form .login-submit {
+  min-height: 3.125rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 800;
+}
+
+/* Preserva o contraste da prévia sem sugerir que os controles já estão funcionando. */
+.login button:disabled,
+.login input:disabled,
+.login-header > button:disabled {
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.login-account-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  margin-top: 1rem;
+}
+
+.login-account-options a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-brand);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: not-allowed;
+}
+
+#aviso-cadastro {
+  margin-top: 0.25rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+/* Em paisagem, reduz o espaço inicial sem comprimir os campos ou cortar o conteúdo. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .login {
+    padding-top: 1.25rem;
+  }
+
+  .login-introduction {
+    margin-bottom: 1rem;
+  }
+}
