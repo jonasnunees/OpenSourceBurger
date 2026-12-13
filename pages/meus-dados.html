@@ -14,10 +14,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Nunito:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/styles/global.css">
     <link rel="stylesheet" href="../src/styles/navegacao.css">
+    <link rel="stylesheet" href="../src/styles/dados-conta.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
-    <header class="site-header">
+    <header class="site-header conta-interna-header">
       <!-- O menu compartilhado será montado na etapa de JavaScript. -->
       <div data-navigation></div>
       <p>Meus dados</p>
@@ -38,7 +39,7 @@
            Não copiar os dados de demonstração da referência visual. -->
       <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-previa">
         <fieldset disabled>
-          <legend>Dados do perfil</legend>
+          <legend class="visually-hidden">Dados do perfil</legend>
           <label for="nome">Nome completo</label>
           <input id="nome" name="nome" type="text" autocomplete="name" minlength="3" maxlength="150" required>
           <label for="email">E-mail</label>

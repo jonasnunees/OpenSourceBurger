@@ -14,10 +14,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Nunito:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/styles/global.css">
     <link rel="stylesheet" href="../src/styles/navegacao.css">
+    <link rel="stylesheet" href="../src/styles/dados-conta.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
-    <header class="site-header">
+    <header class="site-header conta-interna-header">
       <!-- O menu compartilhado será montado na etapa de JavaScript. -->
       <div data-navigation></div>
       <p>Novo endereço</p>
@@ -38,7 +39,7 @@
            endereço da conta for carregado. Parâmetros da URL não autorizam acesso. -->
       <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-previa">
         <fieldset disabled>
-          <legend>Dados do endereço</legend>
+          <legend class="visually-hidden">Dados do endereço</legend>
           <label for="destinatario">Destinatário / identificação</label>
           <input id="destinatario" name="destinatario" type="text" autocomplete="shipping name" maxlength="150" required>
           <label for="cep">CEP</label>
