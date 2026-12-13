@@ -140,3 +140,5 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Paçoca, cobertura 270g, Combo 1 e brindes sem correspondência inequívoca precisam de preço de referência cadastrado. Até lá, exibir indisponibilidade sem inventar valores.
 - Mudanças nos preços recalculam os pontos exigidos pelos prêmios, preservando o saldo acumulado. Explicar essa condição no regulamento.
 - O cálculo atual ocorre ao carregar a página; futura integração administrativa deve recalcular a partir do catálogo atualizado e validar valores no backend ao resgatar.
+
+- No regulamento, distinguir pontos ganhos nas compras de pontos necessários para resgate. Identificar a tabela como exemplos de acúmulo e apresentar separadamente o exemplo de um prêmio de R$ 10 por 100 pontos, alcançado com quatro compras de R$ 50.
