@@ -29,6 +29,7 @@ function createLink(label, href, className) {
 
 /** Monta uma única instância por contêiner. Destinos relativos à página atual. */
 export function mountNavigation(container, { destinations = {} } = {}) {
+  destinations = { ...destinations, "Pedir pelo WhatsApp": whatsappOrderUrl };
   if (!container || container.querySelector(".navigation-trigger")) return;
   const trigger = document.createElement("button");
   trigger.type = "button";
@@ -102,3 +103,4 @@ export function mountNavigation(container, { destinations = {} } = {}) {
     trigger.focus();
   });
 }
+import { whatsappOrderUrl } from "../config/store.js";

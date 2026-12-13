@@ -72,6 +72,12 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Usar `dialog` nativo para conter o foco; permitir fechar pelo botão, pela tecla Esc e pelo fundo, retornando o foco ao acionador. Permitir rolagem em paisagem.
 - Receber os destinos pelo parâmetro `destinations`, usando o texto da opção como chave. Enquanto não houver página ou destino real, manter a opção com `aria-disabled`, sem inventar URLs.
 
+## Pedidos pelo WhatsApp
+
+- Ativar a opção “Pedir pelo WhatsApp” no menu compartilhado de todas as páginas, usando o número `+5522981104103`.
+- Centralizar o telefone e o link em `src/config/store.js`. Abrir a conversa com uma mensagem de interesse em fazer um pedido; o cliente precisa enviar a mensagem no WhatsApp, e a abertura não confirma o pedido.
+- Manter o botão “Faça seu pedido online” reservado ao cardápio, ainda indisponível nesta versão.
+
 ## Termos de Uso
 
 - Manter o conteúdo estático e semântico em `pages/termos-de-uso.html`, com nove seções baseadas na referência fornecida e no texto da branch principal.

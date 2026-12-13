@@ -9,3 +9,5 @@ export const serviceHours = [
   { day: "Sábado", hours: regularHours },
   { day: "Domingo", hours: regularHours },
 ];
+export const whatsappPhone = "5522981104103";
+export const whatsappOrderUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent("Olá! Gostaria de fazer um pedido.")}`;
