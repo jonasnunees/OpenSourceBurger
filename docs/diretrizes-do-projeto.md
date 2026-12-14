@@ -313,3 +313,55 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Compartilhar a apresentação de Meus dados, Meus endereços e Novo/editar endereço em src/styles/dados-conta.css. Usar cartões escuros, campos arredondados e ações principais laranja com variáveis globais. Preservar avisos, estados ocultos e controles desativados; manter uma coluna nas duas orientações, áreas seguras, foco visível e alvos de toque de pelo menos 44px, sem alturas fixas ou animações desnecessárias.
 
 - Compartilhar o comportamento das três telas em src/scripts/dados-conta.js: montar o menu, impedir envio dos formulários e limpar os campos ao sair e retornar pelo histórico. Manter campos, consulta de CEP e gravações desativados até integração real. Não consultar APIs pessoais, armazenar dados, simular sessão ou confiar em IDs da URL; manter navegação nativa nos acessos existentes.
+## Arquitetura de autenticação real aprovada — 14/12/2026
+
+Esta seção define a arquitetura das próximas integrações. Não torna disponíveis os recursos de conta que ainda são prévias. A aprovação autoriza este registro; alterações no banco e nas configurações externas dependem de autorização específica. Manter as etapas de implementação previstas neste documento.
+
+### Serviço e integração
+
+- Reutilizar o Neon Auth existente (Better Auth gerenciado), no projeto OpenSourceBurger e banco neondb, preservando contas e identificadores existentes. Não criar um sistema próprio de senhas nem reaplicar migrações antigas.
+- Manter HTML, CSS e JavaScript puros, backend Node.js e funções da Vercel. O navegador deve consumir `/api/auth/*` na mesma origem; o backend integra o serviço gerenciado pelos componentes oficiais do SDK.
+- Usar a implementação de `71f7417` como referência de fluxos e autorização, sem copiar métodos internos ou antigos como `createInternalNeonAuth`, `adapter` e `getJWTToken`. Confirmar os contratos públicos da versão escolhida antes de implementar.
+- O adaptador de servidor independente de framework está em beta. Fixar uma versão compatível e validar encaminhamento de cookies, renovação, revogação e execução local e na Vercel antes de conectar as telas. Não introduzir React ou Next.js para essa integração.
+- Dependências externas previstas: Neon Auth, Neon Postgres, Vercel e SMTP próprio para produção. Não adicionar outro provedor de identidade, login social ou Data API nesta etapa. Manter segredos somente no servidor e fora do Git.
+
+### Cadastro, confirmação e acesso
+
+- Oferecer cadastro público por nome, e-mail, senha e confirmação da senha, com aceite dos termos registrado no servidor. Telefone opcional, ofertas desmarcadas por padrão e sem exigir nascimento.
+- Exigir senha com pelo menos 12 caracteres, validada também pelo serviço. Permitir colar e usar gerenciadores de senhas; não armazenar ou registrar senhas na aplicação.
+- Exigir confirmação de e-mail por código validado pelo Neon, com reenvio limitado. Contas sem confirmação, inclusive existentes, ficam restritas à confirmação, reenvio e saída, sem acesso aos dados pessoais da aplicação.
+- Fazer login pelo serviço gerenciado e retornar somente a destinos internos permitidos, rejeitando redirecionamentos externos ou manipulados.
+- Recuperação deve apresentar resposta neutra sobre a existência da conta. O Neon envia o link; a aplicação não emite tokens próprios.
+- Redefinir senha somente com token temporário, de uso único e validado pelo serviço. Revogar todas as sessões após a redefinição e exigir novo login. Não considerar parâmetros da URL como prova de validade; manter `no-referrer` na página de redefinição e não registrar tokens.
+
+### Sessão, expiração e saída
+
+- Usar cookies de sessão `HttpOnly`, `Secure` em produção, `SameSite=Lax`, restritos ao host e com prazo limitado. Não expor credenciais em JSON ou ao JavaScript do navegador. O tratamento local de HTTP deve ficar restrito ao desenvolvimento.
+- Limitar cada login a no máximo sete dias, sem renovação ilimitada; respeitar expiração anterior do Neon. Validar os controles de expiração e renovação do serviço e do adaptador antes de habilitar o fluxo. A validade do cookie isoladamente não comprova uma sessão válida.
+- Conferir a sessão vigente no provedor antes de operações pessoais; um JWT ainda válido ou um cache de interface não basta para ignorar revogação, logout ou redefinição de senha.
+- Restaurar a interface por consulta ao servidor ao abrir páginas e retornar pelo histórico; manter dados pessoais ocultos até a validação. Nunca usar flags ou indicadores de `localStorage` ou `sessionStorage` como autenticação ou autorização.
+- Logout revoga a sessão atual no serviço, remove cookies e limpa dados pessoais da interface, preservando o carrinho. Não anunciar saída concluída quando a revogação falhar.
+
+### Identidade e autorização dos dados
+
+- Associar a identidade validada `neon_auth.user.id` ao perfil `osb.profiles.id` e aos campos `user_id` dos recursos pessoais. Preservar IDs existentes; não vincular contas por coincidência de e-mail nem aceitar a identidade enviada pelo navegador.
+- Criar ou completar o perfil de forma idempotente após autenticação confirmada, registrando o aceite efetivo dos termos sem sobrescrever dados existentes indevidamente. Falhas devem permitir nova tentativa sem recriar a conta nem inventar consentimento.
+- Reutilizar o papel restrito `osb_api`. Definir `osb.user_id` exclusivamente no backend, a partir da sessão validada, com contexto local à mesma transação da consulta para evitar vazamento pelo pool.
+- Revisar permissões, funções e políticas de segurança por linha antes de habilitar cada leitura ou gravação pessoal. Não conceder ao backend público acesso irrestrito de escrita nem acesso aos segredos do esquema de autenticação.
+- Proteger Minha conta, Meus dados, endereços, pedidos e cupons por sessão e confirmação de e-mail. Manter Meus pontos como aba pública com aviso para visitantes e consulta de saldo protegida.
+- Páginas estáticas podem conter apenas a estrutura pública da interface. A proteção real fica nas APIs; redirecionamentos e ocultação no navegador são complementares. Revalidar ao retornar pelo histórico e limpar dados pessoais ao perder a sessão.
+- Autorizar cada recurso pelo proprietário, inclusive quando o ID vier na URL; retornar `404` para recursos alheios. Não conceder acesso administrativo por ter uma conta de cliente.
+- Respostas pessoais e de sessão devem usar `Cache-Control: no-store`. Alterações exigem método apropriado, validação de origem e proteção contra CSRF. Limitar tentativas de login, cadastro e envio de e-mails no servidor, de forma compartilhada entre instâncias.
+
+### Erros e verificações
+
+- Distinguir `401` (sessão ausente ou expirada), `403` (acesso restrito, inclusive confirmação pendente), `404` (recurso indisponível ao usuário), `429` (limite de tentativas) e `503` (indisponibilidade temporária), sem expor detalhes internos.
+- Não interpretar falha de rede como logout nem apagar o carrinho. Bloquear acesso pessoal enquanto a sessão não puder ser conferida e oferecer nova tentativa. Não registrar senhas, códigos, tokens ou cookies.
+- Antes de disponibilizar a integração, verificar cadastro, confirmação e reenvio, login incorreto, restauração após recarga e histórico, expiração, logout, recuperação, token inválido/expirado/reutilizado e revogação após redefinição. Testar chamadas diretas às APIs sem sessão, isolamento entre dois usuários, CSRF, limites de tentativas e falhas de rede.
+
+### Configurações externas pendentes
+
+- Confirmar a origem pública definitiva; a proposta é `https://open-source-burger.vercel.app`. Revisar a lista de previews permitidos e separar testes da autenticação de produção. Não permitir localhost na configuração de produção.
+- Definir remetente e provedor SMTP para produção. O remetente compartilhado existente do Neon pode ser usado em testes de confirmação por código e recuperação; não representa a configuração final de envio.
+- A confirmação obrigatória e a revogação após redefinição estavam desativadas na consulta de 14/12/2026. Configurá-las somente em etapa autorizada, sem desativar proteções existentes ou recriar o serviço.
+- Referências técnicas: https://neon.com/docs/auth/production-checklist, https://neon.com/docs/auth/guides/email-verification, https://neon.com/docs/auth/guides/password-reset e https://github.com/neondatabase/neon-js/blob/main/packages/auth/BUILDING-AN-ADAPTER.md. Conferir a documentação da versão escolhida na implementação.
