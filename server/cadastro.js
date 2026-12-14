@@ -64,7 +64,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta"];
+      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha"];
       if (!url.pathname.startsWith("/api/auth/") || !acoes.includes(acao) || url.search) falhar(404, "Recurso indisponível.");
       const metodo = ["estado", "sessao", "conta"].includes(acao) ? "GET" : "POST";
       if (req.method !== metodo) {
@@ -131,6 +131,37 @@ export function criarHandlerCadastro(dependencias = {}) {
         cookiesResposta.push(limparRascunho(config));
         return { etapa: "concluido", destino: destinoAposCadastro(rascunho.destino) };
       };
+
+      // O Neon emite e consome o token; nenhum token próprio é criado pela aplicação.
+      if (acao === "recuperar-senha" || acao === "redefinir-senha") {
+        if (process.env.AUTH_PASSWORD_RESET_ENABLED !== "true" && !dependencias.recuperacaoHabilitada) falhar(503, "A recuperação de senha ainda não está disponível neste ambiente.");
+        await consumir("senha-ip", ip, 15, 900);
+        if (acao === "recuperar-senha") {
+          const email = normalizarEmail(corpo.email);
+          if (!emailValido(email)) falhar(400, "Informe um e-mail válido.", { email: "Informe um e-mail válido." });
+          // Limite por e-mail tem sempre resposta neutra, inclusive para contas inexistentes.
+          if (await limitar(config, "recuperacao-email", email, 3, 3600)) {
+            const resultado = await provedor(config, "", "request-password-reset", {
+              email, redirectTo: new URL("/pages/redefinir-senha.html", config.origem).href,
+            });
+            if (!resultado.ok && (resultado.status >= 500 || resultado.status === 429)) falhar(resultado.status === 429 ? 429 : 503, "Não foi possível solicitar a recuperação agora. Tente mais tarde.");
+            if ((!resultado.ok && !["USER_NOT_FOUND", "EMAIL_NOT_FOUND"].includes(resultado.corpo?.code)) || (resultado.ok && resultado.corpo?.status !== true)) falhar(503, "Não foi possível solicitar a recuperação agora.");
+          }
+          return responder(200, { etapa: "recuperacao-solicitada" });
+        }
+        const erro = validarSenha(corpo.senha, corpo.confirmacaoSenha);
+        if (erro) falhar(400, erro, { senha: erro });
+        if (typeof corpo.token !== "string" || !/^[A-Za-z0-9_-]{1,512}$/.test(corpo.token)) falhar(400, "Link inválido, expirado ou já utilizado.", { token: "invalido" });
+        const resultado = await provedor(config, "", "reset-password", { token: corpo.token, newPassword: corpo.senha });
+        if (!resultado.ok) {
+          if (resultado.status === 429) falhar(429, "Muitas tentativas. Aguarde e tente novamente.");
+          if (resultado.status >= 500) falhar(503, "Não foi possível confirmar a alteração. Tente novamente ou solicite outro link.");
+          falhar(400, "Link inválido, expirado ou já utilizado. Solicite outro link.", { token: "invalido" });
+        }
+        if (resultado.corpo?.status !== true) falhar(503, "Não foi possível confirmar a alteração. Solicite outro link se necessário.");
+        cookiesResposta.push(limparCookieSessao(config), limparRascunho(config));
+        return responder(200, { etapa: "senha-alterada" });
+      }
 
       if (acao === "sessao" || acao === "conta") {
         const usuario = await exigirSessao(executar);

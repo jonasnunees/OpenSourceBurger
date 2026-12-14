@@ -174,3 +174,27 @@ Parâmetros livres, IDs de endereços, escapes e URLs externas são rejeitados.
 - Ainda validar com duas contas reais em ambiente de teste e preview HTTPS da
   Vercel: cookie real, retorno após confirmação, expiração e revogação no provedor.
   Recuperação/redefinição e revogação após reset permanecem na etapa própria.
+
+## Recuperação e redefinição
+
+As telas usam POST /api/auth/recuperar-senha e /api/auth/redefinir-senha.
+O serviço oficial recebe request-password-reset com email e redirectTo fixo;
+reset-password recebe token e newPassword, sem cookies da sessão atual.
+Não usar resetPasswordForEmail da camada de compatibilidade.
+
+A habilitação exige AUTH_PASSWORD_RESET_ENABLED=true, além das variáveis de
+autenticação já existentes. Antes disso, ativar e conferir
+revoke_sessions_on_password_reset na branch correspondente. O reset oficial
+revoga sessões na mesma transação quando essa opção está ativa. O backend não
+consegue substituir essa garantia revogando apenas a sessão do navegador.
+
+Verificação real pendente: em ambiente configurado, solicitar para uma conta de
+teste, receber o e-mail, abrir o link, trocar a senha, recusar o mesmo link e um
+link expirado, conferir login com nova senha e recusa da antiga, e conferir que
+sessões abertas em dois navegadores são recusadas. Não usar contas pessoais de
+clientes. Falhas ou timeout não têm repetição automática nem sucesso presumido.
+O recebimento de e-mail, HTTPS publicado e comportamento real do provedor não
+são comprovados pelos testes com respostas simuladas.
+
+Referências: https://neon.com/docs/auth/guides/password-reset e contratos locais
+em @neon/auth/dist/server.js e better-auth/dist/api/routes/password.mjs.

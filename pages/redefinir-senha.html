@@ -68,11 +68,11 @@
           <p data-senha-erro role="alert" tabindex="-1" hidden></p>
           <div class="senha-campo">
             <label for="nova-senha">Nova senha</label>
-            <input type="password" id="nova-senha" name="nova-senha" minlength="12" aria-describedby="politica-nova-senha erro-nova-senha" autocomplete="new-password" required disabled>
+            <input type="password" id="nova-senha" maxlength="128" name="nova-senha" minlength="12" aria-describedby="politica-nova-senha erro-nova-senha" autocomplete="new-password" required disabled>
           </div>
           <div class="senha-campo">
             <label for="confirmar-senha">Confirmar nova senha</label>
-            <input type="password" id="confirmar-senha" name="confirmar-senha" minlength="12" aria-describedby="erro-confirmar-senha" autocomplete="new-password" required disabled>
+            <input type="password" id="confirmar-senha" maxlength="128" name="confirmar-senha" minlength="12" aria-describedby="erro-confirmar-senha" autocomplete="new-password" required disabled>
           </div>
           <p id="erro-nova-senha" hidden></p>
           <p id="erro-confirmar-senha" hidden></p>
@@ -82,6 +82,6 @@
         <p class="senha-links"><a href="login.html">Voltar para o login</a></p>
       </section>
     </main>
-    <!-- O módulo será reconectado na etapa de integração real; a prévia antiga habilita controles. -->
+    <script type="module" src="../src/scripts/senha.js"></script>
   </body>
 </html>

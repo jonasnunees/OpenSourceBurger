@@ -431,3 +431,11 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 
 - Reutilizar src/styles/senha.css para processamento, resposta neutra, erros gerais e por campo, política de senha, falha de verificação com nova tentativa e conclusão. Usar cores globais, texto explicativo e bordas, sem depender somente da cor.
 - Preservar hidden e controles desativados. Manter mensagens com quebra de texto, cartões sem altura fixa, uma coluna nas duas orientações e botão de nova tentativa com área de toque mínima de 44px. Usar foco global e processamento sem animação.
+
+### Recuperação e redefinição - JavaScript e backend
+
+- Conectar as telas em src/scripts/senha.js às ações POST recuperar-senha e redefinir-senha, com JSON, validação de origem, cabeçalho próprio, no-store e limites compartilhados no banco. Reutilizar o encaminhador público do SDK 0.8.2 para request-password-reset e reset-password.
+- O retorno é fixado pelo servidor em /pages/redefinir-senha.html na origem configurada. O Neon envia o link, valida o callback e consome o token ao salvar. A presença de token permite preencher o formulário, sem anunciar validade; a submissão oficial decide validade, expiração e uso único.
+- Remover consulta e fragmento por replaceState antes de montar componentes; manter token somente na memória e descartá-lo em pagehide e sucesso. Não registrar exceções, senhas ou tokens. Preservar no-referrer, limpar campos no histórico, bloquear duplicidade e ignorar respostas antigas.
+- Aplicar a regra compartilhada de senha de 12 a 128 caracteres e confirmação no cliente e servidor. Após sucesso oficial, expirar cookies locais de sessão e cadastro, avisar outras abas para revalidar e exigir novo login. Não alterar carrinho.
+- AUTH_PASSWORD_RESET_ENABLED permanece false até conferir revogação no provedor. Consulta somente de leitura em 14/12/2026 confirmou revoke_sessions_on_password_reset=false na branch production br-snowy-mud-b52sojmm. Ativação externa ainda pendente; não anunciar validação com contas reais.
