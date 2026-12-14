@@ -32,24 +32,33 @@
     <main id="conteudo-principal" class="minha-conta">
       <h1 id="titulo-minha-conta">Minha conta</h1>
 
-      <!-- Este aviso permanece visível enquanto não existir autenticação real.
-           Os campos abaixo são espaços para a integração, sem dados de exemplo. -->
-      <aside class="conta-aviso" aria-labelledby="titulo-aviso-conta">
-        <h2 id="titulo-aviso-conta">Acesso à conta ainda indisponível</h2>
-        <p>Esta página é uma prévia. A consulta e a alteração dos seus dados estarão disponíveis após a integração do login.</p>
-        <a href="login.html">Ir para o login</a>
-      </aside>
+      <!-- A estrutura é pública; dados pessoais só serão revelados após validação
+           no servidor. Na etapa de HTML, a consulta ainda não é executada. -->
+      <section class="sessao-estado" data-sessao-estado aria-labelledby="titulo-sessao">
+        <h2 id="titulo-sessao">Acesso à conta</h2>
+        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>A verificação da sessão será conectada na etapa de JavaScript. O conteúdo pessoal permanece oculto.</p>
+        <p data-sessao-carregando hidden>Verificando sua sessão…</p>
+        <p data-sessao-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
+        <p role="alert" data-sessao-erro hidden>Não foi possível verificar a sessão. Tente novamente.</p>
+        <button type="button" data-sessao-tentar hidden disabled>Tentar novamente</button>
+        <a href="login.html" data-sessao-login>Ir para o login</a>
+        <a href="confirmar-email.html" data-sessao-confirmar hidden>Confirmar meu e-mail</a>
+        <button type="button" data-sessao-sair hidden disabled>Sair da conta</button>
+        <noscript><p>Ative o JavaScript para verificar sua sessão e acessar sua conta.</p></noscript>
+      </section>
+
+      <div data-sessao-conteudo hidden>
 
       <section class="conta-perfil" aria-labelledby="titulo-perfil">
         <h2 id="titulo-perfil">Seus dados</h2>
         <dl>
           <div>
             <dt>Nome</dt>
-            <dd data-conta-nome>Disponível após entrar na conta</dd>
+            <dd data-conta-nome></dd>
           </div>
           <div>
             <dt>E-mail</dt>
-            <dd data-conta-email>Disponível após entrar na conta</dd>
+            <dd data-conta-email></dd>
           </div>
         </dl>
       </section>
@@ -59,19 +68,18 @@
         <dl>
           <div>
             <dt>Telefone</dt>
-            <dd data-conta-telefone>Disponível após entrar na conta</dd>
+            <dd data-conta-telefone></dd>
           </div>
         </dl>
-        <!-- Links sem destino ficam indisponíveis até suas páginas existirem.
-             Meus pontos já possui uma página com orientação para quem não entrou. -->
+        <!-- As páginas existentes preservam avisos dos recursos ainda em integração. -->
         <nav aria-label="Acessos da minha conta">
           <ul class="conta-links">
             <li><a href="meus-dados.html">Meus dados</a></li>
             <li><a href="programa-fidelidade.html#meus-pontos">Meus pontos</a></li>
-            <li><a role="link" aria-disabled="true" aria-describedby="aviso-acessos">Meus cupons</a></li>
+            <li><a href="meus-cupons.html">Meus cupons</a></li>
             <li><a role="link" aria-disabled="true" aria-describedby="aviso-acessos">Alterar senha</a></li>
             <li><a class="conta-acao" href="enderecos.html">Gerenciar endereços</a></li>
-            <li><a class="conta-acao" role="link" aria-disabled="true" aria-describedby="aviso-acessos">Ver meus pedidos</a></li>
+            <li><a class="conta-acao" href="meus-pedidos.html">Ver meus pedidos</a></li>
           </ul>
         </nav>
         <p id="aviso-acessos">Os acessos desativados ainda não estão disponíveis nesta versão.</p>
@@ -79,10 +87,12 @@
 
       <footer class="conta-sessao">
         <p>A exclusão de conta ainda não está disponível.</p>
-        <!-- Sem sessão real, Sair não deve simular o encerramento de um acesso. -->
+        <!-- Habilitar somente após conferir a sessão; anunciar saída após revogação. -->
         <button type="button" data-conta-sair disabled aria-describedby="aviso-sair">Sair</button>
-        <p id="aviso-sair">O encerramento da sessão estará disponível com a integração do login.</p>
+        <p id="aviso-sair" role="status" aria-atomic="true" tabindex="-1" data-sair-mensagem></p>
+        <p data-sair-processando hidden>Encerrando sua sessão…</p>
       </footer>
+      </div>
     </main>
     <!-- O módulo conecta o menu sem simular autenticação ou consultar dados pessoais. -->
     <script type="module" src="../src/scripts/minha-conta.js"></script>

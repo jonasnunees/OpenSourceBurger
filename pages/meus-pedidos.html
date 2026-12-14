@@ -32,10 +32,27 @@
     <main id="conteudo-principal" class="meus-pedidos">
       <h1 id="titulo-meus-pedidos">Meus pedidos</h1>
 
+      <!-- A estrutura é pública; dados pessoais só serão revelados após validação
+           no servidor. Na etapa de HTML, a consulta ainda não é executada. -->
+      <section class="sessao-estado" data-sessao-estado aria-labelledby="titulo-sessao">
+        <h2 id="titulo-sessao">Acesso à conta</h2>
+        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>A verificação da sessão será conectada na etapa de JavaScript. O conteúdo pessoal permanece oculto.</p>
+        <p data-sessao-carregando hidden>Verificando sua sessão…</p>
+        <p data-sessao-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
+        <p role="alert" data-sessao-erro hidden>Não foi possível verificar a sessão. Tente novamente.</p>
+        <button type="button" data-sessao-tentar hidden disabled>Tentar novamente</button>
+        <a href="login.html" data-sessao-login>Ir para o login</a>
+        <a href="confirmar-email.html" data-sessao-confirmar hidden>Confirmar meu e-mail</a>
+        <button type="button" data-sessao-sair hidden disabled>Sair da conta</button>
+        <noscript><p>Ative o JavaScript para verificar sua sessão e acessar sua conta.</p></noscript>
+      </section>
+
+      <div data-sessao-conteudo hidden>
+
       <!-- O aviso evita confundir a prévia com uma consulta ao histórico da conta. -->
       <aside class="pedidos-aviso" aria-labelledby="titulo-aviso-pedidos">
         <h2 id="titulo-aviso-pedidos">Histórico de pedidos ainda indisponível</h2>
-        <p>Esta página é uma prévia. A consulta dos seus pedidos estará disponível após a integração do login e do histórico da conta.</p>
+        <p>Esta página é uma prévia. A consulta dos seus pedidos estará disponível após a integração do histórico da conta.</p>
         <a href="login.html">Ir para o login</a>
       </aside>
 
@@ -92,6 +109,7 @@
           <p data-pedido-item-observacao hidden></p>
         </li>
       </template>
+      </div>
     </main>
     <!-- Conecta o menu sem simular sessão ou consultar um histórico fictício. -->
     <script type="module" src="../src/scripts/meus-pedidos.js"></script>

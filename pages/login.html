@@ -38,24 +38,40 @@
         <p>Faça login para aproveitar nossos benefícios</p>
       </section>
 
-      <!-- O script habilita a interação local somente após bloquear o envio do formulário.
-           Sem JavaScript, os controles permanecem desativados. Não há autenticação real. -->
-      <form class="login-form" aria-labelledby="titulo-login" aria-describedby="aviso-login">
+      <!-- A integração será conectada na etapa de JavaScript. Sem ela, o formulário
+           permanece uma prévia e não deve enviar credenciais. -->
+      <form class="login-form" aria-labelledby="titulo-login" aria-describedby="aviso-login" data-login-formulario>
         <p id="aviso-login" role="status" aria-atomic="true" tabindex="-1">Esta tela é uma prévia. Não use dados reais: o acesso à conta ainda não está disponível.</p>
+        <p role="alert" aria-atomic="true" tabindex="-1" data-login-erro hidden></p>
+        <p role="status" aria-atomic="true" data-login-processando hidden>Entrando… Aguarde.</p>
+        <p data-login-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
+        <p data-login-destino hidden>Após entrar, você retornará à página solicitada.</p>
+        <button type="button" data-login-tentar hidden disabled>Tentar novamente</button>
         <div class="login-field">
           <label for="email">E-mail</label>
-          <input type="email" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required disabled>
+          <input type="email" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required disabled aria-describedby="erro-email">
+        <p id="erro-email" data-login-erro-email hidden></p>
         </div>
         <div class="login-field">
           <label for="senha">Senha</label>
-          <input type="password" id="senha" name="senha" autocomplete="current-password" required disabled>
+          <input type="password" id="senha" name="senha" autocomplete="current-password" required disabled aria-describedby="erro-senha">
+          <p id="erro-senha" data-login-erro-senha hidden></p>
         </div>
         <!-- O botão alterna a visibilidade da senha sem enviar o formulário. -->
         <button type="button" class="login-show-password" aria-controls="senha" aria-pressed="false" disabled>Mostrar senha</button>
         <button type="submit" class="login-submit" disabled>Entrar</button>
       </form>
 
-      <!-- O cadastro confere a disponibilidade no servidor; o login permanece em prévia. -->
+      <noscript><p>Ative o JavaScript para usar o formulário de login.</p></noscript>
+      <section data-login-sessao hidden aria-labelledby="titulo-login-sessao">
+        <h2 id="titulo-login-sessao">Sessão reconhecida</h2>
+        <p role="status" data-login-sessao-mensagem></p>
+        <a href="minha-conta.html" data-login-continuar>Continuar para minha conta</a>
+        <a href="confirmar-email.html" data-login-confirmar hidden>Confirmar meu e-mail</a>
+        <button type="button" data-login-sair disabled>Sair da conta</button>
+      </section>
+
+      <!-- Cadastro disponível; recuperação de senha permanece em prévia. -->
       <div class="login-account-options" aria-describedby="aviso-cadastro">
         <a href="cadastro.html">Criar conta</a>
         <a href="recuperar-senha.html">Esqueci a senha</a>

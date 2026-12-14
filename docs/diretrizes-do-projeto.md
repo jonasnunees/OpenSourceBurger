@@ -389,3 +389,11 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - Com autorização expressa do usuário, aplicada `docs/migrations/20261214-cadastro.sql` no banco neondb da branch production (`br-snowy-mud-b52sojmm`) do projeto OpenSourceBurger. As funções pertencem a osb_writer; osb_api recebe apenas execução e permanece sem gravação direta em perfis ou acesso direto à tabela de limites.
 - Ativadas a confirmação obrigatória por OTP e a solicitação de envio na criação da conta. Mantida a entrada automática após confirmação. Não alterar SMTP, origens ou outras opções sem a definição correspondente.
 - Verificados no banco o bloqueio de gravação sem identidade e o limite de tentativas usando osb_api, com reversão dos dados de teste. Configuração de ambiente, publicação e recebimento/retorno de e-mail real continuam pendentes; não tratar esta aplicação da migração como validação completa do cadastro.
+
+
+## Login, sessão e logout - etapa de HTML
+
+- Preparar no login regiões acessíveis para erros gerais e por campo, processamento, sessão expirada, retorno à página solicitada, nova tentativa e sessão reconhecida. A integração real e a validação do destino interno pertencem à etapa de JavaScript/backend; manter os avisos de prévia até essa conexão.
+- Preparar Minha conta, Meus dados, endereços, edição de endereço, pedidos e cupons com estado público de sessão e conteúdo pessoal em `data-sessao-conteudo`, oculto pelo atributo `hidden`. A futura integração deve revelar esse conteúdo somente após validação no servidor, ocultá-lo ao sair e revalidar no histórico.
+- Preparar confirmação pendente, falha com nova tentativa e saída, mantendo os novos botões desativados nesta etapa. O botão Sair de Minha conta terá mensagem acessível e estado de processamento; não anunciar saída sem revogação confirmada.
+- Preservar avisos de indisponibilidade das consultas e gravações ainda não integradas. A estrutura HTML não concede autorização nem substitui a proteção das APIs. Não alterar CSS ou JavaScript nesta etapa.
