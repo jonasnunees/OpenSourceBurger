@@ -418,3 +418,11 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - Sair revoga no provedor antes de expirar cookies e anunciar sucesso. Falha conserva os cookies para permitir repetir a revogação; a interface mantém os dados ocultos. Avisar outras abas para revalidarem, sem transmitir dados pessoais. Preservar o carrinho.
 - Conferidos no Neon, somente por leitura: RLS de profiles habilitada e forçada, política de leitura por `osb.user_id`, SELECT concedido e gravação direta recusada para osb_api. Nenhuma migração ou configuração externa alterada nesta tarefa.
 - Validações automatizadas e de interface com provedor simulado não comprovam execução com contas reais. Ambiente local continua sem AUTH_ORIGIN, NEON_AUTH_BASE_URL, AUTH_COOKIE_SECRET e habilitação; validar em ambiente de teste configurado e HTTPS na Vercel antes de liberar produção.
+
+
+## Recuperação e redefinição reais de senha - etapa de HTML
+
+- Reutilizar as duas telas existentes, com mensagens acessíveis de processamento, erro e resultado. A resposta de recuperação não revela se o e-mail pertence a uma conta.
+- Preparar verificação do link, falha com nova tentativa, link inválido/expirado/utilizado e conclusão. Somente a integração oficial poderá validar o link e anunciar sucesso ou revogação das sessões.
+- Informar senha mínima de 12 caracteres, confirmação e novo login após revogação das sessões. Preservar no-referrer, exclusão dos buscadores e controles bloqueados.
+- Desconectar temporariamente o script de prévia, que habilitava controles sem serviço real. Reconectar o módulo na etapa de JavaScript/backend. Seguir com CSS e integração somente após concordância para cada etapa.
