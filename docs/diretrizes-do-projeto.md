@@ -373,3 +373,5 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - Preparar confirmação por código e solicitação de novo código, sem fixar formato ou prazo antes de conferir o contrato do Neon. Não tratar navegação ou parâmetros como prova de envio ou confirmação.
 - Nesta etapa, manter campos e ações em fieldsets desativados, sem scripts de envio e com avisos de prévia. Preparar mensagens acessíveis de erro e resultado, inicialmente ocultas. O menu compartilhado será conectado na etapa de JavaScript.
 - Manter ambas as páginas fora dos buscadores e do sitemap, inclusive no build com domínio público configurado. Não anunciar cadastro, envio ou confirmação concluídos sem resposta real do serviço.
+
+- Compartilhar a apresentação do cadastro e da confirmação em src/styles/cadastro.css, com cores e fontes globais, cartões escuros, campos arredondados e ação principal laranja. Manter uma coluna nas duas orientações, rolagem livre, áreas seguras, foco visível e áreas de toque de pelo menos 44px. Preservar avisos legíveis, estados ocultos e bloqueio dos fieldsets até integração real.
