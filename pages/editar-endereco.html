@@ -52,16 +52,25 @@
         <h2 id="titulo-previa">Recurso ainda indisponível</h2>
         <p id="aviso-previa">Esta página é uma prévia. A consulta e a alteração dos seus dados e endereços estarão disponíveis após a integração dos dados da conta. Nenhum dado será enviado ou salvo nesta etapa.</p>
       </aside>
+      <p id="regras-enderecos">Você pode cadastrar até 5 endereços. O primeiro será o padrão. Para excluir o padrão, cadastre outro endereço e defina-o como padrão antes. Se houver apenas um endereço, ele poderá ser editado, mas não excluído.</p>
       <!-- O título será alterado para Editar endereço somente depois que um
            endereço da conta for carregado. Parâmetros da URL não autorizam acesso. -->
-      <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-previa">
+      <p role="status" data-endereco-carregando hidden>Carregando endereço.</p>
+      <div data-endereco-consulta-erro role="alert" hidden>
+        <p data-endereco-consulta-mensagem>Não foi possível consultar o endereço.</p>
+        <button type="button" data-endereco-tentar disabled>Tentar novamente</button>
+        <a href="enderecos.html">Voltar aos endereços</a>
+      </div>
+      <p data-endereco-nao-encontrado hidden>Endereço não encontrado na sua conta. Volte à lista para escolher um endereço.</p>
+      <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-previa regras-enderecos aviso-obrigatorios">
+        <p id="aviso-obrigatorios">Todos os campos são obrigatórios, exceto complemento e ponto de referência.</p>
         <fieldset disabled>
           <legend class="visually-hidden">Dados do endereço</legend>
           <label for="destinatario">Destinatário / identificação</label>
           <input id="destinatario" name="destinatario" type="text" autocomplete="shipping name" maxlength="150" required>
           <label for="cep">CEP</label>
           <input id="cep" name="cep" type="text" inputmode="numeric" autocomplete="shipping postal-code" pattern="[0-9]{8}" maxlength="8" required aria-describedby="aviso-cep">
-          <p id="aviso-cep">Informe os 8 números do CEP, sem hífen.</p>
+          <p id="aviso-cep">Informe os 8 números do CEP, sem hífen. Após a consulta, confira e corrija os dados se necessário. Se o CEP não for encontrado ou o serviço estiver indisponível, você poderá preencher o endereço manualmente.</p>
           <button type="button" data-consultar-cep disabled>Consultar CEP</button>
           <p role="status" aria-atomic="true" data-cep-mensagem></p>
           <label for="rua">Rua</label>
@@ -89,6 +98,9 @@
         <a href="enderecos.html">Cancelar</a>
       </form>
       <p role="status" aria-atomic="true" data-endereco-mensagem></p>
+      <p role="status" data-endereco-salvando hidden>Salvando endereço.</p>
+      <p role="alert" data-endereco-gravacao-erro hidden></p>
+      <p role="status" data-endereco-sucesso hidden>Endereço salvo com sucesso.</p>
       <!-- A identificação da conta só será apresentada com sessão real. -->
       <p data-endereco-conta hidden></p>
       </div>

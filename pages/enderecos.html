@@ -52,14 +52,17 @@
         <h2 id="titulo-previa">Recurso ainda indisponível</h2>
         <p id="aviso-previa">Esta página é uma prévia. A consulta e a alteração dos seus dados e endereços estarão disponíveis após a integração dos dados da conta. Nenhum dado será enviado ou salvo nesta etapa.</p>
       </aside>
+      <p id="regras-enderecos">Você pode cadastrar até 5 endereços. O primeiro será o padrão. Para excluir o padrão, cadastre outro endereço e defina-o como padrão antes. Se houver apenas um endereço, ele poderá ser editado, mas não excluído.</p>
       <!-- Os estados só serão exibidos após uma consulta real à conta.
            Sem consulta, não afirmar que o cliente não tem endereços. -->
       <p role="status" aria-atomic="true" data-enderecos-mensagem></p>
       <p data-enderecos-carregando hidden>Carregando endereços…</p>
-      <div data-enderecos-erro hidden>
+      <div data-enderecos-erro role="alert" hidden>
         <p>Não foi possível carregar seus endereços.</p>
         <button type="button" data-enderecos-tentar disabled>Tentar novamente</button>
       </div>
+      <p role="status" aria-atomic="true" data-enderecos-processando hidden>Atualizando seus endereços.</p>
+      <p role="alert" data-enderecos-gravacao-erro hidden></p>
       <section data-enderecos-vazio aria-labelledby="titulo-sem-enderecos" hidden>
         <h2 id="titulo-sem-enderecos">Nenhum endereço cadastrado</h2>
         <p>Cadastre um endereço para agilizar seus próximos pedidos com entrega.</p>
@@ -67,7 +70,7 @@
       <ul class="enderecos-lista" data-enderecos-lista aria-label="Endereços cadastrados" hidden></ul>
       <p data-enderecos-limite hidden>Limite de 5 endereços atingido. Exclua um endereço para cadastrar outro.</p>
       <nav class="conta-acoes" aria-label="Ações dos endereços">
-        <a href="editar-endereco.html">Novo endereço</a>
+        <a href="editar-endereco.html" data-endereco-novo>Novo endereço</a>
         <a href="minha-conta.html">Voltar para minha conta</a>
       </nav>
       <!-- O modelo não aparece na página. Dados e destinos de edição serão
@@ -89,9 +92,12 @@
         </li>
       </template>
       <!-- A exclusão futura precisará de confirmação e autorização no servidor. -->
-      <dialog aria-labelledby="titulo-excluir-endereco" data-excluir-endereco>
+      <dialog aria-labelledby="titulo-excluir-endereco" aria-describedby="descricao-excluir-endereco" data-excluir-endereco>
         <h2 id="titulo-excluir-endereco">Excluir endereço</h2>
-        <p>Deseja excluir este endereço?</p>
+        <p id="descricao-excluir-endereco">Deseja excluir este endereço? Esta ação não poderá ser desfeita.</p>
+        <p data-excluir-endereco-resumo></p>
+        <p role="alert" data-excluir-endereco-erro hidden></p>
+        <p role="status" data-excluir-endereco-processando hidden>Excluindo endereço.</p>
         <form method="dialog"><button type="submit">Cancelar</button></form>
         <button type="button" data-confirmar-exclusao disabled>Excluir endereço</button>
       </dialog>

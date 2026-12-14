@@ -500,3 +500,11 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 - Exigir WhatsApp com DDD no cadastro e na edição de Meus dados, validando 10 ou 11 dígitos no cliente e no backend. O campo continua armazenado como telefone; a validação de formato não comprova que o número possui WhatsApp.
 - Contas existentes sem telefone continuam podendo entrar e consultar a conta. Antes de finalizar um pedido, deverão completar o WhatsApp. Aplicar essa exigência também no backend quando a finalização de pedidos for implementada; ela permanece indisponível nesta versão.
 - Esta decisão substitui a regra anterior de telefone opcional. Não alterar a preferência facultativa por ofertas nem tornar o e-mail editável.
+
+
+## Gerenciamento real de endereços - etapa de HTML
+
+- Decisão aprovada: o primeiro endereço é automaticamente o padrão. Mesmo quando único, não pode ser excluído antes de cadastrar outro e defini-lo como padrão; permanece editável. Manter limite de cinco endereços e aplicar ambas as regras no servidor na integração.
+- Preparar lista e formulário com estados de consulta, nova tentativa, endereço não encontrado, processamento, falha de gravação e confirmação. Exclusão exige diálogo de confirmação, com resumo e retorno de erro.
+- Explicar campos obrigatórios e permitir correção manual dos dados do CEP, inclusive quando a consulta não encontrar resultado ou estiver indisponível.
+- Nesta etapa manter controles bloqueados e avisos de prévia, sem alterar CSS ou JavaScript. A identificação da URL não autoriza acesso; a integração usará a conta autenticada. Seguir para CSS e JavaScript/backend após concordância para cada etapa.
