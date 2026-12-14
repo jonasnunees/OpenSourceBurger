@@ -69,3 +69,17 @@ test("roteamento dinâmico da Vercel aceita somente ação idêntica ao caminho"
     assert.equal(r.status, status);
   }
 });
+
+test("entrada Vercel resolve reescrita explícita sem executar autenticação em método errado", async () => {
+  const { default: entrada } = await import("../api/auth.js");
+  for (const req of [
+    { url: "/api/auth?acao=recuperar-senha", query: { acao: "recuperar-senha" } },
+    { url: "/api/auth/recuperar-senha", query: { acao: "recuperar-senha" } },
+  ]) {
+    let texto;
+    const res = { setHeader() {}, end(v) { texto = v; } };
+    await entrada({ ...req, method: "GET", headers: {} }, res);
+    assert.equal(res.statusCode, 405);
+    assert.match(texto, /Método/);
+  }
+});

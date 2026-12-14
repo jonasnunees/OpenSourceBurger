@@ -464,3 +464,5 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 
 - Permitir na URL interna apenas o parâmetro de rota acao quando ele corresponde exatamente à ação do caminho, sem duplicidade. A plataforma pode acrescentá-lo ao resolver api/auth/[...acao].js. Continuar recusando parâmetros arbitrários, divergentes e credenciais na consulta.
 - Reproduzida em produção a resposta Recurso indisponível na consulta de sessão, antes da autenticação. Adicionado teste para o parâmetro de rota; a correção precisa ser publicada e reconferida em produção antes de considerar o incidente resolvido.
+
+- Após publicação de 324905c, o erro persistiu em produção. Substituído o catch-all api/auth/[...acao].js por api/auth.js e reescrita explícita /api/auth/:acao. A entrada normaliza a ação para o handler compartilhado e conserva parâmetros estranhos para rejeição. A publicação e a revalidação continuam necessárias.
