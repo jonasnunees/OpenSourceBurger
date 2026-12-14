@@ -34,10 +34,10 @@
       <h1 id="titulo-meus-cupons">Meus cupons</h1>
 
       <!-- A estrutura é pública; dados pessoais só serão revelados após validação
-           no servidor. Na etapa de HTML, a consulta ainda não é executada. -->
+           no servidor. O conteúdo fica oculto também sem JavaScript. -->
       <section class="sessao-estado" data-sessao-estado aria-labelledby="titulo-sessao">
         <h2 id="titulo-sessao">Acesso à conta</h2>
-        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>A verificação da sessão será conectada na etapa de JavaScript. O conteúdo pessoal permanece oculto.</p>
+        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>Verificando sua sessão…</p>
         <p data-sessao-carregando hidden>Verificando sua sessão…</p>
         <p data-sessao-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
         <p role="alert" data-sessao-erro hidden>Não foi possível verificar a sessão. Tente novamente.</p>
@@ -55,7 +55,6 @@
       <aside class="cupons-aviso" aria-labelledby="titulo-aviso-cupons">
         <h2 id="titulo-aviso-cupons">Cupons ainda indisponíveis</h2>
         <p>Esta página é uma prévia. A consulta e a aplicação de cupons estarão disponíveis após a integração da consulta e da validação dos descontos.</p>
-        <a href="login.html">Ir para o login</a>
       </aside>
 
       <section class="cupons-resgate" aria-labelledby="titulo-resgate-cupom">
@@ -91,7 +90,7 @@
           <h3>Nenhum cupom disponível</h3>
           <p>Você não possui cupons no momento. Fique de olho nas nossas promoções!</p>
         </div>
-        <p data-cupons-indisponiveis>Seus cupons poderão ser consultados após a integração do acesso à conta.</p>
+        <p data-cupons-indisponiveis>A consulta dos seus cupons ainda está em integração.</p>
         <a class="cupons-promocoes" href="promocoes.html">Ver promoções</a>
       </section>
       </div>

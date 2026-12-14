@@ -1,5 +1,6 @@
+import { protegerPaginaPessoal } from "./acesso-pessoal.js";
 // Reutiliza o menu das outras páginas, com abertura e fechamento acessíveis.
-// Os acessos pessoais continuam levando ao login enquanto não houver autenticação.
+// Os acessos pessoais acompanham a sessão validada pelo servidor.
 import { mountNavigation } from "../components/navegacao.js";
 
 mountNavigation(document.querySelector("[data-navigation]"));
@@ -13,3 +14,6 @@ mountNavigation(document.querySelector("[data-navigation]"));
 // vazio continuam inativos até existir uma consulta real autorizada no backend.
 // A integração futura deve verificar a sessão e limitar a consulta aos pedidos
 // da conta autenticada, sem confiar em indicadores do armazenamento local.
+
+// O acesso depende da sessão, mas consultas e gravações desta prévia continuam bloqueadas.
+protegerPaginaPessoal();

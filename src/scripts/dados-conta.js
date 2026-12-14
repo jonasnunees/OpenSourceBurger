@@ -1,3 +1,4 @@
+import { protegerPaginaPessoal } from "./acesso-pessoal.js";
 // Compartilha o menu nas três telas sem duplicar a navegação ou simular uma sessão.
 import { mountNavigation } from "../components/navegacao.js";
 
@@ -33,6 +34,9 @@ limparPrevia();
 window.addEventListener("pagehide", limparPrevia);
 window.addEventListener("pageshow", limparPrevia);
 
-// O componente mantém Minha Conta, Meus Cupons e Meus Pedidos apontando ao login.
+// O componente atualiza os acessos pessoais a partir da sessão.
 // Novo endereço, Cancelar e Voltar usam os links nativos já preparados no HTML.
 mountNavigation(document.querySelector("[data-navigation]"));
+
+// O acesso depende da sessão, mas consultas e gravações desta prévia continuam bloqueadas.
+protegerPaginaPessoal();

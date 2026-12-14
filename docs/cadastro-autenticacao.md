@@ -33,8 +33,8 @@ permanecem no servidor.
    `GET estado` identifica a sessão confirmada e oferece `POST concluir`, sem
    repetir a criação ou consumir novamente o código.
 6. A conclusão mostra resultado confirmado e um link interno permitido para
-   continuar (Minha conta por padrão). As telas pessoais e o login seguem com
-   as limitações de suas próprias etapas; este fluxo não habilita pedidos,
+   continuar (Minha conta por padrão). O login e Minha conta usam a integração de sessão descrita abaixo;
+   este fluxo não habilita pedidos,
    endereços, cupons ou fidelidade. Confirmação sem rascunho volta ao login.
 
 `GET estado` revalida o serviço ao abrir a tela e voltar pelo histórico.
@@ -86,7 +86,8 @@ Depois da ativação, validar com conta de teste e e-mail autorizado: criação,
 recebimento, código errado/expirado/reutilizado, reenvio limitado, recarga e
 histórico, conclusão do perfil após falha, logout e revogação. Conferir em local
 e em preview HTTPS da Vercel, com dois usuários distintos. Recuperação de senha
-e login reais são etapas separadas e não devem ser anunciados como validados.
+é uma etapa separada. O login está implementado, mas a execução com contas
+reais ainda não foi validada neste ambiente.
 
 Limitação do SDK: `handleAuthRequest` ainda não encaminha AbortSignal. A aplicação
 limita a espera da resposta a 12 segundos; uma operação remota pode continuar
@@ -115,3 +116,61 @@ após esse prazo, portanto o cadastro incerto não é reenviado automaticamente.
 - Esta aplicação não configura variáveis locais/Vercel, não publica o site
   nem comprova entrega de e-mail. A liberação da interface continua dependente
   da configuração do backend e das verificações reais descritas acima.
+
+
+## Login, manutenção de sessão e logout
+
+A tela de login chama `POST /api/auth/entrar`. O servidor valida dados, origem,
+JSON e X-OSB-Request, aplica limites atômicos de 30 tentativas por IP e 10 por
+email a cada 15 minutos e encaminha somente email, password e rememberMe=false
+para `sign-in/email`. Um resultado de login isolado não basta: a sessão seguinte
+precisa existir, estar no prazo e ter e-mail confirmado. O navegador recebe apenas
+a confirmação, o prazo efetivo e um destino da lista permitida.
+
+`GET /api/auth/sessao` retorna 401 para sessão ausente/expirada, 403 para confirmação
+pendente e 503 para indisponibilidade. `GET /api/auth/conta` aplica a mesma guarda
+antes de ler o perfil. O identificador não é recebido da URL ou do formulário:
+`osb.user_id` é definido a partir do Neon, localmente à transação da consulta.
+O filtro explícito e a RLS existente restringem o perfil ao proprietário.
+Um perfil ausente retorna 404 e permite retomar o cadastro sem inventar aceite.
+Não há novas APIs de pedidos, cupons, endereços ou saldo nesta etapa.
+
+O módulo compartilhado consulta a sessão na abertura, histórico, foco e retorno
+à aba; enquanto ativa, confere também a cada minuto e no prazo de expiração.
+A consulta não renova a sessão: prevalece o menor prazo entre Neon e sete dias
+da criação. Ao ocultar ou abandonar a página, limpa/oculta os dados. Respostas
+antigas não restauram uma interface invalidada. Mensagens entre abas pedem nova
+validação, sem carregar credenciais ou conceder autorização.
+
+Sair exige `success=true` do Neon. Só então expira o cookie de sessão e remove o
+rascunho. Uma falha não encaminha nem mesmo um cookie de exclusão eventualmente
+recebido na resposta de erro, permitindo repetir a revogação. O carrinho é
+independente e permanece preservado.
+
+Os destinos são caminhos exatos em `destinos-autenticacao.js`, incluindo as seis
+páginas pessoais, carrinho, programa de fidelidade e sua âncora Meus pontos.
+Parâmetros livres, IDs de endereços, escapes e URLs externas são rejeitados.
+
+### Validação desta integração
+
+- Testes de servidor com respostas controladas: login, cookie entre chamadas,
+  sessão vencida/revogada/pendente, identidade e recurso alheio, erros sem segredos,
+  CSRF, métodos, limites compartilhados e revogação confirmada/falha.
+- Testes do módulo real de interface: consultas concorrentes, histórico e resposta
+  atrasada, rede/503, confirmação pendente, logout duplicado/falho, troca de aba e
+  expiração programada.
+- Navegador com `node tests/fixtures/servidor-sessao.mjs`: dados fictícios Ana/Bia,
+  senha incorreta, entrada, perfil, recarga, menu, retorno para cupons, logout e
+  retorno pelo histórico sem conteúdo pessoal. Conferidas larguras 390×844 e
+  844×390, sem rolagem horizontal nos estados observados. A fixture escuta somente
+  em 127.0.0.1, não consulta Neon/banco e não é publicada pelo build.
+- Metadados do Neon conferidos por leitura: RLS habilitada/forçada e política
+  profiles_read por identidade; osb_api tem SELECT e não tem gravação direta.
+- Pendência: AUTH_ORIGIN, NEON_AUTH_BASE_URL e AUTH_COOKIE_SECRET não estão
+  configuradas localmente e AUTH_SIGNUP_ENABLED está desabilitado. A integração
+  real permanece bloqueada com 503 até configurar o ambiente. Reiniciar o servidor
+  local depois de configurar ou modificar o backend. Não alteramos origens,
+  SMTP, contas, permissões ou serviços externos nesta tarefa.
+- Ainda validar com duas contas reais em ambiente de teste e preview HTTPS da
+  Vercel: cookie real, retorno após confirmação, expiração e revogação no provedor.
+  Recuperação/redefinição e revogação após reset permanecem na etapa própria.

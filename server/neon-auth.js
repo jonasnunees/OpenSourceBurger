@@ -53,11 +53,19 @@ export async function chamarNeon(config, cookies, caminho, dados) {
 // Também limita a sessão no servidor: encurtar só o cookie não impediria sua
 // reutilização após o prazo. A data de criação é a retornada pelo próprio Neon.
 export function sessaoVigente(corpo, agora = Date.now()) {
-  if (corpo === null || (!corpo?.user && !corpo?.session)) return null;
+  if (corpo === null) return null;
+  if (!corpo?.user || !corpo?.session) throw new Error("INVALID_SESSION_RESPONSE");
   const { user, session } = corpo;
   const criacao = Date.parse(session?.createdAt);
   const expiracao = Date.parse(session?.expiresAt);
   if (!user?.id || !user.email || session?.userId !== user.id || !Number.isFinite(criacao) ||
       !Number.isFinite(expiracao) || criacao > agora || Math.min(expiracao, criacao + seteDias * 1000) <= agora) return null;
-  return { id: user.id, email: user.email, confirmado: user.emailVerified === true };
+  return { id: user.id, email: user.email, confirmado: user.emailVerified === true, expiraEm: new Date(Math.min(expiracao, criacao + seteDias * 1000)).toISOString() };
+}
+
+// Remover o cookie local somente depois de o serviço confirmar a revogação.
+export function limparCookieSessao(config) {
+  return serializeSetCookie({ name: config.local ? sessaoLocal : NEON_AUTH_SESSION_COOKIE_NAME,
+    value: "", path: "/", httpOnly: true, secure: !config.local, sameSite: "lax",
+    maxAge: 0, expires: new Date(0) });
 }

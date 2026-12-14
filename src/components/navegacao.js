@@ -1,3 +1,4 @@
+import { observarSessao, verificarSessao, urlLogin } from "../scripts/sessao.js";
 // Cria o menu compartilhado com elementos HTML, evitando repetir sua estrutura nas páginas.
 // Os destinos são preenchidos quando as respectivas páginas forem implementadas.
 // Cada item contém o texto do link e as coordenadas do desenho SVG usado como ícone.
@@ -14,9 +15,8 @@ const items = [
   ["Pedir pelo WhatsApp", "M4 18 2 22l5-1a10 10 0 1 0-3-3 M8 12h.01 M12 12h.01 M16 12h.01"],
 ];
 
-// Ainda não existe sessão autenticada: os acessos pessoais levam à tela visual de login.
-// Resolver o endereço pelo módulo mantém o link correto na raiz e em subdiretórios.
-const loginUrl = new URL("../../pages/login.html", import.meta.url).href;
+// Cada atalho preserva o destino; somente a sessão conferida libera o acesso direto.
+const paginasPessoais = { "Minha Conta": "minha-conta", "Meus Cupons": "meus-cupons", "Meus Pedidos": "meus-pedidos" };
 const accountLabels = ["Minha Conta", "Meus Cupons", "Meus Pedidos"];
 
 // Cria um link real quando há destino; caso contrário, comunica que a opção ainda está indisponível.
@@ -52,8 +52,7 @@ export function mountNavigation(container, { destinations = {} } = {}) {
     "Cardápio": new URL("../../pages/cardapio.html", import.meta.url).href,
     "Pedir pelo WhatsApp": whatsappOrderUrl,
   };
-  // Aplica a mesma decisão em todas as páginas que usam o componente compartilhado.
-  for (const label of accountLabels) destinations[label] = loginUrl;
+  for (const label of accountLabels) destinations[label] = urlLogin(`/pages/${paginasPessoais[label]}.html`);
   if (!container || container.querySelector(".navigation-trigger")) return;
 // Cria o botão de abertura e informa às tecnologias assistivas que ele controla um diálogo.
   const trigger = document.createElement("button");
@@ -108,6 +107,14 @@ export function mountNavigation(container, { destinations = {} } = {}) {
     link.prepend(icon);
     row.append(link);
     list.append(row);
+    if (accountLabels.includes(label)) {
+      const destino = `/pages/${paginasPessoais[label]}.html`;
+      observarSessao((estado) => {
+        link.href = estado.tipo === "autenticado" ? destino : urlLogin(destino);
+        if (estado.tipo === "autenticado" && location.pathname === destino) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+    }
   }
   nav.append(list);
 // Acrescenta os links legais ao rodapé e insere o menu completo no contêiner da página.
@@ -121,6 +128,7 @@ export function mountNavigation(container, { destinations = {} } = {}) {
 
 // Conecta abertura e fechamento e mantém aria-expanded coerente com o estado do menu.
   trigger.addEventListener("click", () => {
+    void verificarSessao();
     dialog.showModal();
     trigger.setAttribute("aria-expanded", "true");
   });

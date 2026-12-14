@@ -34,10 +34,10 @@
       <h1 id="titulo-minha-conta">Minha conta</h1>
 
       <!-- A estrutura é pública; dados pessoais só serão revelados após validação
-           no servidor. Na etapa de HTML, a consulta ainda não é executada. -->
+           no servidor. O conteúdo fica oculto também sem JavaScript. -->
       <section class="sessao-estado" data-sessao-estado aria-labelledby="titulo-sessao">
         <h2 id="titulo-sessao">Acesso à conta</h2>
-        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>A verificação da sessão será conectada na etapa de JavaScript. O conteúdo pessoal permanece oculto.</p>
+        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>Verificando sua sessão…</p>
         <p data-sessao-carregando hidden>Verificando sua sessão…</p>
         <p data-sessao-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
         <p role="alert" data-sessao-erro hidden>Não foi possível verificar a sessão. Tente novamente.</p>
@@ -95,7 +95,7 @@
       </footer>
       </div>
     </main>
-    <!-- O módulo conecta o menu sem simular autenticação ou consultar dados pessoais. -->
+    <!-- O módulo valida a sessão antes de consultar o perfil. -->
     <script type="module" src="../src/scripts/minha-conta.js"></script>
   </body>
 </html>

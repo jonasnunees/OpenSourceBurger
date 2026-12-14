@@ -1,7 +1,9 @@
+import { exigirSessao, lerPerfil, ErroSessao } from "./sessao.js";
+import { validarLogin, destinoSeguro } from "../src/scripts/regras-sessao.js";
 import { randomUUID } from "node:crypto";
 import { obterConfiguracaoAuth } from "./configuracao-auth.js";
 import { gravarRascunho, lerRascunho, limparRascunho } from "./cookies-cadastro.js";
-import { chamarNeon, sessaoVigente } from "./neon-auth.js";
+import { chamarNeon, sessaoVigente, limparCookieSessao } from "./neon-auth.js";
 import { conferirMigracao, concluirPerfil, limitarTentativa } from "./cadastro-banco.js";
 import { validarCadastro, validarSenha, normalizarEmail, emailValido, destinoAposCadastro } from "../src/scripts/regras-cadastro.js";
 
@@ -47,6 +49,7 @@ export function criarHandlerCadastro(dependencias = {}) {
   const provedor = dependencias.provedor ?? chamarNeon;
   const limitar = dependencias.limitar ?? limitarTentativa;
   const migracao = dependencias.migracao ?? conferirMigracao;
+  const consultarPerfil = dependencias.lerPerfil ?? lerPerfil;
   const salvarPerfil = dependencias.salvarPerfil ?? concluirPerfil;
 
   return async function cadastro(req, res) {
@@ -61,9 +64,9 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair"];
+      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta"];
       if (!url.pathname.startsWith("/api/auth/") || !acoes.includes(acao) || url.search) falhar(404, "Recurso indisponível.");
-      const metodo = acao === "estado" ? "GET" : "POST";
+      const metodo = ["estado", "sessao", "conta"].includes(acao) ? "GET" : "POST";
       if (req.method !== metodo) {
         res.setHeader("Allow", metodo);
         falhar(405, "Método não permitido.");
@@ -92,13 +95,21 @@ export function criarHandlerCadastro(dependencias = {}) {
       // seguinte, mesmo antes de a resposta chegar ao navegador.
       const executar = async (caminho, dados) => {
         const resultado = await provedor(config, cookies, caminho, dados);
-        for (const linha of resultado.cookies) {
+        // Uma saída rejeitada não deve apagar a credencial que permite repetir
+        // a revogação. Só encaminhar cookies de logout com sucesso confirmado.
+        const cookiesAceitos = caminho === "sign-out" && (!resultado.ok || resultado.corpo?.success !== true) ? [] : resultado.cookies;
+        for (const linha of cookiesAceitos) {
           cookiesResposta.push(linha);
           const par = linha.split(";")[0];
           const nome = par.split("=")[0];
           cookies = cookies.split(";").map((v) => v.trim()).filter((v) => v && !v.startsWith(nome + "=")).concat(par).join("; ");
         }
         if (!resultado.ok) {
+          if (caminho === "get-session" && resultado.status === 401) return null;
+          if (caminho === "sign-in/email" && resultado.status === 403 && resultado.corpo?.code === "EMAIL_NOT_VERIFIED") {
+            throw Object.assign(new ErroCadastro(403, "Confirme seu e-mail para entrar. Na confirmação, solicite um novo código se precisar."), { confirmacaoPendente: true });
+          }
+          if (caminho === "sign-in/email" && [400, 401, 403, 422].includes(resultado.status)) falhar(401, "E-mail ou senha incorretos. Confira os dados e tente novamente.");
           if (resultado.status === 429) falhar(429, "O serviço limitou as tentativas. Aguarde e tente novamente.");
           if (resultado.status >= 500) falhar(503, "O serviço de autenticação está indisponível. Tente novamente mais tarde.");
           if (caminho === "email-otp/verify-email") falhar(400, "Código inválido, expirado ou já utilizado. Confira o código ou solicite outro.");
@@ -120,6 +131,25 @@ export function criarHandlerCadastro(dependencias = {}) {
         cookiesResposta.push(limparRascunho(config));
         return { etapa: "concluido", destino: destinoAposCadastro(rascunho.destino) };
       };
+
+      if (acao === "sessao" || acao === "conta") {
+        const usuario = await exigirSessao(executar);
+        if (acao === "sessao") return responder(200, { autenticado: true, expiraEm: usuario.expiraEm });
+        const perfil = await consultarPerfil(usuario);
+        if (!perfil || perfil.id !== usuario.id) falhar(404, "Perfil indisponível. Se o cadastro não foi concluído, retome a confirmação de e-mail.");
+        return responder(200, { nome: perfil.nome, telefone: perfil.telefone, email: usuario.email });
+      }
+      if (acao === "entrar") {
+        const { email, erros } = validarLogin(corpo);
+        if (Object.keys(erros).length) falhar(400, "Confira os campos indicados.", erros);
+        await consumir("login-ip", ip, 30, 900);
+        await consumir("login-email", email, 10, 900);
+        // Não aceitar callbackURL, identidade ou rememberMe fornecidos pelo cliente.
+        await executar("sign-in/email", { email, password: corpo.senha, rememberMe: false });
+        const usuario = await exigirSessao(executar);
+        if (normalizarEmail(usuario.email) !== email) falhar(503, "Não foi possível confirmar a entrada. Tente novamente.");
+        return responder(200, { autenticado: true, destino: destinoSeguro(corpo.destino), expiraEm: usuario.expiraEm });
+      }
 
       if (acao === "estado") {
         const usuario = await sessao();
@@ -152,7 +182,7 @@ export function criarHandlerCadastro(dependencias = {}) {
       if (acao === "sair") {
         const resultado = await executar("sign-out", {});
         if (resultado?.success !== true) falhar(503, "Não foi possível confirmar a saída. Tente novamente.");
-        cookiesResposta.push(limparRascunho(config));
+        cookiesResposta.push(limparRascunho(config), limparCookieSessao(config));
         return responder(200, { etapa: "saiu" });
       }
       if (acao === "concluir") return responder(200, await concluir(await sessao()));
@@ -178,8 +208,10 @@ export function criarHandlerCadastro(dependencias = {}) {
       return responder(200, { etapa: "email-confirmado", destino: "/pages/login.html" });
     } catch (erro) {
       // Não registrar a exceção: bibliotecas podem incluir senha, cookie ou código.
-      responder(erro instanceof ErroCadastro ? erro.status : 503, {
-        mensagem: erro instanceof ErroCadastro ? erro.message : "Não foi possível concluir a solicitação. Tente novamente mais tarde. Se já enviou o cadastro, confira seu e-mail antes de repetir.",
+      const conhecido = erro instanceof ErroCadastro || erro instanceof ErroSessao;
+      responder(conhecido ? erro.status : 503, {
+        mensagem: conhecido ? erro.message : "Não foi possível concluir a solicitação. Tente novamente mais tarde.",
+        ...(conhecido && erro.confirmacaoPendente ? { confirmacaoPendente: true } : {}),
         ...(erro instanceof ErroCadastro && erro.campos ? { campos: erro.campos } : {}),
       });
     }

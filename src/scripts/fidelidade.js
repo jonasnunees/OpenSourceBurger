@@ -1,3 +1,4 @@
+import { observarSessao } from "./sessao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { proximoLote } from "./paginacao.js";
 // Controla as abas, a pesquisa e a exibição dos prêmios; os cálculos ficam em outro módulo.
@@ -165,3 +166,11 @@ window.addEventListener("pageshow", (event) => { if (event.persisted) location.r
 loadRewards();
 
 setupBackToTop({ targetSelector: "#loyalty-title" });
+
+// Meus pontos continua público e não apresenta saldo sem uma API própria.
+observarSessao((estado) => {
+  const mensagem = document.querySelector("[data-pontos-acesso]");
+  const entrar = document.querySelector("[data-pontos-login]");
+  entrar.hidden = estado.tipo === "autenticado";
+  mensagem.textContent = estado.tipo === "autenticado" ? "Você está conectado. A consulta dos pontos ainda está em integração." : estado.tipo === "verificando" ? "Verificando o acesso à conta…" : estado.tipo === "erro" ? "Não foi possível verificar sua sessão. Tente novamente pelo login." : "Entre e confirme seu e-mail para acessar os recursos pessoais do programa de fidelidade.";
+});

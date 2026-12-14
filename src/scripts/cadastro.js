@@ -98,7 +98,7 @@ function mostrarResultado(resultado) {
   concluir.hidden = true;
   aviso.textContent = resultado.etapa === "concluido" ? "Conta criada, e-mail confirmado e cadastro salvo." : "E-mail confirmado pelo serviço. Volte ao login para continuar.";
   const continuar = document.querySelector("#continuar-cadastro");
-  continuar.href = resultado.etapa === "concluido" ? destinoAposCadastro(resultado.destino) : "login.html";
+  continuar.href = resultado.etapa === "concluido" ? destinoAposCadastro(resultado.destino) : `login.html?destino=${encodeURIComponent(destinoAposCadastro(new URLSearchParams(location.search).get("destino")))}`;
   continuar.hidden = false;
   aviso.focus();
 }
@@ -157,7 +157,7 @@ formulario.addEventListener("submit", (evento) => {
     if (!vigente()) return;
     const resultado = await solicitar("cadastro", { senha, confirmacaoSenha });
     if (resultado.etapa !== "confirmar" || resultado.contaCriada !== true) throw new Error("O serviço não confirmou a criação da conta. Confira seu e-mail antes de repetir.");
-    if (vigente()) location.assign("confirmar-email.html");
+    if (vigente()) location.assign(`confirmar-email.html?destino=${encodeURIComponent(dados.destino)}`);
   });
 });
 

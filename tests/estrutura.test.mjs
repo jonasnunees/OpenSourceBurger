@@ -18,7 +18,7 @@ test("páginas mantêm idioma, título, descrição, um h1 e referências locais
     titles.add(title);
     for (const [, link] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
       if (/^(https?:|#|mailto:|tel:|data:)/.test(link)) continue;
-      await access(resolve(dirname(page), link.split("#")[0]));
+      await access(resolve(dirname(page), link.split(/[?#]/)[0]));
     }
   }
 });

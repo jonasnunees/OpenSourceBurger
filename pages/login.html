@@ -39,10 +39,10 @@
         <p>Faça login para aproveitar nossos benefícios</p>
       </section>
 
-      <!-- A integração será conectada na etapa de JavaScript. Sem ela, o formulário
-           permanece uma prévia e não deve enviar credenciais. -->
+      <!-- O script confere a disponibilidade antes de habilitar o formulário.
+           Sem JavaScript, os campos permanecem desativados. -->
       <form class="login-form" aria-labelledby="titulo-login" aria-describedby="aviso-login" data-login-formulario>
-        <p id="aviso-login" role="status" aria-atomic="true" tabindex="-1">Esta tela é uma prévia. Não use dados reais: o acesso à conta ainda não está disponível.</p>
+        <p id="aviso-login" role="status" aria-atomic="true" tabindex="-1">Verificando a disponibilidade do login…</p>
         <p role="alert" aria-atomic="true" tabindex="-1" data-login-erro hidden></p>
         <p role="status" aria-atomic="true" data-login-processando hidden>Entrando… Aguarde.</p>
         <p data-login-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
@@ -65,7 +65,7 @@
 
       <noscript><p>Ative o JavaScript para usar o formulário de login.</p></noscript>
       <section data-login-sessao hidden aria-labelledby="titulo-login-sessao">
-        <h2 id="titulo-login-sessao">Sessão reconhecida</h2>
+        <h2 id="titulo-login-sessao">Acesso à conta</h2>
         <p role="status" data-login-sessao-mensagem></p>
         <a href="minha-conta.html" data-login-continuar>Continuar para minha conta</a>
         <a href="confirmar-email.html" data-login-confirmar hidden>Confirmar meu e-mail</a>
@@ -77,7 +77,7 @@
         <a href="cadastro.html">Criar conta</a>
         <a href="recuperar-senha.html">Esqueci a senha</a>
       </div>
-      <p id="aviso-cadastro">Crie sua conta e confirme seu e-mail para preparar seu acesso. O login e a recuperação de senha ainda estão em prévia.</p>
+      <p id="aviso-cadastro">Crie sua conta e confirme seu e-mail para entrar. A recuperação de senha ainda está em prévia.</p>
     </main>
     <script type="module" src="../src/scripts/login.js"></script>
   </body>

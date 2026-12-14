@@ -1,3 +1,4 @@
+import { destinoSeguro } from "./destinos-autenticacao.js";
 // Estas regras não dependem da tela: o servidor repete a mesma validação.
 export function validarCadastro(entrada = {}) {
   const nome = typeof entrada.nome === "string" ? entrada.nome.trim().replace(/\s+/g, " ") : "";
@@ -29,6 +30,5 @@ export function validarSenha(senha, confirmacao) {
 
 // Somente destinos exatos podem ser usados; URLs externas e parâmetros são rejeitados.
 export function destinoAposCadastro(destino) {
-  const permitidos = ["/pages/minha-conta.html", "/pages/carrinho.html", "/pages/meus-pedidos.html", "/pages/meus-cupons.html", "/pages/programa-fidelidade.html"];
-  return permitidos.includes(destino) ? destino : "/pages/minha-conta.html";
+  return destinoSeguro(destino);
 }

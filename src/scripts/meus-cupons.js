@@ -1,3 +1,4 @@
+import { protegerPaginaPessoal } from "./acesso-pessoal.js";
 // Reutiliza o menu e seus destinos, incluindo os acessos pessoais pelo login.
 import { mountNavigation } from "../components/navegacao.js";
 
@@ -17,3 +18,6 @@ formulario.addEventListener("submit", (evento) => {
 // Não consultamos nem salvamos códigos e cupons nesta prévia. A integração futura
 // deve verificar a sessão e validar o desconto no backend antes de alterar o pedido.
 // O estado vazio permanece oculto até uma consulta real confirmar a ausência de cupons.
+
+// O acesso depende da sessão, mas consultas e gravações desta prévia continuam bloqueadas.
+protegerPaginaPessoal();
