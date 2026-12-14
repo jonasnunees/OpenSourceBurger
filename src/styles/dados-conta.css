@@ -280,3 +280,94 @@
 .conta-formulario[data-perfil-formulario][aria-busy="true"] {
   border-color: var(--color-warning);
 }
+
+/* Os avisos dos endereços usam texto e bordas para que a informação não
+   dependa somente da cor. Conteúdos longos cabem também em telas estreitas. */
+.conta-interna #regras-enderecos,
+.conta-interna #aviso-obrigatorios,
+.conta-interna [data-enderecos-limite],
+.conta-interna [data-endereco-aviso-padrao] {
+  margin-block: 1rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.conta-interna [data-sessao-conteudo],
+.endereco-cartao,
+.conta-interna dialog {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.conta-interna [data-enderecos-carregando],
+.conta-interna [data-enderecos-processando],
+.conta-interna [data-endereco-carregando],
+.conta-interna [data-endereco-salvando],
+.conta-interna [data-excluir-endereco-processando] {
+  margin-block: 1rem;
+  color: var(--color-muted);
+}
+.conta-interna [data-enderecos-erro],
+.conta-interna [data-enderecos-gravacao-erro],
+.conta-interna [data-endereco-consulta-erro],
+.conta-interna [data-endereco-gravacao-erro],
+.conta-interna [data-excluir-endereco-erro] {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-danger);
+  border-left-width: 3px;
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-danger);
+}
+.conta-interna [data-endereco-consulta-erro] > :not(:first-child),
+.conta-interna [data-enderecos-erro] > :not(:first-child) {
+  margin-top: 0.75rem;
+}
+.conta-interna [data-endereco-consulta-erro] > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.conta-interna [data-endereco-nao-encontrado],
+.conta-interna [data-enderecos-limite] {
+  padding: 1rem;
+  border: 1px solid var(--color-warning);
+  border-radius: 0.5rem;
+  color: var(--color-warning);
+}
+.conta-interna [data-endereco-sucesso] {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-success);
+  border-radius: 0.5rem;
+  color: var(--color-success);
+}
+/* O processamento será indicado pela integração; CSS não libera controles. */
+.conta-interna:has([data-endereco-mensagem]) .conta-formulario[aria-busy="true"] {
+  border-color: var(--color-warning);
+}
+.conta-interna:has([data-endereco-mensagem]) button:disabled,
+.conta-interna:has([data-enderecos-lista]) button:disabled,
+.conta-interna [data-endereco-novo][aria-disabled="true"] {
+  border-style: dashed;
+  background: var(--color-field);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+.conta-interna button,
+.conta-interna .conta-acoes > a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* A confirmação mantém rolagem própria e espaço entre ações em paisagem. */
+.conta-interna [data-excluir-endereco] {
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.conta-interna [data-excluir-endereco-resumo] {
+  padding: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  color: var(--color-muted);
+}
+.conta-interna [data-excluir-endereco-resumo]:empty { display: none; }

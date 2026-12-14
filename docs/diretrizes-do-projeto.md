@@ -508,3 +508,10 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 - Preparar lista e formulário com estados de consulta, nova tentativa, endereço não encontrado, processamento, falha de gravação e confirmação. Exclusão exige diálogo de confirmação, com resumo e retorno de erro.
 - Explicar campos obrigatórios e permitir correção manual dos dados do CEP, inclusive quando a consulta não encontrar resultado ou estiver indisponível.
 - Nesta etapa manter controles bloqueados e avisos de prévia, sem alterar CSS ou JavaScript. A identificação da URL não autoriza acesso; a integração usará a conta autenticada. Seguir para CSS e JavaScript/backend após concordância para cada etapa.
+
+
+### Gerenciamento real de endereços - apresentação em CSS
+
+- Complementar dados-conta.css com estados de consulta, processamento, falhas e confirmação, orientações de CEP, limite e padrão. Usar paleta global, texto e bordas para comunicar estados, preservando hidden e controles bloqueados.
+- Permitir quebra de mensagens e ações, manter áreas de toque de pelo menos 44px e diálogo de exclusão com rolagem em telas baixas e áreas seguras. Reutilizar foco global, coluna única e adaptação móvel existentes.
+- A integração JavaScript/backend continua pendente e depende da concordância para a próxima etapa; estilos não concedem acesso nem comprovam gravação.
