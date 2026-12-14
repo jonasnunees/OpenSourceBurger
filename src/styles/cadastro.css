@@ -166,7 +166,9 @@
   font-size: 0.875rem;
 }
 
-.cadastro-formulario button {
+.cadastro-formulario button,
+.cadastro-acoes button,
+.cadastro-acoes a {
   min-height: 2.75rem;
   max-width: 100%;
   padding: 0.75rem 1rem;
@@ -178,6 +180,18 @@
   font-weight: 800;
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+/* Ações de recuperação continuam acessíveis fora do formulário bloqueado. */
+.cadastro-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.cadastro-acoes a {
+  text-align: center;
 }
 
 .cadastro-formulario .cadastro-enviar {

@@ -375,3 +375,11 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - Manter ambas as páginas fora dos buscadores e do sitemap, inclusive no build com domínio público configurado. Não anunciar cadastro, envio ou confirmação concluídos sem resposta real do serviço.
 
 - Compartilhar a apresentação do cadastro e da confirmação em src/styles/cadastro.css, com cores e fontes globais, cartões escuros, campos arredondados e ação principal laranja. Manter uma coluna nas duas orientações, rolagem livre, áreas seguras, foco visível e áreas de toque de pelo menos 44px. Preservar avisos legíveis, estados ocultos e bloqueio dos fieldsets até integração real.
+
+### Integração do cadastro — JavaScript e backend
+
+- Fixar o SDK oficial `@neon/auth` em 0.8.2, sem frameworks, usando o encaminhador público de `@neon/auth/server`. O pacote antigo `@neondatabase/auth` não deve ser reintroduzido.
+- Coordenar as duas telas em `src/scripts/cadastro.js`, compartilhar a validação sem DOM em `regras-cadastro.js` e repetir a validação no backend. Não anunciar sucesso por navegação ou parâmetros de URL.
+- Separar preparo do aceite, criação, confirmação e conclusão do perfil. O rascunho cifrado em cookie HttpOnly dura 24 horas, não contém senha/código e não concede acesso pessoal. Aplicar o aceite somente à identidade validada pelo Neon; preservar perfis completos e permitir retomar falhas sem recriar conta.
+- Consultar a sessão vigente sem cache e sem renovação na leitura. Limitar a sessão no backend a sete dias da criação. Respostas públicas não contêm credenciais. Manter rotas do provedor fechadas e aceitar apenas as ações de cadastro implementadas.
+- Manter a integração bloqueada até configurar explicitamente o ambiente, aplicar a migração autorizada e conferir a confirmação obrigatória por OTP. A implementação não modifica configurações externas nem migra o banco automaticamente. Ver requisitos e limitações em `docs/cadastro-autenticacao.md`.

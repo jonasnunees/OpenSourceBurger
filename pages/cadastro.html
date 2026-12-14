@@ -31,8 +31,8 @@
         <h1 id="titulo-cadastro" tabindex="-1">Crie sua conta</h1>
         <p>Preencha seus dados. A confirmação do e-mail será necessária para acessar sua conta.</p>
       </section>
-      <p id="aviso-cadastro" role="status" aria-atomic="true" tabindex="-1">Esta tela é uma prévia. O cadastro ainda não está disponível e nenhum dado será enviado.</p>
-      <!-- O bloqueio permanece até a integração real; POST evita dados sensíveis na URL.
+      <p id="aviso-cadastro" role="status" aria-atomic="true" tabindex="-1">Aguarde a verificação de disponibilidade para criar sua conta. Ative o JavaScript para continuar.</p>
+      <!-- O bloqueio permanece até conferir o backend; POST evita dados sensíveis na URL.
            A validação do navegador será complementada pela validação no servidor. -->
       <form id="formulario-cadastro" class="cadastro-formulario" method="post" aria-labelledby="titulo-cadastro" aria-describedby="aviso-cadastro">
         <fieldset disabled>
@@ -51,12 +51,12 @@
           </div>
           <div class="cadastro-campo">
             <label for="senha-cadastro">Senha</label>
-            <input type="password" id="senha-cadastro" name="senha" autocomplete="new-password" minlength="12" aria-describedby="ajuda-senha" required>
+            <input type="password" id="senha-cadastro" name="senha" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="ajuda-senha" required>
             <p id="ajuda-senha">Use pelo menos 12 caracteres. Você pode colar uma senha ou usar seu gerenciador de senhas.</p>
           </div>
           <div class="cadastro-campo">
             <label for="confirmacao-senha">Confirmar senha</label>
-            <input type="password" id="confirmacao-senha" name="confirmacaoSenha" autocomplete="new-password" minlength="12" required>
+            <input type="password" id="confirmacao-senha" name="confirmacaoSenha" autocomplete="new-password" minlength="12" maxlength="128" required>
           </div>
           <button type="button" class="cadastro-mostrar-senha" aria-controls="senha-cadastro confirmacao-senha" aria-pressed="false">Mostrar senhas</button>
           <div class="cadastro-consentimento">
@@ -74,7 +74,13 @@
       </form>
       <!-- Os estados serão preenchidos apenas com resultados confirmados pelo servidor. -->
       <p id="erro-cadastro" role="alert" tabindex="-1" hidden></p>
+      <div class="cadastro-acoes">
+        <button type="button" id="tentar-cadastro" hidden>Tentar novamente</button>
+        <button type="button" id="sair-cadastro" disabled>Sair e limpar cadastro temporário</button>
+      </div>
+      <p class="cadastro-links"><a href="confirmar-email.html">Já iniciou o cadastro? Confirmar e-mail</a></p>
       <p class="cadastro-links"><a href="login.html">Já tenho conta. Ir para o login</a></p>
     </main>
+    <script type="module" src="../src/scripts/cadastro.js"></script>
   </body>
 </html>

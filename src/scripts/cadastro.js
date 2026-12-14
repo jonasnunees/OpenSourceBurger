@@ -1,0 +1,250 @@
+import { mountNavigation } from "../components/navegacao.js";
+import { validarCadastro, validarSenha, destinoAposCadastro } from "./regras-cadastro.js";
+
+mountNavigation(document.querySelector("[data-navigation]"));
+
+const formulario = document.querySelector(".cadastro-formulario");
+const confirmacao = formulario.id === "formulario-confirmacao";
+const campos = formulario.querySelector("fieldset");
+const aviso = document.querySelector(confirmacao ? "#aviso-confirmacao" : "#aviso-cadastro");
+const erro = document.querySelector(confirmacao ? "#erro-confirmacao" : "#erro-cadastro");
+const reenviar = document.querySelector("#reenviar-codigo");
+const concluir = document.querySelector("#concluir-cadastro");
+const sair = document.querySelector("#sair-cadastro");
+const tentar = document.querySelector("#tentar-cadastro");
+let ocupado = false;
+let pronto = false;
+let geracao = 0;
+let preparado = "";
+let reenvioApos = 0;
+let temporizador;
+
+// JSON com credenciais somente em cookies HttpOnly. Não há autenticação ou
+// dados pessoais em localStorage/sessionStorage nem repetição automática de POST.
+async function solicitar(acao, dados) {
+  const resposta = await fetch(`/api/auth/${acao}`, {
+    method: dados === undefined ? "GET" : "POST",
+    credentials: "same-origin", cache: "no-store", redirect: "error",
+    headers: dados === undefined ? {} : { "Content-Type": "application/json", "X-OSB-Request": "1" },
+    ...(dados === undefined ? {} : { body: JSON.stringify(dados) }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const resultado = await resposta.json();
+  if (!resposta.ok) {
+    const falha = new Error(resultado.mensagem || "Não foi possível concluir a solicitação.");
+    falha.campos = resultado.campos;
+    throw falha;
+  }
+  return resultado;
+}
+
+function atualizarBloqueio() {
+  campos.disabled = !pronto || ocupado;
+  formulario.setAttribute("aria-busy", String(ocupado));
+  if (reenviar) reenviar.disabled = !pronto || ocupado || Date.now() < reenvioApos;
+  if (concluir) concluir.disabled = !pronto || ocupado;
+  sair.disabled = !pronto || ocupado;
+  tentar.disabled = ocupado;
+}
+
+function limparErros() {
+  erro.hidden = true;
+  erro.textContent = "";
+  formulario.querySelectorAll('[aria-invalid="true"]').forEach((campo) => campo.removeAttribute("aria-invalid"));
+  formulario.querySelectorAll("input").forEach((campo) => campo.setCustomValidity(""));
+}
+
+function mostrarErro(falha) {
+  erro.textContent = falha.message || "Não foi possível conferir o resultado. Verifique sua conexão e tente novamente. Se já enviou o cadastro, confira seu e-mail antes de repetir.";
+  erro.hidden = false;
+  for (const [nome, mensagem] of Object.entries(falha.campos || {})) {
+    const campo = formulario.elements.namedItem(nome);
+    if (campo instanceof HTMLInputElement) {
+      campo.setAttribute("aria-invalid", "true");
+      campo.setCustomValidity(mensagem);
+    }
+  }
+  erro.focus();
+}
+
+function dadosCadastro() {
+  return {
+    nome: formulario.elements.nome.value,
+    email: formulario.elements.email.value,
+    telefone: formulario.elements.telefone.value,
+    aceiteTermos: formulario.elements.aceiteTermos.checked,
+    ofertas: formulario.elements.ofertas.checked,
+    destino: destinoAposCadastro(new URLSearchParams(location.search).get("destino")),
+  };
+}
+
+function limparSegredos() {
+  formulario.querySelectorAll('input[type="password"], input[autocomplete="new-password"], input[autocomplete="one-time-code"]').forEach((campo) => {
+    campo.value = "";
+    if (campo.autocomplete === "new-password") campo.type = "password";
+  });
+  const mostrar = document.querySelector(".cadastro-mostrar-senha");
+  if (mostrar) {
+    mostrar.textContent = "Mostrar senhas";
+    mostrar.setAttribute("aria-pressed", "false");
+  }
+}
+
+// O resultado só aparece depois de o backend conferir o serviço e salvar o perfil.
+function mostrarResultado(resultado) {
+  if (!["concluido", "email-confirmado"].includes(resultado.etapa)) throw new Error("O servidor não confirmou a conclusão. Tente novamente.");
+  pronto = true;
+  formulario.hidden = true;
+  concluir.hidden = true;
+  aviso.textContent = resultado.etapa === "concluido" ? "Conta criada, e-mail confirmado e cadastro salvo." : "E-mail confirmado pelo serviço. Volte ao login para continuar.";
+  const continuar = document.querySelector("#continuar-cadastro");
+  continuar.href = resultado.etapa === "concluido" ? destinoAposCadastro(resultado.destino) : "login.html";
+  continuar.hidden = false;
+  aviso.focus();
+}
+
+async function executar(operacao) {
+  if (ocupado || !pronto) return;
+  ocupado = true;
+  const atual = geracao;
+  limparErros();
+  atualizarBloqueio();
+  try {
+    await operacao(() => atual === geracao);
+  } catch (falha) {
+    if (atual === geracao) mostrarErro(falha);
+  } finally {
+    limparSegredos();
+    if (atual === geracao) {
+      ocupado = false;
+      atualizarBloqueio();
+    }
+  }
+}
+
+// Instala o bloqueio de envio antes de habilitar os campos. A validação nativa
+// mostra erros por campo; as mesmas regras voltam a ser verificadas no servidor.
+formulario.addEventListener("submit", (evento) => {
+  evento.preventDefault();
+  if (ocupado || !pronto) return;
+  limparErros();
+  if (!formulario.reportValidity()) return;
+  if (confirmacao) {
+    const dados = { email: formulario.elements.email.value, codigo: formulario.elements.codigo.value.trim() };
+    void executar(async (vigente) => {
+      const resultado = await solicitar("confirmar", dados);
+      if (vigente()) mostrarResultado(resultado);
+    });
+    return;
+  }
+  const dados = dadosCadastro();
+  const validacao = validarCadastro(dados);
+  const senha = formulario.elements.senha.value;
+  const confirmacaoSenha = formulario.elements.confirmacaoSenha.value;
+  const erroSenha = validarSenha(senha, confirmacaoSenha);
+  if (erroSenha) validacao.erros.senha = erroSenha;
+  if (Object.keys(validacao.erros).length) {
+    mostrarErro({ message: Object.values(validacao.erros)[0], campos: validacao.erros });
+    return;
+  }
+  void executar(async (vigente) => {
+    const assinatura = JSON.stringify(dados);
+    if (preparado !== assinatura) {
+      const resultado = await solicitar("preparar", dados);
+      if (resultado.etapa !== "preparado") throw new Error("Não foi possível preparar o cadastro.");
+      preparado = assinatura;
+    }
+    if (!vigente()) return;
+    const resultado = await solicitar("cadastro", { senha, confirmacaoSenha });
+    if (resultado.etapa !== "confirmar" || resultado.contaCriada !== true) throw new Error("O serviço não confirmou a criação da conta. Confira seu e-mail antes de repetir.");
+    if (vigente()) location.assign("confirmar-email.html");
+  });
+});
+
+formulario.addEventListener("input", limparErros);
+document.querySelector(".cadastro-mostrar-senha")?.addEventListener("click", (evento) => {
+  const mostrar = evento.currentTarget;
+  const visivel = mostrar.getAttribute("aria-pressed") !== "true";
+  formulario.querySelectorAll('input[autocomplete="new-password"]').forEach((campo) => { campo.type = visivel ? "text" : "password"; });
+  mostrar.textContent = visivel ? "Ocultar senhas" : "Mostrar senhas";
+  mostrar.setAttribute("aria-pressed", String(visivel));
+});
+
+reenviar?.addEventListener("click", () => {
+  if (Date.now() < reenvioApos) return;
+  const email = formulario.elements.email.value;
+  if (!formulario.elements.email.reportValidity()) return;
+  void executar(async (vigente) => {
+    const resultado = await solicitar("reenviar", { email });
+    if (resultado.etapa !== "codigo-solicitado") throw new Error("O serviço não confirmou a solicitação do código.");
+    if (!vigente()) return;
+    aviso.textContent = resultado.mensagem;
+    aviso.focus();
+    reenvioApos = Date.now() + 60000;
+    clearTimeout(temporizador);
+    temporizador = setTimeout(atualizarBloqueio, 60000);
+  });
+});
+
+concluir?.addEventListener("click", () => void executar(async (vigente) => {
+  const resultado = await solicitar("concluir", {});
+  if (vigente()) mostrarResultado(resultado);
+}));
+sair.addEventListener("click", () => void executar(async (vigente) => {
+  const resultado = await solicitar("sair", {});
+  if (resultado.etapa !== "saiu") throw new Error("Não foi possível confirmar a saída.");
+  if (vigente()) location.replace("login.html");
+}));
+
+async function conferirEstado() {
+  const atual = ++geracao;
+  pronto = false;
+  ocupado = true;
+  atualizarBloqueio();
+  limparErros();
+  aviso.textContent = "Conferindo a disponibilidade do cadastro…";
+  try {
+    const resultado = await solicitar("estado");
+    if (atual !== geracao) return;
+    if (!["cadastro", "confirmar", "concluir"].includes(resultado.etapa)) throw new Error("Não foi possível conferir o cadastro.");
+    pronto = true;
+    tentar.hidden = true;
+    if (confirmacao) {
+      formulario.elements.email.value = resultado.email || "";
+      formulario.elements.email.readOnly = Boolean(resultado.email);
+      concluir.hidden = resultado.etapa !== "concluir";
+      formulario.hidden = resultado.etapa === "concluir";
+      aviso.textContent = resultado.etapa === "concluir" ? "Seu e-mail está confirmado. Conclua a gravação do cadastro abaixo; não é necessário criar outra conta." : "Informe o código recebido por e-mail. Você também pode solicitar um novo código.";
+    } else {
+      aviso.textContent = "Preencha os dados e aceite os termos. Após a criação, confirme seu e-mail por código.";
+    }
+  } catch (falha) {
+    if (atual !== geracao) return;
+    aviso.textContent = "O cadastro está temporariamente indisponível. Nenhum novo envio foi realizado nesta consulta.";
+    tentar.hidden = false;
+    mostrarErro(falha);
+  } finally {
+    if (atual === geracao) {
+      ocupado = false;
+      atualizarBloqueio();
+    }
+  }
+}
+
+tentar.addEventListener("click", () => void conferirEstado());
+window.addEventListener("pageshow", () => void conferirEstado());
+window.addEventListener("pagehide", () => {
+  geracao++;
+  pronto = false;
+  ocupado = false;
+  preparado = "";
+  formulario.reset();
+  limparSegredos();
+  limparErros();
+  clearTimeout(temporizador);
+  aviso.textContent = "Conferindo a disponibilidade do cadastro…";
+  formulario.hidden = false;
+  if (concluir) concluir.hidden = true;
+  document.querySelector("#continuar-cadastro")?.setAttribute("hidden", "");
+  atualizarBloqueio();
+});

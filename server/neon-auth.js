@@ -1,0 +1,63 @@
+import { handleAuthRequest, parseSetCookies, serializeSetCookie, NEON_AUTH_SESSION_COOKIE_NAME } from "@neon/auth/server";
+
+const sessaoLocal = "osb_neon_session";
+const seteDias = 7 * 24 * 60 * 60;
+
+// Encaminha somente a credencial de sessão. Cache, JWTs e headers enviados pelo
+// navegador não são usados como prova de identidade ou permissão.
+export function cookieNeon(config, cookies) {
+  const nome = config.local ? sessaoLocal : NEON_AUTH_SESSION_COOKIE_NAME;
+  const entrada = cookies.split(";").map((parte) => parte.trim()).filter((parte) => parte.startsWith(nome + "="));
+  return entrada.length === 1 ? NEON_AUTH_SESSION_COOKIE_NAME + entrada[0].slice(nome.length) : "";
+}
+
+export function cookiesDaResposta(config, headers) {
+  return headers.getSetCookie().flatMap((linha) => parseSetCookies(linha)).filter((cookie) => cookie.name === NEON_AUTH_SESSION_COOKIE_NAME).map((cookie) => {
+    // Em HTTP local o prefixo __Secure- seria rejeitado pelo navegador.
+    const maxAge = Math.min(cookie.maxAge ?? seteDias, seteDias);
+    return serializeSetCookie({ ...cookie, name: config.local ? sessaoLocal : cookie.name,
+      domain: undefined, partitioned: false, path: "/", httpOnly: true,
+      secure: !config.local, sameSite: "lax", maxAge,
+      expires: new Date(Math.min(cookie.expires?.getTime() ?? Infinity, Date.now() + maxAge * 1000)) });
+  });
+}
+
+// Usa o encaminhador oficial sem o cache de sessão do SDK. O servidor do Neon
+// confere a sessão vigente em toda chamada; a resposta bruta fica só no backend.
+export async function chamarNeon(config, cookies, caminho, dados) {
+  const url = new URL("/api/auth/" + caminho, config.origem);
+  if (caminho === "get-session") {
+    url.searchParams.set("disableCookieCache", "true");
+    url.searchParams.set("disableRefresh", "true");
+  }
+  const request = new Request(url, {
+    method: dados === undefined ? "GET" : "POST",
+    headers: { origin: config.origem, cookie: cookieNeon(config, cookies), "content-type": "application/json" },
+    ...(dados === undefined ? {} : { body: JSON.stringify(dados) }),
+  });
+  let temporizador;
+  try {
+    // O SDK ainda não encaminha AbortSignal. Uma resposta incerta não dispara
+    // repetição automática de cadastro: a pessoa pode consultar seu e-mail.
+    const resposta = await Promise.race([
+      handleAuthRequest(config.servico, request, caminho),
+      new Promise((_, rejeitar) => { temporizador = setTimeout(() => rejeitar(new Error("AUTH_TIMEOUT")), 12000); }),
+    ]);
+    const corpo = await resposta.json();
+    return { ok: resposta.ok, status: resposta.status, corpo, cookies: cookiesDaResposta(config, resposta.headers) };
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+// Também limita a sessão no servidor: encurtar só o cookie não impediria sua
+// reutilização após o prazo. A data de criação é a retornada pelo próprio Neon.
+export function sessaoVigente(corpo, agora = Date.now()) {
+  if (corpo === null || (!corpo?.user && !corpo?.session)) return null;
+  const { user, session } = corpo;
+  const criacao = Date.parse(session?.createdAt);
+  const expiracao = Date.parse(session?.expiresAt);
+  if (!user?.id || !user.email || session?.userId !== user.id || !Number.isFinite(criacao) ||
+      !Number.isFinite(expiracao) || criacao > agora || Math.min(expiracao, criacao + seteDias * 1000) <= agora) return null;
+  return { id: user.id, email: user.email, confirmado: user.emailVerified === true };
+}

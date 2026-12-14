@@ -4,6 +4,7 @@ import { readFile, realpath } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import verificarConexao from "../api/conexao.js";
 import listarProdutos from "../api/produtos.js";
+import cadastro from "../server/cadastro.js";
 
 const raiz = await realpath(process.cwd());
 const tipos = {
@@ -19,6 +20,10 @@ const servidor = createServer(async (requisicao, resposta) => {
   for (const [name, value] of Object.entries(securityHeaders)) resposta.setHeader(name, value);
   try {
     const caminho = decodeURIComponent(new URL(requisicao.url, "http://localhost").pathname);
+    if (caminho.startsWith("/api/auth/")) {
+      await cadastro(requisicao, resposta);
+      return;
+    }
     if (caminho === "/api/produtos") {
       await listarProdutos(requisicao, resposta);
       return;

@@ -29,7 +29,7 @@
         <h1 id="titulo-confirmacao" tabindex="-1">Confirme seu e-mail</h1>
         <p>A confirmação por código é necessária para acessar os dados da sua conta.</p>
       </section>
-      <p id="aviso-confirmacao" role="status" aria-atomic="true" tabindex="-1">Esta tela é uma prévia. A confirmação e o reenvio ainda não estão disponíveis. Nenhum código foi enviado por esta tela.</p>
+      <p id="aviso-confirmacao" role="status" aria-atomic="true" tabindex="-1">Aguarde a verificação de disponibilidade para confirmar seu e-mail. Ative o JavaScript para continuar.</p>
       <!-- Não presumir envio nem confirmação a partir de parâmetros da URL.
            O código será validado exclusivamente pelo serviço de autenticação. -->
       <form id="formulario-confirmacao" class="cadastro-formulario" method="post" aria-labelledby="titulo-confirmacao" aria-describedby="aviso-confirmacao">
@@ -41,7 +41,7 @@
           </div>
           <div class="cadastro-campo">
             <label for="codigo-confirmacao">Código de confirmação</label>
-            <input type="text" id="codigo-confirmacao" name="codigo" autocomplete="one-time-code" inputmode="numeric" autocapitalize="none" spellcheck="false" aria-describedby="ajuda-codigo" required>
+            <input type="text" id="codigo-confirmacao" name="codigo" autocomplete="one-time-code" inputmode="numeric" autocapitalize="none" spellcheck="false" maxlength="10" pattern="[0-9]{4,10}" aria-describedby="ajuda-codigo" required>
             <p id="ajuda-codigo">Use o código recebido por e-mail. Se ele expirar, solicite outro abaixo.</p>
           </div>
           <button type="submit" class="cadastro-enviar">Confirmar e-mail</button>
@@ -52,7 +52,15 @@
       <!-- Mensagens e próxima ação dependem da resposta real do serviço. -->
       <p id="erro-confirmacao" role="alert" tabindex="-1" hidden></p>
       <p id="resultado-confirmacao" role="status" aria-atomic="true" tabindex="-1" hidden></p>
+      <div class="cadastro-acoes">
+        <button type="button" id="concluir-cadastro" hidden disabled>Concluir cadastro</button>
+        <button type="button" id="tentar-cadastro" hidden>Tentar novamente</button>
+        <button type="button" id="sair-cadastro" disabled>Sair e limpar cadastro temporário</button>
+        <a id="continuar-cadastro" hidden>Continuar</a>
+      </div>
       <p class="cadastro-links"><a href="login.html">Voltar para o login</a></p>
+      <p class="cadastro-links"><a href="cadastro.html">Preencher dados de cadastro</a></p>
     </main>
+    <script type="module" src="../src/scripts/cadastro.js"></script>
   </body>
 </html>
