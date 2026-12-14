@@ -17,6 +17,13 @@ const mostrarInvalido = () => { secao.hidden = true; invalido.hidden = false; co
 
 if (recuperar) {
   document.querySelector("#aviso-recuperacao").textContent = "Informe seu e-mail. A resposta preserva a privacidade das contas.";
+  // Ao corrigir o endereço, retirar o resultado anterior para não associá-lo
+  // ao novo texto. O próximo envio terá sua própria confirmação.
+  recuperar.elements.email.addEventListener("input", () => {
+    const mensagem = recuperar.querySelector("[data-recuperacao-concluida]");
+    mensagem.hidden = true;
+    mensagem.textContent = "";
+  });
   controles(false);
 } else if (secao) {
   // A presença do token permite preencher o formulário, mas não prova validade.
@@ -66,9 +73,15 @@ formulario?.addEventListener("submit", async (event) => {
       if (!recuperar && resultado.campos?.token) { token = ""; mostrarInvalido(); concluido = true; return; }
       throw new Error(resultado.mensagem || "Não foi possível concluir. Tente novamente.");
     }
-    formulario.reset();
-    if (recuperar) { sucesso.hidden = false; sucesso.focus(); }
-    else {
+    if (recuperar) {
+      // Mostrar exatamente o endereço normalizado enviado, como texto simples.
+      // Manter o campo preenchido facilita perceber e corrigir uma letra errada.
+      formulario.elements.email.value = dados.email;
+      sucesso.textContent = `Solicitação recebida para ${dados.email}. Confira se digitou corretamente. Se houver uma conta com esse endereço, você receberá o link para redefinir a senha. Confira também o spam.`;
+      sucesso.hidden = false;
+      sucesso.focus();
+    } else {
+      formulario.reset();
       token = "";
       concluido = true;
       secao.hidden = true;
@@ -111,6 +124,8 @@ window.addEventListener("pagehide", () => {
   geracao++;
   token = "";
   formulario?.reset();
+  const mensagem = recuperar?.querySelector("[data-recuperacao-concluida]");
+  if (mensagem) { mensagem.hidden = true; mensagem.textContent = ""; }
   if (secao) mostrarInvalido();
 });
 window.addEventListener("pageshow", (evento) => {
