@@ -210,3 +210,73 @@
 @media (orientation: landscape) and (max-height: 32rem) {
   .conta-interna { padding-top: 1rem; gap: 1.25rem; }
 }
+
+/* Os estados do perfil têm texto próprio; a cor apenas reforça a mensagem.
+   Seletores específicos evitam mudar as prévias de endereços. */
+.conta-interna [data-perfil-estado] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.conta-interna [data-perfil-estado]:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.conta-interna [data-perfil-carregando],
+.conta-interna [data-perfil-processando] {
+  color: var(--color-muted);
+}
+.conta-interna [data-perfil-erro],
+.conta-interna [data-perfil-erro-gravacao] {
+  padding: 1rem;
+  border: 1px solid var(--color-danger);
+  border-left-width: 3px;
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-danger);
+}
+.conta-formulario [data-perfil-erro-nome],
+.conta-formulario [data-perfil-erro-telefone] {
+  margin-top: -0.5rem;
+  margin-bottom: 1rem;
+  color: var(--color-danger);
+}
+.conta-formulario #aviso-telefone {
+  margin-top: -0.5rem;
+  margin-bottom: 1rem;
+}
+.conta-formulario input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  border-width: 2px;
+}
+/* Somente leitura continua permitindo selecionar e copiar o e-mail. */
+.conta-formulario input[readonly] {
+  border-style: dashed;
+  color: var(--color-muted);
+}
+.conta-interna [data-perfil-preservado] {
+  color: var(--color-warning);
+  font-size: 0.875rem;
+}
+.conta-interna [data-perfil-mensagem]:not(:empty) {
+  padding: 1rem;
+  border: 1px solid var(--color-success);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-success);
+}
+.conta-interna [data-perfil-tentar],
+.conta-interna [data-perfil-salvar] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* O bloqueio permanece legível e visível durante consulta e gravação. */
+.conta-formulario[data-perfil-formulario] button:disabled {
+  border-style: dashed;
+  background: var(--color-field);
+  color: var(--color-muted);
+}
+.conta-formulario[data-perfil-formulario][aria-busy="true"] {
+  border-color: var(--color-warning);
+}

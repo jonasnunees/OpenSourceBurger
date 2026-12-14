@@ -479,3 +479,9 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 - Editar nome completo, telefone opcional e preferência por ofertas; manter e-mail somente leitura. A integração deverá preservar valores em falhas e ignorar respostas atrasadas.
 - Em Minha conta, manter Meus dados e redefinição por e-mail; identificar como indisponíveis as consultas de pontos, cupons, endereços e pedidos ainda sem backend. Preservar a saída real.
 - Seguir com CSS e JavaScript/backend após concordância para cada etapa.
+
+### Consulta e edição do perfil - apresentação em CSS
+
+- Complementar dados-conta.css com estados de consulta, processamento, erros por campo e de gravação e confirmação. Usar variáveis globais, mensagens em texto e bordas; preservar hidden e os bloqueios dos controles até a integração real.
+- Diferenciar e-mail somente leitura, campos inválidos e gravação em andamento. Manter quebra de mensagens e botões, foco global, áreas de toque e uma coluna sem altura fixa nas duas orientações.
+- Em minha-conta.css, apresentar acessos indisponíveis com texto secundário sem sublinhado. Nenhum estilo concede acesso ou anuncia sucesso sem resposta do backend.

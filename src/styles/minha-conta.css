@@ -197,3 +197,12 @@
     gap: 1.25rem;
   }
 }
+
+/* Recursos sem consulta real não recebem a aparência de um link disponível. */
+.conta-links [aria-disabled="true"] {
+  color: var(--color-muted);
+  text-decoration: none;
+}
+.conta-links a {
+  overflow-wrap: anywhere;
+}
