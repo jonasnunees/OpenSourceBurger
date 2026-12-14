@@ -62,3 +62,10 @@ test("CSRF, limite IP, indisponibilidade e gate bloqueiam redefinição", async 
   assert.equal((await ambiente({ provedor: async () => { throw new Error(dados.token); } }).pedir("redefinir-senha", dados)).status, 503);
   assert.equal((await ambiente({ recuperacaoHabilitada: false }).pedir("redefinir-senha", dados)).status, 503);
 });
+
+test("roteamento dinâmico da Vercel aceita somente ação idêntica ao caminho", async () => {
+  for (const [sufixo, status] of [["?acao=recuperar-senha", 200], ["?acao=entrar", 404], ["?token=segredo", 404], ["?acao=recuperar-senha&acao=recuperar-senha", 404]]) {
+    const r = await ambiente().pedir("recuperar-senha" + sufixo, { email: "ana@example.com" });
+    assert.equal(r.status, status);
+  }
+});

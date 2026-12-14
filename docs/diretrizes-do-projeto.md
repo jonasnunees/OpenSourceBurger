@@ -459,3 +459,8 @@ Os três commits locais de HTML, CSS e integração precisam ser enviados com
 `git push origin rebuild/html-css-js`. A conexão Git com o GitHub está bloqueada
 neste ambiente. Após o envio, conferir o deploy automático e executar o fluxo
 com e-mail real, incluindo reutilização do link e revogação das sessões.
+
+### Compatibilidade do roteamento de autenticação na Vercel
+
+- Permitir na URL interna apenas o parâmetro de rota acao quando ele corresponde exatamente à ação do caminho, sem duplicidade. A plataforma pode acrescentá-lo ao resolver api/auth/[...acao].js. Continuar recusando parâmetros arbitrários, divergentes e credenciais na consulta.
+- Reproduzida em produção a resposta Recurso indisponível na consulta de sessão, antes da autenticação. Adicionado teste para o parâmetro de rota; a correção precisa ser publicada e reconferida em produção antes de considerar o incidente resolvido.

@@ -65,7 +65,13 @@ export function criarHandlerCadastro(dependencias = {}) {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
       const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha"];
-      if (!url.pathname.startsWith("/api/auth/") || !acoes.includes(acao) || url.search) falhar(404, "Recurso indisponível.");
+      // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
+      // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
+      // dados e credenciais continuam restritos ao corpo JSON.
+      const parametrosRota = [...url.searchParams.entries()];
+      const consultaPermitida = parametrosRota.length === 0 ||
+        (parametrosRota.length === 1 && parametrosRota[0][0] === "acao" && parametrosRota[0][1] === acao);
+      if (!url.pathname.startsWith("/api/auth/") || !acoes.includes(acao) || !consultaPermitida) falhar(404, "Recurso indisponível.");
       const metodo = ["estado", "sessao", "conta"].includes(acao) ? "GET" : "POST";
       if (req.method !== metodo) {
         res.setHeader("Allow", metodo);
