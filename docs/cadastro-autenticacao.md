@@ -50,7 +50,7 @@ POSTs exigem Origin exata, JSON e o cabeçalho X-OSB-Request. Não há CORS libe
 Rotas nativas do provedor não são expostas por um proxy genérico. Respostas são
 no-store; erros nunca incluem exceções, cookies, tokens, senhas ou códigos.
 
-## Ativação pendente de aprovação
+## Ativação e pendências
 
 Nenhuma migração ou configuração remota é executada pelo build ou pela API.
 Sem configuração explícita, o backend retorna 503 e a interface mantém os
@@ -91,3 +91,27 @@ e login reais são etapas separadas e não devem ser anunciados como validados.
 Limitação do SDK: `handleAuthRequest` ainda não encaminha AbortSignal. A aplicação
 limita a espera da resposta a 12 segundos; uma operação remota pode continuar
 após esse prazo, portanto o cadastro incerto não é reenviado automaticamente.
+
+## Registro de aplicação — 14/12/2026
+
+- Aplicação autorizada expressamente pelo usuário na branch `production`
+  (`br-snowy-mud-b52sojmm`), banco `neondb`, projeto `fragrant-smoke-49098728`.
+- Migração aplicada em uma transação. A conferência corrigiu os delimitadores
+  de término das funções e incluiu CREATE temporário no schema para permitir
+  transferir a propriedade para osb_writer. Essa permissão foi revogada antes
+  do commit; o papel continua sem CREATE no schema.
+- SHA-256 do SQL aplicado:
+  `7328598a14093a6526b164898859fe8093ae8e1afbf2524bb085b843e6913dc2`.
+- Neon Auth relido após a alteração: confirmação obrigatória ativa, método OTP,
+  envio de confirmação na criação ativo e entrada após confirmação mantida ativa.
+  Envio no login, revogação no reset, SMTP e origens foram preservados.
+- Conferidas as funções com proprietário osb_writer, SECURITY DEFINER e
+  search_path fixo; execução permitida a osb_api e bloqueada para PUBLIC.
+  osb_api continua sem INSERT/UPDATE direto em profiles e sem leitura ou escrita
+  direta na tabela de limites, sem herdar osb_writer.
+- Teste real no banco com o papel osb_api: gravação sem identidade recusada;
+  primeira tentativa permitida e segunda bloqueada pelo contador. O contador
+  de teste foi revertido em uma subtransação, sem criar perfis ou contas.
+- Esta aplicação não configura variáveis locais/Vercel, não publica o site
+  nem comprova entrega de e-mail. A liberação da interface continua dependente
+  da configuração do backend e das verificações reais descritas acima.

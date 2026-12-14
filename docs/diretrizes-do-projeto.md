@@ -383,3 +383,9 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - Separar preparo do aceite, criação, confirmação e conclusão do perfil. O rascunho cifrado em cookie HttpOnly dura 24 horas, não contém senha/código e não concede acesso pessoal. Aplicar o aceite somente à identidade validada pelo Neon; preservar perfis completos e permitir retomar falhas sem recriar conta.
 - Consultar a sessão vigente sem cache e sem renovação na leitura. Limitar a sessão no backend a sete dias da criação. Respostas públicas não contêm credenciais. Manter rotas do provedor fechadas e aceitar apenas as ações de cadastro implementadas.
 - Manter a integração bloqueada até configurar explicitamente o ambiente, aplicar a migração autorizada e conferir a confirmação obrigatória por OTP. A implementação não modifica configurações externas nem migra o banco automaticamente. Ver requisitos e limitações em `docs/cadastro-autenticacao.md`.
+
+### Migração e confirmação no Neon — aplicadas em 14/12/2026
+
+- Com autorização expressa do usuário, aplicada `docs/migrations/20261214-cadastro.sql` no banco neondb da branch production (`br-snowy-mud-b52sojmm`) do projeto OpenSourceBurger. As funções pertencem a osb_writer; osb_api recebe apenas execução e permanece sem gravação direta em perfis ou acesso direto à tabela de limites.
+- Ativadas a confirmação obrigatória por OTP e a solicitação de envio na criação da conta. Mantida a entrada automática após confirmação. Não alterar SMTP, origens ou outras opções sem a definição correspondente.
+- Verificados no banco o bloqueio de gravação sem identidade e o limite de tentativas usando osb_api, com reversão dos dados de teste. Configuração de ambiente, publicação e recebimento/retorno de e-mail real continuam pendentes; não tratar esta aplicação da migração como validação completa do cadastro.

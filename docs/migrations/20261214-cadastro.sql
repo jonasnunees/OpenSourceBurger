@@ -2,6 +2,10 @@
 -- Não modifica contas do Neon nem reaplica as funções antigas do projeto.
 BEGIN;
 
+-- A troca de proprietário exige CREATE no schema. A permissão é temporária,
+-- dentro desta transação, e é retirada antes do commit.
+GRANT CREATE ON SCHEMA osb TO osb_writer;
+
 CREATE TABLE osb.signup_limits (
   key_hash text PRIMARY KEY CHECK (key_hash ~ '^[a-f0-9]{64}$'),
   attempts integer NOT NULL CHECK (attempts > 0),
@@ -31,6 +35,7 @@ BEGIN
     RETURNING true INTO allowed;
   RETURN coalesce(allowed, false);
 END;
+$$;
 
 -- O perfil só é gravado depois de conferir sessão e e-mail no Neon.
 -- Nova tentativa conserva os dados e o aceite de perfis já completos.
@@ -51,6 +56,7 @@ BEGIN
     WHERE osb.profiles.terms_accepted_at IS NULL;
   RETURN uid;
 END;
+$$;
 
 REVOKE ALL ON FUNCTION osb.consume_signup_limit(text,integer,integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION osb.complete_signup(text,text,boolean,timestamptz) FROM PUBLIC;
@@ -60,4 +66,5 @@ ALTER FUNCTION osb.consume_signup_limit(text,integer,integer) OWNER TO osb_write
 ALTER FUNCTION osb.complete_signup(text,text,boolean,timestamptz) OWNER TO osb_writer;
 GRANT EXECUTE ON FUNCTION osb.consume_signup_limit(text,integer,integer) TO osb_api;
 GRANT EXECUTE ON FUNCTION osb.complete_signup(text,text,boolean,timestamptz) TO osb_api;
+REVOKE CREATE ON SCHEMA osb FROM osb_writer;
 COMMIT;
