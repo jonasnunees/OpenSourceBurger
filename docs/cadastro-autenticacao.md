@@ -198,3 +198,37 @@ são comprovados pelos testes com respostas simuladas.
 
 Referências: https://neon.com/docs/auth/guides/password-reset e contratos locais
 em @neon/auth/dist/server.js e better-auth/dist/api/routes/password.mjs.
+
+### Estado externo confirmado em 14/12/2026
+
+Ativada, com autorização do usuário, a opção revoke_sessions_on_password_reset
+na branch production (br-snowy-mud-b52sojmm), projeto fragrant-smoke-49098728.
+Uma nova leitura confirmou true, mantendo confirmação obrigatória por OTP.
+
+A inspeção das chaves na Vercel confirmou ausência das cinco variáveis exigidas:
+AUTH_ORIGIN, NEON_AUTH_BASE_URL, AUTH_COOKIE_SECRET, AUTH_SIGNUP_ENABLED e
+AUTH_PASSWORD_RESET_ENABLED. A revisão automática bloqueou sua criação por
+considerar a autorização limitada à revogação no Neon. Nenhuma dessas variáveis
+foi criada pela tentativa. É necessária autorização específica para gravar um
+segredo novo no backend de produção e habilitar cadastro/recuperação. Depois,
+publicar a revisão atual e testar com uma conta de teste e e-mail acessível.
+Não considerar o fluxo completo validado enquanto essas etapas não ocorrerem.
+
+### Configuração de produção autorizada e aplicada - 14/12/2026
+
+Após autorização específica do usuário, criadas e conferidas na Vercel, somente
+para production: AUTH_ORIGIN=https://open-source-burger.vercel.app,
+NEON_AUTH_BASE_URL apontando para a integração existente, AUTH_COOKIE_SECRET
+novo marcado como sensitive, AUTH_SIGNUP_ENABLED=true e
+AUTH_PASSWORD_RESET_ENABLED=true. O segredo não foi registrado no código nem
+nesta documentação. Mantidas as variáveis de banco existentes.
+
+A configuração deixa de estar pendente; o registro anterior descreve o bloqueio
+antes desta autorização. A tentativa de publicar o commit 6c7bbbc foi recusada
+porque ele ainda não existe no GitHub. A branch remota continua em d785a48;
+foi iniciada uma reconstrução dessa revisão com as novas variáveis, deployment
+dpl_CuTuzM6f4ChkMBMjPRjY7NHCtQmm. Ela não contém o fluxo novo de recuperação.
+Os três commits locais de HTML, CSS e integração precisam ser enviados com
+`git push origin rebuild/html-css-js`. A conexão Git com o GitHub está bloqueada
+neste ambiente. Após o envio, conferir o deploy automático e executar o fluxo
+com e-mail real, incluindo reutilização do link e revogação das sessões.

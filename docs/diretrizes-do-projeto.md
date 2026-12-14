@@ -438,4 +438,24 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - O retorno é fixado pelo servidor em /pages/redefinir-senha.html na origem configurada. O Neon envia o link, valida o callback e consome o token ao salvar. A presença de token permite preencher o formulário, sem anunciar validade; a submissão oficial decide validade, expiração e uso único.
 - Remover consulta e fragmento por replaceState antes de montar componentes; manter token somente na memória e descartá-lo em pagehide e sucesso. Não registrar exceções, senhas ou tokens. Preservar no-referrer, limpar campos no histórico, bloquear duplicidade e ignorar respostas antigas.
 - Aplicar a regra compartilhada de senha de 12 a 128 caracteres e confirmação no cliente e servidor. Após sucesso oficial, expirar cookies locais de sessão e cadastro, avisar outras abas para revalidar e exigir novo login. Não alterar carrinho.
-- AUTH_PASSWORD_RESET_ENABLED permanece false até conferir revogação no provedor. Consulta somente de leitura em 14/12/2026 confirmou revoke_sessions_on_password_reset=false na branch production br-snowy-mud-b52sojmm. Ativação externa ainda pendente; não anunciar validação com contas reais.
+- Em 14/12/2026, com autorização expressa do usuário, ativado e confirmado por nova consulta revoke_sessions_on_password_reset=true na branch production br-snowy-mud-b52sojmm do projeto fragrant-smoke-49098728. Mantidas as demais opções de autenticação. Isso encerra todas as sessões da conta quando uma redefinição for concluída no serviço; não encerra sessões imediatamente pela mudança da configuração.
+- A Vercel ainda não possui AUTH_ORIGIN, NEON_AUTH_BASE_URL, AUTH_COOKIE_SECRET, AUTH_SIGNUP_ENABLED e AUTH_PASSWORD_RESET_ENABLED para produção. A tentativa de cadastrá-las foi rejeitada pela revisão automática por exigir autorização específica para configuração de produção e gravação do segredo. Nenhuma variável foi criada pela tentativa. Publicação e validação com e-mail real continuam pendentes.
+
+### Configuração de produção autorizada e aplicada - 14/12/2026
+
+Após autorização específica do usuário, criadas e conferidas na Vercel, somente
+para production: AUTH_ORIGIN=https://open-source-burger.vercel.app,
+NEON_AUTH_BASE_URL apontando para a integração existente, AUTH_COOKIE_SECRET
+novo marcado como sensitive, AUTH_SIGNUP_ENABLED=true e
+AUTH_PASSWORD_RESET_ENABLED=true. O segredo não foi registrado no código nem
+nesta documentação. Mantidas as variáveis de banco existentes.
+
+A configuração deixa de estar pendente; o registro anterior descreve o bloqueio
+antes desta autorização. A tentativa de publicar o commit 6c7bbbc foi recusada
+porque ele ainda não existe no GitHub. A branch remota continua em d785a48;
+foi iniciada uma reconstrução dessa revisão com as novas variáveis, deployment
+dpl_CuTuzM6f4ChkMBMjPRjY7NHCtQmm. Ela não contém o fluxo novo de recuperação.
+Os três commits locais de HTML, CSS e integração precisam ser enviados com
+`git push origin rebuild/html-css-js`. A conexão Git com o GitHub está bloqueada
+neste ambiente. Após o envio, conferir o deploy automático e executar o fluxo
+com e-mail real, incluindo reutilização do link e revogação das sessões.
