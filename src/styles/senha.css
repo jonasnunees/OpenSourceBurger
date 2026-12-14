@@ -190,3 +190,88 @@
     padding: 1rem;
   }
 }
+
+/* Mensagens longas precisam caber mesmo em celulares estreitos e com zoom. */
+.senha-estado,
+.senha-formulario > p,
+.senha > [data-link-verificando] {
+  overflow-wrap: anywhere;
+}
+
+/* O atributo hidden continua controlando a visibilidade; estilos não liberam o fluxo. */
+.senha [data-senha-processando],
+.senha [data-senha-erro],
+.senha [data-recuperacao-concluida],
+.senha > [data-link-verificando] {
+  padding: 0.875rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.senha [data-senha-processando],
+.senha > [data-link-verificando] {
+  color: var(--color-warning);
+}
+
+.senha [data-senha-erro],
+.senha #erro-email-recuperacao,
+.senha #erro-nova-senha,
+.senha #erro-confirmar-senha {
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+.senha [data-recuperacao-concluida] {
+  color: var(--color-success);
+}
+
+.senha [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.senha #politica-nova-senha {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* Falha de consulta e conclusão usam cartões sem altura fixa para permitir rolagem. */
+.senha [data-link-falha],
+.senha [data-senha-concluida] {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.senha [data-senha-concluida] h2 {
+  border-color: var(--color-success);
+}
+
+.senha [data-link-tentar-novamente] {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 0.5rem;
+  background: var(--color-field);
+  color: var(--color-content);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* O estado de espera não usa movimento nem reduz o contraste das mensagens. */
+.senha-formulario[aria-busy="true"] button:disabled {
+  cursor: progress;
+}
+
+@media (hover: hover) {
+  .senha [data-link-tentar-novamente]:not(:disabled):hover {
+    background: var(--color-surface);
+  }
+}

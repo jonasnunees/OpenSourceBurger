@@ -426,3 +426,8 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - Preparar verificação do link, falha com nova tentativa, link inválido/expirado/utilizado e conclusão. Somente a integração oficial poderá validar o link e anunciar sucesso ou revogação das sessões.
 - Informar senha mínima de 12 caracteres, confirmação e novo login após revogação das sessões. Preservar no-referrer, exclusão dos buscadores e controles bloqueados.
 - Desconectar temporariamente o script de prévia, que habilitava controles sem serviço real. Reconectar o módulo na etapa de JavaScript/backend. Seguir com CSS e integração somente após concordância para cada etapa.
+
+### Recuperação e redefinição reais de senha - apresentação em CSS
+
+- Reutilizar src/styles/senha.css para processamento, resposta neutra, erros gerais e por campo, política de senha, falha de verificação com nova tentativa e conclusão. Usar cores globais, texto explicativo e bordas, sem depender somente da cor.
+- Preservar hidden e controles desativados. Manter mensagens com quebra de texto, cartões sem altura fixa, uma coluna nas duas orientações e botão de nova tentativa com área de toque mínima de 44px. Usar foco global e processamento sem animação.
