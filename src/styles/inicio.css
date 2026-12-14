@@ -221,6 +221,11 @@ body:has(.hours-dialog[open]) {
   white-space: nowrap;
 }
 
+/* Destaca o dia atual e seu horário; aria-current também o identifica para leitores de tela. */
+.hours-table tr[aria-current="date"] {
+  color: var(--color-brand);
+}
+
 /* Aplica o efeito de passar o ponteiro somente em dispositivos que oferecem essa interação. */
 @media (hover: hover) {
   .service-info .hours-trigger:hover {
