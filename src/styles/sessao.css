@@ -1,0 +1,136 @@
+/* Estados compartilhados de sessão: apenas apresentação; a autorização fica no servidor. */
+.sessao-estado,
+[data-login-sessao] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-brand);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.sessao-estado h2,
+[data-login-sessao] h2 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.sessao-estado p,
+[data-login-sessao] p {
+  font-size: 0.875rem;
+}
+
+/* O texto explica cada estado, sem depender apenas da cor. */
+[data-sessao-carregando],
+[data-login-processando],
+[data-sair-processando] {
+  color: var(--color-muted);
+}
+
+[data-sessao-expirada],
+[data-login-expirada] {
+  color: var(--color-warning);
+}
+
+[data-sessao-erro],
+[data-login-erro],
+[data-login-erro-email],
+[data-login-erro-senha],
+[data-sair-mensagem][role="alert"] {
+  color: var(--color-danger);
+}
+
+/* Links de navegação e botões de ação preservam suas funções e áreas de toque. */
+.sessao-estado a,
+.sessao-estado button,
+[data-login-sessao] a,
+[data-login-sessao] button,
+[data-login-tentar] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-field);
+  color: var(--color-content);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+[data-sessao-login],
+[data-sessao-confirmar],
+[data-login-continuar],
+[data-login-confirmar] {
+  text-underline-offset: 0.25em;
+}
+
+/* Sair mantém o destaque de ação sensível, inclusive fora de Minha conta. */
+.sessao-estado [data-sessao-sair],
+[data-login-sessao] [data-login-sair],
+.conta-sessao [data-conta-sair] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.sessao-estado button,
+[data-login-sessao] button,
+[data-login-tentar],
+[data-conta-sair] {
+  cursor: pointer;
+}
+
+.sessao-estado button:disabled,
+[data-login-sessao] button:disabled,
+[data-login-tentar]:disabled,
+[data-conta-sair]:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+/* Mantém o espaçamento dos cartões após inserir o contêiner de conteúdo validado.
+   Não altera hidden: o CSS global mantém o conteúdo oculto até sua liberação. */
+[data-sessao-conteudo] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+[data-sessao-conteudo] dd {
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .sessao-estado a:hover,
+  .sessao-estado button:enabled:hover,
+  [data-login-sessao] a:hover,
+  [data-login-sessao] button:enabled:hover,
+  [data-login-tentar]:enabled:hover,
+  [data-conta-sair]:enabled:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}
+
+/* Sem animações ou alturas fixas: leitura e ações seguem acessíveis em paisagem. */
+@media (max-width: 22rem), (orientation: landscape) and (max-height: 32rem) {
+  .sessao-estado,
+  [data-login-sessao] {
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+
+  [data-sessao-conteudo] {
+    gap: 1rem;
+  }
+}

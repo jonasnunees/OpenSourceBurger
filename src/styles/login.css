@@ -177,3 +177,34 @@
     margin-bottom: 1rem;
   }
 }
+
+
+/* Erros são associados aos campos no HTML; a borda complementa a mensagem. */
+.login-field input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.login-field [data-login-erro-email],
+.login-field [data-login-erro-senha] {
+  font-size: 0.875rem;
+}
+
+[data-login-sessao] {
+  margin-top: 1rem;
+}
+
+/* O estado ocupado será aplicado pela integração, sem animação de carregamento. */
+.login-form[aria-busy="true"] .login-submit {
+  cursor: progress;
+}
+
+.login-form .login-submit:disabled {
+  border: 1px dashed var(--color-on-brand);
+}
+
+@media (hover: hover) {
+  .login-submit:enabled:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}

@@ -397,3 +397,10 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - Preparar Minha conta, Meus dados, endereços, edição de endereço, pedidos e cupons com estado público de sessão e conteúdo pessoal em `data-sessao-conteudo`, oculto pelo atributo `hidden`. A futura integração deve revelar esse conteúdo somente após validação no servidor, ocultá-lo ao sair e revalidar no histórico.
 - Preparar confirmação pendente, falha com nova tentativa e saída, mantendo os novos botões desativados nesta etapa. O botão Sair de Minha conta terá mensagem acessível e estado de processamento; não anunciar saída sem revogação confirmada.
 - Preservar avisos de indisponibilidade das consultas e gravações ainda não integradas. A estrutura HTML não concede autorização nem substitui a proteção das APIs. Não alterar CSS ou JavaScript nesta etapa.
+
+
+### Login, sessão e logout - apresentação em CSS
+
+- Compartilhar os estilos dos estados de sessão em `src/styles/sessao.css`, carregado pelo login e pelas seis páginas pessoais. Usar cartões com paleta global, mensagens de erro e expiração, ações com área de toque de pelo menos 44px, foco global visível e quebra de textos longos.
+- Complementar `src/styles/login.css` com erros por campo e apresentação de processamento e controles desativados. Preservar o atributo `hidden` e os bloqueios da etapa de HTML; CSS não valida nem libera sessões.
+- Manter conteúdo em uma coluna, sem alturas fixas ou animações de carregamento, com espaçamento reduzido em telas estreitas e paisagem. Estilizar Sair como ação sensível e preservar o espaçamento dos cartões dentro do contêiner pessoal.
