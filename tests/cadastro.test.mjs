@@ -7,7 +7,7 @@ import { cookiesDaResposta, cookieNeon, sessaoVigente, chamarNeon } from "../ser
 import { obterConfiguracaoAuth } from "../server/configuracao-auth.js";
 
 const config = { origem: "https://burger.example", servico: "https://ep-teste.neonauth.neon.tech/neondb/auth", segredo: "b".repeat(64), local: false };
-const dados = { nome: "Ana Silva", email: "ANA@example.com ", telefone: "", ofertas: false, aceiteTermos: true };
+const dados = { nome: "Ana Silva", email: "ANA@example.com ", telefone: "22999998888", ofertas: false, aceiteTermos: true };
 const usuario = { id: "usuario-a", email: "ana@example.com", emailVerified: true };
 const dadosSessao = (user = usuario) => ({ user, session: { userId: user.id, createdAt: new Date(Date.now() - 60000).toISOString(), expiresAt: new Date(Date.now() + 86400000).toISOString() } });
 const aceito = (corpo, cookies = []) => ({ ok: true, status: 200, corpo, cookies });
@@ -54,11 +54,12 @@ function rascunho(extra = {}) {
   return gravarRascunho(config, { nome: "Ana Silva", email: "ana@example.com", telefone: null, ofertas: false, nonce: "tentativa-1", aceitoEm: new Date().toISOString(), id: usuario.id, ...extra }).split(";")[0];
 }
 
-test("cadastro aceita telefone ausente e ofertas desmarcadas, sem nascimento", () => {
+test("cadastro exige WhatsApp com DDD e aceita ofertas desmarcadas, sem nascimento", () => {
   const resultado = validarCadastro(dados);
   assert.deepEqual(resultado.erros, {});
   assert.equal(resultado.dados.email, "ana@example.com");
-  assert.equal(resultado.dados.telefone, null);
+  assert.equal(resultado.dados.telefone, "22999998888");
+  for (const telefone of [undefined, null, "", "123", "abc"]) assert.ok(validarCadastro({ ...dados, telefone }).erros.telefone);
   for (const entrada of [{ ...dados, nome: "Ana" }, { ...dados, email: "errado" }, { ...dados, telefone: "abc" }, { ...dados, aceiteTermos: "true" }, { ...dados, ofertas: "sim" }]) assert.ok(Object.keys(validarCadastro(entrada).erros).length);
   assert.equal(validarSenha("senha de 12+!", "senha de 12+!"), "");
   assert.ok(validarSenha("curta", "curta"));

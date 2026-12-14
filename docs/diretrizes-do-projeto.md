@@ -304,7 +304,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 ## Dados pessoais e endereços da conta
 
 - Usar as referências meus-dados-390x844.webp, enderecos-390x844.webp e editar-endereco-390x844.webp para pages/meus-dados.html, pages/enderecos.html e pages/editar-endereco.html. Basear campos e fluxo em 71f7417:src/pages/account/ProfilePage.tsx e AddressPages.tsx. Seguir as etapas HTML, CSS e JavaScript com concordância antes de cada etapa.
-- Preparar nome completo, e-mail somente leitura, telefone opcional e preferência por ofertas. No endereço, preparar destinatário, CEP, consulta de CEP, rua, número, complemento, bairro, cidade, UF, referência e opção de padrão.
+- Preparar nome completo, e-mail somente leitura, WhatsApp com DDD obrigatório e preferência por ofertas. No endereço, preparar destinatário, CEP, consulta de CEP, rua, número, complemento, bairro, cidade, UF, referência e opção de padrão.
 - Preservar como referência funcional o limite de 5 endereços, edição, definição de padrão e exclusão confirmada. O endereço padrão exige outro padrão antes da exclusão; aplicar e validar essas regras no backend na futura integração.
 - Na etapa de HTML, manter formulários, consulta de CEP e gravações desativados, com aviso de prévia e acesso ao login. Preparar lista, modelo de cartão e estados de carregamento, falha e vazio ocultos. Não copiar dados fictícios, presumir lista vazia ou simular sessão e persistência.
 - Conectar Meus dados e Gerenciar endereços em Minha conta e permitir navegação entre lista e formulário. Preparar o contêiner do menu compartilhado para JavaScript. Não consultar dados pessoais nesta etapa; acessos pessoais do menu continuam pelo login.
@@ -327,7 +327,7 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 
 ### Cadastro, confirmação e acesso
 
-- Oferecer cadastro público por nome, e-mail, senha e confirmação da senha, com aceite dos termos registrado no servidor. Telefone opcional, ofertas desmarcadas por padrão e sem exigir nascimento.
+- Oferecer cadastro público por nome, e-mail, senha e confirmação da senha, com aceite dos termos registrado no servidor. WhatsApp com DDD obrigatório, ofertas desmarcadas por padrão e sem exigir nascimento.
 - Exigir senha com pelo menos 12 caracteres, validada também pelo serviço. Permitir colar e usar gerenciadores de senhas; não armazenar ou registrar senhas na aplicação.
 - Exigir confirmação de e-mail por código validado pelo Neon, com reenvio limitado. Contas sem confirmação, inclusive existentes, ficam restritas à confirmação, reenvio e saída, sem acesso aos dados pessoais da aplicação.
 - Fazer login pelo serviço gerenciado e retornar somente a destinos internos permitidos, rejeitando redirecionamentos externos ou manipulados.
@@ -369,7 +369,7 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 ## Cadastro e confirmação de e-mail — etapa de HTML
 
 - Preparar a estrutura em pages/cadastro.html e pages/confirmar-email.html, com acesso Criar conta no login e retorno ao login. Seguir as etapas HTML, CSS e JavaScript com concordância antes de cada etapa.
-- Usar nome completo, e-mail, senha de pelo menos 12 caracteres e confirmação, telefone opcional, aceite obrigatório dos termos e ofertas desmarcadas. Não solicitar nascimento ou endereço no cadastro.
+- Usar nome completo, e-mail, senha de pelo menos 12 caracteres e confirmação, WhatsApp com DDD obrigatório, aceite obrigatório dos termos e ofertas desmarcadas. Não solicitar nascimento ou endereço no cadastro.
 - Preparar confirmação por código e solicitação de novo código, sem fixar formato ou prazo antes de conferir o contrato do Neon. Não tratar navegação ou parâmetros como prova de envio ou confirmação.
 - Nesta etapa, manter campos e ações em fieldsets desativados, sem scripts de envio e com avisos de prévia. Preparar mensagens acessíveis de erro e resultado, inicialmente ocultas. O menu compartilhado será conectado na etapa de JavaScript.
 - Manter ambas as páginas fora dos buscadores e do sitemap, inclusive no build com domínio público configurado. Não anunciar cadastro, envio ou confirmação concluídos sem resposta real do serviço.
@@ -476,7 +476,7 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 ## Consulta e edição do perfil - etapa de HTML
 
 - Preparar Meus dados para consulta, falha com nova tentativa, processamento, erro de gravação e confirmação acessível. Manter controles bloqueados até a integração real; não anunciar gravação por navegação.
-- Editar nome completo, telefone opcional e preferência por ofertas; manter e-mail somente leitura. A integração deverá preservar valores em falhas e ignorar respostas atrasadas.
+- Editar nome completo, WhatsApp com DDD obrigatório e preferência por ofertas; manter e-mail somente leitura. A integração deverá preservar valores em falhas e ignorar respostas atrasadas.
 - Em Minha conta, manter Meus dados e redefinição por e-mail; identificar como indisponíveis as consultas de pontos, cupons, endereços e pedidos ainda sem backend. Preservar a saída real.
 - Seguir com CSS e JavaScript/backend após concordância para cada etapa.
 
@@ -492,3 +492,10 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 - Reutilizar osb.update_profile(text,text,boolean), já existente e conferida em 14/12/2026: execução concedida a osb_api, proprietário osb_writer, identidade de osb.current_customer() e filtro pelo próprio perfil. Definir osb.user_id na mesma transação da gravação. Nenhuma migração ou configuração externa aplicada.
 - Coordenar Meus dados em meus-dados.js, preservando rascunho em memória nas falhas e revalidações transitórias, bloqueando duplicidade e descartando respostas antigas. Limpar na navegação e sessão encerrada; ocultar durante revalidação. Endereços continuam com o módulo de prévia existente.
 - Verificados 80 testes automatizados, incluindo validação, autorização, recusa de identidade/e-mail no corpo, CSRF e falha de gravação. A validação com duas contas reais e revisão visual em navegador continuam pendentes; testes com dependências simuladas não comprovam o fluxo publicado.
+
+
+### WhatsApp obrigatório - decisão aprovada
+
+- Exigir WhatsApp com DDD no cadastro e na edição de Meus dados, validando 10 ou 11 dígitos no cliente e no backend. O campo continua armazenado como telefone; a validação de formato não comprova que o número possui WhatsApp.
+- Contas existentes sem telefone continuam podendo entrar e consultar a conta. Antes de finalizar um pedido, deverão completar o WhatsApp. Aplicar essa exigência também no backend quando a finalização de pedidos for implementada; ela permanece indisponível nesta versão.
+- Esta decisão substitui a regra anterior de telefone opcional. Não alterar a preferência facultativa por ofertas nem tornar o e-mail editável.

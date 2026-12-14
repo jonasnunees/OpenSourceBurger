@@ -8,7 +8,7 @@ export function validarCadastro(entrada = {}) {
   const erros = {};
   if (nome.length < 3 || nome.length > 150 || !nome.includes(" ") || /[\x00-\x1f]/.test(nome)) erros.nome = "Informe nome e sobrenome, com até 150 caracteres.";
   if (!emailValido(email)) erros.email = "Informe um e-mail válido.";
-  if (telefoneOriginal && (!/^[\d\s()+-]+$/.test(telefoneOriginal) || !/^\d{10,11}$/.test(telefone))) erros.telefone = "Informe um telefone com DDD e 10 ou 11 números.";
+  if ((!/^[\d\s()+-]+$/.test(telefoneOriginal) || !/^\d{10,11}$/.test(telefone))) erros.telefone = "Informe um telefone com DDD e 10 ou 11 números para contato pelo WhatsApp.";
   if (entrada.aceiteTermos !== true) erros.aceiteTermos = "Leia e aceite os Termos de Uso para continuar.";
   if (entrada.ofertas !== undefined && typeof entrada.ofertas !== "boolean") erros.ofertas = "Confira a opção de receber ofertas.";
   return { dados: { nome, email, telefone: telefone || null, ofertas: entrada.ofertas === true }, erros };
