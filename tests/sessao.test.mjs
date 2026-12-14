@@ -189,3 +189,22 @@ test("atualização autoriza pela sessão, recusa identidade e email e preserva 
   assert.equal(resposta.status, 503);
   assert.doesNotMatch(resposta.texto, /segredo/);
 });
+
+
+test("endereços usam identidade da sessão, recusam proprietário no corpo e bloqueiam CSRF", async () => {
+  const operacoes=[];
+  const app=ambiente({operarEnderecos:async (u,acao,dados)=> {operacoes.push({u,acao,dados});return [];}});
+  const lista=await app.request('enderecos');
+  assert.equal(lista.status,200);
+  assert.deepEqual(lista.dados,{enderecos:[]});
+  assert.equal(operacoes[0].u.id,usuario.id);
+  const dados={destinatario:'Ana',cep:'28940000',rua:'Rua A',numero:'10',complemento:'',bairro:'Centro',cidade:'São Pedro',uf:'RJ',referencia:'',padrao:true};
+  assert.equal((await app.request('salvar-endereco',dados)).status,200);
+  assert.equal((await app.request('salvar-endereco',{...dados,user_id:'alheio'})).status,400);
+  assert.equal((await app.request('salvar-endereco',{...dados,cep:'123'})).status,400);
+  assert.equal((await app.request('excluir-endereco',{id:'invalido'})).status,400);
+  assert.equal((await app.request('salvar-endereco',dados,{origin:'https://evil.example'})).status,403);
+  const semSessao=ambiente({provedor:async()=>ok(null),operarEnderecos:async()=>assert.fail('não deve consultar')});
+  assert.equal((await semSessao.request('enderecos')).status,401);
+  assert.equal((await semSessao.request('salvar-endereco',dados)).status,401);
+});

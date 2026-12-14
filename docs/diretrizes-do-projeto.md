@@ -515,3 +515,12 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 - Complementar dados-conta.css com estados de consulta, processamento, falhas e confirmação, orientações de CEP, limite e padrão. Usar paleta global, texto e bordas para comunicar estados, preservando hidden e controles bloqueados.
 - Permitir quebra de mensagens e ações, manter áreas de toque de pelo menos 44px e diálogo de exclusão com rolagem em telas baixas e áreas seguras. Reutilizar foco global, coluna única e adaptação móvel existentes.
 - A integração JavaScript/backend continua pendente e depende da concordância para a próxima etapa; estilos não concedem acesso nem comprovam gravação.
+
+
+### Gerenciamento real de endereços - integração JavaScript/backend
+
+- Conectar enderecos.js às ações GET enderecos e POST salvar-endereco/excluir-endereco do backend de autenticação. Exigir sessão confirmada, no-store, origem própria, proteção de requisição e limite por usuário. Identidade vem exclusivamente do provedor; IDs são seletores filtrados pelo proprietário.
+- Reutilizar osb.save_address e osb.delete_address, conferidas por leitura no Neon em 14/12/2026. Aplicar no backend limite de cinco e recusa da exclusão do padrão na mesma transação da escrita, serializando operações por conta com pg_advisory_xact_lock. Preservar padrão existente ao editar sem selecionar outro. Nenhuma migração ou configuração externa aplicada.
+- Compartilhar validação em regras-enderecos.js. Consultar ViaCEP com timeout, sem cookies ou referência da conta; permitir preenchimento e correção manual e ignorar respostas quando o formulário ou a sessão mudar.
+- Preservar formulário em falha de gravação, bloquear duplicidade, invalidar respostas antigas em mudanças de sessão e limpar dados ao sair da página. Recarregar lista após alterações e voltar à lista após gravação confirmada. Liberar Gerenciar endereços em Minha conta.
+- Verificados 81 testes, build e diff. Testes do handler usam dependências simuladas; validação visual e operações com duas contas reais, concorrência no banco e fluxo publicado permanecem pendentes. Não interpretar esses testes como comprovação de produção.

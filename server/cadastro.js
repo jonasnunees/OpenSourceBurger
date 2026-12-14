@@ -1,3 +1,5 @@
+import { operarEnderecos } from "./enderecos.js";
+import { validarEndereco, idEnderecoValido } from "../src/scripts/regras-enderecos.js";
 import { validarPerfil } from "../src/scripts/regras-perfil.js";
 import { exigirSessao, lerPerfil, atualizarPerfil, ErroSessao } from "./sessao.js";
 import { validarLogin, destinoSeguro } from "../src/scripts/regras-sessao.js";
@@ -66,7 +68,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta"];
+      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
       // dados e credenciais continuam restritos ao corpo JSON.
@@ -74,7 +76,7 @@ export function criarHandlerCadastro(dependencias = {}) {
       const consultaPermitida = parametrosRota.length === 0 ||
         (parametrosRota.length === 1 && parametrosRota[0][0] === "acao" && parametrosRota[0][1] === acao);
       if (!url.pathname.startsWith("/api/auth/") || !acoes.includes(acao) || !consultaPermitida) falhar(404, "Recurso indisponível.");
-      const metodo = ["estado", "sessao", "conta"].includes(acao) ? "GET" : "POST";
+      const metodo = ["estado", "sessao", "conta", "enderecos"].includes(acao) ? "GET" : "POST";
       if (req.method !== metodo) {
         res.setHeader("Allow", metodo);
         falhar(405, "Método não permitido.");
@@ -171,6 +173,19 @@ export function criarHandlerCadastro(dependencias = {}) {
         return responder(200, { etapa: "senha-alterada" });
       }
 
+      if (["enderecos", "salvar-endereco", "excluir-endereco"].includes(acao)) {
+        const usuario = await exigirSessao(executar);
+        await consumir("enderecos-usuario", usuario.id, 120, 900);
+        let entrada = corpo;
+        if (acao === "excluir-endereco" && (!idEnderecoValido(corpo.id) || Object.keys(corpo).some(k => k !== 'id'))) falhar(400, "Endereço inválido.");
+        if (acao === "salvar-endereco") {
+          const {dados, erros} = validarEndereco(corpo);
+          if (Object.keys(erros).length) falhar(400, "Confira os campos do endereço.", erros);
+          entrada = {id:corpo.id, dados, padrao:corpo.padrao};
+        }
+        const resultado = await (dependencias.operarEnderecos ?? operarEnderecos)(usuario, acao, entrada);
+        return responder(200, acao === 'enderecos' ? {enderecos:resultado} : {etapa:'endereco-atualizado'});
+      }
       if (acao === "atualizar-conta") {
         const usuario = await exigirSessao(executar);
         const { dados, erros } = validarPerfil(corpo);

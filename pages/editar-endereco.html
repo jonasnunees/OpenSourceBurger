@@ -48,10 +48,6 @@
       </section>
 
       <div data-sessao-conteudo hidden>
-      <aside class="conta-aviso" aria-labelledby="titulo-previa">
-        <h2 id="titulo-previa">Recurso ainda indisponível</h2>
-        <p id="aviso-previa">Esta página é uma prévia. A consulta e a alteração dos seus dados e endereços estarão disponíveis após a integração dos dados da conta. Nenhum dado será enviado ou salvo nesta etapa.</p>
-      </aside>
       <p id="regras-enderecos">Você pode cadastrar até 5 endereços. O primeiro será o padrão. Para excluir o padrão, cadastre outro endereço e defina-o como padrão antes. Se houver apenas um endereço, ele poderá ser editado, mas não excluído.</p>
       <!-- O título será alterado para Editar endereço somente depois que um
            endereço da conta for carregado. Parâmetros da URL não autorizam acesso. -->
@@ -62,7 +58,7 @@
         <a href="enderecos.html">Voltar aos endereços</a>
       </div>
       <p data-endereco-nao-encontrado hidden>Endereço não encontrado na sua conta. Volte à lista para escolher um endereço.</p>
-      <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-previa regras-enderecos aviso-obrigatorios">
+      <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="regras-enderecos aviso-obrigatorios">
         <p id="aviso-obrigatorios">Todos os campos são obrigatórios, exceto complemento e ponto de referência.</p>
         <fieldset disabled>
           <legend class="visually-hidden">Dados do endereço</legend>
@@ -106,6 +102,6 @@
       </div>
     </main>
     <!-- Conecta o menu e protege a prévia sem consultar ou salvar dados pessoais. -->
-    <script type="module" src="../src/scripts/dados-conta.js"></script>
+    <script type="module" src="../src/scripts/enderecos.js"></script>
   </body>
 </html>
