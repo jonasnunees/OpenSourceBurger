@@ -1,4 +1,5 @@
-import { exigirSessao, lerPerfil, ErroSessao } from "./sessao.js";
+import { validarPerfil } from "../src/scripts/regras-perfil.js";
+import { exigirSessao, lerPerfil, atualizarPerfil, ErroSessao } from "./sessao.js";
 import { validarLogin, destinoSeguro } from "../src/scripts/regras-sessao.js";
 import { randomUUID } from "node:crypto";
 import { obterConfiguracaoAuth } from "./configuracao-auth.js";
@@ -49,6 +50,7 @@ export function criarHandlerCadastro(dependencias = {}) {
   const provedor = dependencias.provedor ?? chamarNeon;
   const limitar = dependencias.limitar ?? limitarTentativa;
   const migracao = dependencias.migracao ?? conferirMigracao;
+  const editarPerfil = dependencias.atualizarPerfil ?? atualizarPerfil;
   const consultarPerfil = dependencias.lerPerfil ?? lerPerfil;
   const salvarPerfil = dependencias.salvarPerfil ?? concluirPerfil;
 
@@ -64,7 +66,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha"];
+      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
       // dados e credenciais continuam restritos ao corpo JSON.
@@ -169,12 +171,22 @@ export function criarHandlerCadastro(dependencias = {}) {
         return responder(200, { etapa: "senha-alterada" });
       }
 
+      if (acao === "atualizar-conta") {
+        const usuario = await exigirSessao(executar);
+        const { dados, erros } = validarPerfil(corpo);
+        if (Object.keys(erros).length) falhar(400, "Confira os campos indicados.", erros);
+        await consumir("perfil-usuario", usuario.id, 30, 900);
+        const perfil = await editarPerfil(usuario, dados);
+        if (!perfil || perfil.id !== usuario.id) falhar(404, "Perfil indisponível.");
+        return responder(200, { etapa: "perfil-salvo" });
+      }
+
       if (acao === "sessao" || acao === "conta") {
         const usuario = await exigirSessao(executar);
         if (acao === "sessao") return responder(200, { autenticado: true, expiraEm: usuario.expiraEm });
         const perfil = await consultarPerfil(usuario);
         if (!perfil || perfil.id !== usuario.id) falhar(404, "Perfil indisponível. Se o cadastro não foi concluído, retome a confirmação de e-mail.");
-        return responder(200, { nome: perfil.nome, telefone: perfil.telefone, email: usuario.email });
+        return responder(200, { nome: perfil.nome, telefone: perfil.telefone, ofertas: perfil.ofertas === true, email: usuario.email });
       }
       if (acao === "entrar") {
         const { email, erros } = validarLogin(corpo);

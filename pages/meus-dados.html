@@ -48,7 +48,6 @@
       </section>
 
       <div data-sessao-conteudo hidden>
-      <p id="aviso-integracao" class="conta-aviso">A edição dos dados está sendo integrada. Os campos serão liberados após a consulta segura da sua conta.</p>
       <!-- A consulta e a gravação terão estados separados da verificação da sessão. -->
       <section data-perfil-estado aria-label="Consulta dos dados">
         <p role="status" aria-atomic="true" data-perfil-carregando hidden>Carregando seus dados.</p>
@@ -57,7 +56,7 @@
       </section>
       <!-- O backend será responsável por autorizar e validar cada gravação.
            Até essa integração, o conjunto permanece bloqueado. -->
-      <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-integracao" data-perfil-formulario>
+      <form class="conta-formulario" aria-labelledby="titulo-pagina" data-perfil-formulario>
         <fieldset disabled>
           <legend class="visually-hidden">Dados do perfil</legend>
           <label for="nome">Nome completo</label>
@@ -86,6 +85,6 @@
       </div>
     </main>
     <!-- Conecta o menu e protege a prévia sem consultar ou salvar dados pessoais. -->
-    <script type="module" src="../src/scripts/dados-conta.js"></script>
+    <script type="module" src="../src/scripts/meus-dados.js"></script>
   </body>
 </html>

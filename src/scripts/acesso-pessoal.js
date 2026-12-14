@@ -2,7 +2,7 @@ import { observarSessao, verificarSessao, solicitarAuth, encerrarSessao, urlLogi
 
 // A estrutura pública aparece imediatamente; o conteúdo pessoal só é revelado
 // depois da sessão, e cada resposta tardia perde validade ao mudar de estado.
-export function protegerPaginaPessoal({ perfil = false } = {}) {
+export function protegerPaginaPessoal({ perfil = false, preservarFormulario = false } = {}) {
   const painel = document.querySelector("[data-sessao-estado]");
   const conteudo = document.querySelector("[data-sessao-conteudo]");
   const mensagem = painel.querySelector("[data-sessao-mensagem]");
@@ -19,7 +19,7 @@ export function protegerPaginaPessoal({ perfil = false } = {}) {
   function limparDados() {
     conteudo.hidden = true;
     conteudo.querySelectorAll("[data-conta-nome], [data-conta-email], [data-conta-telefone]").forEach((campo) => { campo.textContent = ""; });
-    conteudo.querySelectorAll("form").forEach((formulario) => formulario.reset());
+    if (!preservarFormulario) conteudo.querySelectorAll("form").forEach((formulario) => formulario.reset());
   }
 
   observarSessao(async (estado) => {

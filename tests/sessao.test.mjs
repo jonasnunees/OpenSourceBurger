@@ -166,3 +166,26 @@ test("adaptador oficial encaminha login e logout sem credenciais em JSON públic
   assert.match(chamadas[1].url, /sign-out$/);
   assert.equal(chamadas[1].opcoes.headers.get("cookie"), "__Secure-neon-auth.session_token=abc");
 });
+
+
+test("atualização autoriza pela sessão, recusa identidade e email e preserva campos permitidos", async () => {
+  const gravacoes = [];
+  const app = ambiente({ atualizarPerfil: async (u, dados) => { gravacoes.push({ u, dados }); return { id: u.id }; } });
+  const dados = { nome: "Ana Silva", telefone: "(22) 99999-8888", ofertas: false };
+  assert.equal((await app.request("atualizar-conta", dados)).dados.etapa, "perfil-salvo");
+  assert.equal(gravacoes[0].u.id, usuario.id);
+  assert.deepEqual(gravacoes[0].dados, { nome: "Ana Silva", telefone: "22999998888", ofertas: false });
+  for (const invalido of [{ ...dados, id: "outro" }, { ...dados, email: "outro@example.com" }, { ...dados, nome: "A" }, { ...dados, ofertas: "false" }]) {
+    assert.equal((await app.request("atualizar-conta", invalido)).status, 400);
+  }
+  assert.equal((await app.request("atualizar-conta", dados, { origin: "https://evil.example" })).status, 403);
+  assert.equal(gravacoes.length, 1);
+  const visitante = ambiente({ provedor: async () => ok(null), atualizarPerfil: async () => { throw new Error("Não deveria gravar"); } });
+  assert.equal((await visitante.request("atualizar-conta", dados)).status, 401);
+  const alheio = ambiente({ atualizarPerfil: async () => ({ id: "outro" }) });
+  assert.equal((await alheio.request("atualizar-conta", dados)).status, 404);
+  const falha = ambiente({ atualizarPerfil: async () => { throw new Error("segredo"); } });
+  const resposta = await falha.request("atualizar-conta", dados);
+  assert.equal(resposta.status, 503);
+  assert.doesNotMatch(resposta.texto, /segredo/);
+});

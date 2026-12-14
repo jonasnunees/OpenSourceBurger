@@ -24,7 +24,24 @@ export async function lerPerfil(usuario) {
   const sql = await obterBanco();
   const [, linhas] = await sql.transaction([
     sql`SELECT set_config('osb.user_id', ${usuario.id}, true)`,
-    sql`SELECT id, name AS nome, phone AS telefone FROM osb.profiles WHERE id = ${usuario.id}`,
+    sql`SELECT id, name AS nome, phone AS telefone, marketing AS ofertas FROM osb.profiles WHERE id = ${usuario.id}`,
   ], { readOnly: true, fetchOptions: { signal: AbortSignal.timeout(10000) } });
   return linhas[0] ?? null;
+}
+
+// A função existente permite editar apenas o próprio perfil. O contexto de
+// identidade e a escrita ficam juntos, sem deixar identidade no pool.
+export async function atualizarPerfil(usuario, dados) {
+  const sql = await obterBanco();
+  try {
+    const [, linhas] = await sql.transaction([
+      sql`SELECT set_config('osb.user_id', ${usuario.id}, true)`,
+      sql`SELECT id, name AS nome, phone AS telefone, marketing AS ofertas
+          FROM osb.update_profile(${dados.nome}, ${dados.telefone}, ${dados.ofertas})`,
+    ], { fetchOptions: { signal: AbortSignal.timeout(10000) } });
+    return linhas[0] ?? null;
+  } catch (erro) {
+    if (erro.code === "P0002") throw new ErroSessao(404, "Perfil indisponível.");
+    throw erro;
+  }
 }

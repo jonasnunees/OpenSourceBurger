@@ -485,3 +485,10 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 - Complementar dados-conta.css com estados de consulta, processamento, erros por campo e de gravação e confirmação. Usar variáveis globais, mensagens em texto e bordas; preservar hidden e os bloqueios dos controles até a integração real.
 - Diferenciar e-mail somente leitura, campos inválidos e gravação em andamento. Manter quebra de mensagens e botões, foco global, áreas de toque e uma coluna sem altura fixa nas duas orientações.
 - Em minha-conta.css, apresentar acessos indisponíveis com texto secundário sem sublinhado. Nenhum estilo concede acesso ou anuncia sucesso sem resposta do backend.
+
+### Consulta e edição do perfil - integração
+
+- GET /api/auth/conta inclui a preferência por ofertas. POST /api/auth/atualizar-conta aceita exclusivamente nome, telefone e ofertas, valida no servidor e exige sessão confirmada, origem própria, cabeçalho de proteção e limite por usuário. O e-mail vem do Neon e permanece somente leitura.
+- Reutilizar osb.update_profile(text,text,boolean), já existente e conferida em 14/12/2026: execução concedida a osb_api, proprietário osb_writer, identidade de osb.current_customer() e filtro pelo próprio perfil. Definir osb.user_id na mesma transação da gravação. Nenhuma migração ou configuração externa aplicada.
+- Coordenar Meus dados em meus-dados.js, preservando rascunho em memória nas falhas e revalidações transitórias, bloqueando duplicidade e descartando respostas antigas. Limpar na navegação e sessão encerrada; ocultar durante revalidação. Endereços continuam com o módulo de prévia existente.
+- Verificados 80 testes automatizados, incluindo validação, autorização, recusa de identidade/e-mail no corpo, CSRF e falha de gravação. A validação com duas contas reais e revisão visual em navegador continuam pendentes; testes com dependências simuladas não comprovam o fluxo publicado.
