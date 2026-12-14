@@ -23,6 +23,11 @@ export function startingPrice(product) {
 // Recebe identificadores, não preços informados pela interface ou pelo armazenamento.
 export function prepareItem(product, selections = {}) {
   if (!product || product.available === false || startingPrice(product) === null) throw new Error("Produto indisponível.");
+  // Não aceita escolhas de grupos removidos: isso mudaria a variante silenciosamente.
+  if (!selections || typeof selections !== "object" || Array.isArray(selections) ||
+      Object.keys(selections).some((id) => !product.optionGroups.some((group) => group.id === id))) {
+    throw new Error("Escolhas não existem mais no catálogo.");
+  }
   let price = product.price;
   let extras = 0;
   const names = [];

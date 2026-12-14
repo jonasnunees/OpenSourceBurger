@@ -47,3 +47,25 @@ test("conserva seleção em memória quando o armazenamento falha e limita obser
     else delete globalThis.sessionStorage;
   }
 });
+
+
+test("grupo removido não converte uma variante em produto simples", () => {
+  saveSelection([{ productId: "teste", selections: { removido: ["extra"] }, quantity: 1 }]);
+  assert.deepEqual(readSelection([product]), []);
+});
+
+test("formato corrompido preserva seleção em memória", () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  let value = "[]";
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: {
+    getItem: () => value, setItem: (_, next) => { value = next; },
+  } });
+  try {
+    saveSelection([{ productId: "teste", selections: {}, quantity: 2 }]);
+    value = "{}";
+    assert.equal(readSelection([product])[0].quantity, 2);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "sessionStorage", previous);
+    else delete globalThis.sessionStorage;
+  }
+});

@@ -8,8 +8,16 @@ import { mountNavigation } from "../components/navegacao.js";
 
 mountNavigation(document.querySelector("[data-navigation]"));
 
+let limparCardapio = () => {};
+
 // Inicia os controles somente depois de receber os preços reais do banco.
 function iniciarCardapio(products) {
+  limparCardapio();
+  // Substitui controles para retirar eventos antigos ao revalidar pelo histórico.
+  for (const element of document.querySelectorAll("#formulario-personalizacao, .catalog-tabs, #buscar-produto, [data-open-cart], [data-close-order]")) {
+    element.replaceWith(element.cloneNode(true));
+  }
+  document.querySelectorAll("[data-category]").forEach((list) => list.replaceChildren());
   const catalog = prepararCatalogo(products, [...document.querySelectorAll("[data-category]")].map((lista) => lista.dataset.category));
   const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
   const money = (cents) => currency.format(cents / 100);
@@ -233,6 +241,10 @@ function iniciarCardapio(products) {
     const index = panels.findIndex((panel) => `#${panel.id}` === location.hash);
     activateTab(index < 0 ? 0 : index);
   }
+  limparCardapio = () => {
+    window.removeEventListener("hashchange", restoreCategory);
+    window.removeEventListener("popstate", restoreCategory);
+  };
   window.addEventListener("hashchange", restoreCategory);
   window.addEventListener("popstate", restoreCategory);
   search.addEventListener("input", renderCatalog);
@@ -274,4 +286,4 @@ tentarNovamente.addEventListener("click", carregarCardapio);
 carregarCardapio();
 
 // Um retorno pelo histórico deve consultar os preços atuais e reconstruir os eventos uma única vez.
-window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+window.addEventListener("pageshow", (event) => { if (event.persisted) carregarCardapio(); });

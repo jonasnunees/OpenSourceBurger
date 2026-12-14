@@ -9,7 +9,13 @@ let unsaved = false;
 export function readSelection(catalog) {
   if (!Array.isArray(catalog)) throw new TypeError("Informe o catálogo atualizado para restaurar a seleção.");
   let saved = memorySelection;
-  try { if (!unsaved) saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]"); }
+  try {
+    if (!unsaved) {
+      const raw = sessionStorage.getItem(storageKey);
+      const parsed = raw === null ? memorySelection : JSON.parse(raw);
+      if (Array.isArray(parsed)) saved = parsed;
+    }
+  }
   catch { /* Se o armazenamento falhar, conserva a seleção em memória nesta página. */ }
   const restored = [];
   if (Array.isArray(saved)) {

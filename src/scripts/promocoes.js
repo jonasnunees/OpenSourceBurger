@@ -36,7 +36,7 @@ function addPromotion(product) {
   try {
     const prepared = prepareItem(product);
     if (quantityOf(product.id) >= 99) return;
-    const existing = selection.find((item) => item.productId === product.id && !item.notes);
+    const existing = selection.find((item) => item.productId === product.id && !item.notes && JSON.stringify(item.selections) === JSON.stringify(prepared.selections));
     if (existing) existing.quantity += 1;
     else selection.push({ ...prepared, quantity: 1 });
     const persisted = saveSelection(selection);
@@ -113,7 +113,7 @@ async function load() {
   }
 }
 retry.addEventListener("click", load);
-window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+window.addEventListener("pageshow", (event) => { if (event.persisted) load(); });
 
 // Observa a entrada de cada cartão sem executar código a cada movimento de rolagem.
 // Os mesmos limites da branch principal iniciam o efeito quando 15% do cartão

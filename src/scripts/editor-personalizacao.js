@@ -42,8 +42,8 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
     dialog.querySelector("#limite-observacoes-item").textContent = `${length} / 500 caracteres, incluindo observações rápidas.`;
   }
   // As propriedades substituem os eventos da abertura anterior do editor.
-  notes.oninput = updateNotes;
-  quickList.onchange = updateNotes;
+  notes.oninput = () => { updateNotes(); onChange(); };
+  quickList.onchange = () => { updateNotes(); onChange(); };
   updateNotes();
 
   const companionSection = dialog.querySelector("[data-personalization-companions]");
