@@ -471,3 +471,11 @@ com e-mail real, incluindo reutilização do link e revogação das sessões.
 
 - Após solicitação aceita, manter preenchido o e-mail normalizado enviado e incluí-lo na mensagem neutra, orientando conferir a digitação e o spam. Informar envio de link condicionado à existência da conta, sem revelar cadastro nem garantir entrega.
 - Inserir o endereço somente como texto, sem HTML, logs ou armazenamento. Ao editar o campo, ocultar e limpar o resultado anterior; ao sair, limpar também o endereço da mensagem e do formulário. Preservar os bloqueios contra duplicidade e a validação real pelo Neon.
+
+
+## Consulta e edição do perfil - etapa de HTML
+
+- Preparar Meus dados para consulta, falha com nova tentativa, processamento, erro de gravação e confirmação acessível. Manter controles bloqueados até a integração real; não anunciar gravação por navegação.
+- Editar nome completo, telefone opcional e preferência por ofertas; manter e-mail somente leitura. A integração deverá preservar valores em falhas e ignorar respostas atrasadas.
+- Em Minha conta, manter Meus dados e redefinição por e-mail; identificar como indisponíveis as consultas de pontos, cupons, endereços e pedidos ainda sem backend. Preservar a saída real.
+- Seguir com CSS e JavaScript/backend após concordância para cada etapa.

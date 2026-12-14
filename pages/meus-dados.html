@@ -48,31 +48,40 @@
       </section>
 
       <div data-sessao-conteudo hidden>
-      <aside class="conta-aviso" aria-labelledby="titulo-previa">
-        <h2 id="titulo-previa">Recurso ainda indisponível</h2>
-        <p id="aviso-previa">Esta página é uma prévia. A consulta e a alteração dos seus dados e endereços estarão disponíveis após a integração dos dados da conta. Nenhum dado será enviado ou salvo nesta etapa.</p>
-      </aside>
-      <!-- O conjunto desativado impede edição e envio antes da integração real.
-           Não copiar os dados de demonstração da referência visual. -->
-      <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-previa">
+      <p id="aviso-integracao" class="conta-aviso">A edição dos dados está sendo integrada. Os campos serão liberados após a consulta segura da sua conta.</p>
+      <!-- A consulta e a gravação terão estados separados da verificação da sessão. -->
+      <section data-perfil-estado aria-label="Consulta dos dados">
+        <p role="status" aria-atomic="true" data-perfil-carregando hidden>Carregando seus dados.</p>
+        <p role="alert" data-perfil-erro hidden></p>
+        <button type="button" data-perfil-tentar hidden disabled>Tentar carregar novamente</button>
+      </section>
+      <!-- O backend será responsável por autorizar e validar cada gravação.
+           Até essa integração, o conjunto permanece bloqueado. -->
+      <form class="conta-formulario" aria-labelledby="titulo-pagina" aria-describedby="aviso-integracao" data-perfil-formulario>
         <fieldset disabled>
           <legend class="visually-hidden">Dados do perfil</legend>
           <label for="nome">Nome completo</label>
-          <input id="nome" name="nome" type="text" autocomplete="name" minlength="3" maxlength="150" required>
+          <input id="nome" name="nome" type="text" autocomplete="name" minlength="3" maxlength="150" required aria-describedby="erro-nome">
+          <p id="erro-nome" data-perfil-erro-nome hidden></p>
           <label for="email">E-mail</label>
           <input id="email" name="email" type="email" autocomplete="email" readonly aria-describedby="aviso-email">
           <p id="aviso-email">O e-mail da sua autenticação não pode ser alterado nesta tela.</p>
           <label for="telefone">Telefone com DDD (opcional)</label>
-          <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15">
+          <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" aria-describedby="aviso-telefone erro-telefone">
+          <p id="aviso-telefone">Informe o DDD e o número, ou deixe em branco.</p>
+          <p id="erro-telefone" data-perfil-erro-telefone hidden></p>
           <label class="conta-checkbox" for="ofertas">
             <input id="ofertas" name="ofertas" type="checkbox">
             Quero receber novidades e ofertas por e-mail.
           </label>
           <!-- A ação só poderá enviar o formulário após autorização no backend. -->
-          <button type="submit" disabled>Salvar alterações</button>
+          <button type="submit" data-perfil-salvar disabled>Salvar alterações</button>
         </fieldset>
       </form>
-      <p role="status" aria-atomic="true" data-perfil-mensagem></p>
+      <p role="status" aria-atomic="true" data-perfil-processando hidden>Salvando suas alterações.</p>
+      <p role="alert" tabindex="-1" data-perfil-erro-gravacao hidden></p>
+      <p data-perfil-preservado hidden>Suas alterações continuam no formulário. Confira os dados e tente salvar novamente.</p>
+      <p role="status" aria-atomic="true" tabindex="-1" data-perfil-mensagem></p>
       <a href="minha-conta.html">Voltar para minha conta</a>
       </div>
     </main>
