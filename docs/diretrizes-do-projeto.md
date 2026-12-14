@@ -365,3 +365,11 @@ Esta seção define a arquitetura das próximas integrações. Não torna dispon
 - Definir remetente e provedor SMTP para produção. O remetente compartilhado existente do Neon pode ser usado em testes de confirmação por código e recuperação; não representa a configuração final de envio.
 - A confirmação obrigatória e a revogação após redefinição estavam desativadas na consulta de 14/12/2026. Configurá-las somente em etapa autorizada, sem desativar proteções existentes ou recriar o serviço.
 - Referências técnicas: https://neon.com/docs/auth/production-checklist, https://neon.com/docs/auth/guides/email-verification, https://neon.com/docs/auth/guides/password-reset e https://github.com/neondatabase/neon-js/blob/main/packages/auth/BUILDING-AN-ADAPTER.md. Conferir a documentação da versão escolhida na implementação.
+
+## Cadastro e confirmação de e-mail — etapa de HTML
+
+- Preparar a estrutura em pages/cadastro.html e pages/confirmar-email.html, com acesso Criar conta no login e retorno ao login. Seguir as etapas HTML, CSS e JavaScript com concordância antes de cada etapa.
+- Usar nome completo, e-mail, senha de pelo menos 12 caracteres e confirmação, telefone opcional, aceite obrigatório dos termos e ofertas desmarcadas. Não solicitar nascimento ou endereço no cadastro.
+- Preparar confirmação por código e solicitação de novo código, sem fixar formato ou prazo antes de conferir o contrato do Neon. Não tratar navegação ou parâmetros como prova de envio ou confirmação.
+- Nesta etapa, manter campos e ações em fieldsets desativados, sem scripts de envio e com avisos de prévia. Preparar mensagens acessíveis de erro e resultado, inicialmente ocultas. O menu compartilhado será conectado na etapa de JavaScript.
+- Manter ambas as páginas fora dos buscadores e do sitemap, inclusive no build com domínio público configurado. Não anunciar cadastro, envio ou confirmação concluídos sem resposta real do serviço.

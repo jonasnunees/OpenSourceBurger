@@ -26,7 +26,7 @@ const escape = (value) => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;
 for (const page of pages) {
   const file = resolve(destino, page);
   let html = await readFile(file, "utf8");
-  const privatePage = /pages\/(login|carrinho|minha-conta|meus-dados|enderecos|editar-endereco|meus-cupons|meus-pedidos|recuperar-senha|redefinir-senha)\.html$/.test(page);
+  const privatePage = /pages\/(login|cadastro|confirmar-email|carrinho|minha-conta|meus-dados|enderecos|editar-endereco|meus-cupons|meus-pedidos|recuperar-senha|redefinir-senha)\.html$/.test(page);
   if (!base && !html.includes('name="robots"')) html = html.replace("</head>", '  <meta name="robots" content="noindex, nofollow">\n  </head>');
   if (base && !privatePage) {
     const url = new URL(page === "index.html" ? "/" : page, base).href;
@@ -46,6 +46,6 @@ for (const page of pages) {
   }
   await writeFile(file, html);
 }
-await writeFile(resolve(destino, "robots.txt"), base ? `User-agent: *\nDisallow: /pages/login.html\nDisallow: /pages/recuperar-senha.html\nDisallow: /pages/redefinir-senha.html\nDisallow: /pages/carrinho.html\nDisallow: /pages/minha-conta.html\nDisallow: /pages/meus-dados.html\nDisallow: /pages/enderecos.html\nDisallow: /pages/editar-endereco.html\nDisallow: /pages/meus-cupons.html\nDisallow: /pages/meus-pedidos.html\nDisallow: /api/\nSitemap: ${new URL("sitemap.xml", base).href}\n` : "User-agent: *\nDisallow: /\n");
+await writeFile(resolve(destino, "robots.txt"), base ? `User-agent: *\nDisallow: /pages/login.html\nDisallow: /pages/cadastro.html\nDisallow: /pages/confirmar-email.html\nDisallow: /pages/recuperar-senha.html\nDisallow: /pages/redefinir-senha.html\nDisallow: /pages/carrinho.html\nDisallow: /pages/minha-conta.html\nDisallow: /pages/meus-dados.html\nDisallow: /pages/enderecos.html\nDisallow: /pages/editar-endereco.html\nDisallow: /pages/meus-cupons.html\nDisallow: /pages/meus-pedidos.html\nDisallow: /api/\nSitemap: ${new URL("sitemap.xml", base).href}\n` : "User-agent: *\nDisallow: /\n");
 if (base) await writeFile(resolve(destino, "sitemap.xml"), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls.map((url) => `<url><loc>${escape(url)}</loc></url>`).join("") + "</urlset>\n");
 console.log("Site gerado em dist/." + (base ? " SEO configurado." : " Demonstração sem indexação: configure PUBLIC_SITE_URL para publicar na busca."));
