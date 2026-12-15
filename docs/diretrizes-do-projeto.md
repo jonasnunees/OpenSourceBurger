@@ -541,3 +541,11 @@ Esta seção registra definições para implementação futura; não habilita a 
 - Revalidar produtos, opções, preços, taxas e condições no servidor antes do registro. Indisponibilidade exige revisão; mudança de valor exige apresentar a diferença e nova concordância. Não substituir itens automaticamente.
 - Registrar atomicamente e prevenir duplicidade no servidor/banco com chave única da tentativa. Repetição da mesma tentativa retorna o mesmo pedido; mesma chave com conteúdo diferente deve ser recusada. Em resposta perdida, consultar o resultado antes de reenviar. Preservar dados em falhas e limpar a seleção enviada somente após comprovação de registro, sem apagar inclusões posteriores.
 - Cupons poderão ser acumulados e terão validade. Permanecem pendentes: significado de acúmulo (guardar cupons ou aplicar vários na mesma compra), prazo, limites, cálculo conjunto e combinação com promoções/resgates. Não habilitar descontos com regras presumidas. Restrições por modalidade das promoções atuais também precisam de definição explícita; as regras antigas não são aprovação automática.
+
+### Complementos aprovados para cupons e encaminhamento
+
+As definições abaixo resolvem as pendências correspondentes da seção anterior.
+
+- O cliente pode guardar vários cupons, mas aplicar somente um por pedido. O prazo de validade continua pendente: a recomendação de 30 dias após o recebimento ainda não foi aprovada. Limites de uso e combinação com promoções/resgates também permanecem pendentes; não presumir regras.
+- Primeiro registrar o pedido no banco; somente após comprovação do registro, abrir o WhatsApp da loja com a mensagem completa e o número atribuído. Informar que o cliente precisa tocar em Enviar no WhatsApp. Permitir abrir novamente a mensagem do mesmo pedido, sem registrar outro; retorno à página e novas tentativas devem recuperar o registro existente.
+- Enquanto não houver área administrativa, a loja comunica recebimento, aceite e andamento pelo WhatsApp. No site, apresentar “Registrado — confirme o atendimento pelo WhatsApp”, sem afirmar recebimento ou aceite pela loja. Não inferir essas etapas pela abertura da conversa, pelo retorno ao site nem por ação do cliente. O acesso privado do visitante e o histórico da conta mostram o registro e seu resumo, sem simular acompanhamento operacional em tempo real.
