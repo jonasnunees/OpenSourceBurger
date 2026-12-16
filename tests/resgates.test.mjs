@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepararResgate } from '../src/scripts/regras-resgate.js';
 import { processarPedido } from '../server/pedidos.js';
+import { rewardDefinitions } from '../src/config/fidelidade.js';
 const produto={id:'cheese-burguer-artesanal',name:'Cheese',price:1490,available:true,optionGroups:[]};
 const resgate={id:'reward-38',productId:produto.id,selections:{}};
 const usuario={id:'conta',confirmado:true};
 const entrada={identificacao:'conta',nome:'Ana Silva',telefone:'22999998888',modalidade:'retirada',itens:[],pagamento:{forma:'pix'},observacoes:'',resgate};
 const config={segredo:'a'.repeat(64)};
-const deps={aberta:()=>true,produtos:async()=>[produto],pontos:async()=>({saldo:'1000'}),banco:async()=>null};
+const deps={aberta:()=>true,premios:async()=>rewardDefinitions,produtos:async()=>[produto],pontos:async()=>({saldo:'1000'}),banco:async()=>null};
 test('resgate recalcula custo, não aceita prêmio fictício, produto trocado ou indisponível',()=>{
   assert.equal(prepararResgate({...resgate,pontos:1},[produto]).pontos,150);
   assert.throws(()=>prepararResgate({...resgate,id:'reward-1'},[produto]),/indisponível/);

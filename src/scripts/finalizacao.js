@@ -7,6 +7,7 @@ import { bandeiras } from './regras-finalizacao.js';
 import { resumoPedido, linkPedido } from './mensagem-pedido.js';
 import { situacoesPedido } from './regras-administracao.js';
 import { montarResgate } from './resgate-finalizacao.js';
+import { carregarPremios } from './premios-remotos.js';
 
 mountNavigation(document.querySelector('[data-navigation]'));
 const $=seletor=>document.querySelector(seletor);
@@ -218,7 +219,8 @@ async function preparar() {
   const produtos=await carregarProdutos();
   if(atual!==geracao) return;
   itens=readSelection(produtos);
-  lerResgate=montarResgate(form,produtos);
+  const premios=await carregarPremios();if(atual!==geracao)return;
+  lerResgate=montarResgate(form,produtos,premios);
   if(tentativa) campo('identificacao').value=tentativa.identificacao;
   form.hidden=false; atualizarCampos(); aviso('Preencha os dados e revise os valores.');
 }

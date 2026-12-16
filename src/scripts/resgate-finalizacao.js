@@ -1,14 +1,14 @@
-import { prepararPremios, rewardDefinitions } from '../config/fidelidade.js';
+import { prepararPremios } from '../config/fidelidade.js';
 import { variantesPremio } from './regras-resgate.js';
 
 // Seleção local apenas para revisão; o servidor recalcula e efetiva o débito.
-export function montarResgate(form, produtos) {
+export function montarResgate(form, produtos, rewardDefinitions) {
   const escolha=form.elements.namedItem('premio');
   const opcoes=document.querySelector('[data-resgate-opcoes]');
   const aviso=document.querySelector('[data-resgate-aviso]');
   const anterior=escolha.value || new URLSearchParams(location.search).get('resgate');
   escolha.replaceChildren(new Option('Sem resgate',''));
-  const premios=prepararPremios(produtos).filter(r=>r.available && r.productIds?.length && !r.demoPrice);
+  const premios=prepararPremios(produtos,rewardDefinitions).filter(r=>r.available && r.productIds?.length && !r.demoPrice);
   for(const r of premios) escolha.add(new Option(`${r.name} — ${r.requiredPoints} pontos`,r.id));
   if(premios.some(r=>r.id===anterior)) escolha.value=anterior;
   function exibir() {

@@ -74,6 +74,7 @@
           <a href="#opcoes" data-admin-exclusivo hidden>Opções e adicionais</a>
           <a href="#cadastro-produtos" data-admin-exclusivo hidden>Cadastro de produtos</a>
           <a href="#promocoes" data-admin-exclusivo hidden>Promoções</a>
+          <a href="#premios" data-admin-exclusivo hidden>Prêmios</a>
           <a href="#equipe" data-admin-exclusivo hidden>Permissões da equipe</a>
           <a href="#campanhas" data-admin-exclusivo hidden>Campanhas de cupons</a>
           <a href="#auditoria" data-admin-exclusivo hidden>Histórico de operações</a>
@@ -224,6 +225,22 @@
             <label><input type="checkbox" name="retirada"> Permitir retirada</label>
             <p>Selecione pelo menos uma modalidade. Pausar impede novas compras; pedidos registrados mantêm seus valores e condições.</p>
             <button type="submit">Revisar promoção</button>
+          </fieldset></form></div>
+        </section>
+        <section id="premios" aria-labelledby="titulo-premios-admin" data-admin-exclusivo hidden>
+          <h2 id="titulo-premios-admin">Prêmios de fidelidade</h2>
+          <p>Ative ou desative prêmios e vincule produtos reais. O custo em pontos é calculado automaticamente com os preços atuais; os saldos anteriores são preservados.</p>
+          <button type="button" data-premio-atualizar disabled>Atualizar prêmios</button>
+          <p role="status" data-premio-status></p><div data-premio-lista></div>
+          <div data-premio-editor hidden><form data-premio-form><fieldset disabled><legend>Editar prêmio</legend>
+            <label>Nome do prêmio<input name="nome" required maxlength="150"></label>
+            <label>Quantidade incluída<input name="quantidade" type="number" min="1" max="99" step="1" required></label>
+            <label>Produtos elegíveis<select name="produtos" multiple size="8" aria-describedby="orientacao-produtos-premio"></select></label>
+            <p id="orientacao-produtos-premio">Selecione um ou mais produtos. Em computadores, use Ctrl ou Command para selecionar várias opções. Em prêmios genéricos, o custo considera o maior preço elegível.</p>
+            <label>Variante incluída<select name="opcao"></select></label>
+            <label><input name="ativo" type="checkbox"> Prêmio ativo para novos resgates</label>
+            <p>Ativar exige produtos e variantes disponíveis. Adicionais pagos não são incluídos. Desativar não desfaz resgates já registrados.</p>
+            <button type="submit">Revisar prêmio</button>
           </fieldset></form></div>
         </section>
         <section id="equipe" aria-labelledby="titulo-equipe" data-admin-exclusivo hidden>

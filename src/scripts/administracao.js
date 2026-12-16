@@ -4,6 +4,8 @@ import { iniciarEntrega, preencherEntrega, limparEntrega } from './entrega-admin
 import { iniciarOpcoes, preencherOpcoes, limparOpcoes } from './opcoes-administrativas.js';
 import { iniciarCadastroProdutos, preencherCadastroProdutos, limparCadastroProdutos, produtoArquivado } from './cadastro-produtos-administrativo.js';
 import { iniciarPromocoes, preencherPromocoes, limparPromocoes } from './promocoes-administrativas.js';
+import { iniciarPremios, preencherPremios, limparPremios } from './premios-administrativos.js';
+import { carregarProdutos } from './catalogo-remoto.js';
 import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
 import { situacoesPedido, proximasSituacoes, precoEmCentavos } from './regras-administracao.js';
@@ -26,6 +28,7 @@ function limpar() {
   limparOpcoes();
   limparCadastroProdutos();
   limparPromocoes();
+  limparPremios();
   geracao++; papel = null; inicializado = false; atualizando = false;
   ocupado = false;
   conteudo.hidden = true;
@@ -148,6 +151,7 @@ function renderizarProdutos() {
     : 'Nenhum produto cadastrado.');
 }
 async function carregarAdministracao(versao) {
+  const [premios,catalogo]=await Promise.all([api('premios'),carregarProdutos()]);if(versao!==geracao)return;preencherPremios(premios,catalogo);
   const ofertas=await api('promocoes');if(versao!==geracao)return;preencherPromocoes(ofertas);
   const cadastros=await api('cadastro_produtos');
   if(versao!==geracao)return;
@@ -344,6 +348,14 @@ iniciarEntrega(preparar);
 iniciarOpcoes(preparar);
 iniciarCadastroProdutos(preparar);
 iniciarPromocoes(preparar);
+iniciarPremios(preparar);
+$('[data-premio-atualizar]').addEventListener('click',async()=>{
+ if(ocupado || atualizando || papel!=='admin')return;
+ const versao=geracao;bloquear(true);
+ try{const [premios,catalogo]=await Promise.all([api('premios'),carregarProdutos()]);if(versao===geracao)preencherPremios(premios,catalogo);}
+ catch(e){if(versao===geracao)erro(e);}
+ finally{if(versao===geracao)bloquear(false);}
+});
 iniciarSuspensaoCupons(preparar);
 $('[data-promocao-atualizar]').addEventListener('click',async()=>{
  if(ocupado || atualizando || papel!=='admin')return;

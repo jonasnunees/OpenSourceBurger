@@ -8,9 +8,9 @@ export function variantesPremio(definicao, produtos) {
   return produtos.filter(p => definicao.productIds.includes(p.id) && p.available !== false);
 }
 
-export function prepararResgate(entrada, produtos) {
+export function prepararResgate(entrada, produtos, definicoes=rewardDefinitions) {
   const falhar = mensagem => { throw Object.assign(new Error(mensagem), { status: 409 }); };
-  const definicao = rewardDefinitions.find(r => r.id === entrada?.id);
+  const definicao = definicoes.find(r => r.id === entrada?.id);
   if (!definicao || !variantesPremio(definicao, produtos).length) falhar('Prêmio indisponível para resgate.');
   const premio = priceRewards([definicao], produtos)[0];
   if (!premio.available) falhar('Prêmio indisponível. Atualize o catálogo.');

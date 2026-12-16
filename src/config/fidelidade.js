@@ -380,8 +380,8 @@ export const rewardDefinitions = [
 
 // Calcula os pontos com os preços atuais, associa uma imagem por identificador e ordena pelos pontos.
 // ?? Infinity coloca itens sem pontos válidos ao final; import.meta.url resolve imagens a partir deste arquivo.
-export function prepararPremios(products) {
-  return priceRewards(rewardDefinitions, products, loyaltyPolicy)
+export function prepararPremios(products, definitions=rewardDefinitions) {
+  return priceRewards(definitions, products, loyaltyPolicy)
     .map((reward) => ({
       ...reward,
       imageUrl: new URL(`../assets/images/rewards/${reward.id}.png`, import.meta.url).href,

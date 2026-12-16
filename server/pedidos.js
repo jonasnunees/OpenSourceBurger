@@ -6,6 +6,7 @@ import { obterBanco, listarProdutos } from './banco.js';
 import { calcularRevisao } from '../src/scripts/regras-finalizacao.js';
 import { consultarAtendimento } from './atendimento.js';
 import { consultarAreasEntrega } from './entrega.js';
+import { consultarPremios } from './premios.js';
 
 export const hash = valor => createHash('sha256').update(JSON.stringify(valor)).digest('hex');
 // A imagem é apresentação, fora da comparação comercial feita pelo banco.
@@ -52,7 +53,7 @@ export async function processarPedido(corpo, usuario, config, deps={}) {
   if (corpo.entrada?.resgate) {
     if (!usuario?.confirmado) falhar(401,'Entre com uma conta confirmada para resgatar.');
     if (corpo.entrada.cupom) falhar(400,'Cupom não pode ser combinado com resgate.');
-    resgate=prepararResgate(corpo.entrada.resgate,produtos);
+    resgate=prepararResgate(corpo.entrada.resgate,produtos,await (deps.premios ?? consultarPremios)());
     const saldo=await (deps.pontos ?? consultarPontos)(usuario);
     if (BigInt(saldo.saldo)<BigInt(resgate.pontos)) falhar(409,'Saldo insuficiente para este prêmio.');
   }

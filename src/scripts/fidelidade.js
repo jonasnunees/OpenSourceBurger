@@ -5,6 +5,7 @@ import { proximoLote } from "./paginacao.js";
 import { setupBackToTop } from "./voltar-ao-topo.js";
 import { mountNavigation } from "../components/navegacao.js";
 import { prepararPremios, rewardsPageSize } from "../config/fidelidade.js";
+import { carregarPremios } from './premios-remotos.js';
 import { filterRewards } from "./regras-de-fidelidade.js";
 
 // Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
@@ -151,7 +152,8 @@ async function loadRewards() {
   notice.textContent = "Carregando prêmios e preços atuais.";
   list.setAttribute("aria-busy", "true");
   try {
-    loyaltyRewards = prepararPremios(await carregarProdutos());
+    const [produtos,definicoes]=await Promise.all([carregarProdutos(),carregarPremios()]);
+    loyaltyRewards = prepararPremios(produtos,definicoes);
     // Preenche os prêmios mesmo se a URL inicial abrir o regulamento ou Meus pontos.
     const selected = activePanel;
     activePanel = "premios";

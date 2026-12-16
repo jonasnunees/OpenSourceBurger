@@ -1,0 +1,1 @@
+export async function carregarPremios(){const r=await fetch('/api/premios',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!r.ok)throw new Error('Prêmios indisponíveis');const {dados}=await r.json();if(!Array.isArray(dados))throw new Error('Prêmios inválidos');return dados;}

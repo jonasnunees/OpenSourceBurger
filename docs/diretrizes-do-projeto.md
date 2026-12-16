@@ -800,6 +800,15 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - Migração 026 aplicada com autorização explícita somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt), banco neondb, projeto fragrant-smoke-49098728. SQL aprovado para criação/recebimento, utilização, autorização, suspensão, repetição, conflito, sinalização ao cliente, bloqueio de compra, retomada sem prorrogação de validade e preservação histórica. Massa revertida.
 - 139 testes locais aprovados, build concluído e diff conferido. Revisão visual autenticada, teste simultâneo, produção e publicação permanecem pendentes. Aplicar 020 a 026 antes de publicar o conjunto atual. Ver docs/suspensao-cupons.md e tests/suspensao-cupons-banco.sql.
 
+## Entrega 9 - gestão de prêmios (16/12/2026)
+
+- Usuário autorizou seguir com prêmios. Gerenciar ativação/desativação, nome, quantidade e vínculos com produtos e variantes reais, com revisão antes de salvar. Preservar custo automático pelos preços atuais, retorno de 5% e arredondamento para cima em múltiplos de cinco; usar maior preço entre variantes elegíveis. Não permitir custo manual.
+- web_reward_definitions passa a ser fonte oficial também para programa público e finalização, por GET /api/premios. Servidor consulta definições vigentes antes de revisar o resgate. Manter referência local apenas para compatibilidade e testes, sem fallback comercial em falhas.
+- Desativar inicialmente os seis prêmios com preço fictício até receberem vínculo real. Ativar exige produtos/opções disponíveis, não arquivados, fora de promoções e com preço positivo. Variantes substitutivas precisam de vínculo explícito. Desativados podem manter vínculo pendente de correção.
+- Exigir administrador, validação, versão, bloqueio, idempotência e auditoria. Registro repete a conferência de situação ativa sob bloqueio da definição e preserva o cálculo e débito transacionais existentes. Não alterar saldos, resgates ou estornos anteriores. Preservar proibição de adicionais pagos no prêmio e de combinação com cupom.
+- Migração 027 aplicada com autorização explícita somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt), banco neondb, projeto fragrant-smoke-49098728. SQL aprovado para autorização, desativação/reativação, repetição, conflito, variante, vínculo real, bloqueio de resgate e preservação histórica. Massa revertida; 88 produtos e 38 prêmios preservados, 32 ativos e seis fictícios desativados.
+- 142 testes locais aprovados, build concluído e diff conferido. Revisão visual autenticada, teste simultâneo, produção e publicação permanecem pendentes. Aplicar 020 a 027 antes de publicar o conjunto atual. Ver docs/premios-administrativos.md e tests/premios-banco.sql.
+
 ## Validação adicional do atendimento
 
 
