@@ -1,3 +1,4 @@
+import { operarCupons } from './cupons.js';
 import { operarEnderecos } from "./enderecos.js";
 import { processarAdministracao } from './administracao.js';
 import { processarPedido, operarPedidoBanco } from './pedidos.js';
@@ -70,7 +71,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
+      const acoes = ["cupons", "administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
       // dados e credenciais continuam restritos ao corpo JSON.
@@ -145,6 +146,12 @@ export function criarHandlerCadastro(dependencias = {}) {
       };
 
       // O Neon emite e consome o token; nenhum token próprio é criado pela aplicação.
+      if (acao === 'cupons') {
+        const usuario = await exigirSessao(executar);
+        await consumir('cupons-ip', ip, 120, 900);
+        await consumir('cupons-usuario', usuario.id, 120, 900);
+        return responder(200, { resultado: await (dependencias.cupons ?? operarCupons)(usuario, corpo) });
+      }
       if (acao === 'administracao') {
         const usuario = await exigirSessao(executar);
         await consumir('administracao-ip', ip, 300, 900);
@@ -168,7 +175,7 @@ export function criarHandlerCadastro(dependencias = {}) {
         try {
           return responder(200,await (dependencias.processarPedido ?? processarPedido)(corpo,usuario,config));
         } catch (erro) {
-          const mensagens = { STORE_CLOSED:'A loja está fechada. Consulte o catálogo e volte no horário de atendimento.', CATALOG_CHANGED:'O catálogo mudou. Revise novamente.', REQUEST_CHANGED:'Esta tentativa já representa outro conteúdo. Consulte o pedido registrado.', ORDER_NOT_FOUND:'Pedido indisponível para este acesso.' };
+          const mensagens = { COUPON_USED:'Este cupom já foi utilizado.', COUPON_EXPIRED:'Este cupom expirou.', COUPON_LIMIT:'O limite da campanha foi atingido.', COUPON_MINIMUM:'O pedido não atende ao mínimo do cupom.', COUPON_CHANGED:'O cupom mudou. Revise novamente.', STORE_CLOSED:'A loja está fechada. Consulte o catálogo e volte no horário de atendimento.', CATALOG_CHANGED:'O catálogo mudou. Revise novamente.', REQUEST_CHANGED:'Esta tentativa já representa outro conteúdo. Consulte o pedido registrado.', ORDER_NOT_FOUND:'Pedido indisponível para este acesso.' };
           const codigo = Object.keys(mensagens).find(c => erro.message?.includes(c));
           if(codigo) falhar(codigo==='ORDER_NOT_FOUND'?404:409,mensagens[codigo]);
           if(erro.status) falhar(erro.status,erro.message);

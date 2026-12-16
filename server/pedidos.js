@@ -1,3 +1,4 @@
+import { operarCupons } from './cupons.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { obterBanco, listarProdutos } from './banco.js';
 import { calcularRevisao, lojaAberta } from '../src/scripts/regras-finalizacao.js';
@@ -40,7 +41,14 @@ export async function processarPedido(corpo, usuario, config, deps={}) {
   if (!(deps.aberta ?? lojaAberta)()) falhar(409,'A loja está fechada. Você pode consultar o catálogo e voltar no horário de atendimento.');
   if ((corpo.entrada?.identificacao==='conta') !== Boolean(usuario)) falhar(401,'Entre novamente ou escolha continuar como visitante.');
   const produtos=await (deps.produtos ?? listarProdutos)();
-  const dados=calcularRevisao(corpo.entrada,produtos);
+  // O troco é comparado ao total após o desconto real, nunca ao valor do navegador.
+  const dados=calcularRevisao(corpo.entrada,produtos,{adiarTroco:Boolean(corpo.entrada?.cupom)});
+  if (corpo.entrada.cupom) {
+    if (corpo.entrada.resgate) falhar(400,'Cupom não pode ser combinado com resgate.');
+    dados.cupom=await (deps.cupons ?? operarCupons)(usuario,{acao:'validar',codigo:corpo.entrada.cupom,subtotal:dados.subtotal});
+    dados.total-=dados.cupom.desconto;
+  }
+  if(dados.pagamento.precisaTroco && dados.pagamento.trocoPara<dados.total) falhar(400,'O valor para troco deve ser suficiente para o total.');
   if (corpo.acao==='revisar') return {dados,revisao:assinarRevisao(dados,usuario?.id ?? null,config)};
   if (!conferirRevisao(corpo.revisao,dados,usuario?.id ?? null,config)) falhar(409,'Os valores ou dados mudaram, ou a revisão expirou. Revise novamente antes de registrar.');
   return {pedido:await banco('registrar',usuario,corpo.chave,corpo.segredo,corpo.entrada,dados,produtos)};

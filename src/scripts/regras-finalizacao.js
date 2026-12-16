@@ -14,7 +14,7 @@ export function lojaAberta(agora = new Date()) {
   return !!horas && horario >= horas.opens && horario <= horas.closes;
 }
 
-export function calcularRevisao(entrada, produtos) {
+export function calcularRevisao(entrada, produtos, { adiarTroco = false } = {}) {
   const erro = mensagem => { throw Object.assign(new Error(mensagem), { status: 400 }); };
   if (!entrada || !['conta', 'visitante'].includes(entrada.identificacao)) erro('Escolha como deseja se identificar.');
   const nome = typeof entrada.nome === 'string' ? entrada.nome.trim() : '';
@@ -57,11 +57,11 @@ export function calcularRevisao(entrada, produtos) {
     if (typeof pagamento.precisaTroco !== 'boolean') erro('Informe se precisa de troco.');
     pagamentoValidado.precisaTroco = pagamento.precisaTroco;
     if (pagamento.precisaTroco) {
-      if (!Number.isSafeInteger(pagamento.trocoPara) || pagamento.trocoPara < total || pagamento.trocoPara > 10000000) erro('O valor para troco deve ser suficiente para o total.');
+      if (!Number.isSafeInteger(pagamento.trocoPara) || pagamento.trocoPara < (adiarTroco ? 0 : total) || pagamento.trocoPara > 10000000) erro('O valor para troco deve ser suficiente para o total.');
       pagamentoValidado.trocoPara = pagamento.trocoPara;
     }
   }
   if (typeof entrada.observacoes !== 'string' || entrada.observacoes.length > 300) erro('Observações do pedido devem ter até 300 caracteres.');
-  if (entrada.cupom || entrada.resgate) erro('Cupons e resgates ainda não estão disponíveis.');
+  if (entrada.resgate) erro('Resgates ainda não estão disponíveis.');
   return { nome, telefone, modalidade: entrada.modalidade, endereco, itens, pagamento: pagamentoValidado, observacoes: entrada.observacoes.trim(), subtotal, taxa, total };
 }

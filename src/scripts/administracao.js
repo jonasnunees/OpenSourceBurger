@@ -1,3 +1,4 @@
+import { carregarCampanhas, limparCampanhas } from './campanhas.js';
 import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
 import { situacoesPedido, proximasSituacoes } from './regras-administracao.js';
@@ -14,6 +15,7 @@ let maisPedidos = false, maisAuditoria = false;
 
 // Dados pessoais ficam somente na memória e são removidos ao ocultar ou sair da página.
 function limpar() {
+  limparCampanhas();
   geracao++; papel = null; inicializado = false; atualizando = false;
   ocupado = false;
   conteudo.hidden = true;
@@ -27,7 +29,7 @@ function limpar() {
   $('#senha-equipe').type = 'password';
   $('[data-admin-mostrar-senha]').setAttribute('aria-pressed','false');
   texto('[data-admin-mostrar-senha]', 'Mostrar senha');
-  for (const campo of ['situacao','data','modalidade','subtotal','taxa','total','pagamento','troco']) texto(`[data-detalhes-${campo}]`, '');
+  for (const campo of ['cupom','situacao','data','modalidade','subtotal','taxa','total','pagamento','troco']) texto(`[data-detalhes-${campo}]`, '');
 }
 function erro(e) {
   limpar(); acesso.hidden = false; bloquear(false);
@@ -146,7 +148,7 @@ async function carregar() {
     for (const secao of document.querySelectorAll('[data-admin-exclusivo]')) secao.hidden = papel !== 'admin';
     await carregarPedidos(versao);
     if (versao !== geracao) return;
-    if (papel === 'admin') await carregarAdministracao(versao);
+    if (papel === 'admin') { await carregarAdministracao(versao); if(versao===geracao) await carregarCampanhas(); }
     if (versao !== geracao) return;
     inicializado = true;
     texto('[data-admin-mensagem]', 'Dados atualizados. Use Atualizar pedidos para consultar novas alterações.');
@@ -165,6 +167,7 @@ async function abrirPedido(numero) {
 }
 function preencherDetalhes(pedido) {
   const d = pedido.dados;
+  texto('[data-detalhes-cupom]', d.cupom ? `${d.cupom.codigo}: ${dinheiro(d.cupom.desconto)}` : 'Sem cupom');
   texto('[data-detalhes-numero]', '#' + pedido.numero);
   texto('[data-detalhes-situacao]', situacoesPedido[pedido.situacao]);
   tempo($('[data-detalhes-data]'), pedido.criadoEm);

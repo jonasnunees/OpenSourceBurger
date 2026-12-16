@@ -86,6 +86,9 @@ $('[data-cep]').addEventListener('click',async()=>{
     invalidar(); mensagem.textContent='Confira os dados. Você pode corrigir todos os campos.';
   } catch { if(atual===cepGeracao && pagina===geracao) mensagem.textContent='Consulta indisponível. Preencha o endereço manualmente.'; }
 });
+$('[data-remover-cupom]').addEventListener('click',()=>{
+  campo('cupom').value=''; invalidar(); aviso('Cupom removido. Revise para atualizar o total.');
+});
 function lerEntrada() {
   const e={identificacao:campo('identificacao').value,nome:campo('nome').value,telefone:campo('telefone').value,modalidade:campo('modalidade').value,itens,observacoes:campo('observacoes').value,pagamento:{forma:campo('forma').value}};
   if(e.modalidade==='entrega') e.endereco=Object.fromEntries(Object.keys(camposEndereco).map(nome=>[nome,campo(nome).value]));
@@ -98,6 +101,7 @@ function lerEntrada() {
       e.pagamento.trocoPara=Math.round(Number(valor.replace(',','.'))*100);
     }
   }
+  if(campo('cupom').value.trim()) e.cupom=campo('cupom').value.trim().toUpperCase();
   return e;
 }
 form.addEventListener('submit',async event=>{
@@ -207,6 +211,11 @@ async function preparar() {
   form.hidden=false; atualizarCampos(); aviso('Preencha os dados e revise os valores.');
 }
 async function iniciar() {
+  const codigo=new URLSearchParams(location.search).get('cupom');
+  if(codigo && /^[A-Z0-9_-]{3,40}$/.test(codigo)) {
+    campo('cupom').value=codigo; campo('identificacao').value='conta';
+    history.replaceState(null,'',location.pathname);
+  }
   tentativa=lerTentativa();
   if(tentativa) { incerto=true; $('[data-retomar]').hidden=false; await retomar(); }
   else try { await preparar(); } catch { aviso('Não foi possível carregar o catálogo. Recarregue a página; sua seleção foi preservada.'); }

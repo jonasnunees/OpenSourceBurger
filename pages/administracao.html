@@ -70,6 +70,7 @@
           <a href="#resumo" data-admin-exclusivo hidden>Resumo de pedidos</a>
           <a href="#cardapio" data-admin-exclusivo hidden>Disponibilidade do cardápio</a>
           <a href="#equipe" data-admin-exclusivo hidden>Permissões da equipe</a>
+          <a href="#campanhas" data-admin-exclusivo hidden>Campanhas de cupons</a>
           <a href="#auditoria" data-admin-exclusivo hidden>Histórico de operações</a>
         </nav>
 
@@ -140,6 +141,36 @@
           </form>
           <ul data-admin-equipe></ul>
         </section>
+        <section id="campanhas" data-admin-exclusivo hidden aria-labelledby="titulo-campanhas">
+          <h2 id="titulo-campanhas">Campanhas de cupons</h2>
+          <p>Cadastre a configuração definitiva. Campanhas criadas não são editadas nesta etapa. Datas e horários de Brasília. Divulgue o código ao público escolhido depois da confirmação.</p>
+          <form data-campanha-form>
+            <fieldset disabled><legend>Nova campanha</legend>
+              <label>Código<input name="codigo" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_-]{3,40}" autocomplete="off"></label>
+              <label>Tipo<select name="tipo"><option value="fixo">Valor fixo em reais</option><option value="percentual">Percentual</option></select></label>
+              <label>Valor (R$ ou %)<input name="valor" required inputmode="decimal"></label>
+              <label>Mínimo de produtos (R$)<input name="minimo" required inputmode="decimal"></label>
+              <label>Teto do desconto (R$)<input name="teto" required inputmode="decimal"></label>
+              <label>Limite global de usos (opcional)<input name="limite" type="number" min="1" max="10000000" step="1"></label>
+              <label>Início da distribuição<input name="inicio" type="datetime-local" required></label>
+              <label>Fim da distribuição<input name="distribuicaoFim" type="datetime-local" required></label>
+              <label>Encerramento do uso<input name="usoFim" type="datetime-local" required></label>
+              <label>E-mails elegíveis (opcional, separados por vírgula)<textarea name="publico" maxlength="10000"></textarea></label>
+              <p>Sem e-mails, qualquer conta confirmada pode receber. Um recebimento e um uso por conta. Validade de até 30 dias, limitada ao encerramento do uso.</p>
+              <button type="submit">Revisar campanha</button>
+            </fieldset>
+          </form>
+          <p role="status" data-campanha-aviso></p>
+          <button type="button" data-campanhas-atualizar>Atualizar campanhas</button>
+          <ul data-campanhas-lista></ul>
+          <dialog data-campanha-dialog aria-labelledby="titulo-revisao-campanha">
+            <h2 id="titulo-revisao-campanha">Confirmar campanha</h2>
+            <pre data-campanha-resumo></pre>
+            <p role="status" data-campanha-retorno></p>
+            <button type="button" data-campanha-confirmar>Criar campanha</button>
+            <button type="button" data-campanha-voltar>Voltar</button>
+          </dialog>
+        </section>
         <section id="auditoria" aria-labelledby="titulo-auditoria" data-admin-exclusivo hidden>
           <h2 id="titulo-auditoria">Histórico de operações</h2>
           <p>Consulte autor, data e alteração realizada.</p>
@@ -193,6 +224,7 @@
       <h3>Valores e pagamento</h3>
       <dl>
         <dt>Subtotal</dt><dd data-detalhes-subtotal></dd>
+        <dt>Desconto de cupom</dt><dd data-detalhes-cupom></dd>
         <dt>Taxa de entrega</dt><dd data-detalhes-taxa></dd>
         <dt>Total</dt><dd data-detalhes-total></dd>
         <dt>Forma de pagamento</dt><dd data-detalhes-pagamento></dd>

@@ -54,7 +54,15 @@
           <label data-troco hidden>Troco para (R$)<input name="trocoPara" inputmode="decimal" maxlength="10"></label>
         </div>
         <label>Observações do pedido (opcional, até 300 caracteres)<textarea name="observacoes" maxlength="300" rows="3"></textarea></label>
-        <p>Sem pedido mínimo. Cupons e resgates ainda indisponíveis.</p>
+        <section class="checkout-cupom" aria-labelledby="titulo-cupom">
+            <h2 id="titulo-cupom">Cupom de desconto</h2>
+            <label for="cupom-pedido">Código recebido na sua conta</label>
+            <input id="cupom-pedido" name="cupom" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button type="button" data-remover-cupom>Remover cupom</button>
+            <a href="meus-cupons.html">Consultar ou adicionar cupons</a>
+            <p>O cupom será validado ao revisar e registrar. Exige conta confirmada; não desconta entrega nem combina com resgates.</p>
+          </section>
+          <p>Sem pedido mínimo. Resgates ainda indisponíveis.</p>
         <button type="submit">Revisar valores e dados</button>
       </fieldset>
     </form>

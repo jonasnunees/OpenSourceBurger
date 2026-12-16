@@ -230,3 +230,7 @@
     margin-top: 2rem;
   }
 }
+
+/* Condições e ações permanecem legíveis em retrato e paisagem. */
+.cupons-lista li { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 1rem; padding: 1rem; overflow-wrap: anywhere; }
+.cupons-lista a { display: inline-flex; align-items: center; min-height: 48px; color: var(--color-warning); }

@@ -19,10 +19,10 @@ test('revisão calcula entrega e retirada em centavos e rejeita endereço fora d
   assert.equal(calcularRevisao(e,[produto]).total,5300);
   e.endereco.bairro='Outro'; assert.throws(()=>calcularRevisao(e,[produto]),/fora da área/);
 });
-test('indisponibilidade, limites somados, cupom e troco insuficiente bloqueiam envio',()=>{
+test('indisponibilidade, limites somados, resgate e troco insuficiente bloqueiam envio',()=>{
   assert.throws(()=>calcularRevisao(entrada(),[]),/indisponível/);
   let e=entrada(); e.itens=[{...e.itens[0],quantity:99},{...e.itens[0],quantity:1}]; assert.throws(()=>calcularRevisao(e,[produto]),/99/);
-  e=entrada();e.cupom='TESTE';assert.throws(()=>calcularRevisao(e,[produto]),/não estão disponíveis/);
+  e=entrada();e.resgate='TESTE';assert.throws(()=>calcularRevisao(e,[produto]),/não estão disponíveis/);
   e=entrada();e.pagamento={forma:'dinheiro',precisaTroco:true,trocoPara:4999};assert.throws(()=>calcularRevisao(e,[produto]),/suficiente/);
   e.pagamento.trocoPara=10000;assert.equal(calcularRevisao(e,[produto]).pagamento.trocoPara,10000);
   e.pagamento={forma:'dinheiro',precisaTroco:false};assert.equal(calcularRevisao(e,[produto]).pagamento.precisaTroco,false);

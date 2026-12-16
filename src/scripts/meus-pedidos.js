@@ -52,6 +52,7 @@ function montarPedido(pedido) {
     if (e.complement) paragrafo(`Complemento: ${e.complement}`);
     if (e.reference) paragrafo(`Referência: ${e.reference}`);
   }
+  if(d.cupom) paragrafo(`Cupom ${d.cupom.codigo}: desconto de ${dinheiro(d.cupom.desconto)}`);
   paragrafo(`Subtotal: ${dinheiro(d.subtotal)} • Taxa de entrega: ${dinheiro(d.taxa)} • Total: ${dinheiro(d.total)}`);
   paragrafo(`Pagamento no recebimento/retirada: ${d.pagamento.forma}${d.pagamento.bandeira ? ' / ' + d.pagamento.bandeira : ''}.`);
   if (d.pagamento.forma === 'dinheiro') paragrafo(d.pagamento.precisaTroco ? `Troco para ${dinheiro(d.pagamento.trocoPara)}.` : 'Não precisa de troco.');

@@ -52,27 +52,18 @@
       <p>Seus cupons de desconto disponíveis</p>
 
       <!-- Sem autenticação, esta estrutura não consulta nem inventa cupons pessoais. -->
-      <aside class="cupons-aviso" aria-labelledby="titulo-aviso-cupons">
-        <h2 id="titulo-aviso-cupons">Cupons ainda indisponíveis</h2>
-        <p>Esta página é uma prévia. A consulta e a aplicação de cupons estarão disponíveis após a integração da consulta e da validação dos descontos.</p>
-      </aside>
-
       <section class="cupons-resgate" aria-labelledby="titulo-resgate-cupom">
         <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Zm8 0v3m0 3v4m0 3v3" fill="none" stroke="currentColor" stroke-width="2" />
         </svg>
         <h2 id="titulo-resgate-cupom">Tem um cupom do Instagram?</h2>
-        <p>Digite o código divulgado nos stories para aplicar o desconto no seu carrinho quando o recurso estiver disponível.</p>
-
-        <!-- O campo e a ação ficam desativados até existir validação real de cupons.
-             O exemplo indica apenas o formato, sem prometer um desconto válido. -->
+        <p>Adicione o código à sua conta e use um cupom ao revisar seu pedido.</p>
         <form aria-labelledby="titulo-resgate-cupom" aria-describedby="aviso-aplicacao-cupom">
           <label for="codigo-cupom">Código do cupom</label>
-          <input id="codigo-cupom" name="codigo-cupom" type="text" placeholder="Ex: STORY10" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled>
-          <button type="button" data-cupom-aplicar disabled>Aplicar cupom</button>
-          <p id="aviso-aplicacao-cupom">A aplicação de cupons ainda não está disponível. Nenhum desconto será aplicado nesta prévia.</p>
+          <input id="codigo-cupom" name="codigo-cupom" type="text" placeholder="Ex: STORY10" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
+          <button type="submit" data-cupom-aplicar>Adicionar à minha conta</button>
+          <p id="aviso-aplicacao-cupom">Um cupom por pedido. Desconto sobre produtos, sem desconto na entrega. Não combina com resgates.</p>
         </form>
-        <!-- A futura validação poderá comunicar o resultado sem deslocar o foco. -->
         <p role="status" aria-atomic="true" data-cupom-mensagem></p>
       </section>
 
@@ -80,9 +71,6 @@
         <h2 id="titulo-cupons-disponiveis" class="visually-hidden">Seus cupons</h2>
         <!-- A lista será preenchida somente com dados reais e acesso autorizado. -->
         <ul class="cupons-lista" data-cupons-lista hidden></ul>
-
-        <!-- O estado vazio fica preparado para a consulta futura. Sem consultar
-             uma conta real, não podemos afirmar que ela está sem cupons. -->
         <div class="cupons-vazio" data-cupons-vazio hidden>
           <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Zm8 0v3m0 3v4m0 3v3" fill="none" stroke="currentColor" stroke-width="2" />
@@ -90,12 +78,13 @@
           <h3>Nenhum cupom disponível</h3>
           <p>Você não possui cupons no momento. Fique de olho nas nossas promoções!</p>
         </div>
-        <p data-cupons-indisponiveis>A consulta dos seus cupons ainda está em integração.</p>
+        <p role="status" data-cupons-carregando>Carregando seus cupons.</p>
+        <button type="button" data-cupons-tentar hidden>Tentar novamente</button>
         <a class="cupons-promocoes" href="promocoes.html">Ver promoções</a>
       </section>
       </div>
     </main>
-    <!-- Conecta o menu e bloqueia o envio sem simular autenticação ou descontos. -->
+    <!-- O módulo consulta e recebe cupons pela API autenticada. -->
     <script type="module" src="../src/scripts/meus-cupons.js"></script>
   </body>
 </html>
