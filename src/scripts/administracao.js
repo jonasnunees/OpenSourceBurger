@@ -1,4 +1,5 @@
 import { carregarCampanhas, limparCampanhas } from './campanhas.js';
+import { iniciarAtendimento, preencherAtendimento, limparAtendimento } from './atendimento-administrativo.js';
 import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
 import { situacoesPedido, proximasSituacoes, precoEmCentavos } from './regras-administracao.js';
@@ -16,6 +17,7 @@ let maisPedidos = false, maisAuditoria = false;
 // Dados pessoais ficam somente na memória e são removidos ao ocultar ou sair da página.
 function limpar() {
   limparCampanhas();
+  limparAtendimento();
   geracao++; papel = null; inicializado = false; atualizando = false;
   ocupado = false;
   conteudo.hidden = true;
@@ -135,6 +137,9 @@ function renderizarProdutos() {
     : 'Nenhum produto cadastrado.');
 }
 async function carregarAdministracao(versao) {
+  const atendimento = await api('atendimento');
+  if (versao !== geracao) return;
+  preencherAtendimento(atendimento);
   produtos = await api('produtos');
   if (versao !== geracao) { produtos = []; return; }
   renderizarProdutos();
@@ -313,6 +318,14 @@ $('[data-admin-anterior]').addEventListener('click', () => { pagina = Math.max(0
 $('[data-admin-proxima]').addEventListener('click', () => { pagina++; void carregar(); });
 $('#busca-produtos').addEventListener('input',renderizarProdutos);
 $('#situacao-produtos').addEventListener('change',renderizarProdutos);
+iniciarAtendimento(preparar);
+$('[data-atendimento-atualizar]').addEventListener('click', async () => {
+  if (ocupado || atualizando || papel !== 'admin') return;
+  const versao=geracao; bloquear(true);
+  try { const dados=await api('atendimento'); if(versao===geracao) preencherAtendimento(dados); }
+  catch(e) { if(versao===geracao) erro(e); }
+  finally { if(versao===geracao) bloquear(false); }
+});
 // Reconsulta o catálogo protegido; a geração impede restaurar dados após sair.
 $('[data-admin-produtos-atualizar]').addEventListener('click', async () => {
   if (ocupado || atualizando || papel !== 'admin') return;

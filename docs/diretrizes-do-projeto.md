@@ -749,6 +749,15 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - Manter preços comerciais na fonte atual da API pública. Carrinho e finalização seguem revalidação existente; alterações afetam novos valores e custo automático dos resgates, sem alterar saldos ou registros anteriores.
 - Migração aplicada e SQL validado somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt). 117 testes aprovados, build concluído e diff conferido. Validação visual autenticada, teste publicado e ativação em production permanecem pendentes. Aplicar a migração antes de publicar este código, pois a listagem administrativa passa a depender da nova função. Ver docs/precos-administrativos.md e tests/precos-banco.sql.
 
+## Entrega 3 - atendimento administrativo (16/12/2026)
+
+- Usuário autorizou seguir com atendimento. Implementar edição da agenda semanal e pausa temporária de novos pedidos, com revisão e confirmação, permissão exclusiva de administrador, versão, idempotência e auditoria. Pausar preserva a agenda e os pedidos registrados; retomar obedece ao horário vigente.
+- Usar um intervalo por dia civil com precisão de minutos, abertura anterior ao fechamento, inclusive o minuto final, e dias fechados; manter America/Sao_Paulo. Horários especiais e intervalos que atravessam a madrugada ficam fora desta entrega.
+- A partir da ativação, substituir as antigas regras de horário estáticas por opening_hours e store_settings, consultados pela API pública e pelo servidor. Retirar a cópia da agenda em estabelecimento.js e os textos fixos do aviso de fechamento. Preservar destaque do dia atual e atualização ao abrir/retornar e a cada minuto do modal visível. Falha de consulta não significa loja aberta nem usa agenda local substituta.
+- Revisão de pedido consulta o atendimento no servidor; registro repete a conferência no banco, sob bloqueio da configuração. Recuperar tentativas já registradas antes de bloquear por horário ou pausa. Não alterar pedidos ou movimentações anteriores.
+- Migração 021 preparada para iniciar a gestão com a agenda oficial já aprovada (segunda fechada, terça a domingo 18h–23h59), substituindo horários antigos de teste encontrados no banco. A aplicação na branch isolada disponível foi bloqueada pela revisão automática por exigir autorização explícita do alvo; criar outra branch também foi impedido pelo limite do projeto. Nenhuma alteração da 021 foi aplicada. Não considerar a migração validada no banco.
+- 121 testes locais aprovados, build concluído e diff conferido. SQL de testes preparado, mas execução no banco, validação visual autenticada, ativação e publicação permanecem pendentes. Aplicar 020 e 021 antes de publicar o conjunto atual; ver docs/atendimento-administrativo.md e tests/atendimento-banco.sql.
+
 ## Melhorias futuras, fora do escopo mínimo
 
 - Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.

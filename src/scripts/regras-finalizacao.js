@@ -1,18 +1,9 @@
-import { serviceHours } from '../config/estabelecimento.js';
 import { deliveryCities } from '../config/entrega.js';
 import { prepareItem, normalizeSearch } from './regras-cardapio.js';
 import { validarEndereco } from './regras-enderecos.js';
 
 export const bandeiras = ['Visa', 'Mastercard', 'Elo', 'American Express', 'Hipercard'];
 export const situacaoRegistrado = 'Registrado — confirme o atendimento pelo WhatsApp';
-// O relógio do servidor decide a aceitação. A interface usa a mesma regra apenas para orientar.
-export function lojaAberta(agora = new Date()) {
-  const partes = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Sao_Paulo', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(agora).map(p => [p.type, p.value]));
-  const indice = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(partes.weekday);
-  const horario = `${partes.hour}:${partes.minute}`;
-  const horas = serviceHours[indice]?.hours;
-  return !!horas && horario >= horas.opens && horario <= horas.closes;
-}
 
 export function calcularRevisao(entrada, produtos, { adiarTroco = false } = {}) {
   const erro = mensagem => { throw Object.assign(new Error(mensagem), { status: 400 }); };

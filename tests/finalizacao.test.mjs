@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calcularRevisao, lojaAberta } from '../src/scripts/regras-finalizacao.js';
+import { calcularRevisao } from '../src/scripts/regras-finalizacao.js';
+import { atendimentoAberto } from '../src/scripts/regras-atendimento.js';
+const agendaTeste={aceitando:true,horarios:Array.from({length:7},(_,dia)=>({dia,ativo:dia!==1,abre:dia===1?null:'18:00',fecha:dia===1?null:'23:59'}))};
+const lojaAberta=agora=>atendimentoAberto(agendaTeste,agora);
 import { processarPedido } from '../server/pedidos.js';
 import { criarHandlerCadastro } from '../server/cadastro.js';
 import { resumoPedido, linkPedido } from '../src/scripts/mensagem-pedido.js';

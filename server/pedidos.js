@@ -3,7 +3,8 @@ import { prepararResgate } from '../src/scripts/regras-resgate.js';
 import { consultarPontos } from './fidelidade.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { obterBanco, listarProdutos } from './banco.js';
-import { calcularRevisao, lojaAberta } from '../src/scripts/regras-finalizacao.js';
+import { calcularRevisao } from '../src/scripts/regras-finalizacao.js';
+import { consultarAtendimento } from './atendimento.js';
 
 export const hash = valor => createHash('sha256').update(JSON.stringify(valor)).digest('hex');
 // Uma revisão assinada vincula a concordância aos valores atuais, por dez minutos.
@@ -40,7 +41,8 @@ export async function processarPedido(corpo, usuario, config, deps={}) {
     }
     if (corpo.acao==='consultar') return {pedido:null};
   }
-  if (!(deps.aberta ?? lojaAberta)()) falhar(409,'A loja está fechada. Você pode consultar o catálogo e voltar no horário de atendimento.');
+  const aberta = deps.aberta ? await deps.aberta() : (await (deps.atendimento ?? consultarAtendimento)()).aberta;
+  if (!aberta) falhar(409,'A loja está fechada ou com novos pedidos pausados. Você pode consultar o catálogo e voltar depois.');
   if ((corpo.entrada?.identificacao==='conta') !== Boolean(usuario)) falhar(401,'Entre novamente ou escolha continuar como visitante.');
   const produtos=await (deps.produtos ?? listarProdutos)();
   let resgate;

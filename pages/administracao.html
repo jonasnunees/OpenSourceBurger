@@ -69,6 +69,7 @@
           <a href="#pedidos">Pedidos</a>
           <a href="#resumo" data-admin-exclusivo hidden>Resumo de pedidos</a>
           <a href="#cardapio" data-admin-exclusivo hidden>Disponibilidade do cardápio</a>
+          <a href="#atendimento" data-admin-exclusivo hidden>Atendimento</a>
           <a href="#equipe" data-admin-exclusivo hidden>Permissões da equipe</a>
           <a href="#campanhas" data-admin-exclusivo hidden>Campanhas de cupons</a>
           <a href="#auditoria" data-admin-exclusivo hidden>Histórico de operações</a>
@@ -129,6 +130,20 @@
           <p>Pausar impede novas compras e resgates deste produto. Pedidos já registrados permanecem preservados.</p>
           <p role="status" data-admin-produtos-mensagem></p>
           <div data-admin-produtos></div>
+        </section>
+        <section id="atendimento" aria-labelledby="titulo-atendimento" data-admin-exclusivo hidden>
+          <h2 id="titulo-atendimento">Horários e novos pedidos</h2>
+          <p>Horário de Brasília. Configure um intervalo por dia, com abertura anterior ao fechamento. Pausar não cancela pedidos registrados. Retomar respeita a agenda semanal.</p>
+          <p role="status" data-atendimento-status></p>
+          <form data-atendimento-form>
+            <fieldset disabled>
+              <legend>Configurações de atendimento</legend>
+              <label><input type="checkbox" name="aceitando"> Habilitar novos pedidos dentro dos horários configurados</label>
+              <div data-atendimento-dias></div>
+              <button type="submit">Revisar atendimento</button>
+            </fieldset>
+          </form>
+          <button type="button" data-atendimento-atualizar disabled>Atualizar atendimento</button>
         </section>
         <section id="equipe" aria-labelledby="titulo-equipe" data-admin-exclusivo hidden>
           <h2 id="titulo-equipe">Permissões da equipe</h2>

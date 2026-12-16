@@ -1,5 +1,5 @@
 // Monta o menu e preenche o modal de horários usando os dados do estabelecimento.
-import { serviceHours } from "../config/estabelecimento.js";
+import { diasAtendimento, validarAtendimento } from './regras-atendimento.js';
 import { mountNavigation } from "../components/navegacao.js";
 
 // Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
@@ -20,8 +20,18 @@ function createTime(value) {
 }
 
 // Transforma cada dia configurado em uma linha da tabela; horas nulas significam dia fechado.
-function renderServiceHours() {
-  const currentDay = weekdayFormatter.format(new Date());
+let consulta = 0;
+async function renderServiceHours() {
+  const numero=++consulta;
+  const lista=document.querySelector('#hours-list');
+  document.querySelector('[data-hours-status]').textContent='Consultando horários atualizados.';
+  try {
+  const resposta=await fetch('/api/atendimento',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if(!resposta.ok) throw new Error('atendimento');
+  const dados=await resposta.json(); validarAtendimento(dados);
+  if(numero!==consulta) return;
+  const serviceHours=dados.horarios.map(d=>({day:diasAtendimento[d.dia],hours:d.ativo?{opens:d.abre,closes:d.fecha}:null}));
+  const currentDay = weekdayFormatter.format(new Date(dados.agora));
   const rows = serviceHours.map(({ day, hours }) => {
     const row = document.createElement("tr");
     if (day.toLocaleLowerCase("pt-BR") === currentDay) {
@@ -43,10 +53,18 @@ function renderServiceHours() {
   });
 
   document.querySelector("#hours-list").replaceChildren(...rows);
+  document.querySelector('[data-hours-status]').textContent=dados.aceitando?'Horários de Brasília.':'Novos pedidos temporariamente pausados. Você pode consultar o catálogo.';
+  } catch {
+    if(numero!==consulta) return;
+    lista.replaceChildren();
+    document.querySelector('[data-hours-status]').textContent='Não foi possível consultar os horários. Feche e abra novamente para tentar.';
+  }
 }
 
 // Preenche a tabela assim que o módulo é executado.
-renderServiceHours();
+const aviso=document.createElement('p'); aviso.dataset.hoursStatus=''; aviso.setAttribute('role','status');
+document.querySelector('#horarios').append(aviso);
+void renderServiceHours();
 
 const hoursDialog = document.querySelector("#horarios");
 

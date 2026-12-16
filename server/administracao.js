@@ -10,7 +10,9 @@ export async function operarAdministracaoBanco(usuario, corpo) {
   const funcao = ['produtos','preco'].includes(corpo.acao) ? 'precos' : 'administracao';
   const [, linhas] = await sql.transaction([
     sql`SELECT set_config('osb.user_id', ${usuario.id}, true)`,
-    funcao === 'precos'
+    ['atendimento','salvar_atendimento'].includes(corpo.acao)
+      ? sql`SELECT osb.admin_service_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
+      : funcao === 'precos'
       ? sql`SELECT osb.admin_prices_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
       : sql`SELECT osb.admin_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`,
   ], { fetchOptions: { signal: AbortSignal.timeout(15000) } });

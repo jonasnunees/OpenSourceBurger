@@ -1,3 +1,4 @@
+import { validarAtendimento } from './regras-atendimento.js';
 // A interface usa a mesma sequência do servidor. O banco repete a validação
 // dentro da transação, pois o navegador nunca concede uma permissão.
 export const situacoesPedido = Object.freeze({
@@ -20,9 +21,14 @@ export function validarOperacaoAdmin(corpo) {
     situacao: ['numero','versao','situacao','motivo','chave'],
     disponibilidade: ['id','anterior','disponivel','chave'],
     preco: ['id','versao','grupo','opcao','anterior','preco','chave'],
+    atendimento: [], salvar_atendimento: ['versao','aceitando','horarios','chave'],
     permissao: ['conta','anterior','permissao','chave'],
   }[corpo.acao];
   if (!campos || Object.keys(corpo).some(c => c !== 'acao' && !campos.includes(c))) erro();
+  if (corpo.acao === 'salvar_atendimento') {
+    validarAtendimento(corpo);
+    if (!Number.isSafeInteger(corpo.versao) || corpo.versao < 0 || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(corpo.chave ?? '')) erro();
+  }
   if (['pedidos','resumo'].includes(corpo.acao)) {
     const data = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v;
     if (!data(corpo.inicio) || !data(corpo.fim) || corpo.fim < corpo.inicio || (Date.parse(corpo.fim)-Date.parse(corpo.inicio))/86400000 > 366) erro();

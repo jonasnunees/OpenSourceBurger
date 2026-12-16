@@ -6,7 +6,7 @@ export async function avisarLojaFechada() {
     if(!r.ok) return;
     const d=await r.json();
     if(d.aberta!==false) return;
-    const dia=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d.agora));
+    const dia=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d.agora))+':'+d.versao;
     let visto=false;
     try {visto=sessionStorage.getItem('osb:aviso-fechado')===dia;}catch { /* O modal continua funcionando sem armazenamento. */ }
     if(visto) return;
@@ -15,9 +15,7 @@ export async function avisarLojaFechada() {
     const titulo=document.createElement('h2'); titulo.id='titulo-loja-fechada'; titulo.textContent='Estamos fechados';
     const texto=document.createElement('p'); texto.textContent='Nosso delivery está descansando agora, mas você já pode explorar o cardápio! Os novos pedidos estarão disponíveis quando abrirmos. 🍔';
     const horarios=document.createElement('p'); horarios.className='loja-fechada-horarios';
-    horarios.append('Atendemos de terça a domingo, ');
-    const intervalo=document.createElement('strong'); intervalo.textContent='das 18h às 23h59';
-    horarios.append(intervalo,' (horário de Brasília).');
+    horarios.textContent=d.aceitando===false?'Novos pedidos estão temporariamente pausados. Os pedidos já registrados continuam em atendimento.':'Consulte os horários atualizados na página inicial. Horário de Brasília.';
     const botao=document.createElement('button'); botao.type='button'; botao.textContent='OK, vou dar uma olhada!';
     const foco=document.activeElement;
     botao.addEventListener('click',()=>dialogo.close());
