@@ -109,7 +109,75 @@ summary {
 .skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 100; padding: 0.75rem 1rem; background: var(--color-content); color: var(--color-page); transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
 [hidden] { display: none !important; }
-/* O aviso de fechamento é compartilhado pelas páginas públicas. */
-.loja-fechada { background:var(--color-surface); color:var(--color-content); border:1px solid var(--color-brand); border-radius:1rem; padding:1.25rem; width:min(90vw,26rem); max-height:85dvh; overflow-y:auto; }
-.loja-fechada::backdrop { background:#000b; }
-.loja-fechada button { min-height:44px; padding:.7rem; background:var(--color-brand); color:var(--color-on-brand); border:0; border-radius:.4rem; font:inherit; }
+/* Recupera a composição do aviso original, compartilhada pelas páginas públicas. */
+body:has(.loja-fechada[open]) { overflow: hidden; }
+
+.loja-fechada {
+  width: min(90%, 22.5rem);
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 2rem 1.75rem 1.5rem;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-content);
+  text-align: center;
+  box-shadow: 0 1.5rem 3.75rem rgb(0 0 0 / 70%);
+  opacity: 0;
+  transform: translateY(0.75rem);
+  transition: opacity 220ms ease, transform 220ms ease,
+    display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+.loja-fechada[open] { opacity: 1; transform: translateY(0); }
+.loja-fechada::backdrop {
+  background: rgb(0 0 0 / 65%);
+  opacity: 0;
+  transition: opacity 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+.loja-fechada[open]::backdrop { opacity: 1; }
+
+.loja-fechada h2 {
+  margin-bottom: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.03125rem;
+  text-transform: uppercase;
+}
+
+.loja-fechada p {
+  margin-bottom: 1rem;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.loja-fechada .loja-fechada-horarios { margin-bottom: 1.75rem; font-size: 0.875rem; }
+.loja-fechada-horarios strong { color: var(--color-brand); }
+
+.loja-fechada button {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.025rem;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@starting-style {
+  .loja-fechada[open] { opacity: 0; transform: translateY(0.75rem); }
+  .loja-fechada[open]::backdrop { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loja-fechada, .loja-fechada::backdrop { transition: none; transform: none; }
+}

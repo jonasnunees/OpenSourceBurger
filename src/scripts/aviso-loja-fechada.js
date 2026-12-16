@@ -12,13 +12,17 @@ export async function avisarLojaFechada() {
     if(visto) return;
     const dialogo=document.createElement('dialog'); dialogo.className='loja-fechada'; dialogo.dataset.lojaFechada='';
     dialogo.setAttribute('aria-labelledby','titulo-loja-fechada');
-    const titulo=document.createElement('h2'); titulo.id='titulo-loja-fechada'; titulo.textContent='A loja está fechada';
-    const texto=document.createElement('p'); texto.textContent='O delivery e os novos pedidos estão indisponíveis neste horário. Você pode olhar o catálogo sem problemas! Atendemos de terça a domingo, das 18h às 23h59 (horário de Brasília).';
-    const botao=document.createElement('button'); botao.type='button'; botao.textContent='Continuar navegando';
+    const titulo=document.createElement('h2'); titulo.id='titulo-loja-fechada'; titulo.textContent='Estamos fechados';
+    const texto=document.createElement('p'); texto.textContent='Nosso delivery está descansando agora, mas você já pode explorar o cardápio! Os novos pedidos estarão disponíveis quando abrirmos. 🍔';
+    const horarios=document.createElement('p'); horarios.className='loja-fechada-horarios';
+    horarios.append('Atendemos de terça a domingo, ');
+    const intervalo=document.createElement('strong'); intervalo.textContent='das 18h às 23h59';
+    horarios.append(intervalo,' (horário de Brasília).');
+    const botao=document.createElement('button'); botao.type='button'; botao.textContent='OK, vou dar uma olhada!';
     const foco=document.activeElement;
     botao.addEventListener('click',()=>dialogo.close());
     dialogo.addEventListener('close',()=>{try{sessionStorage.setItem('osb:aviso-fechado',dia);}catch{} if(foco?.isConnected) foco.focus();});
-    dialogo.append(titulo,texto,botao); document.body.append(dialogo);
+    dialogo.append(titulo,texto,horarios,botao); document.body.append(dialogo);
     if(!document.querySelector('dialog[open]')) dialogo.showModal();
   } catch { /* Falha do aviso não bloqueia navegação. O checkout valida no servidor. */ }
 }
