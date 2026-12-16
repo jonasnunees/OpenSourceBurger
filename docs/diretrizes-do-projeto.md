@@ -830,3 +830,10 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 
 - Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.
 - Ajustes compensatórios de pontos dependem de definição e aprovação futuras; não alterar a política vigente de pontuação nesta sequência.
+
+## Ativação das migrações administrativas em produção (16/12/2026)
+
+- Usuário autorizou explicitamente aplicar 020 a 027 na branch production (br-snowy-mud-b52sojmm), banco neondb, projeto fragrant-smoke-49098728. Aplicadas em ordem numa única transação, concluída com sucesso. Este registro substitui as pendências anteriores de aplicação dessas migrações em produção.
+- Consulta real como osb_api confirmou 88 produtos, 87 referências de imagem, 14 bairros e 32 prêmios ativos. Preservadas as correções 028 e 029. Os seis prêmios com preço fictício permanecem desativados conforme aprovado.
+- A ausência de osb.rewards_web(), criada pela 027, impedia a API de prêmios. Após a aplicação, verificada a página publicada: 10 de 32 prêmios exibidos inicialmente e 20 de 32 após Mostrar mais prêmios. Nenhuma alteração adicional de código foi necessária para recuperar a listagem.
+- Validação local desta etapa: 143 testes aprovados e build concluído. A validação de consultas públicas e paginação não substitui revisão visual autenticada de todas as operações administrativas ou testes concorrentes.
