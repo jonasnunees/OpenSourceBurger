@@ -1,0 +1,236 @@
+import { mountNavigation } from '../components/navegacao.js';
+import { carregarProdutos } from './catalogo-remoto.js';
+import { readSelection, saveSelection } from './selecao-pedido.js';
+import { solicitarAuth, observarSessao, verificarSessao } from './sessao.js';
+import { camposEndereco } from './regras-enderecos.js';
+import { bandeiras } from './regras-finalizacao.js';
+import { resumoPedido, linkPedido } from './mensagem-pedido.js';
+
+mountNavigation(document.querySelector('[data-navigation]'));
+const $=seletor=>document.querySelector(seletor);
+const form=$('[data-formulario]'), campo=nome=>form.elements.namedItem(nome);
+const chaveLocal='osb:tentativa-pedido:v1';
+let tentativa, entrada, revisao, itens=[], enderecos=[], ocupado=false, geracao=0, cepGeracao=0, incerto=false;
+const aviso=texto=>{$('[data-aviso]').textContent=texto;};
+const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+// Só guardamos a capacidade aleatória de consultar esta tentativa. Nome, endereço e
+// comprovante permanecem na memória; o segredo nunca entra em URL ou mensagem.
+function guardarTentativa() {
+  try { sessionStorage.setItem(chaveLocal,JSON.stringify(tentativa)); return true; }
+  catch { return false; }
+}
+function lerTentativa() {
+  try {
+    const t=JSON.parse(sessionStorage.getItem(chaveLocal));
+    return /^[a-f0-9-]{36}$/.test(t?.chave) && /^[a-f0-9]{64}$/.test(t?.segredo) && ['conta','visitante'].includes(t?.identificacao) ? t : null;
+  } catch { return null; }
+}
+function bloquear(valor) {
+  ocupado=valor;
+  $('[data-campos]').disabled=valor || incerto;
+  $('[data-registrar]').disabled=valor || !revisao || incerto;
+  $('[data-retomar]').disabled=valor;
+  form.setAttribute('aria-busy',String(valor));
+}
+function invalidar() { revisao=null; $('[data-revisao]').hidden=true; }
+function atualizarCampos() {
+  $('[data-carregar-conta]').hidden=campo('identificacao').value!=='conta';
+  $('[data-endereco]').hidden=campo('modalidade').value!=='entrega';
+  for(const nome of Object.keys(camposEndereco)) campo(nome).required=campo('modalidade').value==='entrega' && !['complemento','referencia'].includes(nome);
+  $('[data-bandeira]').hidden=!['credito','debito'].includes(campo('forma').value);
+  $('[data-dinheiro]').hidden=campo('forma').value!=='dinheiro';
+  $('[data-troco]').hidden=campo('troco').value!=='sim';
+}
+for(const nome of bandeiras) campo('bandeira').add(new Option(nome,nome));
+form.addEventListener('input',()=>{cepGeracao++; invalidar(); atualizarCampos();});
+form.addEventListener('change',()=>{invalidar(); atualizarCampos();});
+
+async function carregarConta() {
+  const atual=geracao;
+  bloquear(true);
+  try {
+    const conta=await solicitarAuth('conta');
+    const lista=await solicitarAuth('enderecos');
+    if(atual!==geracao) return;
+    campo('nome').value=conta.nome; campo('telefone').value=conta.telefone || '';
+    enderecos=lista.enderecos;
+    campo('salvo').replaceChildren(new Option('Preencher manualmente',''));
+    for(const e of enderecos) campo('salvo').add(new Option(`${e.data.street}, ${e.data.number}${e.is_primary?' (padrão)':''}`,e.id));
+    $('[data-salvos]').hidden=!enderecos.length;
+    campo('salvo').value=enderecos.find(e=>e.is_primary)?.id || '';
+    preencherSalvo();
+    aviso('Conta carregada. Confira o WhatsApp e confirme o endereço escolhido.');
+  } catch(e) { if(atual===geracao) aviso(e.message+' Entre na conta ou escolha visitante.'); }
+  finally { if(atual===geracao) bloquear(false); }
+}
+function preencherSalvo() {
+  const endereco=enderecos.find(e=>e.id===campo('salvo').value);
+  if(endereco) for(const [nome,[chave]] of Object.entries(camposEndereco)) campo(nome).value=endereco.data[chave] || '';
+}
+campo('salvo').addEventListener('change',preencherSalvo);
+$('[data-carregar-conta]').addEventListener('click',carregarConta);
+$('[data-cep]').addEventListener('click',async()=>{
+  const cep=campo('cep').value, atual=++cepGeracao, pagina=geracao;
+  const mensagem=$('[data-cep-aviso]');
+  if(!/^\d{8}$/.test(cep)) { mensagem.textContent='Informe os 8 números do CEP.'; return; }
+  mensagem.textContent='Consultando CEP. Os campos continuam editáveis.';
+  try {
+    const resposta=await fetch(`/api/cep?cep=${cep}`,{cache:'no-store',signal:AbortSignal.timeout(12000)});
+    const dados=await resposta.json();
+    if(atual!==cepGeracao || pagina!==geracao) return;
+    if(!resposta.ok) throw new Error();
+    if(dados.erro) { mensagem.textContent='CEP não encontrado. Confira ou preencha manualmente.'; return; }
+    for(const [nome,chave] of Object.entries({rua:'logradouro',bairro:'bairro',cidade:'localidade',uf:'uf'})) campo(nome).value=dados[chave] || '';
+    invalidar(); mensagem.textContent='Confira os dados. Você pode corrigir todos os campos.';
+  } catch { if(atual===cepGeracao && pagina===geracao) mensagem.textContent='Consulta indisponível. Preencha o endereço manualmente.'; }
+});
+function lerEntrada() {
+  const e={identificacao:campo('identificacao').value,nome:campo('nome').value,telefone:campo('telefone').value,modalidade:campo('modalidade').value,itens,observacoes:campo('observacoes').value,pagamento:{forma:campo('forma').value}};
+  if(e.modalidade==='entrega') e.endereco=Object.fromEntries(Object.keys(camposEndereco).map(nome=>[nome,campo(nome).value]));
+  if(['credito','debito'].includes(e.pagamento.forma)) e.pagamento.bandeira=campo('bandeira').value;
+  if(e.pagamento.forma==='dinheiro') {
+    e.pagamento.precisaTroco=campo('troco').value==='sim';
+    if(e.pagamento.precisaTroco) {
+      const valor=campo('trocoPara').value.trim();
+      if(!/^\d{1,6}([,.]\d{1,2})?$/.test(valor)) throw new Error('Informe o valor para troco em reais, por exemplo 100,00.');
+      e.pagamento.trocoPara=Math.round(Number(valor.replace(',','.'))*100);
+    }
+  }
+  return e;
+}
+form.addEventListener('submit',async event=>{
+  event.preventDefault(); if(ocupado || incerto) return;
+  const atual=geracao; bloquear(true); invalidar();
+  try {
+    entrada=lerEntrada();
+    const resultado=await solicitarAuth('finalizar',{acao:'revisar',identificacao:entrada.identificacao,entrada});
+    if(atual!==geracao) return;
+    revisao=resultado.revisao;
+    $('[data-resumo]').textContent=resumoPedido({dados:resultado.dados},false);
+    $('[data-revisao]').hidden=false;
+    aviso('Confira os dados e valores. O pedido ainda não foi registrado.');
+    $('[data-revisao]').scrollIntoView({block:'start'});
+  } catch(e) { if(atual===geracao) aviso(e.message); }
+  finally { if(atual===geracao) bloquear(false); }
+});
+
+// O carrinho pode ter recebido itens em outra página. Retira apenas as quantidades
+// comprovadamente enviadas; uma falha de catálogo ou armazenamento preserva a seleção.
+async function limparEnviados(pedido) {
+  if(tentativa.limpo) { $('[data-limpeza]').textContent='Os itens registrados foram retirados do carrinho.'; return; }
+  if(tentativa.limpezaIniciada) { $('[data-limpeza]').textContent='Confira o carrinho antes de outro pedido. A atualização anterior pode ter sido interrompida.'; return; }
+  try {
+    const pagina=geracao, acesso=tentativa;
+    const catalogo=await carregarProdutos();
+    if(pagina!==geracao || acesso!==tentativa) return;
+    tentativa.limpezaIniciada=true;
+    if(!guardarTentativa()) throw new Error();
+    const atual=readSelection(catalogo);
+    for(const enviado of pedido.dados.itens) {
+      let restante=enviado.quantity;
+      for(const item of atual) if(item.productId===enviado.productId && igual(item.selections,enviado.selections) && (item.notes || '')===enviado.notes) {
+        const remover=Math.min(restante,item.quantity); item.quantity-=remover; restante-=remover;
+      }
+    }
+    if(!saveSelection(atual.filter(i=>i.quantity>0))) throw new Error();
+    tentativa.limpo=true; guardarTentativa();
+    $('[data-limpeza]').textContent='Os itens registrados foram retirados do carrinho.';
+  } catch { $('[data-limpeza]').textContent='O pedido está registrado, mas não foi possível atualizar o carrinho. Confira-o antes de fazer outro pedido.'; }
+}
+async function mostrarPedido(pedido, abrir=false) {
+  incerto=false; form.hidden=true; $('[data-revisao]').hidden=true; $('[data-retomar]').hidden=true;
+  $('[data-comprovante]').textContent=resumoPedido(pedido);
+  const link=$('[data-whatsapp]'); link.href=linkPedido(pedido);
+  $('[data-resultado]').hidden=false;
+  aviso('Pedido registrado. Envie a mensagem e aguarde o aceite da loja pelo WhatsApp.');
+  const atual=geracao;
+  await limparEnviados(pedido);
+  // Navega na mesma aba após a gravação, sem depender de pop-up liberado pelo navegador.
+  if(abrir && atual===geracao) location.assign(link.href);
+}
+$('[data-registrar]').addEventListener('click',async()=>{
+  if(ocupado || !revisao || incerto) return;
+  const atual=geracao;
+  const segredo=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+  tentativa=tentativa ?? {chave:crypto.randomUUID(),segredo,identificacao:entrada.identificacao,limpo:false};
+  if(tentativa.identificacao!==entrada.identificacao) { aviso('Mantenha a identificação da tentativa anterior para evitar duplicidade.'); return; }
+  if(!guardarTentativa()) { aviso('O navegador não permite guardar o acesso à tentativa. Habilite o armazenamento desta aba antes de registrar. Nenhum pedido foi enviado.'); return; }
+  incerto=true; bloquear(true);
+  try {
+    const r=await solicitarAuth('finalizar',{acao:'registrar',...tentativa,entrada,revisao});
+    if(atual!==geracao) return;
+    await mostrarPedido(r.pedido,true);
+  } catch(e) {
+    if(atual!==geracao) return;
+    aviso(e.message+' Consulte o resultado antes de tentar registrar novamente.');
+    $('[data-retomar]').hidden=false;
+  } finally { if(atual===geracao) bloquear(false); }
+});
+async function retomar() {
+  if(ocupado || !tentativa) return;
+  const atual=geracao; incerto=true; bloquear(true);
+  try {
+    const r=await solicitarAuth('finalizar',{acao:'consultar',...tentativa});
+    if(atual!==geracao) return;
+    if(r.pedido) await mostrarPedido(r.pedido);
+    else {
+      incerto=false;
+      invalidar(); await preparar();
+      aviso('Nenhum registro encontrado para esta tentativa. Confira os dados e revise novamente.');
+    }
+  } catch(e) { if(atual===geracao) aviso(e.message+' Nenhum novo pedido será enviado. Se necessário, entre na mesma conta para consultar.'); }
+  finally { if(atual===geracao) bloquear(false); }
+}
+$('[data-retomar]').addEventListener('click',retomar);
+$('[data-verificar-sessao]').addEventListener('click',()=>void verificarSessao());
+$('[data-novo]').addEventListener('click',()=>{
+  if(!$('[data-limpeza]').textContent.startsWith('Os itens')) { $('[data-confirmar-novo]').showModal(); return; }
+  try {sessionStorage.removeItem(chaveLocal);}catch { aviso('Não foi possível encerrar o acesso a esta tentativa.'); return; }
+  location.assign('cardapio.html');
+});
+$('[data-confirmar-novo]').addEventListener('close',()=>{
+  if($('[data-confirmar-novo]').returnValue!=='novo') { $('[data-novo]').focus(); return; }
+  try { sessionStorage.removeItem(chaveLocal); }
+  catch { aviso('Não foi possível encerrar o acesso a esta tentativa.'); return; }
+  location.assign('carrinho.html');
+});
+async function preparar() {
+  const atual=geracao;
+  const produtos=await carregarProdutos();
+  if(atual!==geracao) return;
+  itens=readSelection(produtos);
+  if(!itens.length) { form.hidden=true; aviso('Seu carrinho está vazio. Volte ao cardápio para escolher produtos.'); return; }
+  if(tentativa) campo('identificacao').value=tentativa.identificacao;
+  form.hidden=false; atualizarCampos(); aviso('Preencha os dados e revise os valores.');
+}
+async function iniciar() {
+  tentativa=lerTentativa();
+  if(tentativa) { incerto=true; $('[data-retomar]').hidden=false; await retomar(); }
+  else try { await preparar(); } catch { aviso('Não foi possível carregar o catálogo. Recarregue a página; sua seleção foi preservada.'); }
+}
+// Oculta e limpa conteúdo pessoal no histórico. Respostas de uma visita anterior são ignoradas.
+window.addEventListener('pagehide',()=>{
+  geracao++; cepGeracao++; ocupado=false; entrada=null; revisao=null; itens=[]; enderecos=[];
+  form.reset(); form.hidden=true;
+  $('[data-resultado]').hidden=true; $('[data-revisao]').hidden=true;
+  $('[data-comprovante]').textContent=''; $('[data-resumo]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
+});
+window.addEventListener('pageshow',e=>{if(e.persisted) void iniciar();});
+// A conta pode ser encerrada em outra aba enquanto esta tela está aberta.
+// Ocultamos os dados durante a consulta e recuperamos o pedido pela API após validar a sessão.
+observarSessao(estado=>{
+  $('[data-verificar-sessao]').hidden=estado.tipo!=='erro';
+  if(campo('identificacao').value!=='conta' && tentativa?.identificacao!=='conta') return;
+  if(estado.tipo==='autenticado') {
+    if(tentativa) { ocupado=false; void retomar(); }
+    else form.hidden=false;
+    return;
+  }
+  geracao++; cepGeracao++; ocupado=false; invalidar();
+  form.hidden=true; $('[data-resultado]').hidden=true;
+  $('[data-comprovante]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
+  if(['visitante','pendente'].includes(estado.tipo)) { form.reset(); enderecos=[]; campo('salvo').replaceChildren(new Option('Preencher manualmente','')); }
+  aviso(estado.tipo==='verificando'?'Revalidando a sessão.':'Entre novamente na mesma conta para continuar ou recuperar o pedido registrado.');
+});
+void iniciar();

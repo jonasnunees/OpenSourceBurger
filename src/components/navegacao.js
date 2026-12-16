@@ -1,4 +1,5 @@
 import { observarSessao, verificarSessao, urlLogin } from "../scripts/sessao.js";
+import { avisarLojaFechada } from '../scripts/aviso-loja-fechada.js';
 // Cria o menu compartilhado com elementos HTML, evitando repetir sua estrutura nas páginas.
 // Os destinos são preenchidos quando as respectivas páginas forem implementadas.
 // Cada item contém o texto do link e as coordenadas do desenho SVG usado como ícone.
@@ -38,6 +39,7 @@ function createLink(label, href, className) {
 
 /** Monta uma única instância por contêiner. Destinos relativos à página atual. */
 export function mountNavigation(container, { destinations = {} } = {}) {
+  void avisarLojaFechada();
   destinations = {
     ...Object.fromEntries(Object.entries({
       "Programa de Fidelidade": "programa-fidelidade.html",

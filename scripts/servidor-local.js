@@ -5,6 +5,8 @@ import { extname, resolve, sep } from "node:path";
 import verificarConexao from "../api/conexao.js";
 import listarProdutos from "../api/produtos.js";
 import cadastro from "../server/cadastro.js";
+import atendimento from '../api/atendimento.js';
+import cep from '../api/cep.js';
 
 const raiz = await realpath(process.cwd());
 const tipos = {
@@ -20,6 +22,8 @@ const servidor = createServer(async (requisicao, resposta) => {
   for (const [name, value] of Object.entries(securityHeaders)) resposta.setHeader(name, value);
   try {
     const caminho = decodeURIComponent(new URL(requisicao.url, "http://localhost").pathname);
+    if(caminho==='/api/atendimento') return atendimento(requisicao,resposta);
+    if(caminho==='/api/cep') return cep(requisicao,resposta);
     if (caminho.startsWith("/api/auth/")) {
       await cadastro(requisicao, resposta);
       return;

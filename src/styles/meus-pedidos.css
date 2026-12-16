@@ -254,3 +254,4 @@
     transition: none;
   }
 }
+.pedido-resumo { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -1,19 +1,34 @@
-import { protegerPaginaPessoal } from "./acesso-pessoal.js";
-// Reutiliza o menu das outras páginas, com abertura e fechamento acessíveis.
-// Os acessos pessoais acompanham a sessão validada pelo servidor.
-import { mountNavigation } from "../components/navegacao.js";
-
-mountNavigation(document.querySelector("[data-navigation]"));
-
-// Login, carrinho, cardápio e retorno à conta usam os links nativos do HTML.
-// Os detalhes usam details e summary, que já permitem expansão pelo teclado.
-// Não precisamos interceptar esses comportamentos com eventos de JavaScript.
-
-// Esta prévia não consulta nem armazena pedidos e não transforma a seleção local
-// do carrinho em histórico. O aviso permanece visível, e os modelos e o estado
-// vazio continuam inativos até existir uma consulta real autorizada no backend.
-// A integração futura deve verificar a sessão e limitar a consulta aos pedidos
-// da conta autenticada, sem confiar em indicadores do armazenamento local.
-
-// O acesso depende da sessão, mas consultas e gravações desta prévia continuam bloqueadas.
+import { protegerPaginaPessoal } from './acesso-pessoal.js';
+import { observarSessao, solicitarAuth, verificarSessao } from './sessao.js';
+import { mountNavigation } from '../components/navegacao.js';
+import { resumoPedido, linkPedido } from './mensagem-pedido.js';
+mountNavigation(document.querySelector('[data-navigation]'));
 protegerPaginaPessoal();
+const lista=document.querySelector('[data-pedidos-lista]');
+const mensagem=document.querySelector('[data-pedidos-mensagem]');
+let geracao=0;
+const tentar=document.createElement('button'); tentar.type='button'; tentar.textContent='Tentar consultar novamente'; tentar.hidden=true;
+mensagem.after(tentar); tentar.addEventListener('click',()=>void verificarSessao());
+// A cada revalidação, apaga os dados da resposta anterior e ignora respostas atrasadas.
+observarSessao(async estado=>{
+  const atual=++geracao;
+  lista.replaceChildren(); mensagem.textContent=''; tentar.hidden=true;
+  document.querySelector('[data-pedidos-historico]').hidden=true;
+  document.querySelector('[data-pedidos-vazio]').hidden=true;
+  if(estado.tipo!=='autenticado') return;
+  mensagem.textContent='Consultando seus pedidos.';
+  try {
+    const {pedidos}=await solicitarAuth('pedidos');
+    if(atual!==geracao) return;
+    for(const pedido of pedidos) {
+      const item=document.createElement('li'), detalhes=document.createElement('details'), titulo=document.createElement('summary');
+      titulo.textContent=`Pedido #${pedido.numero} — ${new Date(pedido.criadoEm).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})}`;
+      const resumo=document.createElement('p'); resumo.className='pedido-resumo'; resumo.textContent=resumoPedido(pedido);
+      const link=document.createElement('a'); link.textContent='Abrir mensagem no WhatsApp (nova aba)'; link.href=linkPedido(pedido); link.target='_blank'; link.rel='noopener noreferrer';
+      detalhes.append(titulo,resumo,link); item.append(detalhes); lista.append(item);
+    }
+    document.querySelector('[data-pedidos-historico]').hidden=!pedidos.length;
+    document.querySelector('[data-pedidos-vazio]').hidden=!!pedidos.length;
+    mensagem.textContent=pedidos.length?'Até 50 pedidos mais recentes. Recebimento, aceite, andamento e cancelamento devem ser tratados com a loja pelo WhatsApp.':'Nenhum pedido registrado por esta versão na sua conta.';
+  } catch(e) { if(atual!==geracao)return; mensagem.textContent=e.message; tentar.hidden=false; }
+});

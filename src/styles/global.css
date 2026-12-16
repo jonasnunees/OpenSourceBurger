@@ -109,3 +109,7 @@ summary {
 .skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 100; padding: 0.75rem 1rem; background: var(--color-content); color: var(--color-page); transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
 [hidden] { display: none !important; }
+/* O aviso de fechamento é compartilhado pelas páginas públicas. */
+.loja-fechada { background:var(--color-surface); color:var(--color-content); border:1px solid var(--color-brand); border-radius:1rem; padding:1.25rem; width:min(90vw,26rem); max-height:85dvh; overflow-y:auto; }
+.loja-fechada::backdrop { background:#000b; }
+.loja-fechada button { min-height:44px; padding:.7rem; background:var(--color-brand); color:var(--color-on-brand); border:0; border-radius:.4rem; font:inherit; }

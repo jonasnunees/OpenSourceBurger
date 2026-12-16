@@ -1,4 +1,5 @@
 import { operarEnderecos } from "./enderecos.js";
+import { processarPedido, operarPedidoBanco } from './pedidos.js';
 import { validarEndereco, idEnderecoValido } from "../src/scripts/regras-enderecos.js";
 import { validarPerfil } from "../src/scripts/regras-perfil.js";
 import { exigirSessao, lerPerfil, atualizarPerfil, ErroSessao } from "./sessao.js";
@@ -22,7 +23,7 @@ const falhar = (status, mensagem, campos) => { throw new ErroCadastro(status, me
 
 // Lê tanto o corpo já interpretado pela Vercel como o fluxo do servidor local,
 // limitando tamanho e aceitando apenas objetos JSON, sem dados na URL.
-async function lerCorpo(req) {
+async function lerCorpo(req, limite = 12000) {
   if (!/^application\/json(?:;|$)/i.test(req.headers["content-type"] || "")) falhar(415, "Envie os dados do formulário em JSON.");
   let texto;
   if (req.body !== undefined) texto = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
@@ -31,12 +32,12 @@ async function lerCorpo(req) {
     let tamanho = 0;
     for await (const parte of req) {
       tamanho += Buffer.byteLength(parte);
-      if (tamanho > 12000) falhar(413, "O formulário excedeu o tamanho permitido.");
+      if (tamanho > limite) falhar(413, "O formulário excedeu o tamanho permitido.");
       partes.push(Buffer.from(parte));
     }
     texto = Buffer.concat(partes).toString();
   }
-  if (Buffer.byteLength(texto) > 12000) falhar(413, "O formulário excedeu o tamanho permitido.");
+  if (Buffer.byteLength(texto) > limite) falhar(413, "O formulário excedeu o tamanho permitido.");
   try {
     const corpo = JSON.parse(texto);
     if (!corpo || typeof corpo !== "object" || Array.isArray(corpo)) throw new Error();
@@ -68,7 +69,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco"];
+      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
       // dados e credenciais continuam restritos ao corpo JSON.
@@ -76,7 +77,7 @@ export function criarHandlerCadastro(dependencias = {}) {
       const consultaPermitida = parametrosRota.length === 0 ||
         (parametrosRota.length === 1 && parametrosRota[0][0] === "acao" && parametrosRota[0][1] === acao);
       if (!url.pathname.startsWith("/api/auth/") || !acoes.includes(acao) || !consultaPermitida) falhar(404, "Recurso indisponível.");
-      const metodo = ["estado", "sessao", "conta", "enderecos"].includes(acao) ? "GET" : "POST";
+      const metodo = ["estado", "sessao", "conta", "enderecos", "pedidos"].includes(acao) ? "GET" : "POST";
       if (req.method !== metodo) {
         res.setHeader("Allow", metodo);
         falhar(405, "Método não permitido.");
@@ -89,7 +90,7 @@ export function criarHandlerCadastro(dependencias = {}) {
         falhar(403, "Abra o formulário pelo próprio site e tente novamente.");
       }
       await migracao();
-      const corpo = metodo === "POST" ? await lerCorpo(req) : {};
+      const corpo = metodo === "POST" ? await lerCorpo(req, acao === 'finalizar' ? 256000 : 12000) : {};
       let cookies = typeof req.headers.cookie === "string" ? req.headers.cookie : "";
       let rascunho = lerRascunho(config, cookies);
       // Na Vercel este cabeçalho é preenchido pela plataforma; localmente usamos
@@ -143,6 +144,30 @@ export function criarHandlerCadastro(dependencias = {}) {
       };
 
       // O Neon emite e consome o token; nenhum token próprio é criado pela aplicação.
+      if (acao === 'pedidos') {
+        const usuario = await exigirSessao(executar);
+        await consumir('pedidos-usuario',usuario.id,120,900);
+        return responder(200,{pedidos:await (dependencias.pedidoBanco ?? operarPedidoBanco)('historico',usuario)});
+      }
+      if (acao === 'finalizar') {
+        await consumir('pedido-ip',ip,120,900);
+        // A opção visitante é explícita. Uma sessão vencida nunca é convertida silenciosamente.
+        const usuario = corpo.identificacao === 'conta' ? await exigirSessao(executar) : null;
+        if (!['conta','visitante'].includes(corpo.identificacao)) falhar(400,'Escolha como se identificar.');
+        if (usuario && corpo.acao!=='consultar') {
+          const perfil=await consultarPerfil(usuario);
+          if(!perfil || !/^\d{10,11}$/.test(perfil.telefone ?? '')) falhar(400,'Complete seu WhatsApp em Meus dados antes de finalizar o pedido pela conta.');
+        }
+        try {
+          return responder(200,await (dependencias.processarPedido ?? processarPedido)(corpo,usuario,config));
+        } catch (erro) {
+          const mensagens = { STORE_CLOSED:'A loja está fechada. Consulte o catálogo e volte no horário de atendimento.', CATALOG_CHANGED:'O catálogo mudou. Revise novamente.', REQUEST_CHANGED:'Esta tentativa já representa outro conteúdo. Consulte o pedido registrado.', ORDER_NOT_FOUND:'Pedido indisponível para este acesso.' };
+          const codigo = Object.keys(mensagens).find(c => erro.message?.includes(c));
+          if(codigo) falhar(codigo==='ORDER_NOT_FOUND'?404:409,mensagens[codigo]);
+          if(erro.status) falhar(erro.status,erro.message);
+          throw erro;
+        }
+      }
       if (acao === "recuperar-senha" || acao === "redefinir-senha") {
         if (process.env.AUTH_PASSWORD_RESET_ENABLED !== "true" && !dependencias.recuperacaoHabilitada) falhar(503, "A recuperação de senha ainda não está disponível neste ambiente.");
         await consumir("senha-ip", ip, 15, 900);

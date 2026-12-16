@@ -1,0 +1,19 @@
+import { whatsappPhone } from '../config/estabelecimento.js';
+import { situacaoRegistrado } from './regras-finalizacao.js';
+export const dinheiro = centavos => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
+// A mensagem sempre parte do comprovante retornado pelo servidor, nunca dos preços do navegador.
+export function resumoPedido(pedido, registrado = true) {
+  const d = pedido.dados;
+  const linhas = [registrado ? `Pedido #${pedido.numero}` : 'Revisão do pedido', registrado ? situacaoRegistrado : 'Ainda não registrado', `Cliente: ${d.nome}`, `WhatsApp: ${d.telefone}`, `Modalidade: ${d.modalidade}`];
+  if (d.endereco) {
+    const e = d.endereco;
+    linhas.push(`Destinatário: ${e.recipient}`, `${e.street}, ${e.number} — ${e.neighborhood}, ${e.city}/${e.state}, CEP ${e.postalCode}`, `Complemento: ${e.complement || '—'}`, `Referência: ${e.reference || '—'}`);
+  }
+  for (const i of d.itens) linhas.push(`${i.quantity} × ${i.nome} (${dinheiro(i.price)} cada): ${dinheiro(i.price * i.quantity)}`, i.description || 'Sem opções', i.notes ? `Observação: ${i.notes}` : '');
+  linhas.push(`Subtotal: ${dinheiro(d.subtotal)}`, `Taxa: ${dinheiro(d.taxa)}`, `Total: ${dinheiro(d.total)}`, `Pagamento no recebimento/retirada: ${d.pagamento.forma}${d.pagamento.bandeira ? ' / ' + d.pagamento.bandeira : ''}`);
+  if (d.pagamento.forma === 'dinheiro') linhas.push(d.pagamento.precisaTroco ? `Troco para ${dinheiro(d.pagamento.trocoPara)}` : 'Não precisa de troco');
+  if (d.observacoes) linhas.push(`Observações do pedido: ${d.observacoes}`);
+  linhas.push('Olá! Gostaria de confirmar o atendimento deste pedido.');
+  return linhas.filter(Boolean).join('\n');
+}
+export const linkPedido = pedido => `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(resumoPedido(pedido))}`;
