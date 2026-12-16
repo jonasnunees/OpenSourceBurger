@@ -1,7 +1,7 @@
 import { carregarCampanhas, limparCampanhas } from './campanhas.js';
 import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
-import { situacoesPedido, proximasSituacoes } from './regras-administracao.js';
+import { situacoesPedido, proximasSituacoes, precoEmCentavos } from './regras-administracao.js';
 
 const $ = seletor => document.querySelector(seletor);
 const texto = (seletor, valor, raiz = document) => { raiz.querySelector(seletor).textContent = valor ?? ''; };
@@ -43,7 +43,7 @@ function erro(e) {
 }
 function bloquear(valor) {
   ocupado = valor;
-  for (const campo of document.querySelectorAll('fieldset, button, [data-admin-busca-produtos], #situacao-produtos')) campo.disabled = valor;
+  for (const campo of document.querySelectorAll('fieldset, button, [data-admin-busca-produtos], #situacao-produtos, [data-produto-precos] input')) campo.disabled = valor;
   conteudo.setAttribute('aria-busy', String(valor));
   if (!valor) {
     $('[data-admin-anterior]').disabled = pagina === 0;
@@ -105,6 +105,29 @@ function renderizarProdutos() {
     botao.textContent = produto.disponivel ? 'Pausar vendas' : 'Reativar vendas';
     botao.setAttribute('aria-label', `${botao.textContent}: ${produto.nome}`);
     botao.addEventListener('click', () => preparar({ acao:'disponibilidade', id:produto.id, anterior:produto.disponivel, disponivel:!produto.disponivel }, `${botao.textContent}: ${produto.nome}?`));
+    // Cada tamanho que substitui o preço base tem seu próprio valor comercial.
+    for (const alvo of produto.precos ?? []) {
+      const form = document.createElement('form'), label = document.createElement('label');
+      const input = document.createElement('input'), revisar = document.createElement('button');
+      const aviso = document.createElement('p'); aviso.setAttribute('role','alert');
+      label.textContent = `${alvo.nome} — atual: ${dinheiro(alvo.preco)}. Novo preço (R$)`;
+      input.type = 'text'; input.inputMode = 'decimal'; input.required = true; input.maxLength = 11;
+      input.value = (alvo.preco/100).toFixed(2).replace('.',',');
+      revisar.type = 'submit'; revisar.textContent = 'Revisar preço';
+      revisar.setAttribute('aria-label', `Revisar preço: ${produto.nome}, ${alvo.nome}`);
+      label.append(input); form.append(label,revisar,aviso);
+      form.addEventListener('submit', e => {
+        e.preventDefault(); if (ocupado || atualizando) return;
+        try {
+          const preco = precoEmCentavos(input.value);
+          if (preco === alvo.preco) throw new Error('O preço informado é igual ao atual.');
+          aviso.textContent = '';
+          preparar({acao:'preco',id:produto.id,versao:produto.versao,grupo:alvo.grupo,opcao:alvo.opcao,anterior:alvo.preco,preco},
+            `${produto.nome} — ${alvo.nome}: alterar de ${dinheiro(alvo.preco)} para ${dinheiro(preco)}? Pedidos registrados mantêm seus valores.`);
+        } catch (e) { aviso.textContent = e.message; input.focus(); }
+      });
+      item.querySelector('[data-produto-precos]').append(form);
+    }
     lista.append(item);
   }
   texto('[data-admin-produtos-mensagem]', produtos.length

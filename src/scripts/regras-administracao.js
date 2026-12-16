@@ -19,6 +19,7 @@ export function validarOperacaoAdmin(corpo) {
     detalhes: ['numero'], produtos: [], equipe: [], auditoria: ['pagina'],
     situacao: ['numero','versao','situacao','motivo','chave'],
     disponibilidade: ['id','anterior','disponivel','chave'],
+    preco: ['id','versao','grupo','opcao','anterior','preco','chave'],
     permissao: ['conta','anterior','permissao','chave'],
   }[corpo.acao];
   if (!campos || Object.keys(corpo).some(c => c !== 'acao' && !campos.includes(c))) erro();
@@ -29,11 +30,27 @@ export function validarOperacaoAdmin(corpo) {
   }
   if (['pedidos','auditoria'].includes(corpo.acao) && (!Number.isSafeInteger(corpo.pagina) || corpo.pagina < 0 || corpo.pagina > 10000)) erro();
   if (['detalhes','situacao'].includes(corpo.acao) && (typeof corpo.numero !== 'string' || !/^[1-9]\d{0,17}$/.test(corpo.numero))) erro();
-  if (['situacao','disponibilidade','permissao'].includes(corpo.acao) && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(corpo.chave ?? '')) erro();
+  if (['situacao','disponibilidade','permissao','preco'].includes(corpo.acao) && !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(corpo.chave ?? '')) erro();
+  if (corpo.acao === 'preco') {
+    if (typeof corpo.id !== 'string' || !corpo.id || corpo.id.length > 200 ||
+        !Number.isSafeInteger(corpo.versao) || corpo.versao < 0 ||
+        ![corpo.grupo,corpo.opcao].every(v => typeof v === 'string' && v.length <= 200) ||
+        Boolean(corpo.grupo) !== Boolean(corpo.opcao) ||
+        ![corpo.anterior,corpo.preco].every(v => Number.isSafeInteger(v) && v > 0 && v <= 2147483647) || corpo.anterior === corpo.preco) erro();
+  }
   if (corpo.acao === 'situacao') {
     if (!Number.isSafeInteger(corpo.versao) || corpo.versao < 0 || !Object.hasOwn(situacoesPedido,corpo.situacao) || typeof corpo.motivo !== 'string' || corpo.motivo.length > 300 || (corpo.situacao === 'cancelado' && corpo.motivo.trim().length < 3) || (corpo.situacao !== 'cancelado' && corpo.motivo !== '')) erro();
   }
   if (corpo.acao === 'disponibilidade' && (typeof corpo.id !== 'string' || !corpo.id || corpo.id.length > 200 || typeof corpo.anterior !== 'boolean' || typeof corpo.disponivel !== 'boolean' || corpo.anterior === corpo.disponivel)) erro();
   if (corpo.acao === 'permissao' && (typeof corpo.conta !== 'string' || !corpo.conta || corpo.conta.length > 200 || !['admin','employee','remove'].includes(corpo.permissao) || ![null,'admin','employee'].includes(corpo.anterior))) erro();
   return corpo;
+}
+
+// Converte reais digitados sem arredondar frações nem aceitar notação científica.
+export function precoEmCentavos(valor) {
+  if (typeof valor !== 'string' || !/^\d{1,8}([,.]\d{1,2})?$/.test(valor.trim())) throw new Error('Informe um preço em reais com até duas casas decimais.');
+  const [reais,centavos=''] = valor.trim().replace(',','.').split('.');
+  const total = Number(reais)*100 + Number(centavos.padEnd(2,'0'));
+  if (total <= 0 || total > 2147483647) throw new Error('Informe um preço maior que zero e de até R$ 21.474.836,47.');
+  return total;
 }

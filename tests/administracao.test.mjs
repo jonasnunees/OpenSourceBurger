@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { criarHandlerCadastro } from '../server/cadastro.js';
 import { processarAdministracao } from '../server/administracao.js';
-import { validarOperacaoAdmin, proximasSituacoes } from '../src/scripts/regras-administracao.js';
+import { validarOperacaoAdmin, proximasSituacoes, precoEmCentavos } from '../src/scripts/regras-administracao.js';
 import { resumoPedido } from '../src/scripts/mensagem-pedido.js';
 
 const config={origem:'https://burger.example',segredo:'c'.repeat(64)};
@@ -75,6 +75,21 @@ test('admin: disponibilidade exige booleanos, mudança real e identidade exclusi
   assert.equal((await negado.req(operacao)).status,403);
   const conflito = ambiente({administracaoBanco:async () => {throw new Error('STALE_RECORD');}});
   assert.equal((await conflito.req(operacao)).status,409);
+});
+test('admin: preços usam centavos exatos e recusam arredondamentos ou valores inválidos', () => {
+  for (const [entrada,esperado] of [['19,90',1990],['0.01',1],['12',1200],[' 1,5 ',150],['21474836,47',2147483647]]) assert.equal(precoEmCentavos(entrada),esperado);
+  for (const entrada of ['0','-1','1e3','1.234','1,234','1.000,00','','NaN','21474836,48']) assert.throws(()=>precoEmCentavos(entrada));
+});
+test('admin: alteração de preço valida alvo, versão, valor e permissão pelo servidor', async () => {
+  const op={acao:'preco',id:'produto-1',versao:0,grupo:'',opcao:'',anterior:1000,preco:1200,chave};
+  assert.equal(validarOperacaoAdmin(op),op);
+  for(const extra of [{preco:0},{preco:1.5},{preco:2147483648},{preco:1000},{versao:-1},{grupo:'tamanho'},{autor:'outro'},{anterior:'1000'}]) assert.throws(()=>validarOperacaoAdmin({...op,...extra}));
+  const app=ambiente({administracaoBanco:async (u,p)=>{assert.equal(u.id,usuario.id);assert.deepEqual(p,op);return {salvo:true};}});
+  assert.equal((await app.req(op)).status,200);
+  for(const [codigo,status] of [['FORBIDDEN',403],['STALE_RECORD',409],['REQUEST_CHANGED',409],['NOT_FOUND',404]]) {
+    const negado=ambiente({administracaoBanco:async()=>{throw new Error(codigo);}});
+    assert.equal((await negado.req(op)).status,status);
+  }
 });
 test('admin: limite persistente é aplicado antes de executar operação',async()=>{
   const app=ambiente({limitar:async()=>false});assert.equal((await app.req({acao:'sessao'})).status,429);assert.equal(app.consultas,0);

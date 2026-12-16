@@ -741,6 +741,14 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - A API pública já exclui produtos pausados e não usa preços locais como substituto. Carrinho reconsulta catálogo e finalização revalida disponibilidade; o banco compara o catálogo sob bloqueio antes do registro. Pedidos existentes e movimentações permanecem preservados.
 - Validação: suíte existente com 114 testes aprovada, build concluído e teste adicional administrativo aprovado junto dos outros oito testes desse arquivo. O teste adicional verifica booleanos, mudança real, recusa de identidade injetada, acesso negado e conflito, com dependências simuladas. Não houve escrita comercial no banco, publicação ou validação visual do painel autenticado nesta entrega.
 
+## Entrega 2 - preços administrativos (16/12/2026)
+
+- Usuário autorizou seguir com a funcionalidade de preços. Permitir revisar e alterar preços base e preços de tamanhos ou variantes que substituem o preço base; manter preços de adicionais para a etapa de opções. Não oferecer edição de preço base sem efeito comercial em produto com variante substitutiva.
+- Informar preço atual e novo em reais na revisão antes de salvar. Converter em centavos exatos, exigir valor positivo dentro do limite integer do banco e recusar frações adicionais, valor inalterado e entradas inválidas.
+- Reutilizar sessão, proteção de origem, limites e confirmação administrativa. Migração 020 acrescenta função exclusiva para administrador, versão comercial incrementada por trigger, bloqueio do produto, conferência de versão e preço anterior, idempotência e auditoria transacional. Não reescrever pedidos ou movimentações históricas.
+- Manter preços comerciais na fonte atual da API pública. Carrinho e finalização seguem revalidação existente; alterações afetam novos valores e custo automático dos resgates, sem alterar saldos ou registros anteriores.
+- Migração aplicada e SQL validado somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt). 117 testes aprovados, build concluído e diff conferido. Validação visual autenticada, teste publicado e ativação em production permanecem pendentes. Aplicar a migração antes de publicar este código, pois a listagem administrativa passa a depender da nova função. Ver docs/precos-administrativos.md e tests/precos-banco.sql.
+
 ## Melhorias futuras, fora do escopo mínimo
 
 - Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.

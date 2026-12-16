@@ -6,9 +6,13 @@ import { ErroSessao } from './sessao.js';
 // relê a permissão e executa a operação na mesma transação, sem acesso direto.
 export async function operarAdministracaoBanco(usuario, corpo) {
   const sql = await obterBanco();
+  // Preços usam uma função restrita própria; demais operações preservam o contrato existente.
+  const funcao = ['produtos','preco'].includes(corpo.acao) ? 'precos' : 'administracao';
   const [, linhas] = await sql.transaction([
     sql`SELECT set_config('osb.user_id', ${usuario.id}, true)`,
-    sql`SELECT osb.admin_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`,
+    funcao === 'precos'
+      ? sql`SELECT osb.admin_prices_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
+      : sql`SELECT osb.admin_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`,
   ], { fetchOptions: { signal: AbortSignal.timeout(15000) } });
   return linhas[0].resultado;
 }

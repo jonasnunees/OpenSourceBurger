@@ -115,7 +115,8 @@
           <dl data-admin-resumo></dl>
         </section>
         <section id="cardapio" aria-labelledby="titulo-cardapio" data-admin-exclusivo hidden>
-          <h2 id="titulo-cardapio">Disponibilidade do cardápio</h2>
+          <h2 id="titulo-cardapio">Disponibilidade e preços do cardápio</h2>
+          <p>Revise o preço anterior e o novo antes de confirmar. Mudanças valem para novas compras; pedidos registrados mantêm seus valores. Adicionais serão administrados na etapa de opções.</p>
           <label for="busca-produtos">Buscar produto</label>
           <input id="busca-produtos" type="search" data-admin-busca-produtos disabled>
           <label for="situacao-produtos">Situação de venda</label>
@@ -215,7 +216,7 @@
         <li><p data-evento-descricao></p><p data-evento-autor></p><time data-evento-data></time><p data-evento-motivo hidden></p></li>
       </template>
       <template id="modelo-admin-produto">
-        <article><h3 data-produto-nome></h3><p data-produto-disponibilidade></p><button type="button" data-produto-alterar disabled>Alterar disponibilidade</button></article>
+        <article><h3 data-produto-nome></h3><p data-produto-disponibilidade></p><button type="button" data-produto-alterar disabled>Alterar disponibilidade</button><div data-produto-precos></div></article>
       </template>
     </main>
 
