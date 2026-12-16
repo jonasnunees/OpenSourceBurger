@@ -56,7 +56,9 @@ Os testes de registro usaram relógio controlado somente dentro de um bloco reve
 
 A tela de acesso foi revisada no navegador em desktop, 390 × 844 e 844 × 390, sem rolagem horizontal. O ambiente local não conseguiu consultar o Neon; a interface apresentou falha e nova tentativa. Isso não comprova a revisão visual do painel autenticado nem um pedido publicado com contas reais e envio efetivo no WhatsApp.
 
-A aplicação em `production` foi bloqueada pela revisão automática de aprovação por alterar funções privilegiadas e permissões no banco principal. A migração permanece pendente de autorização explícita; não foi aplicado o convite inicial e o código não foi publicado nesta sessão.
+A primeira aplicação em `production` foi bloqueada pela revisão automática de aprovação por alterar funções privilegiadas e permissões no banco principal. Após autorização explícita do usuário, a migração 016 foi aplicada em 16/12/2026 na branch `production` (`br-snowy-mud-b52sojmm`) do projeto `fragrant-smoke-49098728`. O convite inicial foi provisionado para o e-mail aprovado, sem criar conta, definir senha ou confirmar e-mail por conta do usuário.
+
+Conferência após aplicação: função administrativa disponível, convite pendente, zero pedidos web, 88 produtos e 38 prêmios preservados, relógio real e recusa de acesso sem vínculo. O papel da API continua sem leitura direta de pedidos/convites, sem escrita direta de eventos e sem execução da função interna de projeção; a permissão transitória de criar objetos para `osb_writer` foi removida. O código não foi publicado nesta sessão. O cadastro confirmado, o consumo do convite e a revisão do painel autenticado continuam pendentes.
 
 ## Limpeza autorizada de testes
 
