@@ -583,3 +583,12 @@ As definições abaixo resolvem as pendências correspondentes da seção anteri
 - Usar título objetivo no padrão Conventional Commits, seguido de um corpo curto em português com as principais alterações e seus efeitos no funcionamento do projeto.
 - Desenvolver um pouco além do título: explicar os pontos relevantes de forma concreta, preferencialmente em três a seis tópicos curtos, conforme a complexidade da alteração. Evitar mensagens extensas, detalhes repetitivos e relato cronológico do trabalho.
 - Abranger as alterações que serão incluídas no commit, incluindo documentação quando aplicável. Mencionar validações somente quando realizadas, sem afirmar publicação ou testes pendentes como concluídos.
+
+
+## Administração - etapa de HTML (16/12/2026)
+
+- O usuário aprovou o HTML do painel em pages/administracao.html, com acesso da equipe, pedidos com filtros e paginação, detalhes completos, histórico e confirmação de alterações. A página não integra o menu público, não deve ser indexada nem entrar no sitemap.
+- Preparar seções exclusivas de administrador para resumo de pedidos, disponibilidade do cardápio, permissões da equipe e histórico de operações. Funcionários terão acesso à operação de pedidos; permissões exigem autorização no servidor em cada chamada, nunca apenas ocultação no navegador.
+- Usar como referência o painel legado de 71f7417 e sua documentação, adaptando para HTML/CSS/JavaScript puros e os novos pedidos web. Não reutilizar senhas de demonstração, conclusão com crédito legado de fidelidade ou regras antigas de cupons. O mecanismo de acesso será integrado na etapa de backend.
+- Preparar as situações já definidas: registrado (aguardando confirmação), confirmado, em preparo, saiu para entrega ou pronto para retirada, concluído e cancelado. A etapa de integração deverá validar sequência e modalidade no servidor, registrar autor, data e motivo de cancelamento e recusar alterações concorrentes desatualizadas. Não criar pagamento online ou reembolso.
+- Nesta etapa, formulários e ações permanecem desativados, conteúdo operacional oculto e modelos vazios; não consultar pedidos, enviar credenciais ou simular operações. CSS e JavaScript/backend dependem das próximas aprovações. O resumo de pedidos não representa pagamento comprovado; cupons continuam em tarefa própria.
