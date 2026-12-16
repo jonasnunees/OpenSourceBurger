@@ -814,6 +814,12 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 
 - Validação autorizada do atendimento em 16/12/2026: migração 021 aplicada somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt), banco neondb, projeto fragrant-smoke-49098728. SQL validou recusa de funcionário, pausa, persistência, auditoria única, repetição, conflito e bloqueio de novo pedido durante pausa. Massa revertida; preservados 88 produtos, versão zero e zero eventos de teste. Conferidas execução pela API, escrita direta bloqueada, ausência de EXECUTE para PUBLIC e remoção de CREATE de osb_writer. Este registro substitui a pendência de aplicação e teste nesse alvo; produção, publicação e revisão visual autenticada continuam pendentes.
 
+## Correção da consulta pública do catálogo (16/12/2026)
+
+- A consulta de modalidades acrescentada ao catálogo exigia leitura de promotion_rules, ausente para osb_api inclusive na branch isolada. O erro SQLSTATE 42501 interrompia toda a listagem de produtos.
+- Migração 028-leitura-modalidades-catalogo.sql aplicada em neondb nas branches validacao-precos-20261216 (br-young-night-b5hrgylt) e production (br-snowy-mud-b52sojmm), projeto fragrant-smoke-49098728. Concede SELECT exclusivamente em product_id e allowed_fulfillments, dados comerciais públicos, sem escrita direta. Consulta com osb_api confirmou 87 itens disponíveis em ambos os alvos. Produtos e preços não foram alterados.
+- Esta correção não aplica as migrações administrativas 020 a 027 na produção. Atendimento, entrega, prêmios e novas operações administrativas continuam dependendo dessa atualização. A consulta SQL real não substitui a validação da aplicação publicada pelo navegador.
+
 ## Melhorias futuras, fora do escopo mínimo
 
 - Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.
