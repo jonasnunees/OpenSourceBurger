@@ -1,6 +1,7 @@
 import { carregarCampanhas, limparCampanhas } from './campanhas.js';
 import { iniciarAtendimento, preencherAtendimento, limparAtendimento } from './atendimento-administrativo.js';
 import { iniciarEntrega, preencherEntrega, limparEntrega } from './entrega-administrativa.js';
+import { iniciarOpcoes, preencherOpcoes, limparOpcoes } from './opcoes-administrativas.js';
 import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
 import { situacoesPedido, proximasSituacoes, precoEmCentavos } from './regras-administracao.js';
@@ -20,6 +21,7 @@ function limpar() {
   limparCampanhas();
   limparAtendimento();
   limparEntrega();
+  limparOpcoes();
   geracao++; papel = null; inicializado = false; atualizando = false;
   ocupado = false;
   conteudo.hidden = true;
@@ -47,7 +49,7 @@ function erro(e) {
 }
 function bloquear(valor) {
   ocupado = valor;
-  for (const campo of document.querySelectorAll('fieldset, button, [data-admin-busca-produtos], #situacao-produtos, [data-produto-precos] input')) campo.disabled = valor;
+  for (const campo of document.querySelectorAll('fieldset, button, [data-admin-busca-produtos], #situacao-produtos, [data-produto-precos] input, [data-opcoes-produto], [data-opcoes-grupo]')) campo.disabled = valor;
   conteudo.setAttribute('aria-busy', String(valor));
   if (!valor) {
     $('[data-admin-anterior]').disabled = pagina === 0;
@@ -139,6 +141,9 @@ function renderizarProdutos() {
     : 'Nenhum produto cadastrado.');
 }
 async function carregarAdministracao(versao) {
+  const opcoes=await api('opcoes');
+  if(versao!==geracao)return;
+  preencherOpcoes(opcoes);
   const areas = await api('areas_entrega');
   if(versao!==geracao) return;
   preencherEntrega(areas);
@@ -325,6 +330,14 @@ $('#busca-produtos').addEventListener('input',renderizarProdutos);
 $('#situacao-produtos').addEventListener('change',renderizarProdutos);
 iniciarAtendimento(preparar);
 iniciarEntrega(preparar);
+iniciarOpcoes(preparar);
+$('[data-opcoes-atualizar]').addEventListener('click',async()=>{
+  if(ocupado || atualizando || papel!=='admin')return;
+  const versao=geracao;bloquear(true);
+  try{const dados=await api('opcoes');if(versao===geracao)preencherOpcoes(dados);}
+  catch(e){if(versao===geracao)erro(e);}
+  finally{if(versao===geracao)bloquear(false);}
+});
 $('[data-entrega-atualizar]').addEventListener('click',async()=>{
   if(ocupado || atualizando || papel!=='admin') return;
   const versao=geracao;bloquear(true);

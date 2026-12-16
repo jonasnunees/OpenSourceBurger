@@ -71,6 +71,7 @@
           <a href="#cardapio" data-admin-exclusivo hidden>Disponibilidade do cardápio</a>
           <a href="#atendimento" data-admin-exclusivo hidden>Atendimento</a>
           <a href="#entrega" data-admin-exclusivo hidden>Entrega</a>
+          <a href="#opcoes" data-admin-exclusivo hidden>Opções e adicionais</a>
           <a href="#equipe" data-admin-exclusivo hidden>Permissões da equipe</a>
           <a href="#campanhas" data-admin-exclusivo hidden>Campanhas de cupons</a>
           <a href="#auditoria" data-admin-exclusivo hidden>Histórico de operações</a>
@@ -163,6 +164,26 @@
             <label><input name="disponivel" type="checkbox" checked> Entrega disponível</label>
             <button type="submit">Revisar área de entrega</button>
           </fieldset></form>
+        </section>
+        <section id="opcoes" aria-labelledby="titulo-opcoes" data-admin-exclusivo hidden>
+          <h2 id="titulo-opcoes">Opções e adicionais</h2>
+          <p>Edite grupos ou cadastre novos grupos de adicionais. Para retirar uma opção de venda, desmarque sua disponibilidade. Opções indisponíveis permanecem no cadastro e no histórico.</p>
+          <button type="button" data-opcoes-atualizar disabled>Atualizar opções</button>
+          <p role="status" data-opcoes-status></p>
+          <label>Produto<select data-opcoes-produto disabled></select></label>
+          <label>Grupo<select data-opcoes-grupo disabled></select></label>
+          <button type="button" data-opcoes-novo-grupo disabled>Cadastrar grupo de adicionais</button>
+          <div data-opcoes-editor hidden>
+            <p data-opcoes-tipo></p>
+            <form data-opcoes-form><fieldset disabled><legend>Editar grupo</legend>
+              <label>Nome do grupo<input name="nome" required maxlength="100"></label>
+              <label>Mínimo de escolhas (0 torna o grupo opcional)<input name="minimo" type="number" required min="0" max="30" step="1"></label>
+              <label>Máximo de escolhas<input name="maximo" type="number" required min="0" max="30" step="1"></label>
+              <div data-opcoes-itens></div>
+              <button type="button" data-opcoes-adicionar>Adicionar escolha</button>
+              <button type="submit">Revisar opções e adicionais</button>
+            </fieldset></form>
+          </div>
         </section>
         <section id="equipe" aria-labelledby="titulo-equipe" data-admin-exclusivo hidden>
           <h2 id="titulo-equipe">Permissões da equipe</h2>
