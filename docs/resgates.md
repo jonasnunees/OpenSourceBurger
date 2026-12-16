@@ -18,4 +18,4 @@ Migração aplicada somente na branch isolada `validacao-resgates-20261216` (`br
 
 A rede local impediu carregar catálogo e sessão no navegador. Conferido o estado de falha sem confirmação fictícia; a revisão visual dos campos em ambas as orientações e o fluxo autenticado publicado permanecem pendentes. Testes automatizados não substituem essa validação.
 
-Produção não recebeu a migração 019 e o código não foi publicado nesta etapa. A ativação precisa aplicar essa migração à branch production do projeto existente e publicar o código correspondente, seguida de validação com conta real.
+Após autorização explícita do usuário, a migração 019 foi aplicada em 16/12/2026 na branch production `br-snowy-mud-b52sojmm`, banco neondb, projeto `fragrant-smoke-49098728`. Conferidos triggers ativos, RLS, bloqueio de leitura/escrita direta da API, consulta anônima recusada e remoção da permissão transitória CREATE. Preservados 88 produtos; 38 definições de prêmios, zero resgates e estornos. Sem massa de teste em produção. Publicação do código e validação publicada com conta real permanecem pendentes.
