@@ -160,6 +160,8 @@ body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-
 [data-promocao-lista] { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1rem; }
 [data-promocao-lista] article { padding: 1rem; border: 1px solid var(--color-line); border-radius: 0.75rem; overflow-wrap: anywhere; }
 [data-promocao-form] { max-width: 42rem; }
+[data-campanhas-lista] > li { padding: 1rem; margin-block: 1rem; border: 1px solid var(--color-line); border-radius: 0.75rem; overflow-wrap: anywhere; }
+[data-campanhas-lista] > li > p { white-space: pre-line; }
 body:has(.administracao) input[type="checkbox"] { display: inline-block; width: 1.25rem; min-height: 1.25rem; accent-color: var(--color-brand); }
 [data-produto-precos] [role="alert"]:empty { display: none; }
 [data-pedido-total] { font-weight: 800; }

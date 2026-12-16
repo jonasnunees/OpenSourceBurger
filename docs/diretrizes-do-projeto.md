@@ -792,6 +792,14 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - Migração 025 aplicada com autorização explícita somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt), banco neondb, projeto fragrant-smoke-49098728. SQL aprovado para autorização, edição, repetição, auditoria, conflitos, pausa, modalidades e preservação histórica. Massa revertida; preservados 88 produtos e cinco ofertas. Conferidas permissões restritas e remoção de CREATE de osb_writer.
 - 137 testes locais aprovados e build concluído. Revisão visual autenticada, teste simultâneo, produção e publicação permanecem pendentes. Aplicar 020 a 025 antes de publicar o conjunto atual. Ver docs/promocoes-administrativas.md e tests/promocoes-banco.sql.
 
+## Entrega 8 - consulta e suspensão de cupons (16/12/2026)
+
+- Usuário autorizou seguir com cupons. Reaproveitar criação de campanhas e acrescentar situação, recebimentos, usos e saldo do limite global. Suspender novos recebimentos e aplicações, inclusive cupons já recebidos, com revisão e confirmação. Retomar preserva validade, encerramento, público e limites originais; não renova recebimentos nem autoriza reutilização.
+- Manter configurações comerciais definitivas, sem exclusão de campanhas ou alterações retroativas de descontos. Exigir administrador no servidor, validação de código/versão/situação/tentativa, bloqueio da campanha, auditoria e idempotência. O registro revalida a suspensão na mesma transação do consumo.
+- Meus cupons informa campanha suspensa e retira o acesso de aplicação, preservando o recebimento. Finalização orienta remover o cupom e revisar o total quando suspenso. A consulta da conta permanece filtrada pela identidade autenticada; corrigir a colisão de nomes da consulta anterior identificada no SQL de validação.
+- Migração 026 aplicada com autorização explícita somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt), banco neondb, projeto fragrant-smoke-49098728. SQL aprovado para criação/recebimento, utilização, autorização, suspensão, repetição, conflito, sinalização ao cliente, bloqueio de compra, retomada sem prorrogação de validade e preservação histórica. Massa revertida.
+- 139 testes locais aprovados, build concluído e diff conferido. Revisão visual autenticada, teste simultâneo, produção e publicação permanecem pendentes. Aplicar 020 a 026 antes de publicar o conjunto atual. Ver docs/suspensao-cupons.md e tests/suspensao-cupons-banco.sql.
+
 ## Validação adicional do atendimento
 
 

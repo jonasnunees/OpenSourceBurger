@@ -3,6 +3,8 @@ import { validarCampanha, normalizarCodigo } from './regras-cupons.js';
 import { dinheiro } from './mensagem-pedido.js';
 const $=s=>document.querySelector(s), form=$('[data-campanha-form]');
 let geracao=0, consulta=0, pendente, ocupado=false;
+let revisarSuspensao;
+export function iniciarSuspensaoCupons(preparar){revisarSuspensao=preparar;}
 const aviso=t=>{$('[data-campanha-aviso]').textContent=t;};
 const data=v=>new Date(v).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
 function resumo(c) {
@@ -22,7 +24,13 @@ export async function carregarCampanhas() {
     const {resultado}=await solicitarAuth('cupons',{acao:'campanhas'});
     if(atual!==geracao || numero!==consulta)return;
     $('[data-campanhas-lista]').replaceChildren();
-    for(const c of resultado) {const li=document.createElement('li');li.textContent=resumo(c);$('[data-campanhas-lista]').append(li);}
+    for(const c of resultado) {
+      const li=document.createElement('li'),texto=document.createElement('p'),uso=document.createElement('p'),botao=document.createElement('button');
+      texto.textContent=resumo(c);uso.textContent=`${c.suspensa?'Suspensa':'Ativa'} — ${c.recebimentos} recebimento(s), ${c.usos} uso(s)${c.limite!==null?`, ${Math.max(0,c.limite-c.usos)} uso(s) restante(s)` : ''}.`;
+      botao.type='button';botao.textContent=c.suspensa?'Retomar campanha':'Suspender campanha';botao.setAttribute('aria-label',`${botao.textContent}: ${c.codigo}`);
+      botao.addEventListener('click',()=>revisarSuspensao?.({acao:'suspender_cupom',codigo:c.codigo,versao:c.versao,suspensa:!c.suspensa},`${c.suspensa?'Retomar':'Suspender'} ${c.codigo}? ${c.suspensa?'Validade, elegibilidade e limites originais continuam valendo.':'Novos recebimentos e aplicações serão bloqueados, inclusive cupons já recebidos.'} Pedidos registrados e descontos anteriores permanecem preservados.`));
+      li.append(texto,uso,botao);$('[data-campanhas-lista]').append(li);
+    }
     aviso(resultado.length?'Campanhas atualizadas.':'Nenhuma campanha cadastrada.');
   } catch(e) {if(atual===geracao && numero===consulta)aviso(e.message+' Use Atualizar campanhas para tentar novamente.');}
 }

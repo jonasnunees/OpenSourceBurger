@@ -26,8 +26,10 @@ async function carregar() {
       const li=document.createElement('li'), titulo=document.createElement('h3'), p=document.createElement('p');
       titulo.textContent=c.codigo;
       p.textContent=`${c.tipo==='fixo'?dinheiro(c.valor):`${c.valor/100}%`} de desconto; mínimo ${dinheiro(c.minimo)} em produtos; teto ${dinheiro(c.teto)}. Validade: ${new Date(c.expiraEm).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})}. ${c.usado?'Já utilizado.':c.expirado?'Expirado.':'Disponível, sujeito às condições e limite da campanha.'}`;
+      if(c.suspenso && !c.usado && !c.expirado)p.textContent=p.textContent.replace('Disponível, sujeito às condições e limite da campanha.','Campanha suspensa.');
       li.append(titulo,p);
-      if(!c.usado && !c.expirado) {
+      if(c.suspenso && !c.usado) {const aviso=document.createElement('p');aviso.textContent='Campanha suspensa. Este cupom não pode ser aplicado enquanto a suspensão estiver ativa.';li.append(aviso);}
+      if(!c.usado && !c.expirado && !c.suspenso) {
         const a=document.createElement('a'); a.href=`finalizar-pedido.html?cupom=${encodeURIComponent(c.codigo)}`; a.textContent='Usar na finalização';li.append(a);
       }
       $('[data-cupons-lista]').append(li);

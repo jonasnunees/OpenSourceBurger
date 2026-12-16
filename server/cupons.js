@@ -19,6 +19,7 @@ export async function operarCupons(usuario, corpo) {
     return linhas[0].resultado;
   } catch (e) {
     const mensagens = {
+      COUPON_SUSPENDED: 'Esta campanha está suspensa. Remova o cupom para continuar sem o desconto.',
       COUPON_INVALID: 'Código inválido ou indisponível para sua conta.',
       COUPON_EXPIRED: 'Este cupom expirou ou ainda não está no período de uso.',
       COUPON_USED: 'Este cupom já foi utilizado.',

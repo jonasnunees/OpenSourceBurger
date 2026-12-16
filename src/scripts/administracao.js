@@ -1,4 +1,4 @@
-import { carregarCampanhas, limparCampanhas } from './campanhas.js';
+import { carregarCampanhas, limparCampanhas, iniciarSuspensaoCupons } from './campanhas.js';
 import { iniciarAtendimento, preencherAtendimento, limparAtendimento } from './atendimento-administrativo.js';
 import { iniciarEntrega, preencherEntrega, limparEntrega } from './entrega-administrativa.js';
 import { iniciarOpcoes, preencherOpcoes, limparOpcoes } from './opcoes-administrativas.js';
@@ -344,6 +344,7 @@ iniciarEntrega(preparar);
 iniciarOpcoes(preparar);
 iniciarCadastroProdutos(preparar);
 iniciarPromocoes(preparar);
+iniciarSuspensaoCupons(preparar);
 $('[data-promocao-atualizar]').addEventListener('click',async()=>{
  if(ocupado || atualizando || papel!=='admin')return;
  const versao=geracao;bloquear(true);

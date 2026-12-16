@@ -30,9 +30,11 @@ export function validarOperacaoAdmin(corpo) {
     opcoes: [], salvar_opcoes: ['id','versao','grupo','chave'],
     cadastro_produtos: [], salvar_produto: ['id','versao','nome','descricao','categoria','imagem','preco','arquivado','chave'],
     promocoes: [], salvar_promocao: ['id','versao','titulo','descricao','imagem','preco','disponivel','modalidades','chave'],
+    suspender_cupom: ['codigo','versao','suspensa','chave'],
     permissao: ['conta','anterior','permissao','chave'],
   }[corpo.acao];
   if (!campos || Object.keys(corpo).some(c => c !== 'acao' && !campos.includes(c))) erro();
+  if(corpo.acao==='suspender_cupom' && (typeof corpo.codigo!=='string' || !/^[A-Z0-9_-]{3,40}$/.test(corpo.codigo) || !Number.isSafeInteger(corpo.versao) || corpo.versao<0 || corpo.versao>999999999 || typeof corpo.suspensa!=='boolean' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(corpo.chave ?? '')))erro();
   if(corpo.acao==='salvar_promocao'){
     validarPromocao(corpo);
     if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(corpo.chave ?? ''))erro();
