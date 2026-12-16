@@ -2,6 +2,12 @@
 export function imagemProdutoValida(valor) {
   return typeof valor==='string' && (valor==='' || /^\/src\/assets\/images\/(products|promotions)\/[a-zA-Z0-9_-]+\.(webp|png|jpg|jpeg|svg)$/.test(valor));
 }
+// Imagens históricas compartilhadas com prêmios também compõem o catálogo.
+// A edição administrativa mantém sua validação própria, mais restrita.
+export function imagemPublicaProdutoValida(valor) {
+  return imagemProdutoValida(valor) || (typeof valor === 'string' &&
+    /^\/src\/assets\/images\/rewards\/reward-[0-9]+\.png$/.test(valor));
+}
 export function validarCadastroProduto(p) {
   if(!p || typeof p.id!=='string' || p.id.length>200 || typeof p.nome!=='string' || !p.nome.trim() || p.nome.length>150 ||
     typeof p.descricao!=='string' || p.descricao.length>2000 || typeof p.categoria!=='string' || !p.categoria || p.categoria.length>100 || p.categoria==='promotions' ||

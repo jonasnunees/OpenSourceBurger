@@ -820,6 +820,12 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - Migração 028-leitura-modalidades-catalogo.sql aplicada em neondb nas branches validacao-precos-20261216 (br-young-night-b5hrgylt) e production (br-snowy-mud-b52sojmm), projeto fragrant-smoke-49098728. Concede SELECT exclusivamente em product_id e allowed_fulfillments, dados comerciais públicos, sem escrita direta. Consulta com osb_api confirmou 87 itens disponíveis em ambos os alvos. Produtos e preços não foram alterados.
 - Esta correção não aplica as migrações administrativas 020 a 027 na produção. Atendimento, entrega, prêmios e novas operações administrativas continuam dependendo dessa atualização. A consulta SQL real não substitui a validação da aplicação publicada pelo navegador.
 
+## Diagnóstico das imagens do catálogo (16/12/2026)
+
+- Consulta somente de leitura confirmou 88 produtos e nenhuma referência image_url preenchida em production. O código atual usa a referência persistida; a migração 024 que preenche 87 imagens ainda não foi aplicada nesse alvo. A exclusão das cinco branches isoladas não alterou esses campos na produção.
+- Corrigida a validação pública para aceitar também os caminhos históricos /src/assets/images/rewards/reward-N.png. A edição administrativa mantém os diretórios previamente aprovados; URLs externas, travessia e parâmetros continuam recusados.
+- Migração 029-referencias-imagens-catalogo.sql aplicada com autorização expressa do usuário em neondb, production (br-snowy-mud-b52sojmm), projeto fragrant-smoke-49098728. Preenchidas 87 referências nulas com o mesmo mapeamento da 024, sem aplicar as demais mudanças administrativas. Consulta com osb_api confirmou 88 produtos, 87 referências e zero produtos disponíveis sem imagem. Os 87 arquivos existem e passam na validação pública. Preços, disponibilidade e referências já cadastradas foram preservados. A publicação da correção de JavaScript continua pendente; o banco atualizado não comprova o carregamento visual no site publicado.
+
 ## Melhorias futuras, fora do escopo mínimo
 
 - Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.

@@ -1,11 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { imagemProdutoValida,validarCadastroProduto } from '../src/scripts/regras-produtos.js';
+import { imagemProdutoValida,imagemPublicaProdutoValida,validarCadastroProduto } from '../src/scripts/regras-produtos.js';
 import { validarOperacaoAdmin } from '../src/scripts/regras-administracao.js';
 import { processarAdministracao } from '../server/administracao.js';
 import { catalogoComercial } from '../server/pedidos.js';
 import { prepararCatalogo } from '../src/scripts/catalogo-remoto.js';
 const novo=()=>({acao:'salvar_produto',id:'',versao:null,nome:'Hambúrguer novo',descricao:'Descrição',categoria:'artesanais',imagem:'/src/assets/images/products/acai.webp',preco:1500,arquivado:false,chave:'12345678-1234-4234-8234-123456789abc'});
+test('catálogo aceita imagens históricas dos prêmios sem ampliar a edição administrativa',()=>{
+  assert.equal(imagemPublicaProdutoValida('/src/assets/images/rewards/reward-21.png'),true);
+  assert.equal(imagemProdutoValida('/src/assets/images/rewards/reward-21.png'),false);
+  for(const caminho of ['https://externo.test/reward-21.png','/src/assets/images/rewards/../products/a.png','/src/assets/images/rewards/reward-21.png?x=1']) assert.equal(imagemPublicaProdutoValida(caminho),false);
+});
 test('cadastro de produtos: valida criação e edição sem sobrescrever preço existente',()=>{
   const p=novo();assert.equal(validarOperacaoAdmin(p),p);
   assert.equal(validarCadastroProduto({...p,id:'produto',versao:1,preco:null}).preco,null);
