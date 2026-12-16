@@ -183,6 +183,7 @@ export function criarHandlerCadastro(dependencias = {}) {
         } catch (erro) {
           const mensagens = { REWARD_INVALID:'Prêmio inválido ou incompatível com cupom.', REWARD_UNAVAILABLE:'Prêmio indisponível. Revise novamente.', REWARD_CHANGED:'O custo do prêmio mudou. Revise e confirme novamente.', REWARD_BALANCE:'Saldo insuficiente para resgatar este prêmio.', COUPON_USED:'Este cupom já foi utilizado.', COUPON_EXPIRED:'Este cupom expirou.', COUPON_LIMIT:'O limite da campanha foi atingido.', COUPON_MINIMUM:'O pedido não atende ao mínimo do cupom.', COUPON_CHANGED:'O cupom mudou. Revise novamente.', STORE_CLOSED:'A loja está fechada. Consulte o catálogo e volte no horário de atendimento.', CATALOG_CHANGED:'O catálogo mudou. Revise novamente.', REQUEST_CHANGED:'Esta tentativa já representa outro conteúdo. Consulte o pedido registrado.', ORDER_NOT_FOUND:'Pedido indisponível para este acesso.' };
             mensagens.DELIVERY_CHANGED='A área de entrega ou a taxa mudou. Revise e confirme novamente.';
+            mensagens.PROMOTION_CHANGED='As condições da promoção mudaram. Revise a modalidade e confirme novamente.';
             const codigo = Object.keys(mensagens).find(c => erro.message?.includes(c));
           if(codigo) falhar(codigo==='ORDER_NOT_FOUND'?404:409,mensagens[codigo]);
           if(erro.status) falhar(erro.status,erro.message);

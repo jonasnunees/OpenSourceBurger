@@ -16,7 +16,8 @@ export async function listarProdutos() {
   const sql = await obterBanco();
   const [produtos] = await sql.transaction([sql`SELECT p.id, p.category_id AS "categoryId", p.name, p.description,
     p.image_url AS "imageUrl", p.price_cents AS price, p.option_groups AS "optionGroups",
-    p.starting_price AS "startingPrice", p.customizable, p.available
+    p.starting_price AS "startingPrice", p.customizable, p.available,
+    CASE WHEN p.category_id='promotions' THEN coalesce((SELECT jsonb_agg(CASE m WHEN 'delivery' THEN 'entrega' ELSE 'retirada' END ORDER BY m) FROM osb.promotion_rules r CROSS JOIN LATERAL unnest(r.allowed_fulfillments) m WHERE r.product_id=p.id),'[]'::jsonb) ELSE NULL END AS modalidades
     FROM osb.products p JOIN osb.categories c ON c.id = p.category_id
     WHERE p.available = true AND p.id <> 'promo_5'
     ORDER BY c.position, p.position, p.id`], {

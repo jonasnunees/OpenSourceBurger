@@ -9,7 +9,7 @@ import { consultarAreasEntrega } from './entrega.js';
 
 export const hash = valor => createHash('sha256').update(JSON.stringify(valor)).digest('hex');
 // A imagem é apresentação, fora da comparação comercial feita pelo banco.
-export const catalogoComercial = produtos => produtos.map(({imageUrl,...produto})=>produto);
+export const catalogoComercial = produtos => produtos.map(({imageUrl,modalidades,...produto})=>produto);
 // Uma revisão assinada vincula a concordância aos valores atuais, por dez minutos.
 export function assinarRevisao(dados, dono, config, agora = Date.now()) {
   const expira = agora + 600000;

@@ -3,6 +3,7 @@ import { iniciarAtendimento, preencherAtendimento, limparAtendimento } from './a
 import { iniciarEntrega, preencherEntrega, limparEntrega } from './entrega-administrativa.js';
 import { iniciarOpcoes, preencherOpcoes, limparOpcoes } from './opcoes-administrativas.js';
 import { iniciarCadastroProdutos, preencherCadastroProdutos, limparCadastroProdutos, produtoArquivado } from './cadastro-produtos-administrativo.js';
+import { iniciarPromocoes, preencherPromocoes, limparPromocoes } from './promocoes-administrativas.js';
 import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
 import { situacoesPedido, proximasSituacoes, precoEmCentavos } from './regras-administracao.js';
@@ -24,6 +25,7 @@ function limpar() {
   limparEntrega();
   limparOpcoes();
   limparCadastroProdutos();
+  limparPromocoes();
   geracao++; papel = null; inicializado = false; atualizando = false;
   ocupado = false;
   conteudo.hidden = true;
@@ -146,6 +148,7 @@ function renderizarProdutos() {
     : 'Nenhum produto cadastrado.');
 }
 async function carregarAdministracao(versao) {
+  const ofertas=await api('promocoes');if(versao!==geracao)return;preencherPromocoes(ofertas);
   const cadastros=await api('cadastro_produtos');
   if(versao!==geracao)return;
   preencherCadastroProdutos(cadastros);
@@ -340,6 +343,14 @@ iniciarAtendimento(preparar);
 iniciarEntrega(preparar);
 iniciarOpcoes(preparar);
 iniciarCadastroProdutos(preparar);
+iniciarPromocoes(preparar);
+$('[data-promocao-atualizar]').addEventListener('click',async()=>{
+ if(ocupado || atualizando || papel!=='admin')return;
+ const versao=geracao;bloquear(true);
+ try{const ofertas=await api('promocoes');if(versao===geracao)preencherPromocoes(ofertas);}
+ catch(e){if(versao===geracao)erro(e);}
+ finally{if(versao===geracao)bloquear(false);}
+});
 $('[data-cadastro-produto-atualizar]').addEventListener('click',async()=>{
   if(ocupado || atualizando || papel!=='admin')return;
   const versao=geracao;bloquear(true);

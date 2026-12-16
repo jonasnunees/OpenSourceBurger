@@ -1,6 +1,7 @@
 // Coordena os cartões; dados comerciais e armazenamento permanecem em módulos próprios.
 import { setupBackToTop } from "./voltar-ao-topo.js";
-import { promotions } from "../config/promocoes.js";
+import { condicaoPromocao } from './regras-promocoes.js';
+import { imagemProdutoValida } from './regras-produtos.js';
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { prepareItem } from "./regras-cardapio.js";
 import { readSelection, saveSelection } from "./selecao-pedido.js";
@@ -63,6 +64,7 @@ async function load() {
   try {
     products = await carregarProdutos();
     selection = readSelection(products);
+    const promotions=products.filter(p=>p.categoryId==='promotions' && p.id!=='promo_5').map(p=>({id:p.id,title:p.name,detail:p.description,image:p.imageUrl,condition:condicaoPromocao(p.modalidades)}));
     for (const offer of promotions) {
       const product = products.find((item) => item.id === offer.id);
       if (!product) continue;
@@ -77,7 +79,8 @@ async function load() {
       // Cada oferta usa uma fotografia própria, sem ampliar ou recortar um painel.
       const figure = card.querySelector("[data-promotion-figure]");
       const image = imageTemplate.content.firstElementChild.cloneNode(true);
-      image.src = offer.image;
+      if(offer.image && imagemProdutoValida(offer.image))image.src = offer.image;
+      else {image.hidden=true;figure.textContent='Imagem indisponível';}
       if (list.children.length === 0) { image.loading = "eager"; image.fetchPriority = "high"; }
       // O título adjacente já identifica a oferta para quem usa leitor de tela.
       image.addEventListener("error", () => { figure.textContent = "Imagem indisponível"; }, { once: true });

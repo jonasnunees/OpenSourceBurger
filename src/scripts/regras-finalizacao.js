@@ -27,13 +27,15 @@ export function calcularRevisao(entrada, produtos, { adiarTroco = false, areas =
   const itens = entrada.itens.map(item => {
     if (!item || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) erro('Quantidade inválida.');
     const produto = produtos.find(p => p.id === item.productId);
+    if(produto?.categoryId==='promotions' && !produto.modalidades?.includes(entrada.modalidade)) erro('Esta promoção não está disponível para a modalidade escolhida. Escolha outra modalidade ou revise o carrinho.');
     let preparado;
     try { preparado = prepareItem(produto, item.selections); } catch (e) { erro(`${produto?.name ?? 'Produto'}: ${e.message} Revise o carrinho.`); }
     const quantidade = (quantidades.get(item.productId) ?? 0) + item.quantity;
     if (quantidade > 99) erro('O limite é de 99 unidades por produto, somando variantes.');
     quantidades.set(item.productId, quantidade);
     if (typeof item.notes !== 'string' || item.notes.length > 500) erro('Observações do item devem ter até 500 caracteres.');
-    return { ...preparado, nome: produto.name, quantity: item.quantity, notes: item.notes.trim() };
+    return { ...preparado, nome: produto.name, quantity: item.quantity, notes: item.notes.trim(),
+      ...(produto.categoryId==='promotions'?{promocao:{descricao:produto.description,modalidades:produto.modalidades}}:{}) };
   });
   const subtotal = itens.reduce((s, i) => s + i.price * i.quantity, 0);
   const total = subtotal + taxa;

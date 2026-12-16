@@ -2,6 +2,7 @@ import { validarAtendimento } from './regras-atendimento.js';
 import { validarArea } from './regras-entrega.js';
 import { validarGrupoOpcoes } from './regras-opcoes.js';
 import { validarCadastroProduto } from './regras-produtos.js';
+import { validarPromocao } from './regras-promocoes.js';
 // A interface usa a mesma sequência do servidor. O banco repete a validação
 // dentro da transação, pois o navegador nunca concede uma permissão.
 export const situacoesPedido = Object.freeze({
@@ -28,9 +29,14 @@ export function validarOperacaoAdmin(corpo) {
     areas_entrega: [], salvar_area: ['id','versao','bairro','cidade','uf','taxa','disponivel','chave'],
     opcoes: [], salvar_opcoes: ['id','versao','grupo','chave'],
     cadastro_produtos: [], salvar_produto: ['id','versao','nome','descricao','categoria','imagem','preco','arquivado','chave'],
+    promocoes: [], salvar_promocao: ['id','versao','titulo','descricao','imagem','preco','disponivel','modalidades','chave'],
     permissao: ['conta','anterior','permissao','chave'],
   }[corpo.acao];
   if (!campos || Object.keys(corpo).some(c => c !== 'acao' && !campos.includes(c))) erro();
+  if(corpo.acao==='salvar_promocao'){
+    validarPromocao(corpo);
+    if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(corpo.chave ?? ''))erro();
+  }
   if(corpo.acao==='salvar_produto') {
     validarCadastroProduto(corpo);
     if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(corpo.chave ?? ''))erro();
