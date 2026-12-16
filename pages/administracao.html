@@ -26,36 +26,38 @@
     <main id="conteudo-principal" class="administracao">
       <h1>Administração</h1>
       <aside aria-labelledby="titulo-previa">
-        <h2 id="titulo-previa">Painel em preparação</h2>
-        <p>O acesso da equipe e as operações ainda não estão disponíveis nesta página.</p>
+        <h2 id="titulo-previa">Operação dos pedidos</h2>
+        <p>Confira cada pedido antes de confirmar o aceite. As alterações ficam registradas no histórico.</p>
       </aside>
       <p role="status" aria-atomic="true" tabindex="-1" data-admin-mensagem></p>
       <p role="alert" tabindex="-1" data-admin-erro hidden></p>
       <button type="button" data-admin-tentar disabled hidden>Tentar novamente</button>
 
-      <!-- Sem integração, nenhum formulário pode transmitir credenciais ou alterações.
-           A futura autorização do servidor decidirá quais seções revelar. -->
+      <!-- Os campos iniciam bloqueados. O script verifica a disponibilidade e
+           a autorização do servidor determina quais seções podem ser exibidas. -->
       <section aria-labelledby="titulo-acesso" data-admin-acesso>
         <h2 id="titulo-acesso">Entrar na administração</h2>
         <p>Acesso exclusivo da equipe. A conta de cliente não concede permissão administrativa.</p>
         <form data-admin-login>
           <fieldset disabled>
             <legend>Identificação da equipe</legend>
-            <label for="usuario-equipe">Usuário</label>
-            <input id="usuario-equipe" name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required>
+            <label for="usuario-equipe">E-mail da equipe</label>
+            <input id="usuario-equipe" name="usuario" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required>
             <label for="senha-equipe">Senha</label>
             <input id="senha-equipe" name="senha" type="password" autocomplete="current-password" maxlength="200" required>
             <button type="button" aria-controls="senha-equipe" aria-pressed="false" data-admin-mostrar-senha>Mostrar senha</button>
             <button type="submit">Entrar</button>
           </fieldset>
         </form>
+        <a href="recuperar-senha.html">Esqueci a senha</a>
+        <button type="button" data-admin-repetir-saida hidden disabled>Tentar sair novamente</button>
         <p data-admin-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
         <p data-admin-negado hidden>Sua conta não tem autorização para acessar a administração.</p>
         <noscript><p>Ative o JavaScript para verificar o acesso da equipe.</p></noscript>
       </section>
 
       <!-- Ocultar dados não substitui a autorização: todas as consultas e escritas
-           precisarão ser autorizadas no servidor, inclusive acessos diretos. -->
+           são autorizadas no servidor, inclusive acessos diretos. -->
       <div data-admin-conteudo hidden>
         <section aria-labelledby="titulo-equipe-conectada">
           <h2 id="titulo-equipe-conectada">Equipe conectada</h2>
@@ -142,6 +144,11 @@
           <h2 id="titulo-auditoria">Histórico de operações</h2>
           <p>Consulte autor, data e alteração realizada.</p>
           <ol data-admin-auditoria></ol>
+          <nav aria-label="Paginação do histórico de operações">
+            <button type="button" data-auditoria-anterior disabled>Página anterior</button>
+            <p data-auditoria-pagina></p>
+            <button type="button" data-auditoria-proxima disabled>Próxima página</button>
+          </nav>
         </section>
       </div>
 
@@ -212,12 +219,13 @@
             <p id="orientacao-cancelamento">Informe de 3 a 300 caracteres. O motivo ficará no histórico. Esta ação não realiza reembolso.</p>
           </div>
           <button type="submit">Confirmar alteração</button>
-          <button type="button" data-confirmacao-voltar>Voltar sem alterar</button>
+          <button type="button" data-confirmacao-voltar>Fechar revisão</button>
         </fieldset>
         <p role="status" data-confirmacao-processando hidden>Salvando alteração. Aguarde.</p>
         <p role="alert" data-confirmacao-erro hidden></p>
         <p data-confirmacao-conflito hidden>Este registro foi atualizado por outra operação. Atualize os dados e revise a alteração antes de tentar novamente.</p>
       </form>
     </dialog>
+    <script type="module" src="../src/scripts/administracao.js"></script>
   </body>
 </html>

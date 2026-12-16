@@ -1,0 +1,306 @@
+import { solicitarAuth, encerrarSessao } from './sessao.js';
+import { dinheiro } from './mensagem-pedido.js';
+import { situacoesPedido, proximasSituacoes } from './regras-administracao.js';
+
+const $ = seletor => document.querySelector(seletor);
+const texto = (seletor, valor, raiz = document) => { raiz.querySelector(seletor).textContent = valor ?? ''; };
+const data = valor => new Date(valor).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+const conteudo = $('[data-admin-conteudo]'), acesso = $('[data-admin-acesso]');
+const detalhes = $('[data-admin-detalhes]'), confirmacao = $('[data-admin-confirmacao]');
+let geracao = 0, pagina = 0, paginaAuditoria = 0, papel, ocupado = false, pendente, produtos = [], equipe = [];
+let atualizando = false, inicializado = false;
+let maisPedidos = false, maisAuditoria = false;
+
+// Dados pessoais ficam somente na memória e são removidos ao ocultar ou sair da página.
+function limpar() {
+  geracao++; papel = null; inicializado = false; atualizando = false;
+  ocupado = false;
+  conteudo.hidden = true;
+  detalhes.close(); confirmacao.close(); pendente = null;
+  produtos = []; equipe = [];
+  for (const s of ['[data-admin-pedidos]','[data-admin-produtos]','[data-admin-equipe]','[data-admin-auditoria]','[data-admin-resumo]','[data-detalhes-itens]','[data-detalhes-historico]','[data-detalhes-acoes]']) $(s).replaceChildren();
+  for (const elemento of document.querySelectorAll('[data-admin-identidade], [data-admin-permissao], [data-detalhes-numero], [data-detalhes-nome], [data-detalhes-whatsapp], [data-detalhes-endereco], [data-detalhes-observacao], [data-confirmacao-resumo]')) elemento.textContent = '';
+  $('[data-admin-confirmar-formulario]').reset();
+  $('[data-admin-equipe-formulario]').reset();
+  $('[data-admin-login]').reset();
+  $('#senha-equipe').type = 'password';
+  $('[data-admin-mostrar-senha]').setAttribute('aria-pressed','false');
+  texto('[data-admin-mostrar-senha]', 'Mostrar senha');
+  for (const campo of ['situacao','data','modalidade','subtotal','taxa','total','pagamento','troco']) texto(`[data-detalhes-${campo}]`, '');
+}
+function erro(e) {
+  limpar(); acesso.hidden = false; bloquear(false);
+  texto('[data-admin-mensagem]', 'Consulta interrompida. Verifique o acesso ou tente novamente.');
+  $('[data-admin-erro]').hidden = false;
+  texto('[data-admin-erro]', e.message);
+  $('[data-admin-tentar]').hidden = false;
+}
+function bloquear(valor) {
+  ocupado = valor;
+  for (const campo of document.querySelectorAll('fieldset, button')) campo.disabled = valor;
+  conteudo.setAttribute('aria-busy', String(valor));
+  if (!valor) {
+    $('[data-admin-anterior]').disabled = pagina === 0;
+    $('[data-admin-proxima]').disabled = !maisPedidos;
+    $('[data-auditoria-anterior]').disabled = paginaAuditoria === 0;
+    $('[data-auditoria-proxima]').disabled = !maisAuditoria;
+  }
+}
+async function api(acao, dados = {}) {
+  const { resultado } = await solicitarAuth('administracao', { acao, ...dados });
+  return resultado;
+}
+function periodo() { return { inicio: $('#pedidos-inicio').value, fim: $('#pedidos-fim').value }; }
+function tempo(elemento, valor) { elemento.dateTime = valor; elemento.textContent = data(valor); }
+
+async function carregarPedidos(versao = geracao) {
+  const pedidos = await api('pedidos', { ...periodo(), situacao: $('#pedidos-situacao').value, pagina });
+  if (versao !== geracao) return;
+  maisPedidos = pedidos.length > 50;
+  const lista = $('[data-admin-pedidos]'); lista.replaceChildren();
+  for (const pedido of pedidos.slice(0,50)) {
+    const item = $('#modelo-admin-pedido').content.cloneNode(true);
+    texto('[data-pedido-numero]', '#' + pedido.numero, item);
+    texto('[data-pedido-cliente]', pedido.nome, item);
+    texto('[data-pedido-situacao]', situacoesPedido[pedido.situacao], item);
+    texto('[data-pedido-modalidade]', pedido.modalidade === 'entrega' ? 'Entrega' : 'Retirada', item);
+    texto('[data-pedido-total]', dinheiro(pedido.total), item);
+    tempo(item.querySelector('time'), pedido.criadoEm);
+    item.querySelector('article').dataset.situacao = pedido.situacao;
+    item.querySelector('button').disabled = false;
+    item.querySelector('button').addEventListener('click', () => void abrirPedido(pedido.numero));
+    lista.append(item);
+  }
+  $('[data-admin-pedidos-vazio]').hidden = pedidos.length > 0;
+  $('[data-admin-anterior]').disabled = pagina === 0;
+  $('[data-admin-proxima]').disabled = pedidos.length <= 50;
+  texto('[data-admin-pagina]', `Página ${pagina + 1}`);
+  if (papel === 'admin') {
+    const resumo = await api('resumo', periodo());
+    if (versao !== geracao) return;
+    const dl = $('[data-admin-resumo]'); dl.replaceChildren();
+    for (const [titulo,valor] of [['Pedidos no período',resumo.quantidade],['Em andamento',resumo.andamento],['Concluídos',resumo.concluidos],['Cancelados',resumo.cancelados],['Valor dos pedidos concluídos',dinheiro(resumo.valorConcluidos)]]) {
+      const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = titulo; dd.textContent = valor; dl.append(dt,dd);
+    }
+  }
+}
+function renderizarProdutos() {
+  const busca = $('#busca-produtos').value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+  const lista = $('[data-admin-produtos]'); lista.replaceChildren();
+  const filtrados = produtos.filter(p => p.nome.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().includes(busca));
+  for (const produto of filtrados) {
+    const item = $('#modelo-admin-produto').content.cloneNode(true);
+    texto('[data-produto-nome]', produto.nome, item);
+    texto('[data-produto-disponibilidade]', produto.disponivel ? 'Disponível' : 'Indisponível', item);
+    const botao = item.querySelector('button'); botao.disabled = false;
+    botao.textContent = produto.disponivel ? 'Tornar indisponível' : 'Disponibilizar';
+    botao.addEventListener('click', () => preparar({ acao:'disponibilidade', id:produto.id, anterior:produto.disponivel, disponivel:!produto.disponivel }, `${botao.textContent}: ${produto.nome}?`));
+    lista.append(item);
+  }
+  texto('[data-admin-produtos-mensagem]', `${filtrados.length} produto(s) encontrado(s).`);
+}
+async function carregarAdministracao(versao) {
+  produtos = await api('produtos');
+  if (versao !== geracao) { produtos = []; return; }
+  renderizarProdutos();
+  const resultado = await api('equipe');
+  if (versao !== geracao) return;
+  equipe = resultado;
+  const lista = $('[data-admin-equipe]'); lista.replaceChildren();
+  for (const pessoa of equipe) {
+    const li = document.createElement('li');
+    li.textContent = `${pessoa.nome || pessoa.email} · ${pessoa.email} · ${pessoa.permissao === 'admin' ? 'Administrador' : 'Funcionário'} · Identificador: ${pessoa.conta}`;
+    lista.append(li);
+  }
+  await carregarAuditoria(versao);
+}
+async function carregarAuditoria(versao = geracao) {
+  const eventos = await api('auditoria', { pagina:paginaAuditoria });
+  if (versao !== geracao) return;
+  maisAuditoria = eventos.length > 50;
+  const lista = $('[data-admin-auditoria]'); lista.replaceChildren();
+  for (const evento of eventos.slice(0,50)) {
+    const item = document.createElement('li'), p = document.createElement('p'), t = document.createElement('time'), dados = document.createElement('p');
+    p.textContent = `${evento.acao} · ${evento.autor}`; tempo(t,evento.criadoEm);
+    dados.textContent = JSON.stringify(evento.dados); lista.append(item); item.append(p,t,dados);
+  }
+  $('[data-auditoria-anterior]').disabled = paginaAuditoria === 0;
+  $('[data-auditoria-proxima]').disabled = eventos.length <= 50;
+  texto('[data-auditoria-pagina]', `Página ${paginaAuditoria + 1}${eventos.length ? '' : ' · Nenhuma operação encontrada'}`);
+}
+async function carregar() {
+  if (ocupado || atualizando || document.hidden) return;
+  atualizando = true;
+  const versao = ++geracao;
+  $('[data-admin-erro]').hidden = true; $('[data-admin-tentar]').hidden = true;
+  texto('[data-admin-mensagem]', 'Verificando acesso e consultando pedidos.');
+  bloquear(true);
+  try {
+    const sessao = await api('sessao');
+    if (versao !== geracao) return;
+    papel = sessao.permissao;
+    acesso.hidden = true; conteudo.hidden = false;
+    texto('[data-admin-identidade]', `Conta: ${sessao.conta}`);
+    texto('[data-admin-permissao]', papel === 'admin' ? 'Administrador' : 'Funcionário · operação de pedidos');
+    for (const secao of document.querySelectorAll('[data-admin-exclusivo]')) secao.hidden = papel !== 'admin';
+    await carregarPedidos(versao);
+    if (versao !== geracao) return;
+    if (papel === 'admin') await carregarAdministracao(versao);
+    if (versao !== geracao) return;
+    inicializado = true;
+    texto('[data-admin-mensagem]', 'Dados atualizados. Use Atualizar pedidos para consultar novas alterações.');
+  } catch(e) { if (versao === geracao) erro(e); }
+  finally { if (versao === geracao) { if (ocupado) bloquear(false); atualizando = false; } }
+}
+async function abrirPedido(numero) {
+  if (ocupado || atualizando) return;
+  const versao = geracao; bloquear(true);
+  try {
+    const pedido = await api('detalhes', { numero });
+    if (versao !== geracao) return;
+    preencherDetalhes(pedido); detalhes.showModal();
+  } catch(e) { if (versao === geracao) erro(e); }
+  finally { if (versao === geracao) { bloquear(false); $('[data-admin-anterior]').disabled = pagina === 0; } }
+}
+function preencherDetalhes(pedido) {
+  const d = pedido.dados;
+  texto('[data-detalhes-numero]', '#' + pedido.numero);
+  texto('[data-detalhes-situacao]', situacoesPedido[pedido.situacao]);
+  tempo($('[data-detalhes-data]'), pedido.criadoEm);
+  texto('[data-detalhes-nome]', d.nome); texto('[data-detalhes-whatsapp]', d.telefone);
+  texto('[data-detalhes-modalidade]', d.modalidade === 'entrega' ? 'Entrega' : 'Retirada');
+  const endereco = $('[data-detalhes-endereco]'); endereco.hidden = !d.endereco;
+  endereco.textContent = d.endereco ? Object.values(d.endereco).filter(Boolean).join(' · ') : '';
+  texto('[data-detalhes-observacao]', d.observacoes || 'Nenhuma observação geral.');
+  for (const campo of ['subtotal','taxa','total']) texto(`[data-detalhes-${campo}]`, dinheiro(d[campo]));
+  texto('[data-detalhes-pagamento]', `${d.pagamento.forma}${d.pagamento.bandeira ? ' · ' + d.pagamento.bandeira : ''}`);
+  texto('[data-detalhes-troco]', d.pagamento.precisaTroco ? 'Para ' + dinheiro(d.pagamento.trocoPara) : 'Não solicitado');
+  const itens = $('[data-detalhes-itens]'); itens.replaceChildren();
+  for (const i of d.itens) {
+    const item = $('#modelo-admin-item').content.cloneNode(true);
+    for (const [campo,valor] of [['nome',i.nome],['quantidade',i.quantity],['unitario',dinheiro(i.price)],['total',dinheiro(i.price*i.quantity)]]) texto(`[data-item-${campo}]`,valor,item);
+    const opcoes = document.createElement('li'); opcoes.textContent = i.description || 'Sem opções'; item.querySelector('[data-item-opcoes]').append(opcoes);
+    texto('[data-item-observacao]',i.notes,item); item.querySelector('[data-item-observacao]').hidden = !i.notes; itens.append(item);
+  }
+  const historico = $('[data-detalhes-historico]'); historico.replaceChildren();
+  const registro = document.createElement('li'); registro.textContent = `Registrado no site · ${data(pedido.criadoEm)}`; historico.append(registro);
+  for (const evento of pedido.historico) {
+    const item = $('#modelo-admin-evento').content.cloneNode(true);
+    texto('[data-evento-descricao]', `${situacoesPedido[evento.anterior]} → ${situacoesPedido[evento.situacao]}`, item);
+    texto('[data-evento-autor]', `Equipe: ${evento.autor}`, item); tempo(item.querySelector('time'),evento.criadoEm);
+    texto('[data-evento-motivo]',evento.motivo,item); item.querySelector('[data-evento-motivo]').hidden = !evento.motivo;
+    historico.append(item);
+  }
+  const acoes = $('[data-detalhes-acoes]'); acoes.replaceChildren();
+  for (const situacao of proximasSituacoes(pedido.situacao,d.modalidade)) {
+    const botao = document.createElement('button'); botao.type = 'button'; botao.dataset.situacao = situacao; botao.textContent = situacoesPedido[situacao];
+    botao.addEventListener('click', () => preparar({ acao:'situacao', numero:pedido.numero, versao:pedido.versao, situacao, motivo:'' }, `Pedido #${pedido.numero}: ${situacoesPedido[situacao]}?`)); acoes.append(botao);
+  }
+}
+function preparar(operacao, resumo) {
+  if (ocupado || atualizando) return;
+  pendente = { ...operacao, chave:crypto.randomUUID() };
+  $('[data-admin-confirmar-formulario]').reset();
+  $('[data-confirmacao-motivo]').hidden = operacao.situacao !== 'cancelado';
+  $('#motivo-cancelamento').required = operacao.situacao === 'cancelado';
+  $('[data-confirmacao-erro]').hidden = true;
+  $('[data-confirmacao-conflito]').hidden = true;
+  $('[data-confirmacao-processando]').hidden = true;
+  $('#motivo-cancelamento').disabled = false;
+  confirmacao.querySelector('[type="submit"]').textContent = 'Confirmar alteração';
+  texto('[data-confirmacao-resumo]',resumo); confirmacao.showModal();
+}
+// Uma resposta perdida conserva a mesma chave e o mesmo conteúdo para repetir
+// a consulta/escrita idempotente, sem avançar duas situações nem duplicar eventos.
+$('[data-admin-confirmar-formulario]').addEventListener('submit', async e => {
+  e.preventDefault(); if (ocupado || !pendente) return;
+  if (!pendente.enviada && pendente.situacao === 'cancelado') pendente.motivo = $('#motivo-cancelamento').value.trim();
+  const { enviada, ...operacao } = pendente; pendente.enviada = true;
+  const versao = geracao; bloquear(true);
+  $('[data-confirmacao-processando]').hidden = false;
+  $('[data-confirmacao-erro]').hidden = true;
+  try {
+    await api(operacao.acao, Object.fromEntries(Object.entries(operacao).filter(([k]) => k !== 'acao')));
+    if (versao !== geracao) return;
+    confirmacao.close(); detalhes.close(); pendente = null;
+    texto('[data-admin-mensagem]', 'Alteração confirmada pelo servidor. Atualizando os dados.');
+    bloquear(false); await carregar();
+  } catch(e) {
+    if (versao !== geracao) return;
+    if ([401,403].includes(e.status)) erro(e);
+    else {
+      texto('[data-confirmacao-erro]', `${e.message}${!e.status ? ' Você pode repetir a mesma operação com segurança.' : ''}`);
+      $('[data-confirmacao-erro]').hidden = false;
+      $('[data-confirmacao-conflito]').hidden = e.status !== 409;
+      if (!e.status) confirmacao.querySelector('[type="submit"]').textContent = 'Conferir resultado da operação';
+      if (e.status) pendente = null;
+    }
+  } finally {
+    if (versao === geracao) {
+      bloquear(false); $('[data-confirmacao-processando]').hidden = true;
+      $('#motivo-cancelamento').disabled = Boolean(pendente?.enviada);
+      if (!pendente && confirmacao.open) confirmacao.querySelector('[type="submit"]').disabled = true;
+    }
+  }
+});
+$('[data-admin-login]').addEventListener('submit', async e => {
+  e.preventDefault(); if (ocupado || atualizando) return;
+  bloquear(true); const versao = geracao;
+  try {
+    await solicitarAuth('entrar', { email:$('#usuario-equipe').value, senha:$('#senha-equipe').value });
+    if (versao !== geracao) return;
+    $('#senha-equipe').value = ''; bloquear(false); await carregar();
+  } catch(e) { if (versao === geracao) erro(e); }
+  finally { if (versao === geracao) bloquear(false); }
+});
+$('[data-admin-mostrar-senha]').addEventListener('click', e => {
+  const mostrar = $('#senha-equipe').type === 'password'; $('#senha-equipe').type = mostrar ? 'text' : 'password';
+  e.currentTarget.setAttribute('aria-pressed', String(mostrar)); e.currentTarget.textContent = mostrar ? 'Ocultar senha' : 'Mostrar senha';
+});
+$('[data-admin-sair]').addEventListener('click', async () => {
+  if (ocupado) return;
+  limpar(); acesso.hidden = false; bloquear(true);
+  try { await encerrarSessao(); texto('[data-admin-mensagem]', 'Saída confirmada.'); }
+  catch(e) { erro(e); texto('[data-admin-mensagem]', 'A saída não foi confirmada. Tente sair novamente.'); $('[data-admin-repetir-saida]').hidden = false; }
+  finally { bloquear(false); }
+});
+$('[data-admin-repetir-saida]').addEventListener('click', () => $('[data-admin-sair]').click());
+$('[data-admin-filtros]').addEventListener('submit', e => { e.preventDefault(); pagina = 0; void carregar(); });
+$('[data-admin-hoje]').addEventListener('click', () => { $('#pedidos-inicio').value = hoje(); $('#pedidos-fim').value = hoje(); pagina = 0; void carregar(); });
+for (const s of ['[data-admin-atualizar]','[data-admin-tentar]']) $(s).addEventListener('click', () => void carregar());
+$('[data-admin-anterior]').addEventListener('click', () => { pagina = Math.max(0,pagina-1); void carregar(); });
+$('[data-admin-proxima]').addEventListener('click', () => { pagina++; void carregar(); });
+$('#busca-produtos').addEventListener('input',renderizarProdutos);
+$('[data-admin-equipe-formulario]').addEventListener('submit', e => {
+  e.preventDefault(); const conta = $('#conta-equipe').value.trim();
+  preparar({ acao:'permissao', conta, anterior:equipe.find(p => p.conta === conta)?.permissao ?? null, permissao:$('#permissao-equipe').value }, `Alterar acesso da conta ${conta} para ${$('#permissao-equipe').selectedOptions[0].textContent}?`);
+});
+for (const [seletor,delta] of [['[data-auditoria-anterior]',-1],['[data-auditoria-proxima]',1]]) $(seletor).addEventListener('click', async () => {
+  if (ocupado || atualizando) return;
+  atualizando = true;
+  paginaAuditoria = Math.max(0,paginaAuditoria+delta);
+  const versao = geracao;
+  try { await carregarAuditoria(versao); } catch(e) { if (versao === geracao) erro(e); }
+  finally { if (versao === geracao) atualizando = false; }
+});
+$('[data-admin-fechar-detalhes]').addEventListener('click', () => detalhes.close());
+$('[data-confirmacao-voltar]').addEventListener('click', () => { confirmacao.close(); pendente = null; });
+for (const dialogo of [detalhes,confirmacao]) dialogo.addEventListener('cancel', e => { if (ocupado) e.preventDefault(); });
+
+// Ao retornar pelo histórico, foco ou outra aba, conferir novamente a autorização.
+// Enquanto visível, a consulta de permissão detecta revogação sem carregar pedidos repetidamente.
+async function conferirAcesso() {
+  if (document.hidden) return;
+  if (!inicializado) { await carregar(); return; }
+  const versao = geracao;
+  try { const sessao = await api('sessao'); if (versao !== geracao) return; if (papel && sessao.permissao !== papel) { limpar(); await carregar(); } }
+  catch(e) { if (versao === geracao) erro(e); }
+}
+window.addEventListener('pagehide',limpar);
+window.addEventListener('pageshow', () => { if (!inicializado) void carregar(); });
+window.addEventListener('focus', () => { if (!ocupado && !atualizando) void conferirAcesso(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) limpar(); else void carregar(); });
+setInterval(() => { if (!ocupado && !atualizando) void conferirAcesso(); },60000);
+$('#pedidos-inicio').value = hoje(); $('#pedidos-fim').value = hoje();
+void carregar();

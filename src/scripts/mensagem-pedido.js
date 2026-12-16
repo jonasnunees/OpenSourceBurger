@@ -1,10 +1,12 @@
 import { whatsappPhone } from '../config/estabelecimento.js';
 import { situacaoRegistrado } from './regras-finalizacao.js';
+import { situacoesPedido } from './regras-administracao.js';
 export const dinheiro = centavos => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
 // A mensagem sempre parte do comprovante retornado pelo servidor, nunca dos preços do navegador.
 export function resumoPedido(pedido, registrado = true) {
   const d = pedido.dados;
-  const linhas = [registrado ? `Pedido #${pedido.numero}` : 'Revisão do pedido', registrado ? situacaoRegistrado : 'Ainda não registrado', `Cliente: ${d.nome}`, `WhatsApp: ${d.telefone}`, `Modalidade: ${d.modalidade}`];
+  const situacao = pedido.situacao && pedido.situacao !== 'registrado' ? situacoesPedido[pedido.situacao] : situacaoRegistrado;
+  const linhas = [registrado ? `Pedido #${pedido.numero}` : 'Revisão do pedido', registrado ? situacao : 'Ainda não registrado', `Cliente: ${d.nome}`, `WhatsApp: ${d.telefone}`, `Modalidade: ${d.modalidade}`];
   if (d.endereco) {
     const e = d.endereco;
     linhas.push(`Destinatário: ${e.recipient}`, `${e.street}, ${e.number} — ${e.neighborhood}, ${e.city}/${e.state}, CEP ${e.postalCode}`, `Complemento: ${e.complement || '—'}`, `Referência: ${e.reference || '—'}`);

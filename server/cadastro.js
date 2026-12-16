@@ -1,4 +1,5 @@
 import { operarEnderecos } from "./enderecos.js";
+import { processarAdministracao } from './administracao.js';
 import { processarPedido, operarPedidoBanco } from './pedidos.js';
 import { validarEndereco, idEnderecoValido } from "../src/scripts/regras-enderecos.js";
 import { validarPerfil } from "../src/scripts/regras-perfil.js";
@@ -69,7 +70,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
+      const acoes = ["administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
       // dados e credenciais continuam restritos ao corpo JSON.
@@ -144,6 +145,12 @@ export function criarHandlerCadastro(dependencias = {}) {
       };
 
       // O Neon emite e consome o token; nenhum token próprio é criado pela aplicação.
+      if (acao === 'administracao') {
+        const usuario = await exigirSessao(executar);
+        await consumir('administracao-ip', ip, 300, 900);
+        await consumir('administracao-usuario', usuario.id, 300, 900);
+        return responder(200, { resultado: await processarAdministracao(usuario, corpo, dependencias.administracaoBanco), expiraEm: usuario.expiraEm });
+      }
       if (acao === 'pedidos') {
         const usuario = await exigirSessao(executar);
         await consumir('pedidos-usuario',usuario.id,120,900);

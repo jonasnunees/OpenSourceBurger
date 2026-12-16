@@ -22,9 +22,9 @@ test("build limpa arquivos antigos e publica somente conteúdo público com SEO 
     assert.match(html, /rel="canonical" href="https:\/\/burger\.example\/"/);
     assert.match(html, /property="og:title"/);
     assert.doesNotMatch(html, /noindex/);
-    for (const page of ["login", "carrinho"]) assert.match(await readFile(`dist/pages/${page}.html`, "utf8"), /noindex/);
+    for (const page of ["login", "carrinho", "administracao"]) assert.match(await readFile(`dist/pages/${page}.html`, "utf8"), /noindex/);
     const mapa = await readFile("dist/sitemap.xml", "utf8");
-    assert.doesNotMatch(mapa, /login|carrinho/);
+    assert.doesNotMatch(mapa, /login|carrinho|administracao/);
     assert.match(mapa, /pages\/cardapio.html/);
     executar("https://burger.example", "preview");
     assert.match(await readFile("dist/index.html", "utf8"), /noindex/);

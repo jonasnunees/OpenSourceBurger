@@ -118,7 +118,7 @@ body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-
   color: var(--color-brand);
   font-weight: 800;
 }
-.administracao nav[aria-label="Paginação dos pedidos"],
+.administracao nav[aria-label^="Paginação"],
 [data-detalhes-acoes] { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .administracao-pedidos,
 [data-admin-equipe],

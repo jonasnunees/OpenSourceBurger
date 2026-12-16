@@ -5,6 +5,7 @@ import { solicitarAuth, observarSessao, verificarSessao } from './sessao.js';
 import { camposEndereco } from './regras-enderecos.js';
 import { bandeiras } from './regras-finalizacao.js';
 import { resumoPedido, linkPedido } from './mensagem-pedido.js';
+import { situacoesPedido } from './regras-administracao.js';
 
 mountNavigation(document.querySelector('[data-navigation]'));
 const $=seletor=>document.querySelector(seletor);
@@ -143,7 +144,7 @@ async function mostrarPedido(pedido, abrir=false) {
   $('[data-comprovante]').textContent=resumoPedido(pedido);
   const link=$('[data-whatsapp]'); link.href=linkPedido(pedido);
   $('[data-resultado]').hidden=false;
-  aviso('Pedido registrado. Envie a mensagem e aguarde o aceite da loja pelo WhatsApp.');
+  aviso(`Situação na última consulta: ${situacoesPedido[pedido.situacao] || 'Registrado'}. Envie a mensagem pelo WhatsApp e consulte novamente para acompanhar as alterações da equipe.`);
   const atual=geracao;
   await limparEnviados(pedido);
   // Navega na mesma aba após a gravação, sem depender de pop-up liberado pelo navegador.
@@ -183,6 +184,7 @@ async function retomar() {
   finally { if(atual===geracao) bloquear(false); }
 }
 $('[data-retomar]').addEventListener('click',retomar);
+$('[data-atualizar-pedido]').addEventListener('click',retomar);
 $('[data-verificar-sessao]').addEventListener('click',()=>void verificarSessao());
 $('[data-novo]').addEventListener('click',()=>{
   if(!$('[data-limpeza]').textContent.startsWith('Os itens')) { $('[data-confirmar-novo]').showModal(); return; }
