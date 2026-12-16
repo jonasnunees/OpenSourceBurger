@@ -1,3 +1,4 @@
+import { consultarPontos } from './fidelidade.js';
 import { operarCupons } from './cupons.js';
 import { operarEnderecos } from "./enderecos.js";
 import { processarAdministracao } from './administracao.js';
@@ -71,7 +72,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["cupons", "administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
+      const acoes = ["pontos", "cupons", "administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
       // dados e credenciais continuam restritos ao corpo JSON.
@@ -79,7 +80,7 @@ export function criarHandlerCadastro(dependencias = {}) {
       const consultaPermitida = parametrosRota.length === 0 ||
         (parametrosRota.length === 1 && parametrosRota[0][0] === "acao" && parametrosRota[0][1] === acao);
       if (!url.pathname.startsWith("/api/auth/") || !acoes.includes(acao) || !consultaPermitida) falhar(404, "Recurso indisponível.");
-      const metodo = ["estado", "sessao", "conta", "enderecos", "pedidos"].includes(acao) ? "GET" : "POST";
+      const metodo = ["pontos", "estado", "sessao", "conta", "enderecos", "pedidos"].includes(acao) ? "GET" : "POST";
       if (req.method !== metodo) {
         res.setHeader("Allow", metodo);
         falhar(405, "Método não permitido.");
@@ -146,6 +147,11 @@ export function criarHandlerCadastro(dependencias = {}) {
       };
 
       // O Neon emite e consome o token; nenhum token próprio é criado pela aplicação.
+      if (acao === 'pontos') {
+        const usuario = await exigirSessao(executar);
+        await consumir('pontos-usuario', usuario.id, 120, 900);
+        return responder(200, { resultado: await (dependencias.pontos ?? consultarPontos)(usuario) });
+      }
       if (acao === 'cupons') {
         const usuario = await exigirSessao(executar);
         await consumir('cupons-ip', ip, 120, 900);

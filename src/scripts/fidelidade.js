@@ -1,4 +1,4 @@
-import { observarSessao } from "./sessao.js";
+import { solicitarAuth, verificarSessao, observarSessao } from "./sessao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { proximoLote } from "./paginacao.js";
 // Controla as abas, a pesquisa e a exibição dos prêmios; os cálculos ficam em outro módulo.
@@ -92,7 +92,7 @@ function selectTab(id) {
     tabs[index].setAttribute("aria-selected", String(selected));
     tabs[index].tabIndex = selected ? 0 : -1;
   });
-  // Meus pontos mantém o aviso e o link do HTML, sem redirecionar ou simular saldo.
+  // A consulta autenticada de pontos é coordenada pelo observador da sessão.
 }
 
 // Lê a parte da URL após # para restaurar a aba indicada pelo endereço.
@@ -128,7 +128,7 @@ moreButton.addEventListener("click", () => appendRewards({ animate: true }));
 window.addEventListener("hashchange", readHash);
 window.addEventListener("popstate", readHash);
 
-// O aviso sobre login e cadastro permanece visível enquanto a autenticação não existir.
+// Restaura as abas e carrega o catálogo público independentemente da sessão.
 // Preenche o primeiro lote antes de restaurar a aba da URL, mesmo quando o link aponta para outra seção.
 selectTab("premios");
 readHash();
@@ -167,10 +167,46 @@ loadRewards();
 
 setupBackToTop({ targetSelector: "#loyalty-title" });
 
-// Meus pontos continua público e não apresenta saldo sem uma API própria.
-observarSessao((estado) => {
-  const mensagem = document.querySelector("[data-pontos-acesso]");
-  const entrar = document.querySelector("[data-pontos-login]");
-  entrar.hidden = estado.tipo === "autenticado";
-  mensagem.textContent = estado.tipo === "autenticado" ? "Você está conectado. A consulta dos pontos ainda está em integração." : estado.tipo === "verificando" ? "Verificando o acesso à conta…" : estado.tipo === "erro" ? "Não foi possível verificar sua sessão. Tente novamente pelo login." : "Entre e confirme seu e-mail para acessar os recursos pessoais do programa de fidelidade.";
+// Invalida consultas antigas ao sair, ocultar a página ou mudar de sessão.
+const mensagemPontos = document.querySelector('[data-pontos-acesso]');
+const resumoPontos = document.querySelector('[data-points-summary]');
+const saldoPontos = document.querySelector('[data-points-balance]');
+const tentarPontos = document.querySelector('[data-pontos-tentar]');
+let versaoPontos = 0, sessaoPontos = 'verificando';
+function limparPontos() {
+  versaoPontos++;
+  resumoPontos.hidden = true;
+  saldoPontos.textContent = '';
+  tentarPontos.hidden = true;
+}
+async function carregarPontos() {
+  limparPontos();
+  const versao = versaoPontos;
+  mensagemPontos.textContent = 'Carregando seus pontos.';
+  try {
+    const { resultado } = await solicitarAuth('pontos');
+    if (versao !== versaoPontos) return;
+    if (!/^[0-9]+$/.test(resultado?.saldo)) throw new Error('Resposta de saldo inválida.');
+    saldoPontos.textContent = number.format(BigInt(resultado.saldo));
+    resumoPontos.hidden = false;
+    mensagemPontos.textContent = BigInt(resultado.saldo) === 0n ? 'Você ainda não tem pontos acumulados.' : 'Saldo consultado na sua conta.';
+  } catch (erro) {
+    if (versao !== versaoPontos) return;
+    mensagemPontos.textContent = erro.message;
+    tentarPontos.hidden = false;
+  }
+}
+tentarPontos.addEventListener('click', () => {
+  if (sessaoPontos === 'autenticado') void carregarPontos();
+  else void verificarSessao();
 });
+observarSessao(estado => {
+  limparPontos();
+  sessaoPontos = estado.tipo;
+  document.querySelector('[data-pontos-login]').hidden = estado.tipo === 'autenticado';
+  if (estado.tipo === 'autenticado' && !document.hidden) { void carregarPontos(); return; }
+  mensagemPontos.textContent = estado.tipo === 'verificando' ? 'Verificando o acesso à conta.' : estado.tipo === 'erro' ? 'Não foi possível verificar sua sessão.' : 'Entre e confirme seu e-mail para consultar seus pontos.';
+  tentarPontos.hidden = estado.tipo !== 'erro';
+});
+window.addEventListener('pagehide', limparPontos);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { limparPontos(); mensagemPontos.textContent = ''; } });
