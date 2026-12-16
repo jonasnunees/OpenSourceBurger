@@ -707,3 +707,33 @@ Por solicitação do usuário, esta etapa registra somente as decisões aprovada
 - Verificação final do resgate: 114 testes automatizados aprovados, build concluído e git diff --check sem erros. Testes de regras/API usam dependências simuladas; integridade transacional e concorrência também foram exercitadas no Neon isolado. A ativação em produção exige aplicar a migração 019 ao alvo aprovado antes de publicar o fluxo.
 
 - Ativação dos resgates autorizada explicitamente pelo usuário: migração 019-resgates-web.sql aplicada em 16/12/2026 na branch production br-snowy-mud-b52sojmm, banco neondb, projeto fragrant-smoke-49098728. Conferidos triggers de débito e estorno ativos, RLS nas três tabelas, leitura/escrita diretas bloqueadas para osb_api, consulta de saldo autorizada e remoção da permissão transitória CREATE de osb_writer. Consulta anônima recusada com UNAUTHORIZED. Preservados 88 produtos e cadastradas 38 definições de prêmios; zero resgates e estornos, sem massa de testes em produção. Esta confirmação substitui a pendência anterior de aplicação da migração 019. Publicação do código e validação publicada com conta real permanecem pendentes.
+# Administração - escopo de manutenção aprovado (16/12/2026)
+
+Por solicitação do usuário, registrar primeiro o escopo e a ordem das entregas. Este registro não inicia a implementação nem autoriza alterações no banco ou publicação. Implementar uma funcionalidade por vez, seguindo as etapas e concordâncias de HTML, CSS e JavaScript previstas neste documento.
+
+## Entregas necessárias, em ordem de prioridade
+
+1. Disponibilidade: listar e buscar produtos; pausar e reativar vendas.
+2. Preços: alterar preços dos produtos, com revisão antes de salvar.
+3. Atendimento: editar horários semanais e pausar temporariamente novos pedidos.
+4. Entrega: cadastrar bairros, alterar taxas e suspender áreas atendidas.
+5. Opções e adicionais: editar escolhas, preços, obrigatoriedade e limites; desativar opções.
+6. Cadastro de produtos: criar e editar nome, descrição, categoria e imagem por referência; arquivar produtos.
+7. Promoções: administrar ofertas existentes, textos, preços, disponibilidade e modalidades permitidas.
+8. Cupons: consultar campanhas e utilização; suspender novas aplicações sem alterar descontos históricos. Reaproveitar a criação de campanhas existente.
+9. Prêmios: ativar, desativar e vincular prêmios a produtos e variantes reais, preservando o cálculo automático dos pontos com os preços atuais da API e a política de fidelidade aprovada.
+
+## Regras comuns das entregas
+
+- Reaproveitar a operação de pedidos e o controle de acesso da equipe existentes. Consultar o histórico do Git como referência, adequando o reaproveitamento à arquitetura atual.
+- Exigir sessão válida e autorização administrativa no servidor em toda consulta ou alteração protegida. Validar os dados no servidor, registrar auditoria e impedir gravações sobre registros alterados desde a leitura.
+- Preservar pedidos, valores comerciais registrados, descontos, resgates e movimentações históricas. Desativar ou arquivar produtos e opções já utilizados, sem apagar referências históricas.
+- Conectar cada gestão à fonte efetivamente consumida pelas páginas públicas e pelo servidor. Para horários e entrega, integrar os dados persistidos em substituição às configurações estáticas correspondentes, evitando fontes comerciais divergentes.
+- As páginas devem consultar as configurações vigentes ao carregar. Revalidar disponibilidade, opções, preços e condições pertinentes no carrinho e novamente na finalização; validar horários, área atendida e taxa no servidor antes do registro.
+- Mudanças de preço ou de custo de resgate exigem nova revisão e confirmação conforme os fluxos aprovados. Preservar a seleção em falhas de consulta, sem usar dados locais como autorização ou fonte oficial de valores.
+- Finalizar cada entrega com as validações pertinentes, resultados e limitações reais, além de mensagem de commit explicando as alterações. Não considerar testes simulados como validação publicada com conta real.
+
+## Melhorias futuras, fora do escopo mínimo
+
+- Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.
+- Ajustes compensatórios de pontos dependem de definição e aprovação futuras; não alterar a política vigente de pontuação nesta sequência.
