@@ -15,7 +15,7 @@ export async function obterBanco() {
 export async function listarProdutos() {
   const sql = await obterBanco();
   const [produtos] = await sql.transaction([sql`SELECT p.id, p.category_id AS "categoryId", p.name, p.description,
-    p.price_cents AS price, p.option_groups AS "optionGroups",
+    p.image_url AS "imageUrl", p.price_cents AS price, p.option_groups AS "optionGroups",
     p.starting_price AS "startingPrice", p.customizable, p.available
     FROM osb.products p JOIN osb.categories c ON c.id = p.category_id
     WHERE p.available = true AND p.id <> 'promo_5'

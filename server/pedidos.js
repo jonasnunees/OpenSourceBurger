@@ -8,6 +8,8 @@ import { consultarAtendimento } from './atendimento.js';
 import { consultarAreasEntrega } from './entrega.js';
 
 export const hash = valor => createHash('sha256').update(JSON.stringify(valor)).digest('hex');
+// A imagem é apresentação, fora da comparação comercial feita pelo banco.
+export const catalogoComercial = produtos => produtos.map(({imageUrl,...produto})=>produto);
 // Uma revisão assinada vincula a concordância aos valores atuais, por dez minutos.
 export function assinarRevisao(dados, dono, config, agora = Date.now()) {
   const expira = agora + 600000;
@@ -23,7 +25,7 @@ export async function operarPedidoBanco(acao, usuario, chave=null, segredo=null,
   const sql=await obterBanco();
   const [,linhas]=await sql.transaction([
     sql`SELECT set_config('osb.user_id', ${usuario?.id ?? ''}, true)`,
-    sql`SELECT osb.web_order(${acao},${chave}::uuid,${segredo ? hash(segredo) : null},${entrada ? hash(entrada) : null},${dados ? JSON.stringify(dados) : null}::jsonb,${catalogo ? JSON.stringify([...catalogo].sort((a,b)=>a.id.localeCompare(b.id,'en'))) : null}::jsonb) AS resultado`,
+    sql`SELECT osb.web_order(${acao},${chave}::uuid,${segredo ? hash(segredo) : null},${entrada ? hash(entrada) : null},${dados ? JSON.stringify(dados) : null}::jsonb,${catalogo ? JSON.stringify(catalogoComercial(catalogo).sort((a,b)=>a.id.localeCompare(b.id,'en'))) : null}::jsonb) AS resultado`,
   ],{fetchOptions:{signal:AbortSignal.timeout(15000)}});
   return linhas[0].resultado;
 }

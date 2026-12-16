@@ -3,6 +3,7 @@ import { criarGruposOpcoes, ajustarEscolha } from "./opcoes-produto.js";
 import { readSelection, saveSelection } from "./selecao-pedido.js";
 import { carregarProdutos, prepararCatalogo } from "./catalogo-remoto.js";
 import { catalogImages } from "../config/cardapio.js";
+import { imagemProdutoValida } from './regras-produtos.js';
 import { filterProducts, normalizeSearch, startingPrice, prepareItem } from "./regras-cardapio.js";
 import { mountNavigation } from "../components/navegacao.js";
 
@@ -145,9 +146,10 @@ function iniciarCardapio(products) {
     card.querySelector("[data-product-price]").textContent = price === null ? "Preço indisponível" : `${product.startingPrice ? "a partir de " : ""}${money(price)}`;
     card.querySelector("[data-product-unavailable]").hidden = price !== null;
     const image = card.querySelector("[data-product-image]");
-    const asset = catalogImages[product.id];
+    const asset = product.imageUrl === undefined ? catalogImages[product.id] : null;
     if (product === catalog[0]) { image.loading = "eager"; image.fetchPriority = "high"; }
-    if (asset) image.src = new URL(asset.path, new URL("../config/cardapio.js", import.meta.url)).href;
+    if (product.imageUrl && imagemProdutoValida(product.imageUrl)) image.src = product.imageUrl;
+    else if (asset) image.src = new URL(asset.path, new URL("../config/cardapio.js", import.meta.url)).href;
     else {
       image.hidden = true;
       const notice = document.createElement("span");

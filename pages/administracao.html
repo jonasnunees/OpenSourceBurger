@@ -72,6 +72,7 @@
           <a href="#atendimento" data-admin-exclusivo hidden>Atendimento</a>
           <a href="#entrega" data-admin-exclusivo hidden>Entrega</a>
           <a href="#opcoes" data-admin-exclusivo hidden>Opções e adicionais</a>
+          <a href="#cadastro-produtos" data-admin-exclusivo hidden>Cadastro de produtos</a>
           <a href="#equipe" data-admin-exclusivo hidden>Permissões da equipe</a>
           <a href="#campanhas" data-admin-exclusivo hidden>Campanhas de cupons</a>
           <a href="#auditoria" data-admin-exclusivo hidden>Histórico de operações</a>
@@ -184,6 +185,28 @@
               <button type="submit">Revisar opções e adicionais</button>
             </fieldset></form>
           </div>
+        </section>
+        <section id="cadastro-produtos" aria-labelledby="titulo-cadastro-produtos" data-admin-exclusivo hidden>
+          <h2 id="titulo-cadastro-produtos">Cadastro de produtos</h2>
+          <p>Novos produtos começam pausados. Confira preço e opções e ative a venda no controle de disponibilidade. Promoções serão gerenciadas na etapa própria.</p>
+          <label>Buscar produto<input type="search" data-cadastro-produto-busca></label>
+          <p role="status" data-cadastro-produto-status></p>
+          <button type="button" data-cadastro-produto-atualizar disabled>Atualizar cadastros</button>
+          <button type="button" data-cadastro-produto-novo disabled>Novo produto</button>
+          <div data-cadastro-produto-lista></div>
+          <h3 data-cadastro-produto-titulo>Cadastrar produto</h3>
+          <form data-cadastro-produto-form><fieldset disabled><legend>Dados comerciais</legend>
+            <label>Nome<input name="nome" required maxlength="150"></label>
+            <label>Descrição<textarea name="descricao" maxlength="2000"></textarea></label>
+            <label>Categoria<select name="categoria" required></select></label>
+            <label data-cadastro-produto-preco>Preço inicial (R$)<input name="preco" inputmode="decimal" maxlength="11" required></label>
+            <label>Imagem (opcional)<input name="imagem" maxlength="300" aria-describedby="orientacao-imagem-produto"></label>
+            <p id="orientacao-imagem-produto">Use o caminho de uma imagem publicada, como /src/assets/images/products/acai.webp. Deixe vazio para exibir sem imagem.</p>
+            <img data-cadastro-produto-previa alt="Prévia da imagem do produto" width="160" height="160" hidden>
+            <label data-cadastro-produto-arquivo hidden><input name="arquivado" type="checkbox"> Arquivar produto e impedir novas compras</label>
+            <p>Arquivar preserva o histórico. Restaurar o cadastro mantém as vendas pausadas até a ativação pelo controle de disponibilidade. Preços existentes são alterados na gestão de preços.</p>
+            <button type="submit">Revisar cadastro</button>
+          </fieldset></form>
         </section>
         <section id="equipe" aria-labelledby="titulo-equipe" data-admin-exclusivo hidden>
           <h2 id="titulo-equipe">Permissões da equipe</h2>

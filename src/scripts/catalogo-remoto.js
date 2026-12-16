@@ -37,8 +37,8 @@ export async function carregarProdutos(solicitar = fetch) {
   return conteudo.dados.filter((produto) => produto.available === true);
 }
 
-// O banco define os dados comerciais. A apresentação local fornece apenas
-// imagens; produtos novos sem imagem continuam aparecendo com aviso textual.
+// O banco define os dados comerciais e a imagem. Produtos novos sem imagem
+// continuam aparecendo com aviso textual no componente do catálogo.
 export function prepararCatalogo(produtos, categorias) {
   return produtos.filter((produto) => categorias.includes(produto.categoryId));
 }

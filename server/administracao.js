@@ -10,7 +10,9 @@ export async function operarAdministracaoBanco(usuario, corpo) {
   const funcao = ['produtos','preco'].includes(corpo.acao) ? 'precos' : 'administracao';
   const [, linhas] = await sql.transaction([
     sql`SELECT set_config('osb.user_id', ${usuario.id}, true)`,
-    ['opcoes','salvar_opcoes'].includes(corpo.acao)
+    ['cadastro_produtos','salvar_produto'].includes(corpo.acao)
+      ? sql`SELECT osb.admin_products_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
+      : ['opcoes','salvar_opcoes'].includes(corpo.acao)
       ? sql`SELECT osb.admin_options_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
       : ['areas_entrega','salvar_area'].includes(corpo.acao)
       ? sql`SELECT osb.admin_delivery_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
@@ -29,6 +31,7 @@ export async function processarAdministracao(usuario, corpo, banco = operarAdmin
   try { return await banco(usuario, corpo); }
   catch (erro) {
     const mensagens = {
+      PRODUCT_ARCHIVED: [409, 'Produto arquivado. Restaure o cadastro antes de reativar as vendas.'],
       DUPLICATE_AREA: [409, 'Este bairro já está cadastrado nesta cidade e UF. Edite a área existente.'],
       FORBIDDEN: [403, 'Sua conta não tem permissão para esta operação.'],
       NOT_FOUND: [404, 'Registro não encontrado.'],

@@ -2,6 +2,7 @@ import { carregarCampanhas, limparCampanhas } from './campanhas.js';
 import { iniciarAtendimento, preencherAtendimento, limparAtendimento } from './atendimento-administrativo.js';
 import { iniciarEntrega, preencherEntrega, limparEntrega } from './entrega-administrativa.js';
 import { iniciarOpcoes, preencherOpcoes, limparOpcoes } from './opcoes-administrativas.js';
+import { iniciarCadastroProdutos, preencherCadastroProdutos, limparCadastroProdutos, produtoArquivado } from './cadastro-produtos-administrativo.js';
 import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
 import { situacoesPedido, proximasSituacoes, precoEmCentavos } from './regras-administracao.js';
@@ -22,6 +23,7 @@ function limpar() {
   limparAtendimento();
   limparEntrega();
   limparOpcoes();
+  limparCadastroProdutos();
   geracao++; papel = null; inicializado = false; atualizando = false;
   ocupado = false;
   conteudo.hidden = true;
@@ -52,6 +54,7 @@ function bloquear(valor) {
   for (const campo of document.querySelectorAll('fieldset, button, [data-admin-busca-produtos], #situacao-produtos, [data-produto-precos] input, [data-opcoes-produto], [data-opcoes-grupo]')) campo.disabled = valor;
   conteudo.setAttribute('aria-busy', String(valor));
   if (!valor) {
+    for(const botao of document.querySelectorAll('[data-produto-alterar]'))botao.disabled=produtoArquivado(botao.dataset.produtoId);
     $('[data-admin-anterior]').disabled = pagina === 0;
     $('[data-admin-proxima]').disabled = !maisPedidos;
     $('[data-auditoria-anterior]').disabled = paginaAuditoria === 0;
@@ -110,6 +113,8 @@ function renderizarProdutos() {
     const botao = item.querySelector('button'); botao.disabled = false;
     botao.textContent = produto.disponivel ? 'Pausar vendas' : 'Reativar vendas';
     botao.setAttribute('aria-label', `${botao.textContent}: ${produto.nome}`);
+    botao.dataset.produtoId=produto.id;
+    if(produtoArquivado(produto.id)){botao.disabled=true;botao.textContent='Produto arquivado';texto('[data-produto-disponibilidade]','Arquivado',item);}
     botao.addEventListener('click', () => preparar({ acao:'disponibilidade', id:produto.id, anterior:produto.disponivel, disponivel:!produto.disponivel }, `${botao.textContent}: ${produto.nome}?`));
     // Cada tamanho que substitui o preço base tem seu próprio valor comercial.
     for (const alvo of produto.precos ?? []) {
@@ -141,6 +146,9 @@ function renderizarProdutos() {
     : 'Nenhum produto cadastrado.');
 }
 async function carregarAdministracao(versao) {
+  const cadastros=await api('cadastro_produtos');
+  if(versao!==geracao)return;
+  preencherCadastroProdutos(cadastros);
   const opcoes=await api('opcoes');
   if(versao!==geracao)return;
   preencherOpcoes(opcoes);
@@ -331,6 +339,14 @@ $('#situacao-produtos').addEventListener('change',renderizarProdutos);
 iniciarAtendimento(preparar);
 iniciarEntrega(preparar);
 iniciarOpcoes(preparar);
+iniciarCadastroProdutos(preparar);
+$('[data-cadastro-produto-atualizar]').addEventListener('click',async()=>{
+  if(ocupado || atualizando || papel!=='admin')return;
+  const versao=geracao;bloquear(true);
+  try{const dados=await api('cadastro_produtos');if(versao===geracao){preencherCadastroProdutos(dados);renderizarProdutos();}}
+  catch(e){if(versao===geracao)erro(e);}
+  finally{if(versao===geracao)bloquear(false);}
+});
 $('[data-opcoes-atualizar]').addEventListener('click',async()=>{
   if(ocupado || atualizando || papel!=='admin')return;
   const versao=geracao;bloquear(true);

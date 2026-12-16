@@ -153,6 +153,10 @@ body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-
 [data-entrega-form] { max-width: 40rem; }
 [data-opcoes-itens] { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); }
 [data-opcoes-editor] { overflow-wrap: anywhere; }
+[data-cadastro-produto-lista] { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: 1rem; }
+[data-cadastro-produto-lista] article { padding: 1rem; border: 1px solid var(--color-line); border-radius: 0.75rem; overflow-wrap: anywhere; }
+[data-cadastro-produto-form] { max-width: 42rem; }
+[data-cadastro-produto-previa] { object-fit: contain; max-width: 100%; }
 body:has(.administracao) input[type="checkbox"] { display: inline-block; width: 1.25rem; min-height: 1.25rem; accent-color: var(--color-brand); }
 [data-produto-precos] [role="alert"]:empty { display: none; }
 [data-pedido-total] { font-weight: 800; }
