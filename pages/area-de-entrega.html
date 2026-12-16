@@ -27,10 +27,10 @@
     <main id="conteudo-principal" class="delivery-area">
       <h1>Área de Entrega</h1>
 
-      <!-- As cidades vêm da configuração de entrega, sem duplicar os dados neste HTML. -->
+      <!-- As cidades vêm da API de entrega, sem duplicar os dados neste HTML. -->
       <div class="delivery-city">
         <label for="cidade">Cidade</label>
-        <select id="cidade" name="cidade"></select>
+        <select id="cidade" name="cidade" disabled></select>
       </div>
 
       <section aria-labelledby="titulo-bairros">
@@ -44,6 +44,7 @@
         <!-- dl relaciona bairros às taxas; role status anuncia a contagem quando a busca muda. -->
         <dl id="lista-bairros" class="delivery-neighborhoods" aria-label="Bairros e taxas de entrega"></dl>
         <p id="resultado-bairros" class="delivery-results" role="status" aria-atomic="true"></p>
+        <button type="button" data-entrega-tentar hidden>Tentar novamente</button>
       </section>
     </main>
     <noscript>Ative o JavaScript para consultar os bairros e as taxas de entrega.</noscript>

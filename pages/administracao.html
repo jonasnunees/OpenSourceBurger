@@ -70,6 +70,7 @@
           <a href="#resumo" data-admin-exclusivo hidden>Resumo de pedidos</a>
           <a href="#cardapio" data-admin-exclusivo hidden>Disponibilidade do cardápio</a>
           <a href="#atendimento" data-admin-exclusivo hidden>Atendimento</a>
+          <a href="#entrega" data-admin-exclusivo hidden>Entrega</a>
           <a href="#equipe" data-admin-exclusivo hidden>Permissões da equipe</a>
           <a href="#campanhas" data-admin-exclusivo hidden>Campanhas de cupons</a>
           <a href="#auditoria" data-admin-exclusivo hidden>Histórico de operações</a>
@@ -144,6 +145,24 @@
             </fieldset>
           </form>
           <button type="button" data-atendimento-atualizar disabled>Atualizar atendimento</button>
+        </section>
+        <section id="entrega" aria-labelledby="titulo-entrega" data-admin-exclusivo hidden>
+          <h2 id="titulo-entrega">Bairros e taxas de entrega</h2>
+          <p>Cadastre bairros, revise taxas e suspenda áreas sem excluir o histórico. Taxa zero significa entrega gratuita nessa área. Pedidos registrados mantêm seus valores.</p>
+          <label>Buscar bairro ou cidade<input type="search" data-entrega-busca></label>
+          <p role="status" data-entrega-status></p>
+          <button type="button" data-entrega-atualizar disabled>Atualizar áreas</button>
+          <button type="button" data-entrega-nova disabled>Cadastrar bairro</button>
+          <div data-entrega-lista></div>
+          <h3 data-entrega-editor>Cadastrar bairro</h3>
+          <form data-entrega-form><fieldset disabled><legend>Dados da área</legend>
+            <label>Bairro<input name="bairro" required maxlength="150"></label>
+            <label>Cidade<input name="cidade" required maxlength="150"></label>
+            <label>UF<input name="uf" required minlength="2" maxlength="2" autocapitalize="characters"></label>
+            <label>Taxa (R$)<input name="taxa" required inputmode="decimal" maxlength="11"></label>
+            <label><input name="disponivel" type="checkbox" checked> Entrega disponível</label>
+            <button type="submit">Revisar área de entrega</button>
+          </fieldset></form>
         </section>
         <section id="equipe" aria-labelledby="titulo-equipe" data-admin-exclusivo hidden>
           <h2 id="titulo-equipe">Permissões da equipe</h2>

@@ -1,11 +1,11 @@
-import { deliveryCities } from '../config/entrega.js';
-import { prepareItem, normalizeSearch } from './regras-cardapio.js';
+import { encontrarArea, validarArea } from './regras-entrega.js';
+import { prepareItem } from './regras-cardapio.js';
 import { validarEndereco } from './regras-enderecos.js';
 
 export const bandeiras = ['Visa', 'Mastercard', 'Elo', 'American Express', 'Hipercard'];
 export const situacaoRegistrado = 'Registrado — confirme o atendimento pelo WhatsApp';
 
-export function calcularRevisao(entrada, produtos, { adiarTroco = false } = {}) {
+export function calcularRevisao(entrada, produtos, { adiarTroco = false, areas = [] } = {}) {
   const erro = mensagem => { throw Object.assign(new Error(mensagem), { status: 400 }); };
   if (!entrada || !['conta', 'visitante'].includes(entrada.identificacao)) erro('Escolha como deseja se identificar.');
   const nome = typeof entrada.nome === 'string' ? entrada.nome.trim() : '';
@@ -17,10 +17,10 @@ export function calcularRevisao(entrada, produtos, { adiarTroco = false } = {}) 
     const validacao = validarEndereco({ ...entrada.endereco, padrao: false });
     if (Object.keys(validacao.erros).length) erro('Confira os campos obrigatórios do endereço.');
     endereco = validacao.dados;
-    const cidade = deliveryCities.find(c => normalizeSearch(c.name) === normalizeSearch(`${endereco.city}/${endereco.state}`));
-    const bairro = cidade?.neighborhoods.find(b => normalizeSearch(b.name) === normalizeSearch(endereco.neighborhood));
+    const bairro = encontrarArea(areas,endereco);
     if (!bairro) erro('Endereço fora da área atendida. Confira cidade e bairro ou escolha retirada.');
-    taxa = Math.round(bairro.fee * 100);
+    validarArea(bairro);
+    taxa = bairro.taxa;
   }
   if (!Array.isArray(entrada.itens) || (!entrada.itens.length && !entrada.resgate) || entrada.itens.length > 200) erro('Revise os produtos do carrinho.');
   const quantidades = new Map();

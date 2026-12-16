@@ -6,6 +6,7 @@ import verificarConexao from "../api/conexao.js";
 import listarProdutos from "../api/produtos.js";
 import cadastro from "../server/cadastro.js";
 import atendimento from '../api/atendimento.js';
+import entrega from '../api/entrega.js';
 import cep from '../api/cep.js';
 
 const raiz = await realpath(process.cwd());
@@ -23,6 +24,7 @@ const servidor = createServer(async (requisicao, resposta) => {
   try {
     const caminho = decodeURIComponent(new URL(requisicao.url, "http://localhost").pathname);
     if(caminho==='/api/atendimento') return atendimento(requisicao,resposta);
+    if(caminho==='/api/entrega') return entrega(requisicao,resposta);
     if(caminho==='/api/cep') return cep(requisicao,resposta);
     if (caminho.startsWith("/api/auth/")) {
       await cadastro(requisicao, resposta);

@@ -758,9 +758,18 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - Migração 021 preparada para iniciar a gestão com a agenda oficial já aprovada (segunda fechada, terça a domingo 18h–23h59), substituindo horários antigos de teste encontrados no banco. A aplicação na branch isolada disponível foi bloqueada pela revisão automática por exigir autorização explícita do alvo; criar outra branch também foi impedido pelo limite do projeto. Nenhuma alteração da 021 foi aplicada. Não considerar a migração validada no banco.
 - 121 testes locais aprovados, build concluído e diff conferido. SQL de testes preparado, mas execução no banco, validação visual autenticada, ativação e publicação permanecem pendentes. Aplicar 020 e 021 antes de publicar o conjunto atual; ver docs/atendimento-administrativo.md e tests/atendimento-banco.sql.
 
-## Melhorias futuras, fora do escopo mínimo
+## Entrega 4 - gestão da entrega (16/12/2026)
+
+- Entrega 4 - gestão da entrega (16/12/2026): usuário autorizou implementar cadastro e edição de bairros, cidades/UF, taxas e suspensão/reativação, com revisão antes de salvar. Exigir administrador no servidor, versão, auditoria e idempotência; impedir duplicados na mesma cidade/UF com normalização de acentos, maiúsculas e espaços. Taxa zero representa entrega gratuita. Suspender sem excluir referências históricas.
+- Substituir a configuração estática de entrega por delivery_areas e GET /api/entrega. Mostrar somente áreas disponíveis no público, com carregamento, vazio confirmado e falha com nova tentativa. Revisão do pedido consulta a taxa no servidor; gravação revalida área e taxa sob bloqueio compartilhado contra manutenção concorrente. Mudança de taxa exige nova confirmação; preservar pedidos e endereços já registrados. Retirada continua sem taxa.
+- Migração 022 aplicada com autorização explícita somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt), banco neondb, projeto fragrant-smoke-49098728. Testes SQL aprovados para cadastro, taxa zero, autorização, auditoria, repetição, duplicidade, edição, conflito, suspensão/reativação, taxa desatualizada e preservação histórica. Massa revertida; preservados 14 bairros e 88 produtos. Conferidas permissões restritas, ausência de EXECUTE para PUBLIC e remoção de CREATE de osb_writer.
+- 126 testes locais aprovados e build concluído. Revisão visual autenticada, teste simultâneo de duas conexões, produção e publicação permanecem pendentes. Aplicar 020, 021 e 022 antes de publicar o conjunto atual. Ver docs/entrega-administrativa.md e tests/entrega-banco.sql.
+
+## Validação adicional do atendimento
 
 - Validação autorizada do atendimento em 16/12/2026: migração 021 aplicada somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt), banco neondb, projeto fragrant-smoke-49098728. SQL validou recusa de funcionário, pausa, persistência, auditoria única, repetição, conflito e bloqueio de novo pedido durante pausa. Massa revertida; preservados 88 produtos, versão zero e zero eventos de teste. Conferidas execução pela API, escrita direta bloqueada, ausência de EXECUTE para PUBLIC e remoção de CREATE de osb_writer. Este registro substitui a pendência de aplicação e teste nesse alvo; produção, publicação e revisão visual autenticada continuam pendentes.
+
+## Melhorias futuras, fora do escopo mínimo
 
 - Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.
 - Ajustes compensatórios de pontos dependem de definição e aprovação futuras; não alterar a política vigente de pontuação nesta sequência.

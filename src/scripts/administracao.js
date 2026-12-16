@@ -1,5 +1,6 @@
 import { carregarCampanhas, limparCampanhas } from './campanhas.js';
 import { iniciarAtendimento, preencherAtendimento, limparAtendimento } from './atendimento-administrativo.js';
+import { iniciarEntrega, preencherEntrega, limparEntrega } from './entrega-administrativa.js';
 import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
 import { situacoesPedido, proximasSituacoes, precoEmCentavos } from './regras-administracao.js';
@@ -18,6 +19,7 @@ let maisPedidos = false, maisAuditoria = false;
 function limpar() {
   limparCampanhas();
   limparAtendimento();
+  limparEntrega();
   geracao++; papel = null; inicializado = false; atualizando = false;
   ocupado = false;
   conteudo.hidden = true;
@@ -137,6 +139,9 @@ function renderizarProdutos() {
     : 'Nenhum produto cadastrado.');
 }
 async function carregarAdministracao(versao) {
+  const areas = await api('areas_entrega');
+  if(versao!==geracao) return;
+  preencherEntrega(areas);
   const atendimento = await api('atendimento');
   if (versao !== geracao) return;
   preencherAtendimento(atendimento);
@@ -319,6 +324,14 @@ $('[data-admin-proxima]').addEventListener('click', () => { pagina++; void carre
 $('#busca-produtos').addEventListener('input',renderizarProdutos);
 $('#situacao-produtos').addEventListener('change',renderizarProdutos);
 iniciarAtendimento(preparar);
+iniciarEntrega(preparar);
+$('[data-entrega-atualizar]').addEventListener('click',async()=>{
+  if(ocupado || atualizando || papel!=='admin') return;
+  const versao=geracao;bloquear(true);
+  try{const areas=await api('areas_entrega');if(versao===geracao)preencherEntrega(areas);}
+  catch(e){if(versao===geracao)erro(e);}
+  finally{if(versao===geracao)bloquear(false);}
+});
 $('[data-atendimento-atualizar]').addEventListener('click', async () => {
   if (ocupado || atualizando || papel !== 'admin') return;
   const versao=geracao; bloquear(true);

@@ -5,6 +5,7 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { obterBanco, listarProdutos } from './banco.js';
 import { calcularRevisao } from '../src/scripts/regras-finalizacao.js';
 import { consultarAtendimento } from './atendimento.js';
+import { consultarAreasEntrega } from './entrega.js';
 
 export const hash = valor => createHash('sha256').update(JSON.stringify(valor)).digest('hex');
 // Uma revisão assinada vincula a concordância aos valores atuais, por dez minutos.
@@ -54,7 +55,8 @@ export async function processarPedido(corpo, usuario, config, deps={}) {
     if (BigInt(saldo.saldo)<BigInt(resgate.pontos)) falhar(409,'Saldo insuficiente para este prêmio.');
   }
   // O troco é comparado ao total após o desconto real, nunca ao valor do navegador.
-  const dados=calcularRevisao(corpo.entrada,produtos,{adiarTroco:Boolean(corpo.entrada?.cupom)});
+  const areas=corpo.entrada?.modalidade==='entrega' ? await (deps.areas ?? consultarAreasEntrega)() : [];
+  const dados=calcularRevisao(corpo.entrada,produtos,{adiarTroco:Boolean(corpo.entrada?.cupom),areas});
   if (resgate) dados.resgate=resgate;
   if (corpo.entrada.cupom) {
     if (corpo.entrada.resgate) falhar(400,'Cupom não pode ser combinado com resgate.');

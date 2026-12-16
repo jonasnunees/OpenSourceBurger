@@ -10,7 +10,9 @@ export async function operarAdministracaoBanco(usuario, corpo) {
   const funcao = ['produtos','preco'].includes(corpo.acao) ? 'precos' : 'administracao';
   const [, linhas] = await sql.transaction([
     sql`SELECT set_config('osb.user_id', ${usuario.id}, true)`,
-    ['atendimento','salvar_atendimento'].includes(corpo.acao)
+    ['areas_entrega','salvar_area'].includes(corpo.acao)
+      ? sql`SELECT osb.admin_delivery_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
+      : ['atendimento','salvar_atendimento'].includes(corpo.acao)
       ? sql`SELECT osb.admin_service_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
       : funcao === 'precos'
       ? sql`SELECT osb.admin_prices_web(${corpo.acao}, ${JSON.stringify(corpo)}::jsonb) AS resultado`
@@ -25,6 +27,7 @@ export async function processarAdministracao(usuario, corpo, banco = operarAdmin
   try { return await banco(usuario, corpo); }
   catch (erro) {
     const mensagens = {
+      DUPLICATE_AREA: [409, 'Este bairro já está cadastrado nesta cidade e UF. Edite a área existente.'],
       FORBIDDEN: [403, 'Sua conta não tem permissão para esta operação.'],
       NOT_FOUND: [404, 'Registro não encontrado.'],
       STALE_RECORD: [409, 'O registro mudou. Atualize os dados e revise a alteração.'],

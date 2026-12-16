@@ -19,7 +19,8 @@ test('revisão calcula entrega e retirada em centavos e rejeita endereço fora d
   const e=entrada(); e.itens[0].price=1; e.taxa=0; e.total=1;
   assert.equal(calcularRevisao(e,[produto]).total,5000);
   e.modalidade='entrega'; e.endereco={destinatario:'Ana Silva',cep:'28940000',rua:'Rua A',numero:'12',complemento:'',bairro:'Baleia',cidade:'São Pedro da Aldeia',uf:'RJ',referencia:''};
-  assert.equal(calcularRevisao(e,[produto]).total,5300);
+  const areas=[{bairro:'Baleia',cidade:'São Pedro da Aldeia',uf:'RJ',taxa:300,disponivel:true}];
+  assert.equal(calcularRevisao(e,[produto],{areas}).total,5300);
   e.endereco.bairro='Outro'; assert.throws(()=>calcularRevisao(e,[produto]),/fora da área/);
 });
 test('indisponibilidade, limites somados, resgate e troco insuficiente bloqueiam envio',()=>{
