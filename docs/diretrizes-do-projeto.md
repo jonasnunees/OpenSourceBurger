@@ -760,5 +760,7 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 
 ## Melhorias futuras, fora do escopo mínimo
 
+- Validação autorizada do atendimento em 16/12/2026: migração 021 aplicada somente na branch isolada validacao-precos-20261216 (br-young-night-b5hrgylt), banco neondb, projeto fragrant-smoke-49098728. SQL validou recusa de funcionário, pausa, persistência, auditoria única, repetição, conflito e bloqueio de novo pedido durante pausa. Massa revertida; preservados 88 produtos, versão zero e zero eventos de teste. Conferidas execução pela API, escrita direta bloqueada, ausência de EXECUTE para PUBLIC e remoção de CREATE de osb_writer. Este registro substitui a pendência de aplicação e teste nesse alvo; produção, publicação e revisão visual autenticada continuam pendentes.
+
 - Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.
 - Ajustes compensatórios de pontos dependem de definição e aprovação futuras; não alterar a política vigente de pontuação nesta sequência.
