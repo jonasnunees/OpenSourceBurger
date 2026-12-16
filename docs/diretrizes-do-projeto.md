@@ -614,3 +614,9 @@ As definições abaixo resolvem as pendências correspondentes da seção anteri
 - Limpeza de testes aprovada pelo usuário: conta não confirmada excluída pelo provedor; seis pedidos cancelados de teste, perfil e vínculos de demonstração removidos com filtros específicos após conferência de autoria/referências. Preservados 88 produtos, 38 prêmios, preços, configurações, migrações e limites de segurança. A primeira exclusão ampla foi bloqueada; a operação restrita foi aceita e conferida. A conta do administrador deverá ser cadastrada e confirmada novamente.
 
 - Verificação final desta etapa: 96 testes automatizados aprovados, build concluído e git diff --check sem erros. Os testes de API usam dependências simuladas; as regras SQL também foram exercitadas no Neon isolado. A validação publicada com conta real, consumo do convite e painel autenticado permanece pendente da ativação aprovada.
+
+## Histórico e detalhes de pedidos - 16/12/2026
+
+- Usuário autorizou HTML, CSS e JavaScript desta etapa. Reutilizar os modelos da tela com número, data em Brasília, situação real, modalidade, itens, quantidades, personalizações, observações, endereço, pagamento e valores registrados. Nunca recalcular o histórico pelo catálogo atual.
+- Manter GET /api/auth/pedidos com sessão confirmada e filtro de proprietário no banco. Mostrar os 50 pedidos web mais recentes, sem misturar legado. Lista vazia somente após resposta válida; falhas oferecem nova tentativa, sem apresentar resultados parciais.
+- Limpar dados e invalidar respostas ao mudar de sessão/ocultar a página; revalidar ao retornar. Menu e Minha conta mantêm os acessos existentes. WhatsApp reabre a mensagem do registro sem criar pedido; cancelamento é solicitado à loja, sem ação autônoma do cliente.

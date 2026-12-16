@@ -1,41 +1,94 @@
 import { protegerPaginaPessoal } from './acesso-pessoal.js';
 import { observarSessao, solicitarAuth, verificarSessao } from './sessao.js';
 import { mountNavigation } from '../components/navegacao.js';
-import { resumoPedido, linkPedido } from './mensagem-pedido.js';
+import { dinheiro, linkPedido } from './mensagem-pedido.js';
 import { situacoesPedido } from './regras-administracao.js';
 mountNavigation(document.querySelector('[data-navigation]'));
 protegerPaginaPessoal();
-const lista=document.querySelector('[data-pedidos-lista]');
-const mensagem=document.querySelector('[data-pedidos-mensagem]');
-let geracao=0;
-const tentar=document.createElement('button'); tentar.type='button'; tentar.textContent='Tentar consultar novamente'; tentar.hidden=true;
-mensagem.after(tentar); tentar.addEventListener('click',()=>void verificarSessao());
-// A cada revalidação, apaga os dados da resposta anterior e ignora respostas atrasadas.
-observarSessao(async estado=>{
-  const atual=++geracao;
-  lista.replaceChildren(); mensagem.textContent=''; tentar.hidden=true;
-  document.querySelector('[data-pedidos-historico]').hidden=true;
-  document.querySelector('[data-pedidos-vazio]').hidden=true;
-  if(estado.tipo!=='autenticado') return;
-  mensagem.textContent='Consultando seus pedidos.';
-  try {
-    const {pedidos}=await solicitarAuth('pedidos');
-    if(atual!==geracao) return;
-    for(const pedido of pedidos) {
-      const item=document.createElement('li'), detalhes=document.createElement('details'), titulo=document.createElement('summary');
-      titulo.textContent=`Pedido #${pedido.numero} — ${new Date(pedido.criadoEm).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})}`;
-      const resumo=document.createElement('p'); resumo.className='pedido-resumo'; resumo.textContent=resumoPedido(pedido);
-      const link=document.createElement('a'); link.textContent='Abrir mensagem no WhatsApp (nova aba)'; link.href=linkPedido(pedido); link.target='_blank'; link.rel='noopener noreferrer';
-      detalhes.append(titulo,resumo,link);
-      const historico=document.createElement('ul');
-      for(const evento of pedido.historico ?? []) {
-        const linha=document.createElement('li'); linha.textContent=`${situacoesPedido[evento.situacao]} · ${new Date(evento.criadoEm).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})}${evento.motivo ? ' · '+evento.motivo : ''}`; historico.append(linha);
-      }
-      detalhes.append(historico); item.append(detalhes); lista.append(item);
+const lista = document.querySelector('[data-pedidos-lista]');
+const mensagem = document.querySelector('[data-pedidos-mensagem]');
+const tentar = document.querySelector('[data-pedidos-tentar]');
+const historico = document.querySelector('[data-pedidos-historico]');
+const vazio = document.querySelector('[data-pedidos-vazio]');
+const dataFormatada = valor => new Date(valor).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+let geracao = 0;
+tentar.addEventListener('click', () => void verificarSessao());
+
+// Todo texto comercial vem do registro autorizado, sem consultar o catálogo atual.
+function montarPedido(pedido) {
+  const cartao = document.querySelector('#modelo-pedido').content.cloneNode(true);
+  const preencher = (seletor, texto) => { cartao.querySelector(seletor).textContent = texto; };
+  const d = pedido.dados;
+  preencher('[data-pedido-numero]', `#${pedido.numero}`);
+  preencher('[data-pedido-numero-detalhes]', `#${pedido.numero}`);
+  preencher('[data-pedido-data]', dataFormatada(pedido.criadoEm));
+  cartao.querySelector('time').dateTime = pedido.criadoEm;
+  preencher('[data-pedido-situacao]', situacoesPedido[pedido.situacao] ?? 'Situação indisponível');
+  preencher('[data-pedido-modalidade]', d.modalidade === 'entrega' ? 'Entrega' : 'Retirada');
+  preencher('[data-pedido-total]', dinheiro(d.total));
+  const itens = cartao.querySelector('[data-pedido-itens]');
+  for (const item of d.itens) {
+    const modelo = document.querySelector('#modelo-item-pedido').content.cloneNode(true);
+    const texto = (campo, valor) => { modelo.querySelector(campo).textContent = valor; };
+    texto('[data-pedido-item-nome]', item.nome);
+    texto('[data-pedido-item-quantidade]', item.quantity);
+    texto('[data-pedido-item-total]', dinheiro(item.price * item.quantity));
+    const opcoes = modelo.querySelector('[data-pedido-item-opcoes]');
+    opcoes.hidden = false;
+    const linha = document.createElement('li');
+    linha.textContent = `${dinheiro(item.price)} por unidade. ${item.description || 'Sem personalizações.'}`;
+    opcoes.append(linha);
+    if (item.notes) {
+      const observacao = modelo.querySelector('[data-pedido-item-observacao]');
+      observacao.hidden = false; observacao.textContent = `Observação: ${item.notes}`;
     }
-    document.querySelector('[data-pedidos-historico]').hidden=!pedidos.length;
-    document.querySelector('[data-pedidos-vazio]').hidden=!!pedidos.length;
-    mensagem.textContent=pedidos.length?'Até 50 pedidos mais recentes. Situações informadas pela equipe na última consulta. Para atualizar, toque em Tentar consultar novamente. Cancelamentos devem ser solicitados à loja.':'Nenhum pedido registrado por esta versão na sua conta.';
-    tentar.textContent='Atualizar pedidos'; tentar.hidden=false;
-  } catch(e) { if(atual!==geracao)return; mensagem.textContent=e.message; tentar.hidden=false; }
+    itens.append(modelo);
+  }
+  const detalhes = cartao.querySelector('details');
+  const paragrafo = texto => { const p = document.createElement('p'); p.textContent = texto; detalhes.append(p); };
+  if (d.endereco) {
+    const e = d.endereco;
+    paragrafo(`Entrega para ${e.recipient}: ${e.street}, ${e.number}, ${e.neighborhood}, ${e.city}/${e.state}. CEP ${e.postalCode}.`);
+    if (e.complement) paragrafo(`Complemento: ${e.complement}`);
+    if (e.reference) paragrafo(`Referência: ${e.reference}`);
+  }
+  paragrafo(`Subtotal: ${dinheiro(d.subtotal)} • Taxa de entrega: ${dinheiro(d.taxa)} • Total: ${dinheiro(d.total)}`);
+  paragrafo(`Pagamento no recebimento/retirada: ${d.pagamento.forma}${d.pagamento.bandeira ? ' / ' + d.pagamento.bandeira : ''}.`);
+  if (d.pagamento.forma === 'dinheiro') paragrafo(d.pagamento.precisaTroco ? `Troco para ${dinheiro(d.pagamento.trocoPara)}.` : 'Não precisa de troco.');
+  if (d.observacoes) paragrafo(`Observações do pedido: ${d.observacoes}`);
+  const titulo = document.createElement('h3'); titulo.textContent = 'Histórico de situações'; detalhes.append(titulo);
+  paragrafo(`Registrado em ${dataFormatada(pedido.criadoEm)}.`);
+  for (const evento of pedido.historico ?? []) paragrafo(`${situacoesPedido[evento.situacao] ?? 'Situação indisponível'} — ${dataFormatada(evento.criadoEm)}${evento.motivo ? ': ' + evento.motivo : ''}`);
+  const link = document.createElement('a');
+  link.textContent = 'Abrir mensagem no WhatsApp (nova aba)'; link.href = linkPedido(pedido); link.target = '_blank'; link.rel = 'noopener noreferrer'; detalhes.append(link);
+  paragrafo('Toque em Enviar no WhatsApp e confirme o atendimento com a loja. Para solicitar cancelamento, fale com a loja pelo WhatsApp ou presencialmente.');
+  return cartao;
+}
+
+// Uma mudança de sessão invalida respostas anteriores e remove dados pessoais.
+observarSessao(async estado => {
+  const atual = ++geracao;
+  lista.replaceChildren(); mensagem.textContent = ''; tentar.hidden = true;
+  historico.hidden = true; vazio.hidden = true; lista.setAttribute('aria-busy', 'false');
+  if (estado.tipo !== 'autenticado') return;
+  mensagem.textContent = 'Consultando seus pedidos.';
+  lista.setAttribute('aria-busy', 'true');
+  try {
+    const { pedidos } = await solicitarAuth('pedidos');
+    if (atual !== geracao) return;
+    if (!Array.isArray(pedidos)) throw new Error('Resposta inválida ao consultar os pedidos. Tente novamente.');
+    // Montar fora da lista evita mostrar resultados parciais em caso de falha.
+    const fragmento = document.createDocumentFragment();
+    for (const pedido of pedidos) fragmento.append(montarPedido(pedido));
+    lista.replaceChildren(fragmento);
+    historico.hidden = !pedidos.length; vazio.hidden = !!pedidos.length;
+    mensagem.textContent = pedidos.length ? 'Até 50 pedidos mais recentes. Situações informadas pela equipe na última consulta.' : 'Consulta concluída. Nenhum pedido registrado por esta versão na sua conta.';
+    tentar.textContent = 'Atualizar pedidos'; tentar.hidden = false;
+  } catch (erro) {
+    if (atual !== geracao) return;
+    if ([401, 403].includes(erro.status)) { void verificarSessao(); return; }
+    mensagem.textContent = erro.message; tentar.textContent = 'Tentar consultar novamente'; tentar.hidden = false;
+  } finally {
+    if (atual === geracao) lista.setAttribute('aria-busy', 'false');
+  }
 });
