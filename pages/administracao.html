@@ -118,6 +118,14 @@
           <h2 id="titulo-cardapio">Disponibilidade do cardápio</h2>
           <label for="busca-produtos">Buscar produto</label>
           <input id="busca-produtos" type="search" data-admin-busca-produtos disabled>
+          <label for="situacao-produtos">Situação de venda</label>
+          <select id="situacao-produtos" disabled>
+            <option value="">Todos os produtos</option>
+            <option value="disponivel">Disponíveis</option>
+            <option value="pausado">Pausados</option>
+          </select>
+          <button type="button" data-admin-produtos-atualizar disabled>Atualizar produtos</button>
+          <p>Pausar impede novas compras e resgates deste produto. Pedidos já registrados permanecem preservados.</p>
           <p role="status" data-admin-produtos-mensagem></p>
           <div data-admin-produtos></div>
         </section>

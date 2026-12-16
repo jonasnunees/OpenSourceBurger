@@ -733,6 +733,14 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - Mudanças de preço ou de custo de resgate exigem nova revisão e confirmação conforme os fluxos aprovados. Preservar a seleção em falhas de consulta, sem usar dados locais como autorização ou fonte oficial de valores.
 - Finalizar cada entrega com as validações pertinentes, resultados e limitações reais, além de mensagem de commit explicando as alterações. Não considerar testes simulados como validação publicada com conta real.
 
+## Entrega 1 - disponibilidade de produtos (16/12/2026)
+
+- Usuário autorizou HTML, CSS e JavaScript da primeira funcionalidade. A revisão identificou listagem, escrita protegida, confirmação, idempotência e auditoria já implementadas na administração; reaproveitar essa infraestrutura sem nova migração.
+- Corrigir a busca que permanecia desativada após autorização. Permitir filtrar todos os produtos, disponíveis ou pausados, atualizar o catálogo protegido e informar contagem e ausência de resultados. Identificar ações como Pausar vendas e Reativar vendas, com nome acessível por produto e diferenciação visual da situação.
+- Bloquear controles durante operações, descartar respostas de outra geração da sessão e limpar busca, filtro e contagem ao ocultar ou sair. A confirmação existente continua exigindo o estado anterior e a mesma chave nas novas tentativas.
+- A API pública já exclui produtos pausados e não usa preços locais como substituto. Carrinho reconsulta catálogo e finalização revalida disponibilidade; o banco compara o catálogo sob bloqueio antes do registro. Pedidos existentes e movimentações permanecem preservados.
+- Validação: suíte existente com 114 testes aprovada, build concluído e teste adicional administrativo aprovado junto dos outros oito testes desse arquivo. O teste adicional verifica booleanos, mudança real, recusa de identidade injetada, acesso negado e conflito, com dependências simuladas. Não houve escrita comercial no banco, publicação ou validação visual do painel autenticado nesta entrega.
+
 ## Melhorias futuras, fora do escopo mínimo
 
 - Estoque por quantidade, alterações em lote, agendamento de promoções, horários especiais por data, upload de imagens e relatórios gerenciais.

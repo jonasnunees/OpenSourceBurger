@@ -140,6 +140,11 @@ body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-
 }
 .administracao-pedidos article > * + *,
 [data-admin-produtos] article > * + * { margin-top: 0.75rem; }
+/* O estado permanece descrito em texto, inclusive sem percepção de cores. */
+[data-admin-produtos] article[data-disponivel="false"] { border-top-color: var(--color-warning); }
+[data-produto-disponibilidade] { font-weight: 800; }
+[data-admin-produtos] article { overflow-wrap: anywhere; }
+[data-admin-produtos] button { width: 100%; }
 [data-pedido-total] { font-weight: 800; }
 [data-pedido-situacao],
 [data-detalhes-situacao] { color: var(--color-warning); font-weight: 800; }

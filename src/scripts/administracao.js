@@ -21,6 +21,9 @@ function limpar() {
   conteudo.hidden = true;
   detalhes.close(); confirmacao.close(); pendente = null;
   produtos = []; equipe = [];
+  $('#busca-produtos').value = '';
+  $('#situacao-produtos').value = '';
+  texto('[data-admin-produtos-mensagem]', '');
   for (const s of ['[data-admin-pedidos]','[data-admin-produtos]','[data-admin-equipe]','[data-admin-auditoria]','[data-admin-resumo]','[data-detalhes-itens]','[data-detalhes-historico]','[data-detalhes-acoes]']) $(s).replaceChildren();
   for (const elemento of document.querySelectorAll('[data-admin-identidade], [data-admin-permissao], [data-detalhes-numero], [data-detalhes-nome], [data-detalhes-whatsapp], [data-detalhes-endereco], [data-detalhes-observacao], [data-confirmacao-resumo]')) elemento.textContent = '';
   $('[data-admin-confirmar-formulario]').reset();
@@ -40,7 +43,7 @@ function erro(e) {
 }
 function bloquear(valor) {
   ocupado = valor;
-  for (const campo of document.querySelectorAll('fieldset, button')) campo.disabled = valor;
+  for (const campo of document.querySelectorAll('fieldset, button, [data-admin-busca-produtos], #situacao-produtos')) campo.disabled = valor;
   conteudo.setAttribute('aria-busy', String(valor));
   if (!valor) {
     $('[data-admin-anterior]').disabled = pagina === 0;
@@ -91,16 +94,22 @@ function renderizarProdutos() {
   const busca = $('#busca-produtos').value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
   const lista = $('[data-admin-produtos]'); lista.replaceChildren();
   const filtrados = produtos.filter(p => p.nome.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().includes(busca));
-  for (const produto of filtrados) {
+  const situacao = $('#situacao-produtos').value;
+  const visiveis = filtrados.filter(p => !situacao || p.disponivel === (situacao === 'disponivel'));
+  for (const produto of visiveis) {
     const item = $('#modelo-admin-produto').content.cloneNode(true);
     texto('[data-produto-nome]', produto.nome, item);
     texto('[data-produto-disponibilidade]', produto.disponivel ? 'Disponível' : 'Indisponível', item);
+    item.querySelector('article').dataset.disponivel = String(produto.disponivel);
     const botao = item.querySelector('button'); botao.disabled = false;
-    botao.textContent = produto.disponivel ? 'Tornar indisponível' : 'Disponibilizar';
+    botao.textContent = produto.disponivel ? 'Pausar vendas' : 'Reativar vendas';
+    botao.setAttribute('aria-label', `${botao.textContent}: ${produto.nome}`);
     botao.addEventListener('click', () => preparar({ acao:'disponibilidade', id:produto.id, anterior:produto.disponivel, disponivel:!produto.disponivel }, `${botao.textContent}: ${produto.nome}?`));
     lista.append(item);
   }
-  texto('[data-admin-produtos-mensagem]', `${filtrados.length} produto(s) encontrado(s).`);
+  texto('[data-admin-produtos-mensagem]', produtos.length
+    ? `${visiveis.length} de ${produtos.length} produto(s) encontrado(s).${visiveis.length ? '' : ' Altere a busca ou a situação de venda.'}`
+    : 'Nenhum produto cadastrado.');
 }
 async function carregarAdministracao(versao) {
   produtos = await api('produtos');
@@ -280,6 +289,21 @@ for (const s of ['[data-admin-atualizar]','[data-admin-tentar]']) $(s).addEventL
 $('[data-admin-anterior]').addEventListener('click', () => { pagina = Math.max(0,pagina-1); void carregar(); });
 $('[data-admin-proxima]').addEventListener('click', () => { pagina++; void carregar(); });
 $('#busca-produtos').addEventListener('input',renderizarProdutos);
+$('#situacao-produtos').addEventListener('change',renderizarProdutos);
+// Reconsulta o catálogo protegido; a geração impede restaurar dados após sair.
+$('[data-admin-produtos-atualizar]').addEventListener('click', async () => {
+  if (ocupado || atualizando || papel !== 'admin') return;
+  const versao = geracao;
+  bloquear(true);
+  texto('[data-admin-produtos-mensagem]', 'Consultando produtos.');
+  try {
+    const resultado = await api('produtos');
+    if (versao !== geracao) return;
+    produtos = resultado;
+    renderizarProdutos();
+  } catch (e) { if (versao === geracao) erro(e); }
+  finally { if (versao === geracao) bloquear(false); }
+});
 $('[data-admin-equipe-formulario]').addEventListener('submit', e => {
   e.preventDefault(); const conta = $('#conta-equipe').value.trim();
   preparar({ acao:'permissao', conta, anterior:equipe.find(p => p.conta === conta)?.permissao ?? null, permissao:$('#permissao-equipe').value }, `Alterar acesso da conta ${conta} para ${$('#permissao-equipe').selectedOptions[0].textContent}?`);

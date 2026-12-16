@@ -60,6 +60,22 @@ test('admin: valida modalidade, motivo, versão, período e tentativa sem aceita
   for(const extra of [{versao:-1},{numero:'1 OR 1=1'},{motivo:''},{chave:'incorreta'},{autor:'injetado'}]) assert.throws(()=>validarOperacaoAdmin({...op,...extra}));
   for(const periodo of [{inicio:'2026-02-30',fim:'2026-03-01'},{inicio:'2026-12-16',fim:'2026-12-15'},{inicio:'2024-01-01',fim:'2026-12-16'}]) assert.throws(()=>validarOperacaoAdmin({acao:'pedidos',...periodo,pagina:0,situacao:''}));
 });
+test('admin: disponibilidade exige booleanos, mudança real e identidade exclusiva da sessão', async () => {
+  const operacao = {acao:'disponibilidade',id:'produto-1',anterior:true,disponivel:false,chave};
+  for (const extra of [{anterior:'true'}, {disponivel:0}, {disponivel:true}, {id:''}, {autor:'outra-conta'}]) {
+    assert.throws(() => validarOperacaoAdmin({...operacao,...extra}));
+  }
+  const app = ambiente({administracaoBanco:async (u,p) => {
+    assert.equal(u.id,usuario.id);
+    assert.deepEqual(p,operacao);
+    return {salvo:true};
+  }});
+  assert.equal((await app.req(operacao)).status,200);
+  const negado = ambiente({administracaoBanco:async () => {throw new Error('FORBIDDEN');}});
+  assert.equal((await negado.req(operacao)).status,403);
+  const conflito = ambiente({administracaoBanco:async () => {throw new Error('STALE_RECORD');}});
+  assert.equal((await conflito.req(operacao)).status,409);
+});
 test('admin: limite persistente é aplicado antes de executar operação',async()=>{
   const app=ambiente({limitar:async()=>false});assert.equal((await app.req({acao:'sessao'})).status,429);assert.equal(app.consultas,0);
 });
