@@ -1,0 +1,214 @@
+/* O painel usa as mesmas fontes e cores do catálogo, com mais espaço em telas grandes. */
+.administracao-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.administracao-cabecalho img { width: 3rem; }
+.administracao-cabecalho p {
+  color: var(--color-brand);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.administracao {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding: 1.5rem max(1rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+.administracao h1 { margin-bottom: 1.25rem; font: 800 2.5rem/1.15 var(--font-display); }
+.administracao h2,
+body:has(.administracao) dialog h2 { font: 700 1.75rem/1.2 var(--font-display); }
+.administracao h3,
+body:has(.administracao) dialog h3 { margin: 0; font: 700 1.375rem/1.3 var(--font-display); }
+body:has(.administracao) dialog h4 { margin: 0; font-size: 1rem; }
+
+/* Espacemos apenas os elementos visíveis; hidden continua controlado pela regra global. */
+.administracao :is(section, aside) > * + *,
+body:has(.administracao) dialog > * + * { margin-top: 1rem; }
+.administracao > aside,
+.administracao > section,
+[data-admin-conteudo] > section {
+  min-width: 0;
+  margin-bottom: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  scroll-margin-top: 1rem;
+}
+.administracao > aside { border-inline-start: 4px solid var(--color-warning); }
+.administracao > aside h2 { color: var(--color-warning); }
+[data-admin-acesso] { max-width: 32rem; margin-inline: auto; }
+.administracao p,
+body:has(.administracao) dialog p { line-height: 1.65; }
+[data-admin-permissao],
+[data-evento-autor],
+body:has(.administracao) time { color: var(--color-muted); font-size: 0.9375rem; }
+
+/* Os campos permanecem legíveis quando bloqueados na prévia ou durante uma gravação. */
+body:has(.administracao) :is(button, input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.625rem;
+  font: inherit;
+}
+body:has(.administracao) :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+  background: var(--color-field);
+  color: var(--color-content);
+}
+body:has(.administracao) textarea { min-height: 8rem; resize: vertical; }
+body:has(.administracao) label { display: block; font-weight: 700; }
+body:has(.administracao) fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+}
+body:has(.administracao) legend { padding-inline: 0.5rem; color: var(--color-muted); }
+body:has(.administracao) button {
+  background: var(--color-field);
+  color: var(--color-content);
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1.4;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+body:has(.administracao) :is(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+body:has(.administracao) :is(button[type="submit"], [data-admin-atualizar], [data-pedido-abrir]) {
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  border-color: var(--color-brand);
+}
+body:has(.administracao) button:enabled:hover { border-color: var(--color-brand); }
+body:has(.administracao) button[type="submit"]:enabled:hover { background: var(--color-brand-hover); }
+[data-admin-sair],
+body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-danger); }
+
+/* A navegação quebra em linhas, sem depender de uma faixa com rolagem horizontal. */
+[data-admin-conteudo] > nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+}
+[data-admin-conteudo] > nav a {
+  display: flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0.75rem 1rem;
+  color: var(--color-brand);
+  font-weight: 800;
+}
+.administracao nav[aria-label="Paginação dos pedidos"],
+[data-detalhes-acoes] { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.administracao-pedidos,
+[data-admin-equipe],
+[data-admin-auditoria],
+[data-detalhes-historico],
+[data-detalhes-itens] { padding: 0; list-style: none; }
+.administracao-pedidos,
+[data-admin-produtos] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.administracao-pedidos > li { min-width: 0; }
+.administracao-pedidos article,
+[data-admin-produtos] article,
+[data-admin-equipe] > li {
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-top: 3px solid var(--color-brand);
+  border-radius: 0.75rem;
+  background: var(--color-page);
+}
+.administracao-pedidos article > * + *,
+[data-admin-produtos] article > * + * { margin-top: 0.75rem; }
+[data-pedido-total] { font-weight: 800; }
+[data-pedido-situacao],
+[data-detalhes-situacao] { color: var(--color-warning); font-weight: 800; }
+/* A situação continua escrita por extenso; a cor é somente um reforço visual. */
+body:has(.administracao) [data-situacao="concluido"] { border-color: var(--color-success); }
+body:has(.administracao) [data-situacao="cancelado"] { border-color: var(--color-danger); }
+[data-admin-auditoria] > li,
+[data-detalhes-historico] > li,
+[data-detalhes-itens] > li {
+  padding: 1rem;
+  margin-block: 0.75rem;
+  border-inline-start: 3px solid var(--color-line);
+  background: var(--color-field);
+  border-radius: 0.5rem;
+}
+[data-admin-equipe] { display: grid; gap: 0.75rem; }
+[data-item-opcoes] { padding-inline-start: 1.25rem; }
+[data-detalhes-observacao],
+[data-item-observacao],
+[data-evento-motivo] { white-space: pre-wrap; }
+body:has(.administracao) dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.375rem 1rem; }
+body:has(.administracao) dt { color: var(--color-muted); }
+body:has(.administracao) dd { margin: 0 0 0.75rem; font-weight: 800; }
+
+/* As mensagens usam texto e borda para comunicar falhas, além da cor. */
+body:has(.administracao) :is([role="alert"], [data-confirmacao-conflito], [data-admin-expirada], [data-admin-negado]) {
+  padding: 1rem;
+  border: 1px solid var(--color-danger);
+  border-radius: 0.625rem;
+  color: var(--color-danger);
+}
+[data-admin-pedidos-vazio] { padding: 2rem 1rem; border: 1px dashed var(--color-line); text-align: center; }
+body:has(.administracao) [aria-busy="true"] { cursor: progress; }
+
+/* Os diálogos permitem rolagem em telas baixas, inclusive na orientação paisagem. */
+body:has(.administracao) dialog {
+  width: min(48rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  color: var(--color-content);
+}
+body:has(.administracao) dialog::backdrop { background: rgb(0 0 0 / 75%); }
+body:has(.administracao) dialog[data-admin-confirmacao] { width: min(32rem, calc(100% - 2rem)); }
+body:has(.administracao):has(dialog[open]) { overflow: hidden; }
+
+/* Em telas maiores, os cartões dividem o espaço sem comprimir seus conteúdos. */
+@media (min-width: 42rem) {
+  .administracao-pedidos,
+  [data-admin-produtos] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-admin-filtros] fieldset {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  body:has(.administracao) dl { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  body:has(.administracao) dd { text-align: end; margin-bottom: 0.5rem; }
+}
+@media (min-width: 64rem) {
+  .administracao-pedidos,
+  [data-admin-produtos] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-height: 30rem) {
+  body:has(.administracao) dialog { max-height: calc(100dvh - 1rem); padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(.administracao) button { transition: none; }
+}

@@ -592,3 +592,10 @@ As definições abaixo resolvem as pendências correspondentes da seção anteri
 - Usar como referência o painel legado de 71f7417 e sua documentação, adaptando para HTML/CSS/JavaScript puros e os novos pedidos web. Não reutilizar senhas de demonstração, conclusão com crédito legado de fidelidade ou regras antigas de cupons. O mecanismo de acesso será integrado na etapa de backend.
 - Preparar as situações já definidas: registrado (aguardando confirmação), confirmado, em preparo, saiu para entrega ou pronto para retirada, concluído e cancelado. A etapa de integração deverá validar sequência e modalidade no servidor, registrar autor, data e motivo de cancelamento e recusar alterações concorrentes desatualizadas. Não criar pagamento online ou reembolso.
 - Nesta etapa, formulários e ações permanecem desativados, conteúdo operacional oculto e modelos vazios; não consultar pedidos, enviar credenciais ou simular operações. CSS e JavaScript/backend dependem das próximas aprovações. O resumo de pedidos não representa pagamento comprovado; cupons continuam em tarefa própria.
+
+
+### Administração - apresentação em CSS
+
+- Aplicar src/styles/administracao.css, com as fontes e cores globais, cartões escuros e ações principais em laranja. Usar uma coluna em telas estreitas, duas em tablets e três em telas largas, sem restringir o painel a dispositivos móveis.
+- Preparar acesso da equipe, navegação com quebra de linhas, filtros, pedidos, disponibilidade, permissões, histórico e diálogos com rolagem em telas baixas. Manter foco visível, controles de pelo menos 48px, campos legíveis, respeito ao movimento reduzido e mensagens em texto com borda.
+- Preservar hidden e controles desativados nesta etapa. CSS não autoriza acesso, não consulta dados nem confirma operações; a integração JavaScript/backend depende da próxima aprovação. Não considerar verificações automatizadas como revisão visual em navegador.
