@@ -678,3 +678,21 @@ Esta seção consolida as decisões de saldo e acúmulo real de pontos. Por soli
 - Verificação final: 109 testes automatizados aprovados, build concluído e git diff --check sem erros. CSS existente reutilizado; sem novas regras de apresentação necessárias. A migração 018 está pronta para aplicação em production após autorização explícita do alvo exigida pela ferramenta de banco.
 
 - Ativação de fidelidade autorizada explicitamente pelo usuário: migração 018-fidelidade-web.sql aplicada em 16/12/2026 na branch production br-snowy-mud-b52sojmm, banco neondb, projeto fragrant-smoke-49098728. Conferidos trigger ativo, RLS habilitada, leitura e escrita diretas bloqueadas para osb_api, execução da consulta permitida e remoção da permissão transitória CREATE de osb_writer. Consulta sem identidade recusada com UNAUTHORIZED. Preservados 88 produtos; zero pedidos e movimentações, sem massa de teste em produção. Esta confirmação substitui a pendência anterior de aplicação da migração; publicação do código e validação publicada com conta real continuam pendentes.
+## Fidelidade - resgate de prêmios: regras aprovadas em 16/12/2026
+
+Por solicitação do usuário, esta etapa registra somente as decisões aprovadas. A implementação do resgate permanece para as próximas etapas previstas neste documento.
+
+- Custo: preservar o cálculo automático a partir dos preços comerciais atuais da API, com retorno de 5% e arredondamento para cima em múltiplos de 5 pontos, conforme a política centralizada existente. Nunca confiar no custo enviado pelo navegador.
+- Recebimento e vínculo: incluir o prêmio na revisão de um novo pedido. Efetivar o resgate e debitar os pontos junto do registro do pedido, sem gerar voucher separado.
+- Modalidades: permitir entrega e retirada. A entrega segue a área atendida e a taxa normal; retirada não tem taxa. Respeitar as condições e os horários vigentes para registro de pedidos.
+- Pedido somente com prêmio: permitir sem exigir produtos pagos. Na entrega, o cliente paga a taxa.
+- Limites: permitir um prêmio por pedido, na quantidade definida pelo catálogo, sem limite diário adicional e sempre respeitando o saldo disponível.
+- Escolhas: exigir a escolha da variante quando houver. Permitir somente opções incluídas no prêmio, sem adicionais pagos nesta etapa.
+- Disponibilidade: bloquear o resgate quando o prêmio ou a variante estiver indisponível. Itens com preços fictícios ou sem vínculo comercial válido não permitem resgate real. Não substituir automaticamente o prêmio.
+- Mudança de custo: apresentar o novo custo e exigir nova confirmação antes de efetivar o registro, inclusive quando o custo diminuir.
+- Cancelamento: devolver integralmente os pontos na mesma operação de cancelamento do pedido, uma única vez. Preservar o débito original e registrar movimentação de estorno vinculada ao resgate e ao pedido, mantendo a rastreabilidade. Respeitar a regra administrativa que impede reabrir pedidos concluídos ou cancelados.
+- Operação do estabelecimento: mostrar o prêmio e os pontos utilizados nos detalhes do pedido para cliente e equipe. Seguir as situações e ações administrativas existentes.
+- Benefícios: não combinar cupom e resgate no mesmo pedido. O prêmio não gera pontos; produtos pagos no mesmo pedido seguem a regra vigente de acúmulo sobre seu valor elegível, excluindo a taxa de entrega.
+- Validação futura: exigir sessão válida e conta confirmada; validar no servidor a identidade, o saldo, a disponibilidade, as escolhas e o custo atual. Registrar pedido, resgate e débito na mesma transação, impedindo saldo negativo inclusive em operações concorrentes.
+- Idempotência e histórico: repetições e novas tentativas devem recuperar o mesmo resultado sem duplicar pedido, resgate ou débito. Preservar a identificação da conta, do pedido e do prêmio, as escolhas, o custo efetivamente confirmado e a data das movimentações.
+- Interface futura: apresentar confirmação somente após sucesso real do servidor, identificando o prêmio e os pontos utilizados, e atualizar o saldo oficial. Não apresentar seleção local como resgate concluído.
