@@ -651,3 +651,19 @@ Esta seção consolida as decisões de cupons e substitui as pendências comerci
 - Verificação final dos cupons: 104 testes automatizados aprovados, build concluído e git diff --check sem erros. A validação SQL foi executada no Neon isolado; a ativação e o teste publicado com conta real continuam pendentes da aplicação autorizada da migração.
 
 - Ativação de cupons autorizada explicitamente pelo usuário: migração 017-cupons-web.sql aplicada em 16/12/2026 na branch production br-snowy-mud-b52sojmm do projeto fragrant-smoke-49098728. Conferidos trigger ativo, RLS nas duas tabelas, bloqueio de leitura/escrita direta para osb_api, execução da função pública somente pela API autorizada, ausência de EXECUTE para PUBLIC e remoção da permissão transitória CREATE de osb_writer. Consulta sem identidade recusada. Preservados 88 produtos; zero campanhas, recebimentos e pedidos, sem massa de testes em produção. Esta confirmação substitui a pendência anterior de aplicação da migração; publicação do código e validação publicada com conta real continuam pendentes.
+
+## Fidelidade - saldo e acúmulo: regras aprovadas em 16/12/2026
+
+Esta seção consolida as decisões de saldo e acúmulo real de pontos. Por solicitação do usuário, esta etapa registra somente as regras; a implementação permanece para as próximas etapas do projeto.
+
+- Base de cálculo: usar o valor dos produtos e adicionais após descontos, incluindo preços promocionais e excluindo a taxa de entrega, conforme a regra já aprovada para cupons. Considerar os valores comerciais registrados no pedido, sem recalcular pelo catálogo atual.
+- Pontuação: manter 1 ponto por R$ 2 completos. Aplicar o arredondamento uma única vez sobre o valor elegível total do pedido: centavos de 00 a 50 arredondam para baixo; de 51 a 99, para cima. Dividir os reais inteiros resultantes por 2 e descartar a fração de ponto. Calcular valores monetários em centavos inteiros no servidor.
+- Exemplo: produtos de R$ 45,00, desconto de R$ 5,49 e entrega de R$ 8,00 resultam em base elegível de R$ 39,51, arredondada para R$ 40, e crédito de 20 pontos.
+- Momento do crédito: creditar somente quando a equipe marcar o pedido como concluído. Registro, confirmação e demais situações anteriores à conclusão não geram pontos.
+- Elegibilidade: somente pedidos vinculados à conta autenticada e com e-mail confirmado. Pedidos de visitante não geram crédito retroativo.
+- Validade: os pontos não vencem nesta etapa.
+- Mudanças de situação: situações anteriores à conclusão não alteram o saldo; pedidos cancelados não geram pontos. Preservar a regra administrativa que impede reabrir pedidos concluídos ou cancelados.
+- Correções posteriores: não implementar ajustes manuais nesta etapa. Uma futura correção deverá registrar movimentação compensatória, preservando o histórico, sem apagar ou sobrescrever a movimentação original.
+- Consistência e rastreabilidade: permitir um único crédito por pedido, registrado de forma consistente junto da conclusão, com identificação da conta, pedido de origem, valor elegível, quantidade de pontos e data. Repetições, novas tentativas e operações concorrentes não podem duplicar o crédito.
+- Consulta futura: o saldo oficial e as movimentações devem ser mantidos no servidor, com consulta autorizada somente para a própria conta. Não usar saldo calculado ou armazenado apenas no navegador como fonte oficial.
+- Interface futura: conectar a aba Meus pontos à conta real, com estados de carregamento, saldo zero confirmado, falha e nova tentativa. Não apresentar saldo fictício nem tratar falha como saldo zero.
