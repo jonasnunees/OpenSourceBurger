@@ -33,7 +33,7 @@
           Política de Privacidade
         </h1>
         <p class="legal-header__meta">
-          Última atualização: <time datetime="2026-12-12">12 de dezembro de 2026</time>
+          Última atualização: <time datetime="2026-12-16">16 de dezembro de 2026</time>
         </p>
         <p class="legal-header__intro">
           Saiba quais dados são tratados no serviço do Open Source Burger, para quais finalidades,
@@ -68,16 +68,15 @@
             Dados tratados
           </h2>
           <p>
-            Quando disponíveis, cadastro e perfil podem utilizar nome, e-mail, telefone/WhatsApp, data de nascimento, credenciais
+            Cadastro e perfil utilizam nome, e-mail, telefone/WhatsApp e credenciais
             tratadas pelo serviço de autenticação, registro de aceite dos Termos e preferência de
             marketing. Pedidos sem conta, quando disponíveis, utilizam nome e telefone para identificação e atendimento.
             Endereços incluem CEP, logradouro, número, complemento, bairro, cidade e estado, quando
             fornecidos.
           </p>
           <p>
-            Nos recursos de pedidos e relacionamento, quando disponíveis: itens, personalizações, observações, valores, modalidade,
-            endereço, andamento, histórico, cupons, pontos e resgates de fidelidade, além de notas e
-            comentários de avaliações enviados por você.
+            Nos recursos de pedidos e relacionamento: itens, personalizações, observações, valores, modalidade,
+            endereço, andamento, histórico, cupons, pontos e resgates de fidelidade.
           </p>
           <p>
             Nos pedidos, quando disponíveis, registramos a modalidade escolhida, a bandeira informada quando aplicável e o
@@ -129,12 +128,11 @@
             Armazenamento no aparelho e serviços externos
           </h2>
           <p>
-            O carrinho mantém produtos, quantidades, personalizações e observações no sessionStorage,
-            armazenamento temporário da aba do navegador. Esses dados não são enviados como pedido
-            ao estabelecimento. Limpar os dados do site ou encerrar a sessão da aba pode apagar a seleção.
-            A tela de login é demonstrativa e não envia nem armazena as credenciais preenchidas.
-            O uso de cookies ou identificadores de autenticação deverá ser informado conforme o
-            serviço efetivamente adotado.
+            O carrinho usa sessionStorage para preservar a seleção na aba. Ao revisar e registrar
+            um pedido, itens, personalizações, observações e dados de atendimento são enviados ao servidor.
+            A autenticação real utiliza Neon Auth, com confirmação de e-mail e recuperação de senha.
+            Cookies de sessão HttpOnly mantêm o acesso; dados temporários de cadastro têm prazo limitado.
+            Encerrar a sessão não exclui pedidos registrados.
           </p>
           <p>
             Você pode remover esses dados nas configurações do navegador. Isso pode encerrar a
@@ -149,9 +147,9 @@
             <a href="https://policies.google.com/privacy">Política de Privacidade do Google</a>.
             A página de localização incorpora o Google Maps, que pode receber o endereço IP e dados
             técnicos ao carregar o mapa. O link de WhatsApp abre uma conversa com mensagem inicial;
-            você decide se deseja enviá-la. O carrinho não é transmitido por esse link.
-            A hospedagem utiliza a Vercel e o catálogo público é consultado no Neon por meio do servidor.
-            A consulta não envia sua seleção nem as observações ao banco. A consulta de CEP permanece indisponível.
+            você decide se deseja enviá-la. Na confirmação do pedido, o acesso ao WhatsApp pode incluir o resumo para você conferir e enviar.
+            A hospedagem utiliza a Vercel. O Neon armazena catálogo, contas, endereços, pedidos e benefícios por meio do servidor.
+            A consulta não envia sua seleção nem as observações ao banco. A consulta de CEP envia o CEP ao ViaCEP, sem enviar nome, telefone ou número do imóvel; os dados retornados podem ser corrigidos.
           </p>
         </section>
         <section class="legal-section" aria-labelledby="privacidade-5">
@@ -265,7 +263,7 @@
             dispensa as salvaguardas legalmente necessárias.
           </p>
           <p>
-            Esta versão é de 12 de dezembro de 2026. Mudanças relevantes nas finalidades,
+            Esta versão é de 16 de dezembro de 2026. Mudanças relevantes nas finalidades,
             compartilhamentos ou condições do tratamento devem ser informadas com destaque na
             plataforma. Quando uma nova autorização for necessária, ela será solicitada
             separadamente; a continuidade do uso não supre consentimento exigido por lei.
