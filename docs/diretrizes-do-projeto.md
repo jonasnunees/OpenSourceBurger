@@ -620,3 +620,20 @@ As definições abaixo resolvem as pendências correspondentes da seção anteri
 - Usuário autorizou HTML, CSS e JavaScript desta etapa. Reutilizar os modelos da tela com número, data em Brasília, situação real, modalidade, itens, quantidades, personalizações, observações, endereço, pagamento e valores registrados. Nunca recalcular o histórico pelo catálogo atual.
 - Manter GET /api/auth/pedidos com sessão confirmada e filtro de proprietário no banco. Mostrar os 50 pedidos web mais recentes, sem misturar legado. Lista vazia somente após resposta válida; falhas oferecem nova tentativa, sem apresentar resultados parciais.
 - Limpar dados e invalidar respostas ao mudar de sessão/ocultar a página; revalidar ao retornar. Menu e Minha conta mantêm os acessos existentes. WhatsApp reabre a mensagem do registro sem criar pedido; cancelamento é solicitado à loja, sem ação autônoma do cliente.
+
+## Cupons - regras comerciais aprovadas em 16/12/2026
+
+Esta seção consolida as decisões de cupons e substitui as pendências comerciais anteriores sobre os mesmos assuntos. Por solicitação do usuário, esta etapa registra somente as regras; a implementação permanece para as próximas etapas previstas neste documento.
+
+- Elegibilidade: exigir conta autenticada e e-mail confirmado. Cada campanha pode restringir o público; sem restrição explícita, qualquer conta confirmada pode receber o cupom. Visitantes não usam cupons nesta etapa.
+- Recebimento: digitar um código válido adiciona o cupom à conta, uma única vez por campanha. O cliente pode guardar vários cupons, mas aplicar somente um por pedido.
+- Validade: cada código tem período próprio de distribuição. O cupom recebido vence em 30 dias após o recebimento, limitado à data de encerramento de uso informada pela campanha.
+- Benefício: configurar por campanha desconto fixo ou percentual, valor mínimo de produtos e teto de desconto. Não criar automaticamente valores, campanhas ou cupons comerciais.
+- Limites: permitir um recebimento e um uso por conta por campanha, com limite global opcional definido na campanha. Aplicar ou remover o cupom no carrinho ou na revisão não consome o benefício; o consumo ocorre no registro consistente do pedido.
+- Base de cálculo: aplicar sobre o subtotal dos produtos, incluindo adicionais e preços promocionais. Limitar o desconto ao subtotal elegível, sem gerar valor negativo. Calcular valores monetários em centavos no servidor.
+- Modalidades: aceitar em entrega e retirada. Não descontar a taxa de entrega nesta etapa.
+- Acúmulo de benefícios: permitir cupom sobre promoções, sem combinar com resgates de fidelidade. Quando o crédito real de pontos for implementado, usar o valor dos produtos após o desconto, excluindo a entrega, respeitando a regra de pontuação vigente.
+- Cancelamento: não devolver automaticamente o cupom consumido quando o pedido for cancelado nesta etapa.
+- Administração: configurar e distribuir campanhas pelo painel administrativo, com código, benefício, datas, público e limites. A autorização dessas operações deve ser verificada no servidor.
+- Integração futura: consultar somente os cupons da conta autenticada; validar códigos e permitir aplicação e remoção no carrinho ou na finalização. Revalidar no servidor quando o pedido mudar e novamente no registro, impedindo consumo duplicado ou acima dos limites, inclusive em concorrência e novas tentativas.
+- Interface futura: apresentar desconto e total atualizado; tratar códigos inválidos, expirados, já utilizados e pedidos que deixaram de atender às condições. Não apresentar aplicação ou consumo como concluídos antes do resultado real do servidor.
