@@ -31,7 +31,7 @@ export function calcularRevisao(entrada, produtos, { adiarTroco = false } = {}) 
     if (!bairro) erro('Endereço fora da área atendida. Confira cidade e bairro ou escolha retirada.');
     taxa = Math.round(bairro.fee * 100);
   }
-  if (!Array.isArray(entrada.itens) || !entrada.itens.length || entrada.itens.length > 200) erro('Revise os produtos do carrinho.');
+  if (!Array.isArray(entrada.itens) || (!entrada.itens.length && !entrada.resgate) || entrada.itens.length > 200) erro('Revise os produtos do carrinho.');
   const quantidades = new Map();
   const itens = entrada.itens.map(item => {
     if (!item || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) erro('Quantidade inválida.');
@@ -62,6 +62,5 @@ export function calcularRevisao(entrada, produtos, { adiarTroco = false } = {}) 
     }
   }
   if (typeof entrada.observacoes !== 'string' || entrada.observacoes.length > 300) erro('Observações do pedido devem ter até 300 caracteres.');
-  if (entrada.resgate) erro('Resgates ainda não estão disponíveis.');
   return { nome, telefone, modalidade: entrada.modalidade, endereco, itens, pagamento: pagamentoValidado, observacoes: entrada.observacoes.trim(), subtotal, taxa, total };
 }

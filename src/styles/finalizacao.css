@@ -14,3 +14,6 @@
 
 .checkout-cupom { display: grid; gap: .75rem; padding-block: 1rem; border-block: 1px solid var(--color-line); }
 .checkout-cupom a { color: var(--color-warning); min-height: 48px; display: inline-flex; align-items: center; }
+/* Escolhas de prêmio seguem a mesma coluna e permitem nomes longos em paisagem. */
+[data-resgate-opcoes], [data-resgate-opcoes] > div { display: grid; gap: .75rem; min-width: 0; }
+[data-resgate-opcoes] label { display: grid; gap: .4rem; overflow-wrap: anywhere; }

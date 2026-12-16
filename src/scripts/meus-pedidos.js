@@ -52,6 +52,7 @@ function montarPedido(pedido) {
     if (e.complement) paragrafo(`Complemento: ${e.complement}`);
     if (e.reference) paragrafo(`Referência: ${e.reference}`);
   }
+  if(d.resgate) paragrafo(`Prêmio: ${d.resgate.nome} — ${d.resgate.produto} — ${d.resgate.description || 'Sem opções'} — ${d.resgate.pontos} pontos utilizados.${pedido.situacao==='cancelado'?' Pontos devolvidos.':''}`);
   if(d.cupom) paragrafo(`Cupom ${d.cupom.codigo}: desconto de ${dinheiro(d.cupom.desconto)}`);
   paragrafo(`Subtotal: ${dinheiro(d.subtotal)} • Taxa de entrega: ${dinheiro(d.taxa)} • Total: ${dinheiro(d.total)}`);
   paragrafo(`Pagamento no recebimento/retirada: ${d.pagamento.forma}${d.pagamento.bandeira ? ' / ' + d.pagamento.bandeira : ''}.`);

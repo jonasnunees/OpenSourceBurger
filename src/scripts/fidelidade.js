@@ -51,9 +51,16 @@ function appendRewards({ animate = false } = {}) {
   for (const reward of next) {
     const row = template.content.cloneNode(true);
     row.querySelector("[data-reward-name]").textContent = reward.name;
+    const resgatar = row.querySelector('[data-resgatar]');
+    if (reward.available && reward.productIds?.length && !reward.demoPrice) {
+      resgatar.hidden = false;
+      resgatar.href = `finalizar-pedido.html?resgate=${encodeURIComponent(reward.id)}`;
+      resgatar.setAttribute('aria-label', `Escolher prêmio: ${reward.name}`);
+    }
     row.querySelector(".loyalty-reward-points").textContent = reward.available
       ? `${number.format(reward.requiredPoints)} pontos`
       : "Temporariamente indisponível — valor pendente";
+    if(reward.demoPrice || !reward.productIds?.length) row.querySelector('.loyalty-reward-points').textContent='Resgate indisponível — cadastro comercial pendente';
     const image = row.querySelector("[data-reward-image]");
     image.src = reward.imageUrl;
     const item = row.querySelector("li");

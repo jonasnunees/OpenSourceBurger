@@ -54,6 +54,14 @@
           <label data-troco hidden>Troco para (R$)<input name="trocoPara" inputmode="decimal" maxlength="10"></label>
         </div>
         <label>Observações do pedido (opcional, até 300 caracteres)<textarea name="observacoes" maxlength="300" rows="3"></textarea></label>
+        <section aria-labelledby="titulo-resgate">
+          <h2 id="titulo-resgate">Prêmio de fidelidade</h2>
+          <label for="premio-pedido">Escolha um prêmio (opcional)</label>
+          <select id="premio-pedido" name="premio"><option value="">Sem resgate</option></select>
+          <div data-resgate-opcoes></div>
+          <p data-resgate-aviso role="status"></p>
+          <p>Exige conta confirmada. Um prêmio por pedido, sem cupom ou adicionais pagos. Você confirma o custo atual na revisão. Entrega segue a taxa normal; retirada não tem taxa.</p>
+        </section>
         <section class="checkout-cupom" aria-labelledby="titulo-cupom">
             <h2 id="titulo-cupom">Cupom de desconto</h2>
             <label for="cupom-pedido">Código recebido na sua conta</label>

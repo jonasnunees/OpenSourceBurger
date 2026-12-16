@@ -27,7 +27,7 @@ test('troco considera o total após cupom e resgate impede combinação',async()
   assert.equal((await processarPedido({acao:'revisar',entrada:e},usuario,config,deps)).dados.total,4500);
   e.pagamento.trocoPara=4499;
   await assert.rejects(processarPedido({acao:'revisar',entrada:e},usuario,config,deps),/suficiente/);
-  await assert.rejects(processarPedido({acao:'revisar',entrada:{...entrada(),resgate:'x'}},usuario,config,deps),/Resgates/);
+  await assert.rejects(processarPedido({acao:'revisar',entrada:{...entrada(),resgate:'x'}},usuario,config,deps),/combinado com resgate/);
 });
 test('registro revalida cupom e recusa mudança de benefício antes de gravar',async()=>{
   const r=await processarPedido({acao:'revisar',entrada:entrada()},usuario,config,deps);

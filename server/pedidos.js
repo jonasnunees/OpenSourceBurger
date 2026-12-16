@@ -1,4 +1,6 @@
 import { operarCupons } from './cupons.js';
+import { prepararResgate } from '../src/scripts/regras-resgate.js';
+import { consultarPontos } from './fidelidade.js';
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { obterBanco, listarProdutos } from './banco.js';
 import { calcularRevisao, lojaAberta } from '../src/scripts/regras-finalizacao.js';
@@ -41,8 +43,17 @@ export async function processarPedido(corpo, usuario, config, deps={}) {
   if (!(deps.aberta ?? lojaAberta)()) falhar(409,'A loja está fechada. Você pode consultar o catálogo e voltar no horário de atendimento.');
   if ((corpo.entrada?.identificacao==='conta') !== Boolean(usuario)) falhar(401,'Entre novamente ou escolha continuar como visitante.');
   const produtos=await (deps.produtos ?? listarProdutos)();
+  let resgate;
+  if (corpo.entrada?.resgate) {
+    if (!usuario?.confirmado) falhar(401,'Entre com uma conta confirmada para resgatar.');
+    if (corpo.entrada.cupom) falhar(400,'Cupom não pode ser combinado com resgate.');
+    resgate=prepararResgate(corpo.entrada.resgate,produtos);
+    const saldo=await (deps.pontos ?? consultarPontos)(usuario);
+    if (BigInt(saldo.saldo)<BigInt(resgate.pontos)) falhar(409,'Saldo insuficiente para este prêmio.');
+  }
   // O troco é comparado ao total após o desconto real, nunca ao valor do navegador.
   const dados=calcularRevisao(corpo.entrada,produtos,{adiarTroco:Boolean(corpo.entrada?.cupom)});
+  if (resgate) dados.resgate=resgate;
   if (corpo.entrada.cupom) {
     if (corpo.entrada.resgate) falhar(400,'Cupom não pode ser combinado com resgate.');
     dados.cupom=await (deps.cupons ?? operarCupons)(usuario,{acao:'validar',codigo:corpo.entrada.cupom,subtotal:dados.subtotal});

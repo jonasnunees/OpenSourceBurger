@@ -180,6 +180,11 @@ function preencherDetalhes(pedido) {
   texto('[data-detalhes-pagamento]', `${d.pagamento.forma}${d.pagamento.bandeira ? ' · ' + d.pagamento.bandeira : ''}`);
   texto('[data-detalhes-troco]', d.pagamento.precisaTroco ? 'Para ' + dinheiro(d.pagamento.trocoPara) : 'Não solicitado');
   const itens = $('[data-detalhes-itens]'); itens.replaceChildren();
+  if(d.resgate) {
+    const premio=document.createElement('li');
+    premio.textContent=`Prêmio: ${d.resgate.nome} — ${d.resgate.produto} — ${d.resgate.description || 'Sem opções'} — ${d.resgate.pontos} pontos utilizados.${pedido.situacao==='cancelado'?' Pontos devolvidos.':''}`;
+    itens.append(premio);
+  }
   for (const i of d.itens) {
     const item = $('#modelo-admin-item').content.cloneNode(true);
     for (const [campo,valor] of [['nome',i.nome],['quantidade',i.quantity],['unitario',dinheiro(i.price)],['total',dinheiro(i.price*i.quantity)]]) texto(`[data-item-${campo}]`,valor,item);

@@ -13,6 +13,7 @@ export function resumoPedido(pedido, registrado = true) {
   }
   for (const i of d.itens) linhas.push(`${i.quantity} × ${i.nome} (${dinheiro(i.price)} cada): ${dinheiro(i.price * i.quantity)}`, i.description || 'Sem opções', i.notes ? `Observação: ${i.notes}` : '');
   if (d.cupom) linhas.push(`Cupom ${d.cupom.codigo}: desconto de ${dinheiro(d.cupom.desconto)}`);
+  if (d.resgate) linhas.push(`Prêmio: ${d.resgate.nome} — ${d.resgate.produto}`, d.resgate.description || 'Sem opções', `${d.resgate.pontos} pontos ${registrado ? 'utilizados' : 'a utilizar'}`, pedido.situacao === 'cancelado' ? 'Pontos do resgate devolvidos.' : '');
   linhas.push(`Subtotal: ${dinheiro(d.subtotal)}`, `Taxa: ${dinheiro(d.taxa)}`, `Total: ${dinheiro(d.total)}`, `Pagamento no recebimento/retirada: ${d.pagamento.forma}${d.pagamento.bandeira ? ' / ' + d.pagamento.bandeira : ''}`);
   if (d.pagamento.forma === 'dinheiro') linhas.push(d.pagamento.precisaTroco ? `Troco para ${dinheiro(d.pagamento.trocoPara)}` : 'Não precisa de troco');
   if (d.observacoes) linhas.push(`Observações do pedido: ${d.observacoes}`);

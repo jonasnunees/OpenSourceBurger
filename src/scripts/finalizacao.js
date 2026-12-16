@@ -6,12 +6,14 @@ import { camposEndereco } from './regras-enderecos.js';
 import { bandeiras } from './regras-finalizacao.js';
 import { resumoPedido, linkPedido } from './mensagem-pedido.js';
 import { situacoesPedido } from './regras-administracao.js';
+import { montarResgate } from './resgate-finalizacao.js';
 
 mountNavigation(document.querySelector('[data-navigation]'));
 const $=seletor=>document.querySelector(seletor);
 const form=$('[data-formulario]'), campo=nome=>form.elements.namedItem(nome);
 const chaveLocal='osb:tentativa-pedido:v1';
 let tentativa, entrada, revisao, itens=[], enderecos=[], ocupado=false, geracao=0, cepGeracao=0, incerto=false;
+let lerResgate=()=>null;
 const aviso=texto=>{$('[data-aviso]').textContent=texto;};
 const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
@@ -102,6 +104,8 @@ function lerEntrada() {
     }
   }
   if(campo('cupom').value.trim()) e.cupom=campo('cupom').value.trim().toUpperCase();
+  const resgate=lerResgate();
+  if(resgate) e.resgate=resgate;
   return e;
 }
 form.addEventListener('submit',async event=>{
@@ -144,8 +148,16 @@ async function limparEnviados(pedido) {
   } catch { $('[data-limpeza]').textContent='O pedido está registrado, mas não foi possível atualizar o carrinho. Confira-o antes de fazer outro pedido.'; }
 }
 async function mostrarPedido(pedido, abrir=false) {
+  const pagina=geracao;
   incerto=false; form.hidden=true; $('[data-revisao]').hidden=true; $('[data-retomar]').hidden=true;
   $('[data-comprovante]').textContent=resumoPedido(pedido);
+  if(pedido.dados.resgate) {
+    try {
+      const {resultado}=await solicitarAuth('pontos');
+      if(pagina!==geracao) return;
+      $('[data-comprovante]').textContent+=`\nSaldo atual: ${new Intl.NumberFormat('pt-BR').format(BigInt(resultado.saldo))} pontos.`;
+    } catch { if(pagina!==geracao) return; $('[data-comprovante]').textContent+='\nResgate registrado. Consulte o saldo atualizado em Meus pontos.'; }
+  }
   const link=$('[data-whatsapp]'); link.href=linkPedido(pedido);
   $('[data-resultado]').hidden=false;
   aviso(`Situação na última consulta: ${situacoesPedido[pedido.situacao] || 'Registrado'}. Envie a mensagem pelo WhatsApp e consulte novamente para acompanhar as alterações da equipe.`);
@@ -206,7 +218,7 @@ async function preparar() {
   const produtos=await carregarProdutos();
   if(atual!==geracao) return;
   itens=readSelection(produtos);
-  if(!itens.length) { form.hidden=true; aviso('Seu carrinho está vazio. Volte ao cardápio para escolher produtos.'); return; }
+  lerResgate=montarResgate(form,produtos);
   if(tentativa) campo('identificacao').value=tentativa.identificacao;
   form.hidden=false; atualizarCampos(); aviso('Preencha os dados e revise os valores.');
 }
