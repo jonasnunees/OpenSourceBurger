@@ -129,6 +129,21 @@ test("ciclo de sessão da interface", async (t) => {
     encerrar();
   });
 
+  await t.test('exclusão confirmada invalida resposta tardia e avisa outras abas', async () => {
+    let resolver;
+    const app = await preparar(() => new Promise(resolve => { resolver = resolve; }));
+    let estado;
+    app.observarSessao(e => { estado = e; });
+    const pendente = app.verificarSessao();
+    app.confirmarExclusaoLocal();
+    assert.equal(estado.tipo, 'visitante');
+    assert.equal(canais[0].enviado, 'revalidar');
+    resolver(sucesso());
+    await pendente;
+    assert.equal(estado.tipo, 'visitante');
+    encerrar();
+  });
+
   await t.test("limite de expiração dispara revalidação sem interação", async (sub) => {
     sub.mock.timers.enable({ apis: ["setTimeout"] });
     let chamadas = 0;

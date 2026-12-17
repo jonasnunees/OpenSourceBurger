@@ -95,6 +95,13 @@ export function urlLogin(destino = location.pathname + location.hash) {
   return `/pages/login.html?destino=${encodeURIComponent(destinoSeguro(destino))}`;
 }
 
+// Chamado somente depois da confirmação real da exclusão pelo servidor.
+export function confirmarExclusaoLocal() {
+  ocultarSessao();
+  publicar({ tipo: 'visitante' });
+  canal?.postMessage('revalidar');
+}
+
 window.addEventListener("pageshow", () => void verificarSessao());
 window.addEventListener("pagehide", ocultarSessao);
 window.addEventListener("focus", () => { if (!document.hidden) void verificarSessao(); });

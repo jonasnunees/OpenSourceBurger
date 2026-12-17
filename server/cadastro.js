@@ -1,3 +1,4 @@
+import { excluirConta } from './exclusao-conta.js';
 import { consultarPontos } from './fidelidade.js';
 import { operarCupons } from './cupons.js';
 import { operarEnderecos } from "./enderecos.js";
@@ -72,7 +73,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["pontos", "cupons", "administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
+      const acoes = ["excluir-conta", "pontos", "cupons", "administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
       // dados e credenciais continuam restritos ao corpo JSON.
@@ -147,6 +148,40 @@ export function criarHandlerCadastro(dependencias = {}) {
       };
 
       // O Neon emite e consome o token; nenhum token próprio é criado pela aplicação.
+      if (acao === 'excluir-conta') {
+        const usuario = await exigirSessao(executar);
+        await consumir('exclusao-ip', ip, 10, 900);
+        await consumir('exclusao-usuario', usuario.id, 5, 900);
+        if (Object.keys(corpo).some(chave => !['senha', 'confirmacao'].includes(chave)) ||
+            corpo.confirmacao !== true || typeof corpo.senha !== 'string' || !corpo.senha.length || corpo.senha.length > 128) {
+          falhar(400, 'Informe sua senha atual e confirme que deseja excluir a conta.');
+        }
+        // Login no provedor com o e-mail da sessão: não interpretamos hashes nem
+        // criamos uma segunda fonte de senhas. O cookie novo fica só no servidor.
+        const autenticacao = await provedor(config, '', 'sign-in/email', { email: usuario.email, password: corpo.senha, rememberMe: false });
+        if (!autenticacao.ok) {
+          if (autenticacao.status === 429) falhar(429, 'Muitas tentativas. Aguarde antes de tentar novamente.');
+          if (autenticacao.status >= 500) falhar(503, 'Não foi possível conferir sua senha. Tente novamente mais tarde.');
+          falhar(401, 'Senha incorreta. Confira sua senha atual e tente novamente.');
+        }
+        const credencial = autenticacao.cookies.map(linha => linha.split(';')[0]).join('; ');
+        if (!credencial) falhar(503, 'Não foi possível confirmar sua senha. Tente novamente.');
+        try {
+          const conferida = await provedor(config, credencial, 'get-session');
+          const identidade = conferida.ok ? sessaoVigente(conferida.corpo) : null;
+          if (!identidade?.confirmado || identidade.id !== usuario.id) falhar(503, 'Não foi possível confirmar a identidade da conta. Tente novamente.');
+          // Apenas a resposta real do banco confirma a exclusão. Uma falha ou
+          // timeout nunca é convertido em sucesso e não apaga cookies do cliente.
+          await (dependencias.excluirConta ?? excluirConta)(usuario);
+        } finally {
+          // Se a exclusão foi recusada, não deixar a sessão temporária criada
+          // pela conferência de senha aberta. Nunca encaminhar seu cookie.
+          try { await provedor(config, credencial, 'sign-out', {}); } catch { /* Não altera o resultado confirmado do banco. */ }
+        }
+        cookiesResposta.length = 0;
+        cookiesResposta.push(limparCookieSessao(config), limparRascunho(config));
+        return responder(200, { etapa: 'conta-excluida' });
+      }
       if (acao === 'pontos') {
         const usuario = await exigirSessao(executar);
         await consumir('pontos-usuario', usuario.id, 120, 900);

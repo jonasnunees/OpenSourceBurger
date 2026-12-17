@@ -87,13 +87,36 @@
       </section>
 
       <footer class="conta-sessao">
-        <p>A exclusão de conta ainda não está disponível.</p>
+        <button type="button" class="conta-excluir" data-conta-excluir disabled>Excluir minha conta</button>
         <!-- Habilitar somente após conferir a sessão; anunciar saída após revogação. -->
         <button type="button" data-conta-sair disabled aria-describedby="aviso-sair">Sair</button>
         <p id="aviso-sair" role="status" aria-atomic="true" tabindex="-1" data-sair-mensagem></p>
         <p data-sair-processando hidden>Encerrando sua sessão…</p>
       </footer>
       </div>
+      <section data-conta-excluida hidden aria-labelledby="titulo-conta-excluida">
+        <h2 id="titulo-conta-excluida" tabindex="-1">Sua conta foi excluída</h2>
+        <p>Os acessos foram encerrados. Se desejar voltar, você poderá criar uma nova conta e começar do zero.</p>
+        <a href="../index.html">Voltar ao início</a>
+      </section>
+      <dialog class="exclusao-dialogo" data-exclusao-dialogo aria-labelledby="titulo-exclusao" aria-describedby="consequencias-exclusao">
+        <h2 id="titulo-exclusao">Excluir minha conta</h2>
+        <div id="consequencias-exclusao">
+          <p>Esta ação é permanente. Seus dados de perfil e endereços serão apagados e todas as sessões serão encerradas.</p>
+          <p>Você perderá seus pontos e cupons. Um novo cadastro com o mesmo e-mail começará do zero.</p>
+          <p>Pedidos em andamento impedem a exclusão. O histórico comercial necessário será preservado, retirando os vínculos pessoais que puderem ser eliminados.</p>
+        </div>
+        <form data-exclusao-formulario>
+          <label for="exclusao-senha">Senha atual</label>
+          <input id="exclusao-senha" name="senha" type="password" autocomplete="current-password" maxlength="128" required>
+          <label class="exclusao-confirmacao"><input type="checkbox" name="confirmacao" required> Entendo as consequências e quero excluir minha conta permanentemente.</label>
+          <p data-exclusao-mensagem role="status" aria-live="polite" tabindex="-1"></p>
+          <div class="exclusao-acoes">
+            <button type="button" data-exclusao-cancelar autofocus>Manter minha conta</button>
+            <button type="submit" class="conta-excluir">Excluir permanentemente</button>
+          </div>
+        </form>
+      </dialog>
     </main>
     <!-- O módulo valida a sessão antes de consultar o perfil. -->
     <script type="module" src="../src/scripts/minha-conta.js"></script>

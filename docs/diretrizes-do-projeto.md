@@ -1,5 +1,18 @@
 # Diretrizes do OpenSourceBurger
 
+## Exclusão de conta (17/12/2026)
+
+- Usuário aprovou exclusão permanente em Minha conta, com senha atual e confirmação explícita das consequências. Bloquear enquanto houver pedido em andamento; permitir novo cadastro com o mesmo e-mail começando do zero.
+- Apagar perfil e endereços, encerrar todas as sessões e os benefícios de pontos e cupons. Preservar histórico comercial necessário, retirando vínculos pessoais dispensáveis. Não transferir nem recuperar benefícios no novo cadastro.
+- Preservar a proteção já existente do último administrador: transferir a administração para outra conta confirmada antes de excluir a própria conta.
+- A senha é conferida por login real no Neon usando exclusivamente o e-mail da sessão original; conferir novamente o identificador e não enviar a sessão temporária ao navegador. A função restrita osb.delete_account remove identidade e cadastro em uma transação; FKs do Neon revogam todas as sessões. Migração 031 também impede novas gravações com identidades excluídas e serializa com a proteção administrativa.
+- Manter valores e itens históricos, anonimizando contato, endereço e observações livres. Preservar usos de cupons web sob identificador sem vínculo pessoal para não restaurar limites globais. Encerrar benefícios legados e remover convites destinados ao e-mail. Preservar registros de auditoria necessários.
+- Só apresentar sucesso após confirmação do servidor. Falha mantém a conta acessível se a transação não foi concluída; timeout tem resultado incerto e deve orientar conferência. Atualizar outras abas por revalidação da sessão.
+- Migração 031 aplicada com autorização explícita em neondb, branch production (br-snowy-mud-b52sojmm), projeto fragrant-smoke-49098728. Migração e primeira validação concluídas na mesma transação; a massa inicial foi revertida por subtransação. A validação ampliada foi executada com ROLLBACK explícito de toda a transação. Este registro substitui a pendência de aplicação e validação SQL; publicação permanece pendente.
+- SQL validou bloqueio por pedido em andamento, preservação da conta na recusa, exclusão de perfil e endereço, revogação das duas sessões temporárias, preservação e anonimização do pedido, encerramento dos pontos, preservação do consumo de cupom sem vínculo pessoal, remoção do cupom não usado, público restrito sem o e-mail excluído, isolamento de outra conta, bloqueio de pedido tardio e novo cadastro com o mesmo e-mail. A função foi executada com seu papel definidor osb_writer; uma transação separada como osb_api confirmou recusa de identidade explicitamente vazia e foi revertida.
+- Conferência posterior: preservados 88 produtos, um perfil, uma identidade e um pedido existentes; zero identidades e campanhas temporárias. API sem DELETE direto de identidade, função sem EXECUTE público e osb_writer sem CREATE no esquema. Sequências podem avançar nos testes mesmo após reversão.
+- Validação local: 154 testes aprovados, incluindo nove testes da API de exclusão e um caso de resposta tardia da sessão; build concluído e diff sem erros de espaços. Revisão visual autenticada, senha real e fluxo completo pelo navegador permanecem pendentes; não confundir validação SQL com aplicação publicada.
+
 ## Codificação dos textos (17/12/2026)
 
 - Manter arquivos em UTF-8. O build verifica bytes inválidos e sinais de texto corrompido antes de gerar o site; .editorconfig orienta a gravação pelos editores.
@@ -217,7 +230,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Usar `minha-conta-390x844.webp` como referência de `pages/minha-conta.html`. Seguir as etapas HTML, CSS e JavaScript, aguardando concordância antes de cada etapa.
 - Preparar nome, e-mail e telefone para dados reais, sem copiar os dados de demonstração da imagem. Enquanto não houver autenticação, apresentar aviso de prévia e acesso ao login.
 - Incluir acessos a Meus dados, Meus pontos, Meus cupons, Alterar senha, Gerenciar endereços e Ver meus pedidos. Conectar Meus pontos à aba existente; manter destinos ainda inexistentes indisponíveis, sem inventar URLs.
-- Manter Sair desativado enquanto não houver sessão real e informar que a exclusão de conta ainda não está disponível. Preservar o redirecionamento do menu para o login nesta etapa; a estrutura da página não concede acesso a dados pessoais.
+- Manter Sair desativado enquanto não houver sessão real. A estrutura pública da página não concede acesso a dados pessoais. A exclusão passa a seguir a seção Exclusão de conta (17/12/2026), substituindo o aviso provisório de indisponibilidade.
 - Não indexar Minha conta nem incluí-la no sitemap. Preparar o contêiner do menu compartilhado e o link real para o carrinho, sem simular contagem de itens.
 
 ## Login e acesso à conta
