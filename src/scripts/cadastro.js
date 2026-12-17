@@ -12,6 +12,8 @@ const reenviar = document.querySelector("#reenviar-codigo");
 const concluir = document.querySelector("#concluir-cadastro");
 const sair = document.querySelector("#sair-cadastro");
 const tentar = document.querySelector("#tentar-cadastro");
+const completarPerfil = document.querySelector('#completar-perfil');
+let emailPerfil = '';
 let ocupado = false;
 let pronto = false;
 let geracao = 0;
@@ -196,6 +198,17 @@ function limparSegredos() {
 
 // O resultado só aparece depois de o backend conferir o serviço e salvar o perfil.
 function mostrarResultado(resultado) {
+  if (resultado.etapa === 'perfil-pendente') {
+    emailPerfil = resultado.email;
+    formulario.hidden = true;
+    concluir.hidden = true;
+    completarPerfil.hidden = false;
+    document.querySelector('#titulo-confirmacao').textContent = 'E-mail confirmado!';
+    document.querySelector('#descricao-confirmacao').textContent = 'Seu e-mail já foi confirmado. Complete os dados abaixo para concluir sua conta.';
+    aviso.hidden = true;
+    return;
+  }
+  if (completarPerfil) completarPerfil.hidden = true;
   if (!["concluido", "email-confirmado"].includes(resultado.etapa)) throw new Error("O servidor não confirmou a conclusão. Tente novamente.");
   pronto = true;
   formulario.hidden = true;
@@ -332,9 +345,10 @@ async function conferirEstado() {
   try {
     const resultado = await solicitar("estado");
     if (atual !== geracao) return;
-    if (!["cadastro", "confirmar", "concluir"].includes(resultado.etapa)) throw new Error("Não foi possível conferir o cadastro.");
+    if (!["cadastro", "confirmar", "concluir", "email-confirmado", "perfil-pendente"].includes(resultado.etapa)) throw new Error("Não foi possível conferir o cadastro.");
     pronto = true;
     tentar.hidden = true;
+    if (confirmacao && ['email-confirmado', 'perfil-pendente'].includes(resultado.etapa)) { mostrarResultado(resultado); return; }
     if (confirmacao) {
       formulario.elements.email.value = resultado.email || "";
       formulario.elements.email.readOnly = Boolean(resultado.email);
@@ -374,4 +388,29 @@ window.addEventListener("pagehide", () => {
   if (concluir) concluir.hidden = true;
   document.querySelector("#continuar-cadastro")?.setAttribute("hidden", "");
   atualizarBloqueio();
+});
+
+// Recupera somente dados informados e consentimento explícito; não recria identidade.
+completarPerfil?.addEventListener('submit', evento => {
+  evento.preventDefault();
+  if (!completarPerfil.reportValidity()) return;
+  void executar(async vigente => {
+    completarPerfil.querySelector('fieldset').disabled = true;
+    try {
+      await solicitar('preparar', { nome: completarPerfil.elements.nome.value, email: emailPerfil, telefone: completarPerfil.elements.telefone.value, aceiteTermos: completarPerfil.elements.termos.checked, ofertas: completarPerfil.elements.ofertas.checked, destino: destinoAposCadastro(new URLSearchParams(location.search).get('destino')) });
+      if (!vigente()) return;
+      const resultado = await solicitar('concluir', {});
+      if (vigente()) mostrarResultado(resultado);
+    } finally { completarPerfil.querySelector('fieldset').disabled = false; }
+  }, false);
+});
+// A confirmação pode abrir uma sessão no provedor. Encerre-a antes do login solicitado.
+document.querySelector('#continuar-cadastro')?.addEventListener('click', evento => {
+  evento.preventDefault();
+  const destino = evento.currentTarget.href;
+  void executar(async vigente => {
+    const resultado = await solicitar('sair', {});
+    if (resultado.etapa !== 'saiu') throw new Error('Não foi possível preparar o login. Tente novamente.');
+    if (vigente()) location.assign(destino);
+  });
 });

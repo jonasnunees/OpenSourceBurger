@@ -904,3 +904,9 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - Remover a indicação antiga de prévia do login e das mensagens iniciais de recuperação/redefinição. Sem JavaScript, orientar ativação; a integração real continua responsável pelos resultados.
 - Conferida a tela de recuperação em produção e a aceitação da solicitação pela API, inclusive para a conta indicada pelo usuário. Isso comprova disponibilidade da solicitação, mas não comprova recebimento do e-mail nem redefinição concluída. Esses dois passos aguardam verificação pelo titular.
 - Sete testes de recuperação/redefinição aprovados e build concluído. A remoção dos avisos está no código local e depende da publicação dessa revisão.
+
+
+## Integridade da confirmação e acesso ao login (17/12/2026)
+
+- Confirmação do e-mail sem rascunho não comprova existência do perfil. Consultar o perfil autorizado antes de anunciar conta criada. Se faltar, permitir informar nome, WhatsApp, aceite e ofertas opcionais na própria página, usando a sessão confirmada para concluir sem recriar identidade nem repetir código. Não inventar dados ou aceite.
+- Ao acionar Fazer login após o sucesso, encerrar a sessão aberta pela confirmação e somente navegar após sucesso da saída, preservando o destino validado. Falha oferece nova tentativa.

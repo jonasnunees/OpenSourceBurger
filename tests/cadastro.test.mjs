@@ -286,3 +286,32 @@ test("senha exige maiúscula, minúscula e número e mantém símbolos opcionais
   for (const senha of ["Abcdefg1", "Abcdefg1!", "Ábcdefg1"]) assert.equal(validarSenha(senha, senha), "");
   assert.ok(validarSenha("Abcdefg1", "Abcdefg2"));
 });
+
+
+test('confirmação sem rascunho não anuncia conta concluída sem perfil', async () => {
+  const app = ambiente({ lerPerfil: async () => null });
+  const resposta = await app.requisitar('confirmar', { email: 'ana@example.com', codigo: '123456' });
+  assert.equal(resposta.status, 200);
+  assert.equal(resposta.dados.etapa, 'perfil-pendente');
+  assert.equal(app.salvos.length, 0);
+});
+
+test('estado distingue conta completa de identidade confirmada sem perfil', async () => {
+  for (const perfil of [null, { id: usuario.id }]) {
+    const app = ambiente({ lerPerfil: async () => perfil });
+    const resposta = await app.requisitar('estado');
+    assert.equal(resposta.status, 200);
+    assert.equal(resposta.dados.etapa, perfil ? 'email-confirmado' : 'perfil-pendente');
+  }
+});
+
+test('recuperação salva dados e aceite sem cadastrar identidade ou repetir código', async () => {
+  const app = ambiente();
+  const preparo = await app.requisitar('preparar', dados);
+  const cookie = preparo.headers['Set-Cookie'][0].split(';')[0];
+  const resposta = await app.requisitar('concluir', {}, cookie);
+  assert.equal(resposta.status, 200);
+  assert.equal(resposta.dados.etapa, 'concluido');
+  assert.equal(app.salvos.length, 1);
+  assert.equal(app.chamadas.some(c => ['sign-up/email', 'email-otp/verify-email'].includes(c.caminho)), false);
+});

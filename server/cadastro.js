@@ -301,6 +301,10 @@ export function criarHandlerCadastro(dependencias = {}) {
       if (acao === "estado") {
         const usuario = await sessao();
         if (usuario?.confirmado && rascunho) return responder(200, { etapa: "concluir", email: rascunho.email });
+        if (usuario?.confirmado) {
+          const perfil = await consultarPerfil(usuario);
+          return responder(200, { etapa: perfil?.id === usuario.id ? 'email-confirmado' : 'perfil-pendente', email: usuario.email });
+        }
         return responder(200, { etapa: rascunho ? "confirmar" : "cadastro", email: rascunho?.email ?? "", sessaoPendente: Boolean(usuario && !usuario.confirmado) });
       }
       if (acao === "verificar-email") {
@@ -363,7 +367,8 @@ export function criarHandlerCadastro(dependencias = {}) {
       const usuario = await sessao();
       if (!usuario?.confirmado || normalizarEmail(usuario.email) !== email) falhar(401, "Não foi possível validar a sessão após a confirmação. Entre novamente para continuar.");
       if (rascunho) return responder(200, await concluir(usuario));
-      return responder(200, { etapa: "email-confirmado", destino: "/pages/login.html" });
+      const perfil = await consultarPerfil(usuario);
+      return responder(200, { etapa: perfil?.id === usuario.id ? 'email-confirmado' : 'perfil-pendente', email: usuario.email });
     } catch (erro) {
       // Não registrar a exceção: bibliotecas podem incluir senha, cookie ou código.
       const conhecido = erro instanceof ErroCadastro || erro instanceof ErroSessao;
