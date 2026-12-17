@@ -44,6 +44,8 @@
 
 ## Exclusão de conta (17/12/2026)
 
+- Na confirmação de exclusão, destacar "Sua conta foi excluída" em laranja, usar `padding-block: 1.5rem` no texto explicativo com margem zero e apresentar "Voltar ao início" como link com aparência de botão laranja centralizado.
+
 - Usuário aprovou exclusão permanente em Minha conta, com senha atual e confirmação explícita das consequências. Bloquear enquanto houver pedido em andamento; permitir novo cadastro com o mesmo e-mail começando do zero.
 - Apagar perfil e endereços, encerrar todas as sessões e os benefícios de pontos e cupons. Preservar histórico comercial necessário, retirando vínculos pessoais dispensáveis. Não transferir nem recuperar benefícios no novo cadastro.
 - Preservar a proteção já existente do último administrador: transferir a administração para outra conta confirmada antes de excluir a própria conta.

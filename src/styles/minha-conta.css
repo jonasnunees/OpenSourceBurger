@@ -250,3 +250,44 @@
 .conta-sessao .conta-excluir, .exclusao-acoes .conta-excluir { color: var(--color-danger); border-color: var(--color-danger); }
 .exclusao-dialogo [data-exclusao-mensagem]:empty { display: none; }
 .exclusao-dialogo button:disabled { opacity: 0.6; cursor: wait; }
+
+/* Hierarquia visual da confirmação de exclusão, sem espaçamentos duplicados. */
+[data-conta-excluida] h2 {
+  color: var(--color-brand);
+}
+
+[data-conta-excluida] > p {
+  margin: 0;
+  padding-block: 1.5rem;
+  line-height: 1.5;
+}
+
+[data-conta-excluida] > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 3.125rem;
+  margin-inline: auto;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 0.5rem;
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+[data-conta-excluida] > a:focus-visible {
+  outline: 2px solid var(--color-content);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .minha-conta [data-conta-excluida] > a:hover {
+    background: var(--color-brand-hover);
+    color: var(--color-on-brand);
+  }
+}
