@@ -56,7 +56,7 @@ function rascunho(extra = {}) {
 
 test("cadastro exige WhatsApp com DDD e aceita ofertas desmarcadas, sem nascimento", () => {
   assert.deepEqual(validarCadastro({ ...dados, nome: "Ana" }).erros, {});
-  assert.equal(validarSenha("abcdefgh", "abcdefgh"), "");
+  assert.equal(validarSenha("Abcdefg1", "Abcdefg1"), "");
   assert.ok(validarSenha("abcdefg", "abcdefg"));
   const resultado = validarCadastro(dados);
   assert.deepEqual(resultado.erros, {});
@@ -64,9 +64,9 @@ test("cadastro exige WhatsApp com DDD e aceita ofertas desmarcadas, sem nascimen
   assert.equal(resultado.dados.telefone, "22999998888");
   for (const telefone of [undefined, null, "", "123", "abc"]) assert.ok(validarCadastro({ ...dados, telefone }).erros.telefone);
   for (const entrada of [{ ...dados, nome: "" }, { ...dados, email: "errado" }, { ...dados, telefone: "abc" }, { ...dados, aceiteTermos: "true" }, { ...dados, ofertas: "sim" }]) assert.ok(Object.keys(validarCadastro(entrada).erros).length);
-  assert.equal(validarSenha("senha de 12+!", "senha de 12+!"), "");
+  assert.equal(validarSenha("Senha de 12+!", "Senha de 12+!"), "");
   assert.ok(validarSenha("curta", "curta"));
-  assert.ok(validarSenha("senha de 12+!", "outra"));
+  assert.ok(validarSenha("Senha de 12+!", "outra"));
 });
 
 test("destinos externos, codificados e manipulados caem no destino interno padrão", () => {
@@ -150,13 +150,13 @@ test("API valida dados e senha antes de chamar o provedor", async () => {
   const app = ambiente();
   assert.equal((await app.requisitar("preparar", { ...dados, aceiteTermos: false })).status, 400);
   assert.equal((await app.requisitar("cadastro", { senha: "curta", confirmacaoSenha: "curta" }, rascunho())).status, 400);
-  assert.equal((await app.requisitar("cadastro", { senha: "senha de 12+!", confirmacaoSenha: "senha de 12+!" })).status, 401);
+  assert.equal((await app.requisitar("cadastro", { senha: "Senha de 12+!", confirmacaoSenha: "Senha de 12+!" })).status, 401);
   assert.equal(app.chamadas.length, 0);
 });
 
 test("criação confirmada não expõe credenciais, não grava perfil e bloqueia envios duplicados", async () => {
   const app = ambiente();
-  const corpo = { senha: "senha de 12+!", confirmacaoSenha: "senha de 12+!", id: "injetado" };
+  const corpo = { senha: "Senha de 12+!", confirmacaoSenha: "Senha de 12+!", id: "injetado" };
   const respostas = await Promise.all([app.requisitar("cadastro", corpo, rascunho()), app.requisitar("cadastro", corpo, rascunho())]);
   assert.deepEqual(respostas.map(r => r.status).sort(), [201, 409]);
   assert.equal(app.chamadas.length, 1);
@@ -171,7 +171,7 @@ test("criação confirmada não expõe credenciais, não grava perfil e bloqueia
 test("rejeição ou rede incerta nunca vira criação confirmada nem reenvio automático", async () => {
   for (const provedor of [async () => ({ ok: false, status: 500, corpo: { message: "detalhe sensível" }, cookies: [] }), async () => { throw new Error("senha=secreta"); }, async () => aceito({})]) {
     const app = ambiente({ provedor });
-    const r = await app.requisitar("cadastro", { senha: "senha de 12+!", confirmacaoSenha: "senha de 12+!" }, rascunho());
+    const r = await app.requisitar("cadastro", { senha: "Senha de 12+!", confirmacaoSenha: "Senha de 12+!" }, rascunho());
     assert.equal(r.status, 503);
     assert.doesNotMatch(r.texto, /contaCriada|sensível|secreta/);
   }
@@ -279,4 +279,10 @@ test("verificação libera somente e-mail disponível confirmado pelo banco", as
   assert.doesNotMatch(resposta.texto, /segredo|email-disponivel/);
   const limitado = ambiente({ limitar: async () => false, emailCadastrado: async () => { throw new Error("não consultar"); } });
   assert.equal((await limitado.requisitar("verificar-email", { email: "nova@example.com" })).status, 429);
+});
+
+test("senha exige maiúscula, minúscula e número e mantém símbolos opcionais", () => {
+  for (const senha of ["abcdefg1", "ABCDEFG1", "Abcdefgh", "Abcde1!"]) assert.ok(validarSenha(senha, senha));
+  for (const senha of ["Abcdefg1", "Abcdefg1!", "Ábcdefg1"]) assert.equal(validarSenha(senha, senha), "");
+  assert.ok(validarSenha("Abcdefg1", "Abcdefg2"));
 });

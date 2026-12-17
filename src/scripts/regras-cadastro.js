@@ -24,6 +24,7 @@ export function emailValido(email) {
 
 export function validarSenha(senha, confirmacao) {
   if (typeof senha !== "string" || senha.length < 8 || senha.length > 128) return "Use uma senha de 8 a 128 caracteres.";
+  if (!/\p{Lu}/u.test(senha) || !/\p{Ll}/u.test(senha) || !/[0-9]/.test(senha)) return "Inclua uma letra maiúscula, uma letra minúscula e um número. Símbolos são opcionais.";
   if (senha !== confirmacao) return "A confirmação da senha não confere.";
   return "";
 }

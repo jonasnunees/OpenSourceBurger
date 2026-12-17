@@ -47,6 +47,9 @@ function atualizarRequisitos() {
   const senha = formulario.elements.senha.value;
   for (const [id, atendido, texto] of [
     ['requisito-tamanho', senha.length >= 8, 'Pelo menos 8 caracteres'],
+    ['requisito-maiuscula', /\p{Lu}/u.test(senha), 'Uma letra maiúscula'],
+    ['requisito-minuscula', /\p{Ll}/u.test(senha), 'Uma letra minúscula'],
+    ['requisito-numero', /[0-9]/.test(senha), 'Um número'],
     ['requisito-confirmacao', senha.length > 0 && senha === formulario.elements.confirmacaoSenha.value, 'As senhas devem coincidir'],
   ]) {
     const item = document.getElementById(id);

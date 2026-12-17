@@ -14,7 +14,7 @@ function ambiente(opcoes = {}) {
     return { status: res.statusCode, texto, dados: JSON.parse(texto), cabecalhos };
   } };
 }
-const dados = { token: "segredo-temporario", senha: "senha-nova-segura", confirmacaoSenha: "senha-nova-segura" };
+const dados = { token: "segredo-temporario", senha: "Senha-nova-segura1", confirmacaoSenha: "Senha-nova-segura1" };
 test("recuperação usa origem fixa, contrato oficial e resposta neutra sem credenciais", async () => {
   const app = ambiente();
   const r = await app.pedir("recuperar-senha", { email: " ANA@example.com ", redirectTo: "https://evil.example" });
@@ -43,7 +43,7 @@ test("redefinição valida senha e confirmação no servidor e só aceita sucess
   assert.equal(r.dados.etapa, "senha-alterada");
   assert.deepEqual(app.chamadas[0].slice(1), ["", "reset-password", { token: dados.token, newPassword: dados.senha }]);
   assert.match(r.cabecalhos["Set-Cookie"].join(";"), /Max-Age=0/);
-  assert.doesNotMatch(r.texto, /segredo-temporario|senha-nova-segura/);
+  assert.doesNotMatch(r.texto, /segredo-temporario|Senha-nova-segura1/);
 });
 test("token inválido, expirado e reutilizado são recusados pelo provedor", async () => {
   for (const code of ["INVALID_TOKEN", "TOKEN_EXPIRED", "TOKEN_ALREADY_USED"]) {
