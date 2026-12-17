@@ -54,12 +54,6 @@
   cursor: not-allowed;
 }
 
-.order-notice {
-  margin-top: 0.75rem;
-  color: var(--color-muted);
-  font-size: 0.8125rem;
-}
-
 /* Agrupa prazos e acesso aos horários com espaçamento próprio. */
 .service-info {
   margin-top: 1.75rem;

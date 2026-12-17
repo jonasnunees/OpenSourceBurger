@@ -1,7 +1,8 @@
 # Diretrizes do OpenSourceBurger
 
-## Aviso do cardápio (17/12/2026)
+## Avisos de pedidos indisponíveis (17/12/2026)
 
+- Remover também da tela inicial o aviso antigo de envio online indisponível, sua referência no link Ver cardápio e o estilo exclusivo sem uso.
 - Remover o aviso antigo de indisponibilidade do envio e fechamento, suas referências de acessibilidade, o rótulo "em breve" do carrinho e o estilo sem uso. O fluxo atual permite revisar no carrinho, finalizar, registrar no servidor e abrir a mensagem no WhatsApp. O cliente ainda precisa tocar em Enviar e confirmar o atendimento com a loja. Esta decisão substitui as orientações antigas de manter a finalização desativada.
 
 ## Campos de senha (17/12/2026)
