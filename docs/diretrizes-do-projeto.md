@@ -2,6 +2,8 @@
 
 ## Cadastro simplificado (17/12/2026)
 
+- No passo 2, usar um botão com ícone de olho dentro de cada campo de senha e confirmação, com visibilidade independente, nome acessível e aria-pressed. Restaurar campos ocultos ao limpar as senhas. Remover o botão textual Mostrar senhas.
+
 - Antes de sair do passo 1, consultar a existência do e-mail no servidor e bloquear contas já cadastradas, orientando login ou recuperação. Falhas de consulta não permitem avançar. Consulta sem criação de conta ou envio de e-mail, com limites por IP/e-mail e resposta sem dados pessoais. Migração 032 fornece somente existência por função restrita. Aplicada em neondb, production (br-snowy-mud-b52sojmm), projeto fragrant-smoke-49098728. Validada detecção das contas existentes, resposta negativa para endereço ausente, execução por osb_api e ausência de EXECUTE público e de CREATE para osb_writer. Código local validado com 156 testes e build; publicação pendente.
 
 - Aceitar apenas o primeiro nome, sem exigir sobrenome. Não solicitar nascimento nem endereço no cadastro; endereço permanece em Minha conta ou na finalização do pedido.

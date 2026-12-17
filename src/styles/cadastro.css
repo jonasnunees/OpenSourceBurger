@@ -199,14 +199,25 @@
   color: var(--color-on-brand);
 }
 
-.cadastro-formulario .cadastro-mostrar-senha {
-  align-self: flex-start;
-  padding-inline: 0;
+/* O botão permanece dentro do campo sem sobrepor a senha digitada. */
+.cadastro-senha { position: relative; }
+.cadastro-senha input { padding-right: 3.5rem; }
+.cadastro-senha .cadastro-olho {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
   border: 0;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  color: var(--color-muted);
 }
+.cadastro-olho-risco { display: none; }
+.cadastro-olho[aria-pressed="true"] .cadastro-olho-risco { display: block; }
 
 /* :disabled também alcança os controles bloqueados pelo fieldset pai. */
 .cadastro button:disabled,
@@ -241,7 +252,7 @@
   }
 
   .cadastro a:hover,
-  .cadastro-mostrar-senha:not(:disabled):hover {
+  .cadastro-olho:not(:disabled):hover {
     text-decoration-thickness: 2px;
   }
 }

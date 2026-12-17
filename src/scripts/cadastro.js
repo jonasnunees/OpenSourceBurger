@@ -143,11 +143,10 @@ function limparSegredos() {
     if (campo.autocomplete === "new-password") campo.type = "password";
   });
   atualizarRequisitos();
-  const mostrar = document.querySelector(".cadastro-mostrar-senha");
-  if (mostrar) {
-    mostrar.textContent = "Mostrar senhas";
-    mostrar.setAttribute("aria-pressed", "false");
-  }
+  formulario.querySelectorAll('.cadastro-olho').forEach(botao => {
+    botao.setAttribute('aria-pressed', 'false');
+    botao.setAttribute('aria-label', `Mostrar ${botao.dataset.rotulo}`);
+  });
 }
 
 // O resultado só aparece depois de o backend conferir o serviço e salvar o perfil.
@@ -233,12 +232,15 @@ formulario.addEventListener("submit", (evento) => {
 });
 
 formulario.addEventListener("input", limparErros);
-document.querySelector(".cadastro-mostrar-senha")?.addEventListener("click", (evento) => {
-  const mostrar = evento.currentTarget;
-  const visivel = mostrar.getAttribute("aria-pressed") !== "true";
-  formulario.querySelectorAll('input[autocomplete="new-password"]').forEach((campo) => { campo.type = visivel ? "text" : "password"; });
-  mostrar.textContent = visivel ? "Ocultar senhas" : "Mostrar senhas";
-  mostrar.setAttribute("aria-pressed", String(visivel));
+// Cada olho controla somente seu campo, com estado e nome acessíveis.
+formulario.querySelectorAll('.cadastro-olho').forEach(botao => {
+  botao.addEventListener('click', () => {
+    const campo = document.getElementById(botao.getAttribute('aria-controls'));
+    const visivel = campo.type === 'password';
+    campo.type = visivel ? 'text' : 'password';
+    botao.setAttribute('aria-pressed', String(visivel));
+    botao.setAttribute('aria-label', `${visivel ? 'Ocultar' : 'Mostrar'} ${botao.dataset.rotulo}`);
+  });
 });
 
 reenviar?.addEventListener("click", () => {
