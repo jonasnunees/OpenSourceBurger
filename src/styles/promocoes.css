@@ -132,9 +132,13 @@
   cursor: not-allowed;
 }
 
-/* Mensagens ficam no fluxo da página, sem encobrir cartões em telas baixas. */
+/* Confirma a inclusão no próprio cartão, junto do botão acionado. */
+.promotion-feedback:empty {
+  margin: 0;
+}
+
 .promotion-feedback:not(:empty) {
-  margin-top: 1rem;
+  margin-bottom: 1rem;
   padding: 1rem;
   border: 1px solid var(--color-line);
   border-radius: 0.5rem;

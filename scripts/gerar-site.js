@@ -1,3 +1,4 @@
+import { verificarCodificacao } from './verificar-codificacao.js';
 import { cp, mkdir, rm, readFile, writeFile, readdir } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +16,7 @@ if (configured) {
     throw new Error("PUBLIC_SITE_URL deve ser a origem HTTPS pública, sem caminho, parâmetros ou credenciais.");
   }
 }
+await verificarCodificacao();
 await rm(destino, { recursive: true, force: true });
 await mkdir(destino, { recursive: true });
 for (const caminho of ["index.html", "pages", "src"]) {

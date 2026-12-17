@@ -60,6 +60,17 @@
   margin-top: 1rem;
 }
 
+/* Separa os avisos do resumo e mantém respiro ao redor da mensagem. */
+.cart-page > :is([data-cart-status], [data-cart-feedback]):not(:empty) {
+  padding: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cart-page > [data-cart-feedback]:not(:empty) {
+  margin-top: 1rem;
+}
+
 /* Regiões vazias de mensagens não devem criar espaços extras no layout. */
 .cart-page [role="status"]:empty {
   display: none;

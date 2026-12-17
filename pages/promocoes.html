@@ -56,6 +56,8 @@
               <p class="promotion-price" data-promotion-price></p>
               <!-- O script habilita a ação após validar o produto e seu preço. -->
               <button type="button" class="promotion-action" data-promotion-add disabled>Adicionar ao pedido</button>
+              <!-- Confirma a ação junto do botão, sem deslocar o foco. -->
+              <p class="promotion-feedback" role="status" aria-live="polite" aria-atomic="true" data-promotion-feedback></p>
             </div>
           </article>
         </li>
@@ -64,8 +66,6 @@
         <img width="640" height="320" loading="lazy" decoding="async" alt="">
       </template>
 
-      <!-- Comunica o resultado das ações sem deslocar o foco do usuário. -->
-      <p class="promotion-feedback" role="status" aria-live="polite" aria-atomic="true" data-promotion-feedback></p>
     </main>
     <noscript>Ative o JavaScript para consultar as promoções e suas condições.</noscript>
     <!-- O componente compartilhado exibe o botão após uma altura de rolagem.

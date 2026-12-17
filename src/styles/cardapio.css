@@ -265,7 +265,8 @@
 .catalog-results,
 .catalog [data-catalog-unavailable],
 .catalog [data-empty-results],
-.catalog #aviso-carrinho {
+.catalog #aviso-carrinho,
+.catalog [data-storage-feedback]:not(:empty) {
   padding: 1rem max(var(--catalog-spacing), env(safe-area-inset-right)) 1rem max(var(--catalog-spacing), env(safe-area-inset-left));
   color: var(--color-muted);
   font-size: 0.875rem;

@@ -12,7 +12,6 @@ mountNavigation(document.querySelector("[data-navigation]"));
 const list = document.querySelector("[data-promotions-list]");
 const template = document.querySelector("#modelo-promocao");
 const imageTemplate = document.querySelector("#modelo-imagem-promocao");
-const feedback = document.querySelector("[data-promotion-feedback]");
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const buttons = new Map();
 let selection = [];
@@ -33,7 +32,7 @@ function updateButtons() {
 }
 
 // O clique altera apenas a seleção local. Não envia nem confirma pedidos.
-function addPromotion(product) {
+function addPromotion(product, feedback) {
   try {
     const prepared = prepareItem(product);
     if (quantityOf(product.id) >= 99) return;
@@ -41,7 +40,7 @@ function addPromotion(product) {
     if (existing) existing.quantity += 1;
     else selection.push({ ...prepared, quantity: 1 });
     const persisted = saveSelection(selection);
-    feedback.textContent = `${product.name} adicionado à seleção (${quantityOf(product.id)} unidade(s)). `
+    feedback.textContent = `${product.name} adicionado ao carrinho (${quantityOf(product.id)} unidade(s)). `
       + (persisted ? "Acesse Meu Carrinho no menu para revisar o pedido." : "Não foi possível salvar a seleção. Ao sair desta página, os itens adicionados aqui podem ser perdidos.");
     updateButtons();
   } catch (error) {
@@ -91,7 +90,8 @@ async function load() {
       try {
         const item = prepareItem(product);
         card.querySelector("[data-promotion-price]").textContent = currency.format(item.price / 100);
-        button.addEventListener("click", () => addPromotion(product));
+        const feedback = card.querySelector("[data-promotion-feedback]");
+        button.addEventListener("click", () => addPromotion(product, feedback));
         buttons.set(product.id, button);
       } catch {
         card.querySelector("[data-promotion-price]").textContent = "Preço indisponível";
