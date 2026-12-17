@@ -143,6 +143,8 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Programa de Fidelidade
 
+- Exibir Escolher prêmio somente com sessão autenticada e saldo confirmado pelo servidor suficiente para o custo atual daquele prêmio. Ocultar durante verificação, carregamento, falha ou saída da conta. Manter espaço entre os pontos e a ação e preservar a área de toque.
+
 - Manter a estrutura e o regulamento em `pages/programa-fidelidade.html`, com três abas: Prêmios, Meus pontos e Regulamento. Usar a imagem `programa-fidelidade-390x844.webp` e a organização da branch principal como referências, priorizando as decisões registradas aqui.
 - Mostrar inicialmente 10 prêmios. A cada clique em Mostrar mais prêmios, revelar o próximo lote de até 10 itens com uma animação suave, respeitando a preferência por movimento reduzido. Não carregar automaticamente pela rolagem. Repetir o botão enquanto houver resultados restantes, inclusive se o catálogo ultrapassar 40 itens.
 - Manter a pesquisa e aplicá-la a todos os prêmios, inclusive aos que ainda não foram exibidos. Voltar ao limite inicial de 10 resultados quando a busca mudar.

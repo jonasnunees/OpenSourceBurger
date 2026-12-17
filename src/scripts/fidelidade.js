@@ -42,6 +42,19 @@ let loyaltyRewards = [];
 let filtered = [];
 let visibleCount = 0;
 let activePanel;
+// Só libera a escolha depois de consultar o saldo da sessão atual no servidor.
+let saldoDisponivel = null;
+function atualizarEscolhaPremio(link, reward) {
+  link.hidden = !(saldoDisponivel !== null && reward.available && reward.productIds?.length
+    && !reward.demoPrice && Number.isSafeInteger(reward.requiredPoints)
+    && reward.requiredPoints > 0 && saldoDisponivel >= BigInt(reward.requiredPoints));
+}
+function atualizarEscolhas() {
+  for (const link of list.querySelectorAll('[data-resgatar]')) {
+    const reward = loyaltyRewards.find(item => item.id === link.dataset.rewardId);
+    if (reward) atualizarEscolhaPremio(link, reward);
+  }
+}
 // Acrescenta até um lote de prêmios, copiando o template (modelo HTML que não aparece sozinho na tela).
 function appendRewards({ animate = false } = {}) {
   if (activePanel !== "premios") return;
@@ -54,7 +67,8 @@ function appendRewards({ animate = false } = {}) {
     row.querySelector("[data-reward-name]").textContent = reward.name;
     const resgatar = row.querySelector('[data-resgatar]');
     if (reward.available && reward.productIds?.length && !reward.demoPrice) {
-      resgatar.hidden = false;
+      resgatar.dataset.rewardId = reward.id;
+      atualizarEscolhaPremio(resgatar, reward);
       resgatar.href = `finalizar-pedido.html?resgate=${encodeURIComponent(reward.id)}`;
       resgatar.setAttribute('aria-label', `Escolher prêmio: ${reward.name}`);
     }
@@ -184,6 +198,8 @@ const tentarPontos = document.querySelector('[data-pontos-tentar]');
 let versaoPontos = 0, sessaoPontos = 'verificando';
 function limparPontos() {
   versaoPontos++;
+  saldoDisponivel = null;
+  atualizarEscolhas();
   resumoPontos.hidden = true;
   saldoPontos.textContent = '';
   tentarPontos.hidden = true;
@@ -196,6 +212,8 @@ async function carregarPontos() {
     const { resultado } = await solicitarAuth('pontos');
     if (versao !== versaoPontos) return;
     if (!/^[0-9]+$/.test(resultado?.saldo)) throw new Error('Resposta de saldo inválida.');
+    saldoDisponivel = BigInt(resultado.saldo);
+    atualizarEscolhas();
     saldoPontos.textContent = number.format(BigInt(resultado.saldo));
     resumoPontos.hidden = false;
     mensagemPontos.textContent = BigInt(resultado.saldo) === 0n ? 'Você ainda não tem pontos acumulados.' : 'Saldo consultado na sua conta.';
