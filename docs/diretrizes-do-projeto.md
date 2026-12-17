@@ -1,5 +1,9 @@
 # Diretrizes do OpenSourceBurger
 
+## Aviso do cardápio (17/12/2026)
+
+- Remover o aviso antigo de indisponibilidade do envio e fechamento, suas referências de acessibilidade, o rótulo "em breve" do carrinho e o estilo sem uso. O fluxo atual permite revisar no carrinho, finalizar, registrar no servidor e abrir a mensagem no WhatsApp. O cliente ainda precisa tocar em Enviar e confirmar o atendimento com a loja. Esta decisão substitui as orientações antigas de manter a finalização desativada.
+
 ## Campos de senha (17/12/2026)
 
 - Todo campo de senha deve usar o componente compartilhado `src/components/campo-senha.js` e `src/styles/campo-senha.css`, com olho dentro do input, controle independente, nome acessível e aria-pressed. Aplicar também a modais e administração. Acompanhar o bloqueio do campo e ocultar a senha ao limpar, redefinir o formulário, fechar o modal ou sair da página. Novos campos devem seguir o mesmo padrão.

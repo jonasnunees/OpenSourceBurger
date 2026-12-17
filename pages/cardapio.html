@@ -22,8 +22,8 @@
       <!-- O componente compartilhado será montado aqui na etapa de JavaScript. -->
       <div data-navigation></div>
       <p>Cardápio</p>
-      <!-- Sem uma página de carrinho, o controle não aponta para um destino inexistente. -->
-      <button type="button" data-open-cart aria-label="Meu carrinho (em breve)" aria-describedby="aviso-carrinho" disabled>
+      <!-- O script habilita o acesso ao carrinho após carregar a seleção. -->
+      <button type="button" data-open-cart aria-label="Meu carrinho" disabled>
         <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
         </svg>
@@ -124,15 +124,13 @@
         </li>
       </template>
 
-      <!-- A barra aparece quando houver itens selecionados e leva ao carrinho.
-           Esta versão ainda não transmite nem confirma pedidos. -->
+      <!-- A barra aparece quando houver itens selecionados e leva ao carrinho. -->
       <div class="catalog-order-bar" data-order-bar hidden>
-        <button type="button" data-close-order aria-describedby="aviso-carrinho" disabled>
+        <button type="button" data-close-order disabled>
           <span class="catalog-order-badge"><span data-order-count>0</span> <span data-order-unit>itens</span></span>
           <span>Revisar pedido</span>
         </button>
       </div>
-      <p id="aviso-carrinho">Você pode montar e revisar sua seleção. O envio e o fechamento do pedido ainda não estão disponíveis nesta versão.</p>
       <p data-storage-feedback role="status" aria-atomic="true"></p>
     </main>
     <!-- dialog mantém o foco no modal e oferece fechamento nativo pela tecla Esc. -->
