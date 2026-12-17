@@ -1,5 +1,6 @@
 /* Variáveis compartilhadas: concentram fontes e cores para manter a identidade visual em todas as páginas. */
-:root {
+:root,
+.navigation-dialog {
   color-scheme: dark;
   --font-body: "Nunito", sans-serif;
   --font-display: "Barlow Condensed", sans-serif;
@@ -19,8 +20,8 @@
   --header-height: 4.5rem;
 }
 
-/* As páginas legais usam esta paleta fixa, mesmo quando o aparelho prefere o modo escuro.
-   As variáveis também são herdadas pelo cabeçalho, menu e demais componentes da página. */
+/* As páginas legais e seus cabeçalhos usam a paleta clara fixa.
+   O painel do menu recebe diretamente a paleta escura compartilhada acima. */
 :root.tema-claro {
   color-scheme: only light;
   --color-page: #ffffff;
