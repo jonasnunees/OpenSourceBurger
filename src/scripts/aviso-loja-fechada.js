@@ -6,10 +6,7 @@ export async function avisarLojaFechada() {
     if(!r.ok) return;
     const d=await r.json();
     if(d.aberta!==false) return;
-    const dia=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d.agora))+':'+d.versao;
-    let visto=false;
-    try {visto=sessionStorage.getItem('osb:aviso-fechado')===dia;}catch { /* O modal continua funcionando sem armazenamento. */ }
-    if(visto) return;
+    // Cada carregamento consulta o servidor e exibe o aviso se a loja estiver fechada.
     const dialogo=document.createElement('dialog'); dialogo.className='loja-fechada'; dialogo.dataset.lojaFechada='';
     dialogo.setAttribute('aria-labelledby','titulo-loja-fechada');
     const titulo=document.createElement('h2'); titulo.id='titulo-loja-fechada'; titulo.textContent='Estamos fechados';
@@ -19,7 +16,7 @@ export async function avisarLojaFechada() {
     const botao=document.createElement('button'); botao.type='button'; botao.textContent='OK, vou dar uma olhada!';
     const foco=document.activeElement;
     botao.addEventListener('click',()=>dialogo.close());
-    dialogo.addEventListener('close',()=>{try{sessionStorage.setItem('osb:aviso-fechado',dia);}catch{} if(foco?.isConnected) foco.focus();});
+    dialogo.addEventListener('close',()=>{if(foco?.isConnected) foco.focus();});
     dialogo.append(titulo,texto,horarios,botao); document.body.append(dialogo);
     if(!document.querySelector('dialog[open]')) dialogo.showModal();
   } catch { /* Falha do aviso não bloqueia navegação. O checkout valida no servidor. */ }

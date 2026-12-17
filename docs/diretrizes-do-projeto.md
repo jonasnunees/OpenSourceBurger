@@ -1,5 +1,9 @@
 # Diretrizes do OpenSourceBurger
 
+## Aviso de loja fechada ao recarregar (17/12/2026)
+
+- Consultar o atendimento no servidor e apresentar o modal a cada carregamento fora do atendimento. Fechar o aviso não deve impedir sua apresentação ao recarregar; remover o marcador diário em sessionStorage. O catálogo continua acessível e o servidor mantém o bloqueio de pedidos.
+
 ## Avisos de pedidos indisponíveis (17/12/2026)
 
 - Remover também da tela inicial o aviso antigo de envio online indisponível, sua referência no link Ver cardápio e o estilo exclusivo sem uso.
@@ -648,7 +652,7 @@ As definições abaixo resolvem as pendências correspondentes da seção anteri
 - Resposta incerta exige consultar a tentativa existente. Mesmo sem registro encontrado, conservar a chave ao revisar e repetir, evitando duplicidade por chamada antiga ainda em trânsito. Não reaproveitar chave com conteúdo diferente de um pedido já registrado.
 - Depois do registro comprovado, apresentar resumo e encaminhar para o WhatsApp. Reabrir a mensagem não grava outro pedido. Manter a informação de que o cliente precisa tocar em Enviar e confirmar o atendimento. Falha de atualização do carrinho não invalida o registro; avisar e exigir conferência antes de outro pedido. Remover somente quantidades e variantes enviadas; marcadores impedem repetir a limpeza ao retornar.
 - Históricos e comprovantes mostram apenas registro, sem inferir recebimento, aceite, preparo, entrega, pagamento ou cancelamento. Essas etapas são comunicadas pela loja no WhatsApp até a implementação administrativa. Cancelamentos são solicitados pelo WhatsApp ou presencialmente. Pedidos legados não são misturados ao histórico novo.
-- GET /api/atendimento fornece horário do servidor e estado atual. O menu compartilhado exibe modal nativo fora do atendimento, com uma apresentação por dia de Brasília na aba, permitindo fechar e continuar navegando. O bloqueio efetivo permanece no servidor e no registro do banco. Os intervalos do bloqueio SQL espelham a configuração aprovada e precisam acompanhar futuras alterações de horário.
+- GET /api/atendimento fornece horário do servidor e estado atual. O menu compartilhado exibe modal nativo fora do atendimento, a cada carregamento da página enquanto a loja estiver fechada, permitindo fechar e continuar navegando. O bloqueio efetivo permanece no servidor e no registro do banco. Os intervalos do bloqueio SQL espelham a configuração aprovada e precisam acompanhar futuras alterações de horário.
 - Ocultar e limpar comprovantes no histórico do navegador; revalidar a conta e ignorar respostas antigas. Conteúdo e mensagem são inseridos como texto, sem HTML interpretado. Finalização não deve ser indexada nem entrar no sitemap.
 - Migração validada na branch isolada validacao-finalizacao-20261215 (br-icy-band-b5tgwbs3). Testes de registro usaram relógio controlado somente nessa branch, dentro da transação de teste, com restauração imediata da função e reversão dos registros. Verificados registro, repetição sem duplicidade, conteúdo alterado, segredo incorreto, conta diferente, histórico e catálogo alterado. A aplicação em production é registrada no resultado final desta tarefa.
 - A rede do executor local não alcança o Neon. As verificações de banco usam o conector; o navegador de revisão está indisponível. Não interpretar testes automatizados e de banco como comprovação visual ou validação publicada com duas contas reais e envio efetivo pelo WhatsApp.
