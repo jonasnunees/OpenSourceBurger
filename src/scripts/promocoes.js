@@ -24,6 +24,25 @@ function quantityOf(id) {
   return selection.filter((item) => item.productId === id).reduce((sum, item) => sum + item.quantity, 0);
 }
 
+// Mantém os dois acessos ao carrinho sincronizados com toda a seleção.
+function updateOrderSummary() {
+  const count = selection.reduce((sum, item) => sum + item.quantity, 0);
+  const unit = count === 1 ? "item" : "itens";
+  for (const counter of document.querySelectorAll("[data-cart-count], [data-order-count]")) {
+    counter.textContent = count;
+    counter.hidden = count === 0;
+  }
+  document.querySelector("[data-order-unit]").textContent = unit;
+  document.querySelector("[data-order-bar]").hidden = count === 0;
+  document.body.classList.toggle("has-order-summary", count > 0);
+  document.querySelector("[data-open-cart]").disabled = false;
+  document.querySelector("[data-open-cart]").setAttribute("aria-label", `Revisar pedido, ${count} ${unit}`);
+  document.querySelector("[data-close-order]").disabled = count === 0;
+}
+for (const trigger of document.querySelectorAll("[data-open-cart], [data-close-order]")) {
+  trigger.addEventListener("click", () => { location.href = new URL("../../pages/carrinho.html", import.meta.url).href; });
+}
+
 function updateButtons() {
   for (const [id, button] of buttons) {
     button.disabled = quantityOf(id) >= 99;
@@ -40,8 +59,9 @@ function addPromotion(product, feedback) {
     if (existing) existing.quantity += 1;
     else selection.push({ ...prepared, quantity: 1 });
     const persisted = saveSelection(selection);
-    feedback.textContent = `${product.name} adicionado ao carrinho (${quantityOf(product.id)} unidade(s)). `
-      + (persisted ? "Acesse Meu Carrinho no menu para revisar o pedido." : "Não foi possível salvar a seleção. Ao sair desta página, os itens adicionados aqui podem ser perdidos.");
+    feedback.textContent = persisted ? "" : "Não foi possível salvar a seleção. Ao sair desta página, os itens adicionados aqui podem ser perdidos.";
+    document.querySelector("[data-selection-feedback]").textContent = `${product.name} adicionado ao carrinho.`;
+    updateOrderSummary();
     updateButtons();
   } catch (error) {
     feedback.textContent = error.message;

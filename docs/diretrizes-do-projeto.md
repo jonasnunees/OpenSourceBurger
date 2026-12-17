@@ -5,6 +5,10 @@
 - Manter arquivos em UTF-8. O build verifica bytes inválidos e sinais de texto corrompido antes de gerar o site; .editorconfig orienta a gravação pelos editores.
 - Usuário autorizou consultar e corrigir os textos públicos em produção. Corrigidos nomes e descrições das cinco promoções em neondb, branch production (br-snowy-mud-b52sojmm), projeto fragrant-smoke-49098728, conforme migração 030. Preservados preços, disponibilidade, imagens e modalidades. Consulta posterior confirmou zero ocorrências dos marcadores verificados nos produtos e prêmios. Não foram alterados registros históricos de pedidos.
 
+## Padronização das promoções (17/12/2026)
+
+- Nas promoções, usar o mesmo ícone de carrinho com contador e a mesma barra inferior “Revisar pedido” do cardápio, contando toda a seleção compartilhada. Reutilizar os estilos em `src/styles/resumo-pedido.css`. Remover a confirmação visual por cartão; manter anúncio acessível e avisos de falha. Posicionar Voltar ao topo acima da barra.
+
 ## Carrinho
 
 - Implementar a interface em `src/scripts/carrinho.js`, consultando `/api/produtos` antes de restaurar a seleção compartilhada. Recalcular preços e descartar produtos/opções inválidos; em falhas da API, preservar o armazenamento e oferecer nova tentativa, sem substituir pelos preços locais.

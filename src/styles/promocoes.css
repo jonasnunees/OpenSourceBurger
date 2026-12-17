@@ -132,7 +132,7 @@
   cursor: not-allowed;
 }
 
-/* Confirma a inclusão no próprio cartão, junto do botão acionado. */
+/* Preserva os avisos de falha junto do botão acionado. */
 .promotion-feedback:empty {
   margin: 0;
 }
@@ -203,4 +203,9 @@
     transform: none;
     transition: none;
   }
+}
+
+/* Mantém a seta acima da barra de revisão nas duas orientações. */
+.has-order-summary .back-to-top {
+  bottom: calc(6rem + env(safe-area-inset-bottom));
 }

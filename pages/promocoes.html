@@ -13,15 +13,20 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/styles/global.css">
     <link rel="stylesheet" href="../src/styles/navegacao.css">
+    <link rel="stylesheet" href="../src/styles/resumo-pedido.css">
     <link rel="stylesheet" href="../src/styles/promocoes.css">
     <link rel="stylesheet" href="../src/styles/voltar-ao-topo.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
-    <header class="site-header">
+    <header class="site-header catalog-header">
       <!-- O módulo da página monta o menu compartilhado neste contêiner. -->
       <div data-navigation></div>
       <p>Promoções</p>
+      <button type="button" data-open-cart aria-label="Meu carrinho" disabled>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+        <span data-cart-count hidden>0</span>
+      </button>
     </header>
 
     <main id="conteudo-principal" class="promotions-page">
@@ -56,7 +61,7 @@
               <p class="promotion-price" data-promotion-price></p>
               <!-- O script habilita a ação após validar o produto e seu preço. -->
               <button type="button" class="promotion-action" data-promotion-add disabled>Adicionar ao pedido</button>
-              <!-- Confirma a ação junto do botão, sem deslocar o foco. -->
+              <!-- Exibe somente falhas junto do botão, sem deslocar o foco. -->
               <p class="promotion-feedback" role="status" aria-live="polite" aria-atomic="true" data-promotion-feedback></p>
             </div>
           </article>
@@ -66,6 +71,13 @@
         <img width="640" height="320" loading="lazy" decoding="async" alt="">
       </template>
 
+      <div class="catalog-order-bar" data-order-bar hidden>
+        <button type="button" data-close-order disabled>
+          <span class="catalog-order-badge"><span data-order-count>0</span> <span data-order-unit>itens</span></span>
+          <span>Revisar pedido</span>
+        </button>
+      </div>
+      <p class="visually-hidden" role="status" aria-atomic="true" data-selection-feedback></p>
     </main>
     <noscript>Ative o JavaScript para consultar as promoções e suas condições.</noscript>
     <!-- O componente compartilhado exibe o botão após uma altura de rolagem.
