@@ -1,5 +1,10 @@
 # Diretrizes do OpenSourceBurger
 
+## Apresentação do projeto no README (17/12/2026)
+
+- Manter o README da raiz como apresentação do projeto, destacando a proposta, funcionalidades, experiência do cliente e recursos do estabelecimento, com identidade visual, acesso ao site e capturas reais de algumas telas. Usar linguagem acessível, sem transformar o arquivo em manual técnico para desenvolvedores.
+- Guardar as capturas usadas nessa apresentação em `docs/images/`, com descrições alternativas e caminhos relativos para exibição no GitHub. Mostrar somente telas públicas sem dados pessoais. Preservar a distinção entre registrar o pedido, enviar a mensagem pelo WhatsApp e obter o aceite da loja.
+
 ## Aviso de loja fechada (17/12/2026)
 
 - Fora do atendimento, apresentar o aviso na primeira página acessada, inclusive quando não for index.html. Após a exibição, aguardar uma hora antes de exibir novamente em uma próxima navegação ou recarga. Compartilhar o instante em localStorage entre páginas e abas do mesmo navegador; registrar somente quando o modal realmente abrir. Se o armazenamento estiver indisponível, preservar a navegação e permitir o aviso sem persistência.
