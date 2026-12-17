@@ -1,5 +1,9 @@
 # Diretrizes do OpenSourceBurger
 
+## Cabeçalho do cadastro (17/12/2026)
+
+- Não exibir o link avulso "Meu carrinho" no cabeçalho da página de criar conta.
+
 ## Cupons em Minha conta (17/12/2026)
 
 - Consultar os cupons salvos pela API autorizada da conta. Sem registros, mostrar "Você não possui cupons."; com registros, mostrar o link ativo "Meus cupons" para `meus-cupons.html`, inclusive quando os cupons listados já estiverem usados, expirados ou suspensos. Remover o aviso antigo de indisponibilidade. Tratar carregamento e falha com nova tentativa e invalidar respostas de sessões anteriores.
