@@ -53,7 +53,7 @@ async function renderServiceHours() {
   });
 
   document.querySelector("#hours-list").replaceChildren(...rows);
-  document.querySelector('[data-hours-status]').textContent=dados.aceitando?'Horários de Brasília.':'Novos pedidos temporariamente pausados. Você pode consultar o catálogo.';
+  document.querySelector('[data-hours-status]').textContent=dados.aceitando?'':'Novos pedidos temporariamente pausados. Você pode consultar o catálogo.';
   } catch {
     if(numero!==consulta) return;
     lista.replaceChildren();

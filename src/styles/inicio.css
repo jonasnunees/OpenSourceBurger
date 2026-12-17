@@ -207,6 +207,18 @@ body:has(.hours-dialog[open]) {
   border-bottom: 1px solid var(--color-line);
 }
 
+/* Finaliza a tabela sem linha nem espaço duplicado antes do padding do modal. */
+.hours-table tbody tr:last-child th,
+.hours-table tbody tr:last-child td {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* O status vazio não ocupa espaço após a consulta bem-sucedida. */
+.hours-dialog [data-hours-status]:empty {
+  display: none;
+}
+
 .hours-table th {
   text-align: left;
   font-weight: 600;

@@ -76,6 +76,8 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 
 ## Horários de atendimento
 
+- No modal, exibir somente os dias e horários após a consulta bem-sucedida, sem a legenda “Horários de Brasília”. Preservar os avisos de carregamento, falha e pausa temporária.
+
 - Destacar em laranja o dia atual e seu horário no modal, inclusive em dias fechados, usando o fuso America/Sao_Paulo. Atualizar ao abrir, retornar à página e a cada minuto enquanto o modal estiver visível; identificar o dia com aria-current="date".
 - Atendimento de terça-feira a domingo, das 18h às 23h59. Segunda-feira fechado.
 - O intervalo de 00h a 23h59 era exclusivo dos testes e não representa o atendimento.
