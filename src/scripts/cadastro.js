@@ -146,6 +146,7 @@ function atualizarBloqueio() {
   if (concluir) concluir.disabled = !pronto || ocupado;
   if (sair) sair.disabled = !pronto || ocupado;
   tentar.disabled = ocupado;
+  if (completarPerfil) completarPerfil.querySelector('fieldset').disabled = !pronto || ocupado;
 }
 
 function limparErros() {
@@ -200,10 +201,12 @@ function limparSegredos() {
 function mostrarResultado(resultado) {
   if (resultado.etapa === 'perfil-pendente') {
     emailPerfil = resultado.email;
+    completarPerfil.elements.email.value = emailPerfil;
     formulario.hidden = true;
     concluir.hidden = true;
     completarPerfil.hidden = false;
     document.querySelector('#titulo-confirmacao').textContent = 'E-mail confirmado!';
+    document.querySelector('#rotulo-confirmacao').textContent = 'Concluir cadastro';
     document.querySelector('#descricao-confirmacao').textContent = 'Seu e-mail já foi confirmado. Complete os dados abaixo para concluir sua conta.';
     aviso.hidden = true;
     return;
@@ -397,14 +400,18 @@ completarPerfil?.addEventListener('submit', evento => {
   void executar(async vigente => {
     completarPerfil.querySelector('fieldset').disabled = true;
     try {
-      await solicitar('preparar', { nome: completarPerfil.elements.nome.value, email: emailPerfil, telefone: completarPerfil.elements.telefone.value, aceiteTermos: completarPerfil.elements.termos.checked, ofertas: completarPerfil.elements.ofertas.checked, destino: destinoAposCadastro(new URLSearchParams(location.search).get('destino')) });
-      if (!vigente()) return;
-      const resultado = await solicitar('concluir', {});
+      const resultado = await solicitar('completar-perfil', { nome: completarPerfil.elements.nome.value, email: emailPerfil, telefone: completarPerfil.elements.telefone.value, aceiteTermos: completarPerfil.elements.termos.checked, ofertas: completarPerfil.elements.ofertas.checked, destino: destinoAposCadastro(new URLSearchParams(location.search).get('destino')) });
       if (vigente()) mostrarResultado(resultado);
     } finally { completarPerfil.querySelector('fieldset').disabled = false; }
   }, false);
 });
 // A confirmação pode abrir uma sessão no provedor. Encerre-a antes do login solicitado.
+document.querySelector('#trocar-conta')?.addEventListener('click', () => void executar(async vigente => {
+  const resultado = await solicitar('sair', {});
+  if (resultado.etapa !== 'saiu') throw new Error('Não foi possível trocar de conta. Tente novamente.');
+  if (vigente()) location.assign(`login.html?destino=${encodeURIComponent(destinoAposCadastro(new URLSearchParams(location.search).get('destino')))}`);
+}, false));
+
 document.querySelector('#continuar-cadastro')?.addEventListener('click', evento => {
   evento.preventDefault();
   const destino = evento.currentTarget.href;

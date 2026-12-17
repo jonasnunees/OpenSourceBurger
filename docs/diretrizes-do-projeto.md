@@ -1,5 +1,12 @@
 # Diretrizes do OpenSourceBurger
 
+## Retomar cadastro e identificação da conta (17/12/2026)
+
+- Mostrar o e-mail confirmado, somente leitura, ao completar o perfil. Nome e WhatsApp são dados de contato e podem se repetir em contas diferentes; a identidade de gravação vem exclusivamente da sessão validada. Entrar com outro e-mail encerra a sessão antes de abrir o login.
+- POST completar-perfil valida sessão confirmada, confere se o e-mail exibido ainda corresponde à sessão e grava dados e aceite em uma operação, sem depender de um novo cookie de rascunho. Bloquear os controles durante consulta e gravação.
+- Corrigida a exigência antiga de nome e sobrenome em osb.complete_signup. Migração 033 aplicada em neondb, production (br-snowy-mud-b52sojmm), projeto fragrant-smoke-49098728. Primeiro nome de 1 a 150 caracteres, sem caracteres de controle; mantidos identidade, consentimento, validação do telefone, proprietário osb_writer e permissões restritas.
+- Validação: 163 testes locais aprovados e build concluído. Consulta somente leitura confirmou a definição instalada e permissões. Revisão automática bloqueou teste de execução com perfil real por risco de alteração de aceite; esse teste não foi executado. Validação completa pelo navegador e publicação das alterações da interface/API permanecem pendentes.
+
 ## Conta confirmada (17/12/2026)
 
 - Após confirmação real do servidor, mostrar ícone de sucesso, título “E-mail confirmado!”, cabeçalho “Conta criada” e mensagem “Sua conta foi criada com sucesso. Faça login para começar a aproveitar nossos benefícios.”. Exibir somente “Fazer login”, direcionando ao login e preservando o destino validado. Remover o carrinho avulso do cabeçalho, os links Voltar para o login e Preencher dados de cadastro e a ação Sair e limpar cadastro temporário dessa página. Preservar o formulário de código enquanto o e-mail ainda não estiver confirmado.

@@ -73,6 +73,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
+      const completarPerfil = acao === 'completar-perfil';
       const acoes = ["verificar-email", "excluir-conta", "pontos", "cupons", "administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
@@ -80,7 +81,7 @@ export function criarHandlerCadastro(dependencias = {}) {
       const parametrosRota = [...url.searchParams.entries()];
       const consultaPermitida = parametrosRota.length === 0 ||
         (parametrosRota.length === 1 && parametrosRota[0][0] === "acao" && parametrosRota[0][1] === acao);
-      if (!url.pathname.startsWith("/api/auth/") || !acoes.includes(acao) || !consultaPermitida) falhar(404, "Recurso indisponível.");
+      if (!url.pathname.startsWith("/api/auth/") || (!acoes.includes(acao) && !completarPerfil) || !consultaPermitida) falhar(404, "Recurso indisponível.");
       const metodo = ["pontos", "estado", "sessao", "conta", "enderecos", "pedidos"].includes(acao) ? "GET" : "POST";
       if (req.method !== metodo) {
         res.setHeader("Allow", metodo);
@@ -306,6 +307,18 @@ export function criarHandlerCadastro(dependencias = {}) {
           return responder(200, { etapa: perfil?.id === usuario.id ? 'email-confirmado' : 'perfil-pendente', email: usuario.email });
         }
         return responder(200, { etapa: rascunho ? "confirmar" : "cadastro", email: rascunho?.email ?? "", sessaoPendente: Boolean(usuario && !usuario.confirmado) });
+      }
+      if (completarPerfil) {
+        const usuario = await exigirSessao(executar);
+        // O e-mail exibido serve para detectar uma troca de sessão entre abas.
+        // A identidade para gravar continua vindo exclusivamente da sessão.
+        if (normalizarEmail(corpo.email) !== normalizarEmail(usuario.email)) falhar(409, 'A conta conectada mudou. Atualize a página antes de concluir.');
+        const { dados, erros } = validarCadastro({ ...corpo, email: usuario.email });
+        if (Object.keys(erros).length) falhar(400, 'Confira os campos indicados.', erros);
+        await consumir('completar-perfil-usuario', usuario.id, 10, 900);
+        await salvarPerfil(usuario, { ...dados, aceitoEm: new Date().toISOString() });
+        cookiesResposta.push(limparRascunho(config));
+        return responder(200, { etapa: 'concluido', destino: destinoAposCadastro(corpo.destino) });
       }
       if (acao === "verificar-email") {
         const email = normalizarEmail(corpo.email);

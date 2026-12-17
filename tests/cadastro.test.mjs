@@ -315,3 +315,34 @@ test('recuperação salva dados e aceite sem cadastrar identidade ou repetir có
   assert.equal(app.salvos.length, 1);
   assert.equal(app.chamadas.some(c => ['sign-up/email', 'email-otp/verify-email'].includes(c.caminho)), false);
 });
+
+test('conclusão direta usa sessão confirmada e aceita primeiro nome', async () => {
+  const app = ambiente();
+  const resposta = await app.requisitar('completar-perfil', { ...dados, nome: 'Jonas' });
+  assert.equal(resposta.status, 200);
+  assert.equal(resposta.dados.etapa, 'concluido');
+  assert.equal(app.salvos[0].u.id, usuario.id);
+  assert.equal(app.salvos[0].r.nome, 'Jonas');
+  assert.equal(app.salvos[0].r.email, usuario.email);
+  assert.ok(app.salvos[0].r.aceitoEm);
+});
+
+test('conclusão recusa troca de conta, sessão ausente, não confirmada e falta de aceite', async () => {
+  const app = ambiente();
+  assert.equal((await app.requisitar('completar-perfil', { ...dados, email: 'outra@example.com' })).status, 409);
+  assert.equal((await app.requisitar('completar-perfil', { ...dados, aceiteTermos: false })).status, 400);
+  assert.equal(app.salvos.length, 0);
+  for (const [corpo, status] of [[null, 401], [dadosSessao({ ...usuario, emailVerified: false }), 403]]) {
+    const semAcesso = ambiente({ provedor: async () => aceito(corpo) });
+    assert.equal((await semAcesso.requisitar('completar-perfil', dados)).status, status);
+    assert.equal(semAcesso.salvos.length, 0);
+  }
+});
+
+test('nome e telefone iguais não misturam identidades', async () => {
+  const app = ambiente({ provedor: async () => aceito(dadosSessao({ ...usuario, id: 'usuario-b', email: 'outra@example.com' })) });
+  const resposta = await app.requisitar('completar-perfil', { ...dados, email: 'outra@example.com' });
+  assert.equal(resposta.status, 200);
+  assert.equal(app.salvos[0].u.id, 'usuario-b');
+  assert.equal(app.salvos[0].r.telefone, dados.telefone);
+});

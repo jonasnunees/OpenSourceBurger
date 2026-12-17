@@ -60,11 +60,13 @@
       <form id="completar-perfil" class="cadastro-formulario" hidden>
         <fieldset>
           <legend>Concluir dados da conta</legend>
+          <div class="cadastro-campo"><label for="email-perfil">E-mail da conta</label><input id="email-perfil" name="email" type="email" autocomplete="email" readonly required></div>
           <div class="cadastro-campo"><label for="nome-perfil">Primeiro nome</label><input id="nome-perfil" name="nome" autocomplete="given-name" maxlength="100" required></div>
           <div class="cadastro-campo"><label for="telefone-perfil">WhatsApp com DDD</label><input id="telefone-perfil" name="telefone" type="tel" autocomplete="tel" required></div>
           <div class="cadastro-consentimento"><input id="termos-perfil" name="termos" type="checkbox" required><label for="termos-perfil">Li e aceito os&nbsp;<a href="termos-de-uso.html">Termos de Uso</a></label></div>
           <div class="cadastro-consentimento"><input id="ofertas-perfil" name="ofertas" type="checkbox"><label for="ofertas-perfil">Quero receber ofertas</label></div>
           <button type="submit" class="cadastro-enviar">Concluir conta</button>
+          <button type="button" id="trocar-conta">Entrar com outro e-mail</button>
         </fieldset>
       </form>
       <!-- Mensagens e próxima ação dependem da resposta real do serviço. -->
