@@ -12,7 +12,7 @@ export async function avisarLojaFechada() {
     const titulo=document.createElement('h2'); titulo.id='titulo-loja-fechada'; titulo.textContent='Estamos fechados';
     const texto=document.createElement('p'); texto.textContent='Nosso delivery está descansando agora, mas você já pode explorar o cardápio! Os novos pedidos estarão disponíveis quando abrirmos. 🍔';
     const horarios=document.createElement('p'); horarios.className='loja-fechada-horarios';
-    horarios.textContent=d.aceitando===false?'Novos pedidos estão temporariamente pausados. Os pedidos já registrados continuam em atendimento.':'Consulte os horários atualizados na página inicial. Horário de Brasília.';
+    horarios.textContent=d.aceitando===false?'Novos pedidos estão temporariamente pausados. Os pedidos já registrados continuam em atendimento.':'Consulte os horários atualizados na página inicial.';
     const botao=document.createElement('button'); botao.type='button'; botao.textContent='OK, vou dar uma olhada!';
     const foco=document.activeElement;
     botao.addEventListener('click',()=>dialogo.close());
