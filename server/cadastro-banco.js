@@ -27,3 +27,11 @@ export async function concluirPerfil(usuario, rascunho) {
   ], { fetchOptions: { signal: AbortSignal.timeout(10000) } });
   if (linhas[0]?.id !== usuario.id) throw new Error("PROFILE_NOT_CONFIRMED");
 }
+
+// Retorna somente existência; a API nunca recebe identidade ou dados da conta.
+export async function emailCadastrado(email) {
+  const sql = await obterBanco();
+  const linhas = await sql`SELECT osb.signup_email_exists(${email}) AS existe`;
+  if (typeof linhas[0]?.existe !== "boolean") throw new Error("EMAIL_CHECK_FAILED");
+  return linhas[0].existe;
+}

@@ -254,3 +254,29 @@ test("adaptador oficial encaminha sessão viva sem cache, dados ou headers arbit
   assert.equal(recebido.opcoes.headers.get("cookie"), "__Secure-neon-auth.session_token=sessao");
   assert.equal(recebido.opcoes.headers.get("origin"), config.origem);
 });
+
+
+test("verificação de e-mail bloqueia existente e normaliza sem criar conta", async () => {
+  const emails = [];
+  const app = ambiente({ emailCadastrado: async email => { emails.push(email); return true; } });
+  const resposta = await app.requisitar("verificar-email", { email: " ANA@example.com " });
+  assert.equal(resposta.status, 409);
+  assert.ok(resposta.dados.campos.email);
+  assert.deepEqual(emails, ["ana@example.com"]);
+  assert.equal(app.chamadas.length, 0);
+  assert.equal(resposta.headers["Cache-Control"], "no-store");
+  assert.equal(resposta.headers["Set-Cookie"], undefined);
+});
+test("verificação libera somente e-mail disponível confirmado pelo banco", async () => {
+  const app = ambiente({ emailCadastrado: async () => false });
+  assert.equal((await app.requisitar("verificar-email", { email: "nova@example.com" })).dados.etapa, "email-disponivel");
+  assert.equal((await app.requisitar("verificar-email", { email: "errado" })).status, 400);
+  assert.equal((await app.requisitar("verificar-email", { email: "nova@example.com", id: "outra" })).status, 400);
+  assert.equal((await app.requisitar("verificar-email", { email: "nova@example.com" }, "", { origin: "https://evil.example" })).status, 403);
+  const falha = ambiente({ emailCadastrado: async () => { throw new Error("segredo"); } });
+  const resposta = await falha.requisitar("verificar-email", { email: "nova@example.com" });
+  assert.equal(resposta.status, 503);
+  assert.doesNotMatch(resposta.texto, /segredo|email-disponivel/);
+  const limitado = ambiente({ limitar: async () => false, emailCadastrado: async () => { throw new Error("não consultar"); } });
+  assert.equal((await limitado.requisitar("verificar-email", { email: "nova@example.com" })).status, 429);
+});

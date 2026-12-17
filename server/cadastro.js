@@ -12,7 +12,7 @@ import { randomUUID } from "node:crypto";
 import { obterConfiguracaoAuth } from "./configuracao-auth.js";
 import { gravarRascunho, lerRascunho, limparRascunho } from "./cookies-cadastro.js";
 import { chamarNeon, sessaoVigente, limparCookieSessao } from "./neon-auth.js";
-import { conferirMigracao, concluirPerfil, limitarTentativa } from "./cadastro-banco.js";
+import { conferirMigracao, concluirPerfil, limitarTentativa, emailCadastrado } from "./cadastro-banco.js";
 import { validarCadastro, validarSenha, normalizarEmail, emailValido, destinoAposCadastro } from "../src/scripts/regras-cadastro.js";
 
 class ErroCadastro extends Error {
@@ -73,7 +73,7 @@ export function criarHandlerCadastro(dependencias = {}) {
     try {
       const url = new URL(req.url, "http://localhost");
       const acao = url.pathname.slice("/api/auth/".length);
-      const acoes = ["excluir-conta", "pontos", "cupons", "administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
+      const acoes = ["verificar-email", "excluir-conta", "pontos", "cupons", "administracao", "estado", "preparar", "cadastro", "confirmar", "reenviar", "concluir", "sair", "entrar", "sessao", "conta", "recuperar-senha", "redefinir-senha", "atualizar-conta", "enderecos", "salvar-endereco", "excluir-endereco", "finalizar", "pedidos"];
       // A Vercel pode acrescentar o parâmetro da rota dinâmica à URL interna.
       // Aceitar apenas esse parâmetro quando ele repete exatamente o caminho;
       // dados e credenciais continuam restritos ao corpo JSON.
@@ -302,6 +302,17 @@ export function criarHandlerCadastro(dependencias = {}) {
         const usuario = await sessao();
         if (usuario?.confirmado && rascunho) return responder(200, { etapa: "concluir", email: rascunho.email });
         return responder(200, { etapa: rascunho ? "confirmar" : "cadastro", email: rascunho?.email ?? "", sessaoPendente: Boolean(usuario && !usuario.confirmado) });
+      }
+      if (acao === "verificar-email") {
+        const email = normalizarEmail(corpo.email);
+        if (Object.keys(corpo).some(chave => chave !== "email") || !emailValido(email)) falhar(400, "Informe um e-mail válido.", { email: "Informe um e-mail válido." });
+        await consumir("verificar-email-ip", ip, 30, 900);
+        await consumir("verificar-email-endereco", email, 10, 900);
+        if (await (dependencias.emailCadastrado ?? emailCadastrado)(email)) {
+          const mensagem = "Este e-mail já possui uma conta. Entre ou recupere sua senha.";
+          falhar(409, mensagem, { email: mensagem });
+        }
+        return responder(200, { etapa: "email-disponivel" });
       }
       if (acao === "preparar") {
         const { dados, erros } = validarCadastro(corpo);

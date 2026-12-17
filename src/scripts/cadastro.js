@@ -54,9 +54,19 @@ function atualizarRequisitos() {
     item.classList.toggle('concluido', atendido);
   }
 }
-document.querySelector('#avancar-etapa')?.addEventListener('click', () => {
-  if (pronto && !ocupado && conferirEtapa()) mostrarEtapa(etapaAtual + 1);
-});
+// Consultar antes de avançar também pelo Enter. Falha nunca libera a etapa.
+async function avancarEtapa() {
+  if (!pronto || ocupado || !conferirEtapa()) return;
+  if (etapaAtual !== 0) { mostrarEtapa(etapaAtual + 1); return; }
+  const email = formulario.elements.email.value;
+  await executar(async (vigente) => {
+    const resultado = await solicitar("verificar-email", { email });
+    if (!vigente() || formulario.elements.email.value !== email || etapaAtual !== 0) return;
+    if (resultado.etapa !== "email-disponivel") throw new Error("Não foi possível verificar o e-mail. Tente novamente.");
+    mostrarEtapa(1);
+  }, false);
+}
+document.querySelector('#avancar-etapa')?.addEventListener('click', () => void avancarEtapa());
 document.querySelector('#voltar-etapa')?.addEventListener('click', () => {
   if (pronto && !ocupado) { limparErros(); mostrarEtapa(etapaAtual - 1); }
 });
@@ -153,7 +163,7 @@ function mostrarResultado(resultado) {
   aviso.focus();
 }
 
-async function executar(operacao) {
+async function executar(operacao, apagarSegredos = true) {
   if (ocupado || !pronto) return;
   ocupado = true;
   const atual = geracao;
@@ -164,7 +174,7 @@ async function executar(operacao) {
   } catch (falha) {
     if (atual === geracao) mostrarErro(falha);
   } finally {
-    limparSegredos();
+    if (apagarSegredos) limparSegredos();
     if (atual === geracao) {
       ocupado = false;
       atualizarBloqueio();
@@ -179,7 +189,7 @@ formulario.addEventListener("submit", (evento) => {
   if (ocupado || !pronto) return;
   limparErros();
   if (etapas.length && etapaAtual < etapas.length - 1) {
-    if (conferirEtapa()) mostrarEtapa(etapaAtual + 1);
+    void avancarEtapa();
     return;
   }
   if (etapas.length) {
