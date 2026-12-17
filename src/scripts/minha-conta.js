@@ -44,7 +44,45 @@ tentarPontos.addEventListener('click', () => {
   if (autenticado && !excluida) void carregarPontos();
 });
 
+const cupons = document.querySelector('[data-conta-cupons]');
+const linkCupons = document.querySelector('[data-conta-cupons-link]');
+const tentarCupons = document.querySelector('[data-conta-cupons-tentar]');
+let versaoCupons = 0;
+
+// A existência de cupons salvos vem da mesma consulta usada em Meus cupons.
+async function carregarCupons() {
+  const versao = ++versaoCupons;
+  cupons.hidden = false;
+  cupons.textContent = 'Carregando seus cupons.';
+  cupons.setAttribute('aria-busy', 'true');
+  linkCupons.hidden = true;
+  tentarCupons.hidden = true;
+  try {
+    const { resultado } = await solicitarAuth('cupons', { acao: 'listar' });
+    if (versao !== versaoCupons) return;
+    if (!Array.isArray(resultado)) throw new Error('Resposta de cupons inválida.');
+    cupons.textContent = resultado.length ? '' : 'Você não possui cupons.';
+    cupons.hidden = resultado.length > 0;
+    linkCupons.hidden = resultado.length === 0;
+  } catch {
+    if (versao !== versaoCupons) return;
+    cupons.textContent = 'Não foi possível consultar seus cupons. Tente novamente.';
+    tentarCupons.hidden = false;
+  } finally {
+    if (versao === versaoCupons) cupons.removeAttribute('aria-busy');
+  }
+}
+tentarCupons.addEventListener('click', () => {
+  if (autenticado && !excluida) void carregarCupons();
+});
+
 observarSessao(estado => {
+  ++versaoCupons;
+  cupons.textContent = '';
+  cupons.hidden = false;
+  cupons.removeAttribute('aria-busy');
+  linkCupons.hidden = true;
+  tentarCupons.hidden = true;
   ++versaoPontos;
   pontos.textContent = '';
   pontos.removeAttribute('aria-busy');
@@ -56,6 +94,7 @@ observarSessao(estado => {
   }
   autenticado = estado.tipo === 'autenticado';
   if (autenticado) void carregarPontos();
+  if (autenticado) void carregarCupons();
   abrir.disabled = !autenticado || ocupado || excluida;
   if (!autenticado && !ocupado && dialogo.open) dialogo.close();
 });

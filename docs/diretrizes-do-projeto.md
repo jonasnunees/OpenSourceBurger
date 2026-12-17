@@ -1,5 +1,9 @@
 # Diretrizes do OpenSourceBurger
 
+## Cupons em Minha conta (17/12/2026)
+
+- Consultar os cupons salvos pela API autorizada da conta. Sem registros, mostrar "Você não possui cupons."; com registros, mostrar o link ativo "Meus cupons" para `meus-cupons.html`, inclusive quando os cupons listados já estiverem usados, expirados ou suspensos. Remover o aviso antigo de indisponibilidade. Tratar carregamento e falha com nova tentativa e invalidar respostas de sessões anteriores.
+
 ## Saldo em Minha conta (17/12/2026)
 
 - Substituir o link desativado Meus pontos por texto com o saldo real consultado na API autorizada: "Você ainda não possui pontos disponíveis." para zero ou "Você possui {qtde_pontos} pontos." para saldo positivo, formatado em pt-BR. Mostrar carregamento e falha com nova tentativa sem presumir saldo zero; descartar respostas antigas ao mudar a sessão.
