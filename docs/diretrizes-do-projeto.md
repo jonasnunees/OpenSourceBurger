@@ -841,3 +841,10 @@ Por solicitação do usuário, registrar primeiro o escopo e a ordem das entrega
 - Consulta real como osb_api confirmou 88 produtos, 87 referências de imagem, 14 bairros e 32 prêmios ativos. Preservadas as correções 028 e 029. Os seis prêmios com preço fictício permanecem desativados conforme aprovado.
 - A ausência de osb.rewards_web(), criada pela 027, impedia a API de prêmios. Após a aplicação, verificada a página publicada: 10 de 32 prêmios exibidos inicialmente e 20 de 32 após Mostrar mais prêmios. Nenhuma alteração adicional de código foi necessária para recuperar a listagem.
 - Validação local desta etapa: 143 testes aprovados e build concluído. A validação de consultas públicas e paginação não substitui revisão visual autenticada de todas as operações administrativas ou testes concorrentes.
+
+
+## Revisão do aviso de recuperação de senha (16/12/2026)
+
+- Remover a indicação antiga de prévia do login e das mensagens iniciais de recuperação/redefinição. Sem JavaScript, orientar ativação; a integração real continua responsável pelos resultados.
+- Conferida a tela de recuperação em produção e a aceitação da solicitação pela API, inclusive para a conta indicada pelo usuário. Isso comprova disponibilidade da solicitação, mas não comprova recebimento do e-mail nem redefinição concluída. Esses dois passos aguardam verificação pelo titular.
+- Sete testes de recuperação/redefinição aprovados e build concluído. A remoção dos avisos está no código local e depende da publicação dessa revisão.
