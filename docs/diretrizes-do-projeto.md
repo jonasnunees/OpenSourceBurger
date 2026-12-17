@@ -65,6 +65,8 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 
 ## Identidade visual e CSS
 
+- No login, usar um botão com ícone de olho dentro do campo de senha, com nome acessível e estado de visibilidade. Abaixo de Entrar, apresentar Esqueceu a senha? como link com aparência de botão transparente, borda e texto laranja. Após o formulário, exibir o convite “Ainda não possui uma conta? Crie uma conta grátis agora mesmo e aproveite nossos benefícios!”, vinculando somente “Crie uma conta” ao cadastro. Remover os antigos links avulsos e o aviso inferior de confirmação de e-mail.
+
 - Não aplicar molduras ou bordas decorativas aos títulos. Removidas as molduras do login, cadastro, confirmação de e-mail, recuperação e redefinição de senha, incluindo o título de conclusão.
 
 - Preservar a identidade visual da branch principal: Nunito para textos e navegação (pesos 400 a 800) e Barlow Condensed para títulos e ações de destaque (700 e 800), carregadas pelo Google Fonts com `display=swap` e fallback `sans-serif`.

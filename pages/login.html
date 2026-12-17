@@ -55,12 +55,20 @@
         </div>
         <div class="login-field">
           <label for="senha">Senha</label>
-          <input type="password" id="senha" name="senha" autocomplete="current-password" required disabled aria-describedby="erro-senha">
+          <div class="login-password">
+            <input type="password" id="senha" name="senha" autocomplete="current-password" required disabled aria-describedby="erro-senha">
+            <button type="button" class="login-show-password" aria-label="Mostrar senha" aria-controls="senha" aria-pressed="false" disabled>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                <path class="login-eye-slash" d="m3 3 18 18" />
+              </svg>
+            </button>
+          </div>
           <p id="erro-senha" data-login-erro-senha hidden></p>
         </div>
-        <!-- O botão alterna a visibilidade da senha sem enviar o formulário. -->
-        <button type="button" class="login-show-password" aria-controls="senha" aria-pressed="false" disabled>Mostrar senha</button>
         <button type="submit" class="login-submit" disabled>Entrar</button>
+        <a class="login-recover" href="recuperar-senha.html">Esqueceu a senha?</a>
       </form>
 
       <noscript><p>Ative o JavaScript para usar o formulário de login.</p></noscript>
@@ -73,11 +81,7 @@
       </section>
 
       <!-- Acessos ao cadastro e à recuperação real de senha. -->
-      <div class="login-account-options" aria-describedby="aviso-cadastro">
-        <a href="cadastro.html">Criar conta</a>
-        <a href="recuperar-senha.html">Esqueci a senha</a>
-      </div>
-      <p id="aviso-cadastro">Crie sua conta e confirme seu e-mail para entrar.</p>
+      <p class="login-account-options">Ainda não possui uma conta? <a href="cadastro.html">Crie uma conta</a> grátis agora mesmo e aproveite nossos benefícios!</p>
     </main>
     <script type="module" src="../src/scripts/login.js"></script>
   </body>

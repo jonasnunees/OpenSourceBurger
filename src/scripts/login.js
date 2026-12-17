@@ -30,7 +30,7 @@ function bloquear() {
 function limparSenha() {
   senha.value = "";
   senha.type = "password";
-  mostrar.textContent = "Mostrar senha";
+  mostrar.setAttribute("aria-label", "Mostrar senha");
   mostrar.setAttribute("aria-pressed", "false");
 }
 function limparErros() {
@@ -97,7 +97,7 @@ formulario.addEventListener("input", limparErros);
 mostrar.addEventListener("click", () => {
   const visivel = senha.type === "password";
   senha.type = visivel ? "text" : "password";
-  mostrar.textContent = visivel ? "Ocultar senha" : "Mostrar senha";
+  mostrar.setAttribute("aria-label", visivel ? "Ocultar senha" : "Mostrar senha");
   mostrar.setAttribute("aria-pressed", String(visivel));
 });
 tentar.addEventListener("click", () => void verificarSessao());

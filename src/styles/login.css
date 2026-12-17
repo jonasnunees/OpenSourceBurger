@@ -113,16 +113,51 @@
   cursor: pointer;
 }
 
+.login-password {
+  position: relative;
+}
+
+.login-password input {
+  padding-right: 3.5rem;
+}
+
 .login-show-password {
-  align-self: flex-start;
-  padding: 0.5rem 0;
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  padding: 0.5rem;
   border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--color-muted);
+  transform: translateY(-50%);
+}
+
+.login-eye-slash {
+  display: none;
+}
+
+.login-show-password[aria-pressed="true"] .login-eye-slash {
+  display: block;
+}
+
+.login-recover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.125rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 0.5rem;
   background: transparent;
   color: var(--color-brand);
-  font-size: 0.875rem;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
 }
 
 .login-form .login-submit {
@@ -144,26 +179,19 @@
 }
 
 .login-account-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.875rem;
   margin-top: 1rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: center;
 }
 
 .login-account-options a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
   color: var(--color-brand);
-  font-size: 0.875rem;
+  font-weight: 800;
   text-decoration: underline;
+  text-underline-offset: 0.2em;
   cursor: pointer;
-}
-
-#aviso-cadastro {
-  margin-top: 0.25rem;
-  color: var(--color-muted);
-  font-size: 0.8125rem;
 }
 
 /* Em paisagem, reduz o espaço inicial sem comprimir os campos ou cortar o conteúdo. */
