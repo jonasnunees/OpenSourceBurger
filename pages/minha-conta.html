@@ -76,14 +76,17 @@
         <nav aria-label="Acessos da minha conta">
           <ul class="conta-links">
             <li><a href="meus-dados.html">Meus dados</a></li>
-            <li><a role="link" aria-disabled="true" aria-describedby="aviso-acessos">Meus pontos</a></li>
+            <li>
+              <p data-conta-pontos role="status" aria-atomic="true">Carregando seus pontos.</p>
+              <button type="button" data-conta-pontos-tentar hidden>Tentar novamente</button>
+            </li>
             <li><a role="link" aria-disabled="true" aria-describedby="aviso-acessos">Meus cupons</a></li>
             <li><a href="recuperar-senha.html">Redefinir senha por e-mail</a></li>
             <li><a href="enderecos.html">Gerenciar endereços</a></li>
             <li><a href="meus-pedidos.html">Ver meus pedidos</a></li>
           </ul>
         </nav>
-        <p id="aviso-acessos">A consulta de pontos e cupons ainda não está disponível nesta versão.</p>
+        <p id="aviso-acessos">A consulta de cupons ainda não está disponível nesta versão.</p>
       </section>
 
       <footer class="conta-sessao">

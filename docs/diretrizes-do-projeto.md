@@ -1,5 +1,9 @@
 # Diretrizes do OpenSourceBurger
 
+## Saldo em Minha conta (17/12/2026)
+
+- Substituir o link desativado Meus pontos por texto com o saldo real consultado na API autorizada: "Você ainda não possui pontos disponíveis." para zero ou "Você possui {qtde_pontos} pontos." para saldo positivo, formatado em pt-BR. Mostrar carregamento e falha com nova tentativa sem presumir saldo zero; descartar respostas antigas ao mudar a sessão.
+
 ## Exclusão de conta (17/12/2026)
 
 - Usuário aprovou exclusão permanente em Minha conta, com senha atual e confirmação explícita das consequências. Bloquear enquanto houver pedido em andamento; permitir novo cadastro com o mesmo e-mail começando do zero.

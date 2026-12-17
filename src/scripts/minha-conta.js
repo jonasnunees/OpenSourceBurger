@@ -14,13 +14,48 @@ let ocupado = false;
 let autenticado = false;
 let excluida = false;
 
+const pontos = document.querySelector('[data-conta-pontos]');
+const tentarPontos = document.querySelector('[data-conta-pontos-tentar]');
+let versaoPontos = 0;
+
+// Consulta o saldo oficial e descarta respostas de uma sessão anterior.
+async function carregarPontos() {
+  const versao = ++versaoPontos;
+  pontos.textContent = 'Carregando seus pontos.';
+  pontos.setAttribute('aria-busy', 'true');
+  tentarPontos.hidden = true;
+  try {
+    const { resultado } = await solicitarAuth('pontos');
+    if (versao !== versaoPontos) return;
+    if (!/^[0-9]+$/.test(resultado?.saldo)) throw new Error('Saldo inválido.');
+    const saldo = BigInt(resultado.saldo);
+    pontos.textContent = saldo === 0n
+      ? 'Você ainda não possui pontos disponíveis.'
+      : `Você possui ${new Intl.NumberFormat('pt-BR').format(saldo)} pontos.`;
+  } catch {
+    if (versao !== versaoPontos) return;
+    pontos.textContent = 'Não foi possível consultar seus pontos. Tente novamente.';
+    tentarPontos.hidden = false;
+  } finally {
+    if (versao === versaoPontos) pontos.removeAttribute('aria-busy');
+  }
+}
+tentarPontos.addEventListener('click', () => {
+  if (autenticado && !excluida) void carregarPontos();
+});
+
 observarSessao(estado => {
+  ++versaoPontos;
+  pontos.textContent = '';
+  pontos.removeAttribute('aria-busy');
+  tentarPontos.hidden = true;
   if (excluida) {
     document.querySelector('[data-sessao-estado]').hidden = true;
     document.querySelector('[data-sessao-conteudo]').hidden = true;
     return;
   }
   autenticado = estado.tipo === 'autenticado';
+  if (autenticado) void carregarPontos();
   abrir.disabled = !autenticado || ocupado || excluida;
   if (!autenticado && !ocupado && dialogo.open) dialogo.close();
 });
