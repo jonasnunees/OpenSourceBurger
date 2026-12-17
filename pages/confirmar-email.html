@@ -21,13 +21,13 @@
     <header class="site-header cadastro-cabecalho">
       <!-- Reservado para o menu compartilhado na etapa de JavaScript. -->
       <div data-navigation></div>
-      <p>Confirmar e-mail</p>
-      <a href="carrinho.html" aria-label="Meu carrinho">Meu carrinho</a>
+      <p id="rotulo-confirmacao">Confirmar e-mail</p>
     </header>
     <main id="conteudo-principal" class="cadastro">
       <section class="cadastro-introducao" aria-labelledby="titulo-confirmacao">
+        <svg id="icone-confirmacao" class="confirmacao-sucesso-icone" hidden aria-hidden="true" width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="3"/><path d="m19 32 9 9 18-18" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <h1 id="titulo-confirmacao" tabindex="-1">Confirme seu e-mail</h1>
-        <p>A confirmação por código é necessária para acessar os dados da sua conta.</p>
+        <p id="descricao-confirmacao">A confirmação por código é necessária para acessar os dados da sua conta.</p>
       </section>
       <p id="aviso-confirmacao" role="status" aria-atomic="true" tabindex="-1">Aguarde a verificação de disponibilidade para confirmar seu e-mail. Ative o JavaScript para continuar.</p>
       <!-- Não presumir envio nem confirmação a partir de parâmetros da URL.
@@ -63,11 +63,8 @@
       <div class="cadastro-acoes">
         <button type="button" id="concluir-cadastro" hidden disabled>Concluir cadastro</button>
         <button type="button" id="tentar-cadastro" hidden>Tentar novamente</button>
-        <button type="button" id="sair-cadastro" disabled>Sair e limpar cadastro temporário</button>
-        <a id="continuar-cadastro" hidden>Continuar</a>
+        <a id="continuar-cadastro" href="login.html" hidden>Fazer login</a>
       </div>
-      <p class="cadastro-links"><a href="login.html">Voltar para o login</a></p>
-      <p class="cadastro-links"><a href="cadastro.html">Preencher dados de cadastro</a></p>
     </main>
     <script type="module" src="../src/scripts/cadastro.js"></script>
   </body>

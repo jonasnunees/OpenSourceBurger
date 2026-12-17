@@ -142,7 +142,7 @@ function atualizarBloqueio() {
   formulario.setAttribute("aria-busy", String(ocupado));
   if (reenviar) reenviar.disabled = !pronto || ocupado || Date.now() < reenvioApos;
   if (concluir) concluir.disabled = !pronto || ocupado;
-  sair.disabled = !pronto || ocupado;
+  if (sair) sair.disabled = !pronto || ocupado;
   tentar.disabled = ocupado;
 }
 
@@ -200,11 +200,19 @@ function mostrarResultado(resultado) {
   pronto = true;
   formulario.hidden = true;
   concluir.hidden = true;
-  aviso.textContent = resultado.etapa === "concluido" ? "Conta criada, e-mail confirmado e cadastro salvo." : "E-mail confirmado pelo serviço. Volte ao login para continuar.";
-  const continuar = document.querySelector("#continuar-cadastro");
-  continuar.href = resultado.etapa === "concluido" ? destinoAposCadastro(resultado.destino) : `login.html?destino=${encodeURIComponent(destinoAposCadastro(new URLSearchParams(location.search).get("destino")))}`;
+  // A confirmação real substitui a introdução e todas as ações anteriores.
+  document.querySelector('#titulo-confirmacao').textContent = 'E-mail confirmado!';
+  document.querySelector('#descricao-confirmacao').textContent = 'Sua conta foi criada com sucesso. Faça login para começar a aproveitar nossos benefícios.';
+  document.querySelector('#rotulo-confirmacao').textContent = 'Conta criada';
+  document.querySelector('#icone-confirmacao').hidden = false;
+  document.title = 'Open Source Burger | Conta criada';
+  aviso.hidden = true;
+  tentar.hidden = true;
+  if (sair) sair.hidden = true;
+  const continuar = document.querySelector('#continuar-cadastro');
+  continuar.href = `login.html?destino=${encodeURIComponent(destinoAposCadastro(resultado.destino || new URLSearchParams(location.search).get('destino')))}`;
   continuar.hidden = false;
-  aviso.focus();
+  document.querySelector('#titulo-confirmacao').focus();
 }
 
 async function executar(operacao, apagarSegredos = true) {
@@ -308,7 +316,7 @@ concluir?.addEventListener("click", () => void executar(async (vigente) => {
   const resultado = await solicitar("concluir", {});
   if (vigente()) mostrarResultado(resultado);
 }));
-sair.addEventListener("click", () => void executar(async (vigente) => {
+sair?.addEventListener("click", () => void executar(async (vigente) => {
   const resultado = await solicitar("sair", {});
   if (resultado.etapa !== "saiu") throw new Error("Não foi possível confirmar a saída.");
   if (vigente()) location.replace("login.html");

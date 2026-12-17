@@ -1,5 +1,10 @@
 # Diretrizes do OpenSourceBurger
 
+## Conta confirmada (17/12/2026)
+
+- Após confirmação real do servidor, mostrar ícone de sucesso, título “E-mail confirmado!”, cabeçalho “Conta criada” e mensagem “Sua conta foi criada com sucesso. Faça login para começar a aproveitar nossos benefícios.”. Exibir somente “Fazer login”, direcionando ao login e preservando o destino validado. Remover o carrinho avulso do cabeçalho, os links Voltar para o login e Preencher dados de cadastro e a ação Sair e limpar cadastro temporário dessa página. Preservar o formulário de código enquanto o e-mail ainda não estiver confirmado.
+
+
 ## Cadastro simplificado (17/12/2026)
 
 - Na confirmação de e-mail, apresentar seis quadrados, um por dígito, com avanço automático, colagem do código completo, preenchimento automático e correção por setas e Backspace. Enviar o código unido à API existente, sem confirmar automaticamente ao preencher.

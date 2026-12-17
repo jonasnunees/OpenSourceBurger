@@ -315,3 +315,7 @@
   font-variant-numeric: tabular-nums;
 }
 .cadastro-campo > #rotulo-codigo { font-size: 0.875rem; font-weight: 800; }
+
+/* Confirmação de sucesso sem repetir os avisos da etapa de código. */
+.confirmacao-sucesso-icone { color: var(--color-success); flex-shrink: 0; }
+.confirmacao-sucesso-icone[hidden] { display: none; }
