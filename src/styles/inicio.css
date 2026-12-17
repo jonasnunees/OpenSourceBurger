@@ -214,11 +214,6 @@ body:has(.hours-dialog[open]) {
   border-bottom: 0;
 }
 
-/* O status vazio não ocupa espaço após a consulta bem-sucedida. */
-.hours-dialog [data-hours-status]:empty {
-  display: none;
-}
-
 .hours-table th {
   text-align: left;
   font-weight: 600;

@@ -24,7 +24,7 @@ let consulta = 0;
 async function renderServiceHours() {
   const numero=++consulta;
   const lista=document.querySelector('#hours-list');
-  document.querySelector('[data-hours-status]').textContent='Consultando horários atualizados.';
+  lista.setAttribute('aria-busy', 'true');
   try {
   const resposta=await fetch('/api/atendimento',{cache:'no-store',signal:AbortSignal.timeout(10000)});
   if(!resposta.ok) throw new Error('atendimento');
@@ -53,17 +53,27 @@ async function renderServiceHours() {
   });
 
   document.querySelector("#hours-list").replaceChildren(...rows);
-  document.querySelector('[data-hours-status]').textContent=dados.aceitando?'':'Novos pedidos temporariamente pausados. Você pode consultar o catálogo.';
+  atualizarAviso(dados.aceitando ? '' : 'Novos pedidos temporariamente pausados. Você pode consultar o catálogo.');
   } catch {
     if(numero!==consulta) return;
     lista.replaceChildren();
-    document.querySelector('[data-hours-status]').textContent='Não foi possível consultar os horários. Feche e abra novamente para tentar.';
+    atualizarAviso('Não foi possível consultar os horários. Feche e abra novamente para tentar.');
+  } finally {
+    if (numero === consulta) lista.removeAttribute('aria-busy');
   }
 }
 
 // Preenche a tabela assim que o módulo é executado.
-const aviso=document.createElement('p'); aviso.dataset.hoursStatus=''; aviso.setAttribute('role','status');
-document.querySelector('#horarios').append(aviso);
+// Cria um aviso somente quando há informação operacional ou falha a comunicar.
+function atualizarAviso(mensagem) {
+  document.querySelector('[data-hours-status]')?.remove();
+  if (!mensagem) return;
+  const aviso = document.createElement('p');
+  aviso.dataset.hoursStatus = '';
+  aviso.setAttribute('role', 'status');
+  aviso.textContent = mensagem;
+  document.querySelector('#horarios').append(aviso);
+}
 void renderServiceHours();
 
 const hoursDialog = document.querySelector("#horarios");
