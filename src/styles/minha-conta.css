@@ -222,7 +222,7 @@
 .exclusao-dialogo::backdrop { background: rgb(0 0 0 / 75%); }
 .exclusao-dialogo p { margin-block: 1rem; overflow-wrap: anywhere; }
 .exclusao-dialogo form { display: grid; gap: 0.75rem; }
-.exclusao-dialogo input[type="password"] {
+.exclusao-dialogo .campo-senha input {
   box-sizing: border-box;
   width: 100%;
   min-height: 3rem;

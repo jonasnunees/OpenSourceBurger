@@ -1,3 +1,4 @@
+import "../components/campo-senha.js";
 import { mountNavigation } from "../components/navegacao.js";
 import { destinoSeguro, validarLogin } from "./regras-sessao.js";
 import { observarSessao, verificarSessao, solicitarAuth, encerrarSessao } from "./sessao.js";
@@ -5,7 +6,6 @@ import { observarSessao, verificarSessao, solicitarAuth, encerrarSessao } from "
 mountNavigation(document.querySelector("[data-navigation]"));
 const formulario = document.querySelector(".login-form");
 const senha = document.querySelector("#senha");
-const mostrar = document.querySelector(".login-show-password");
 const aviso = document.querySelector("#aviso-login");
 const erro = document.querySelector("[data-login-erro]");
 const tentar = document.querySelector("[data-login-tentar]");
@@ -30,8 +30,6 @@ function bloquear() {
 function limparSenha() {
   senha.value = "";
   senha.type = "password";
-  mostrar.setAttribute("aria-label", "Mostrar senha");
-  mostrar.setAttribute("aria-pressed", "false");
 }
 function limparErros() {
   erro.hidden = true;
@@ -94,12 +92,6 @@ formulario.addEventListener("submit", async (evento) => {
   }
 });
 formulario.addEventListener("input", limparErros);
-mostrar.addEventListener("click", () => {
-  const visivel = senha.type === "password";
-  senha.type = visivel ? "text" : "password";
-  mostrar.setAttribute("aria-label", visivel ? "Ocultar senha" : "Mostrar senha");
-  mostrar.setAttribute("aria-pressed", String(visivel));
-});
 tentar.addEventListener("click", () => void verificarSessao());
 sair.addEventListener("click", async () => {
   if (ocupado) return;

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../src/styles/global.css">
     <link rel="stylesheet" href="../src/styles/navegacao.css">
     <link rel="stylesheet" href="../src/styles/cadastro.css">
+    <link rel="stylesheet" href="../src/styles/campo-senha.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -58,30 +59,14 @@
           <h2 id="etapa-senha" tabindex="-1">Sua senha</h2>
           <div class="cadastro-campo">
             <label for="senha-cadastro">Senha</label>
-            <div class="cadastro-senha">
-            <input type="password" id="senha-cadastro" name="senha" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="ajuda-senha" required>
-              <button type="button" class="cadastro-olho" aria-controls="senha-cadastro" aria-label="Mostrar senha" data-rotulo="senha" aria-pressed="false">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                  <circle cx="12" cy="12" r="3" />
-                  <path class="cadastro-olho-risco" d="m3 3 18 18" />
-                </svg>
-              </button>
-            </div>
+            <div class="campo-senha"><input type="password" id="senha-cadastro" name="senha" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="ajuda-senha" required>
+<button type="button" class="campo-senha-olho" aria-label="Mostrar senha" aria-controls="senha-cadastro" aria-pressed="false" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="campo-senha-risco" d="m3 3 18 18"/></svg></button></div>
             <p id="ajuda-senha">Use pelo menos 8 caracteres, incluindo uma letra maiúscula, uma minúscula e um número. Símbolos são opcionais. Você pode colar uma senha ou usar seu gerenciador de senhas.</p>
           </div>
           <div class="cadastro-campo">
             <label for="confirmacao-senha">Confirmar senha</label>
-            <div class="cadastro-senha">
-            <input type="password" id="confirmacao-senha" name="confirmacaoSenha" autocomplete="new-password" minlength="8" maxlength="128" required>
-              <button type="button" class="cadastro-olho" aria-controls="confirmacao-senha" aria-label="Mostrar confirmação da senha" data-rotulo="confirmação da senha" aria-pressed="false">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                  <circle cx="12" cy="12" r="3" />
-                  <path class="cadastro-olho-risco" d="m3 3 18 18" />
-                </svg>
-              </button>
-            </div>
+            <div class="campo-senha"><input type="password" id="confirmacao-senha" name="confirmacaoSenha" autocomplete="new-password" minlength="8" maxlength="128" required>
+<button type="button" class="campo-senha-olho" aria-label="Mostrar senha" aria-controls="confirmacao-senha" aria-pressed="false" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="campo-senha-risco" d="m3 3 18 18"/></svg></button></div>
           </div>
           <ul class="cadastro-requisitos" aria-label="Requisitos da senha" aria-live="polite">
             <li id="requisito-tamanho">○ Pelo menos 8 caracteres</li>

@@ -1,3 +1,4 @@
+import "../components/campo-senha.js";
 import { mountNavigation } from "../components/navegacao.js";
 import { validarCadastro, validarSenha, destinoAposCadastro } from "./regras-cadastro.js";
 
@@ -191,10 +192,7 @@ function limparSegredos() {
     if (campo.autocomplete === "new-password") campo.type = "password";
   });
   atualizarRequisitos();
-  formulario.querySelectorAll('.cadastro-olho').forEach(botao => {
-    botao.setAttribute('aria-pressed', 'false');
-    botao.setAttribute('aria-label', `Mostrar ${botao.dataset.rotulo}`);
-  });
+
 }
 
 // O resultado só aparece depois de o backend conferir o serviço e salvar o perfil.
@@ -302,15 +300,7 @@ formulario.addEventListener("submit", (evento) => {
 
 formulario.addEventListener("input", limparErros);
 // Cada olho controla somente seu campo, com estado e nome acessíveis.
-formulario.querySelectorAll('.cadastro-olho').forEach(botao => {
-  botao.addEventListener('click', () => {
-    const campo = document.getElementById(botao.getAttribute('aria-controls'));
-    const visivel = campo.type === 'password';
-    campo.type = visivel ? 'text' : 'password';
-    botao.setAttribute('aria-pressed', String(visivel));
-    botao.setAttribute('aria-label', `${visivel ? 'Ocultar' : 'Mostrar'} ${botao.dataset.rotulo}`);
-  });
-});
+
 
 reenviar?.addEventListener("click", () => {
   if (Date.now() < reenvioApos) return;

@@ -1,5 +1,10 @@
 # Diretrizes do OpenSourceBurger
 
+## Campos de senha (17/12/2026)
+
+- Todo campo de senha deve usar o componente compartilhado `src/components/campo-senha.js` e `src/styles/campo-senha.css`, com olho dentro do input, controle independente, nome acessível e aria-pressed. Aplicar também a modais e administração. Acompanhar o bloqueio do campo e ocultar a senha ao limpar, redefinir o formulário, fechar o modal ou sair da página. Novos campos devem seguir o mesmo padrão.
+
+
 ## Retomar cadastro e identificação da conta (17/12/2026)
 
 - Mostrar o e-mail confirmado, somente leitura, ao completar o perfil. Nome e WhatsApp são dados de contato e podem se repetir em contas diferentes; a identidade de gravação vem exclusivamente da sessão validada. Entrar com outro e-mail encerra a sessão antes de abrir o login.

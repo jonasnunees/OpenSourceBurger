@@ -14,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../src/styles/global.css">
     <link rel="stylesheet" href="../src/styles/administracao.css">
+    <link rel="stylesheet" href="../src/styles/campo-senha.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -44,8 +45,9 @@
             <label for="usuario-equipe">E-mail da equipe</label>
             <input id="usuario-equipe" name="usuario" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required>
             <label for="senha-equipe">Senha</label>
-            <input id="senha-equipe" name="senha" type="password" autocomplete="current-password" maxlength="200" required>
-            <button type="button" aria-controls="senha-equipe" aria-pressed="false" data-admin-mostrar-senha>Mostrar senha</button>
+            <div class="campo-senha"><input id="senha-equipe" name="senha" type="password" autocomplete="current-password" maxlength="200" required>
+<button type="button" class="campo-senha-olho" aria-label="Mostrar senha" aria-controls="senha-equipe" aria-pressed="false" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="campo-senha-risco" d="m3 3 18 18"/></svg></button></div>
+
             <button type="submit">Entrar</button>
           </fieldset>
         </form>

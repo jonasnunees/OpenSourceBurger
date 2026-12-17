@@ -1,3 +1,4 @@
+import "../components/campo-senha.js";
 import { carregarCampanhas, limparCampanhas, iniciarSuspensaoCupons } from './campanhas.js';
 import { iniciarAtendimento, preencherAtendimento, limparAtendimento } from './atendimento-administrativo.js';
 import { iniciarEntrega, preencherEntrega, limparEntrega } from './entrega-administrativa.js';
@@ -43,9 +44,7 @@ function limpar() {
   $('[data-admin-equipe-formulario]').reset();
   $('[data-admin-login]').reset();
   $('#senha-equipe').type = 'password';
-  $('[data-admin-mostrar-senha]').setAttribute('aria-pressed','false');
-  texto('[data-admin-mostrar-senha]', 'Mostrar senha');
-  for (const campo of ['cupom','situacao','data','modalidade','subtotal','taxa','total','pagamento','troco']) texto(`[data-detalhes-${campo}]`, '');
+    for (const campo of ['cupom','situacao','data','modalidade','subtotal','taxa','total','pagamento','troco']) texto(`[data-detalhes-${campo}]`, '');
 }
 function erro(e) {
   limpar(); acesso.hidden = false; bloquear(false);
@@ -324,10 +323,7 @@ $('[data-admin-login]').addEventListener('submit', async e => {
   } catch(e) { if (versao === geracao) erro(e); }
   finally { if (versao === geracao) bloquear(false); }
 });
-$('[data-admin-mostrar-senha]').addEventListener('click', e => {
-  const mostrar = $('#senha-equipe').type === 'password'; $('#senha-equipe').type = mostrar ? 'text' : 'password';
-  e.currentTarget.setAttribute('aria-pressed', String(mostrar)); e.currentTarget.textContent = mostrar ? 'Ocultar senha' : 'Mostrar senha';
-});
+
 $('[data-admin-sair]').addEventListener('click', async () => {
   if (ocupado) return;
   limpar(); acesso.hidden = false; bloquear(true);

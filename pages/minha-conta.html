@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="../src/styles/navegacao.css">
     <link rel="stylesheet" href="../src/styles/minha-conta.css">
     <link rel="stylesheet" href="../src/styles/sessao.css">
+    <link rel="stylesheet" href="../src/styles/campo-senha.css">
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -114,7 +115,8 @@
         </div>
         <form data-exclusao-formulario>
           <label for="exclusao-senha">Senha atual</label>
-          <input id="exclusao-senha" name="senha" type="password" autocomplete="current-password" maxlength="128" required>
+          <div class="campo-senha"><input id="exclusao-senha" name="senha" type="password" autocomplete="current-password" maxlength="128" required>
+<button type="button" class="campo-senha-olho" aria-label="Mostrar senha" aria-controls="exclusao-senha" aria-pressed="false" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="campo-senha-risco" d="m3 3 18 18"/></svg></button></div>
           <label class="exclusao-confirmacao"><input type="checkbox" name="confirmacao" required> Entendo as consequências e quero excluir minha conta permanentemente.</label>
           <p data-exclusao-mensagem role="status" aria-live="polite" tabindex="-1"></p>
           <div class="exclusao-acoes">

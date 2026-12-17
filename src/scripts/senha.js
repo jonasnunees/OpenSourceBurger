@@ -1,3 +1,4 @@
+import "../components/campo-senha.js";
 // Retira o segredo da URL antes de montar componentes ou iniciar consultas.
 import { mountNavigation } from "../components/navegacao.js";
 import { validarSenha, normalizarEmail, emailValido } from "./regras-cadastro.js";
@@ -112,12 +113,7 @@ formulario?.addEventListener("submit", async (event) => {
   }
 });
 
-document.querySelector(".senha-mostrar")?.addEventListener("click", (event) => {
-  const mostrar = event.currentTarget.getAttribute("aria-pressed") !== "true";
-  secao.querySelectorAll("input").forEach(c => { c.type = mostrar ? "text" : "password"; });
-  event.currentTarget.setAttribute("aria-pressed", String(mostrar));
-  event.currentTarget.textContent = mostrar ? "Ocultar senhas" : "Mostrar senhas";
-});
+
 
 // O token fica apenas na memória desta página e é descartado ao navegar.
 window.addEventListener("pagehide", () => {
