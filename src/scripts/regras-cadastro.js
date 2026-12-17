@@ -6,7 +6,7 @@ export function validarCadastro(entrada = {}) {
   const telefoneOriginal = typeof entrada.telefone === "string" ? entrada.telefone.trim() : "";
   const telefone = telefoneOriginal.replace(/\D/g, "");
   const erros = {};
-  if (nome.length < 3 || nome.length > 150 || !nome.includes(" ") || /[\x00-\x1f]/.test(nome)) erros.nome = "Informe nome e sobrenome, com até 150 caracteres.";
+  if (nome.length < 1 || nome.length > 150 || /[\x00-\x1f]/.test(nome)) erros.nome = "Informe seu nome, com até 150 caracteres.";
   if (!emailValido(email)) erros.email = "Informe um e-mail válido.";
   if ((!/^[\d\s()+-]+$/.test(telefoneOriginal) || !/^\d{10,11}$/.test(telefone))) erros.telefone = "Informe um telefone com DDD e 10 ou 11 números para contato pelo WhatsApp.";
   if (entrada.aceiteTermos !== true) erros.aceiteTermos = "Leia e aceite os Termos de Uso para continuar.";
@@ -23,7 +23,7 @@ export function emailValido(email) {
 }
 
 export function validarSenha(senha, confirmacao) {
-  if (typeof senha !== "string" || senha.length < 12 || senha.length > 128) return "Use uma senha de 12 a 128 caracteres.";
+  if (typeof senha !== "string" || senha.length < 8 || senha.length > 128) return "Use uma senha de 8 a 128 caracteres.";
   if (senha !== confirmacao) return "A confirmação da senha não confere.";
   return "";
 }

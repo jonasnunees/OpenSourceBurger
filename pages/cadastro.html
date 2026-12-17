@@ -33,12 +33,17 @@
       <p id="aviso-cadastro" role="status" aria-atomic="true" tabindex="-1">Aguarde a verificação de disponibilidade para criar sua conta. Ative o JavaScript para continuar.</p>
       <!-- O bloqueio permanece até conferir o backend; POST evita dados sensíveis na URL.
            A validação do navegador será complementada pela validação no servidor. -->
-      <form id="formulario-cadastro" class="cadastro-formulario" method="post" aria-labelledby="titulo-cadastro" aria-describedby="aviso-cadastro">
+      <form id="formulario-cadastro" class="cadastro-formulario" method="post" novalidate aria-labelledby="titulo-cadastro" aria-describedby="aviso-cadastro">
         <fieldset disabled>
-          <legend>Dados da conta</legend>
+          <div class="cadastro-progresso" aria-label="Progresso do cadastro">
+            <progress id="progresso-cadastro" max="3" value="1">1 de 3</progress>
+            <p id="passo-cadastro" role="status">Passo 1 de 3 — Seus dados</p>
+          </div>
+          <section data-etapa aria-labelledby="etapa-dados">
+          <h2 id="etapa-dados" tabindex="-1">Seus dados</h2>
           <div class="cadastro-campo">
-            <label for="nome-cadastro">Nome completo</label>
-            <input id="nome-cadastro" name="nome" autocomplete="name" minlength="3" maxlength="150" required>
+            <label for="nome-cadastro">Nome</label>
+            <input id="nome-cadastro" name="nome" autocomplete="given-name" minlength="1" maxlength="150" required>
           </div>
           <div class="cadastro-campo">
             <label for="email-cadastro">E-mail</label>
@@ -48,16 +53,26 @@
             <label for="telefone-cadastro">WhatsApp com DDD</label>
             <input type="tel" id="telefone-cadastro" name="telefone" autocomplete="tel" inputmode="tel" maxlength="20" required>
           </div>
+          </section>
+          <section data-etapa hidden aria-labelledby="etapa-senha">
+          <h2 id="etapa-senha" tabindex="-1">Sua senha</h2>
           <div class="cadastro-campo">
             <label for="senha-cadastro">Senha</label>
-            <input type="password" id="senha-cadastro" name="senha" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="ajuda-senha" required>
-            <p id="ajuda-senha">Use pelo menos 12 caracteres. Você pode colar uma senha ou usar seu gerenciador de senhas.</p>
+            <input type="password" id="senha-cadastro" name="senha" autocomplete="new-password" minlength="8" maxlength="128" aria-describedby="ajuda-senha" required>
+            <p id="ajuda-senha">Use pelo menos 8 caracteres. Você pode colar uma senha ou usar seu gerenciador de senhas.</p>
           </div>
           <div class="cadastro-campo">
             <label for="confirmacao-senha">Confirmar senha</label>
-            <input type="password" id="confirmacao-senha" name="confirmacaoSenha" autocomplete="new-password" minlength="12" maxlength="128" required>
+            <input type="password" id="confirmacao-senha" name="confirmacaoSenha" autocomplete="new-password" minlength="8" maxlength="128" required>
           </div>
+          <ul class="cadastro-requisitos" aria-label="Requisitos da senha" aria-live="polite">
+            <li id="requisito-tamanho">○ Pelo menos 8 caracteres</li>
+            <li id="requisito-confirmacao">○ As senhas devem coincidir</li>
+          </ul>
           <button type="button" class="cadastro-mostrar-senha" aria-controls="senha-cadastro confirmacao-senha" aria-pressed="false">Mostrar senhas</button>
+          </section>
+          <section data-etapa hidden aria-labelledby="etapa-termos">
+          <h2 id="etapa-termos" tabindex="-1">Para concluir</h2>
           <div class="cadastro-consentimento">
             <input type="checkbox" id="termos-cadastro" name="aceiteTermos" required>
             <label for="termos-cadastro">Li e aceito os Termos de Uso.</label>
@@ -68,7 +83,12 @@
             <input type="checkbox" id="ofertas-cadastro" name="ofertas">
             <label for="ofertas-cadastro">Quero receber ofertas e novidades (opcional).</label>
           </div>
-          <button type="submit" class="cadastro-enviar">Criar conta</button>
+          </section>
+          <div class="cadastro-etapas-acoes">
+            <button type="button" id="voltar-etapa" hidden>Voltar</button>
+            <button type="button" id="avancar-etapa">Avançar</button>
+            <button type="submit" class="cadastro-enviar" hidden>Criar conta</button>
+          </div>
         </fieldset>
       </form>
       <!-- Os estados serão preenchidos apenas com resultados confirmados pelo servidor. -->

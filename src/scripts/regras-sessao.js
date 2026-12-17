@@ -2,7 +2,7 @@ import { normalizarEmail, emailValido } from "./regras-cadastro.js";
 
 export { destinoSeguro } from "./destinos-autenticacao.js";
 
-// Senhas antigas podem ter menos de 12 caracteres: a regra nova vale ao criar
+// Senhas antigas podem ter menos de 8 caracteres: a regra nova vale ao criar
 // ou trocar senha. No login, conferir presença e tamanho sem modificar a senha.
 export function validarLogin(entrada = {}) {
   const email = normalizarEmail(entrada.email);

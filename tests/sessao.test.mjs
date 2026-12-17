@@ -175,7 +175,7 @@ test("atualização autoriza pela sessão, recusa identidade e email e preserva 
   assert.equal((await app.request("atualizar-conta", dados)).dados.etapa, "perfil-salvo");
   assert.equal(gravacoes[0].u.id, usuario.id);
   assert.deepEqual(gravacoes[0].dados, { nome: "Ana Silva", telefone: "22999998888", ofertas: false });
-  for (const invalido of [{ ...dados, id: "outro" }, { ...dados, email: "outro@example.com" }, { ...dados, nome: "A" }, { ...dados, telefone: "" }, { ...dados, telefone: null }, { ...dados, ofertas: "false" }]) {
+  for (const invalido of [{ ...dados, id: "outro" }, { ...dados, email: "outro@example.com" }, { ...dados, nome: "" }, { ...dados, telefone: "" }, { ...dados, telefone: null }, { ...dados, ofertas: "false" }]) {
     assert.equal((await app.request("atualizar-conta", invalido)).status, 400);
   }
   assert.equal((await app.request("atualizar-conta", dados, { origin: "https://evil.example" })).status, 403);

@@ -19,6 +19,50 @@ let preparado = "";
 let reenvioApos = 0;
 let temporizador;
 
+// Só o cadastro usa etapas; a confirmação de e-mail mantém seu fluxo próprio.
+const etapas = [...formulario.querySelectorAll('[data-etapa]')];
+let etapaAtual = 0;
+function mostrarEtapa(indice, focar = true) {
+  if (!etapas.length) return;
+  etapaAtual = indice;
+  etapas.forEach((etapa, i) => { etapa.hidden = i !== indice; });
+  const progresso = document.querySelector('#progresso-cadastro');
+  progresso.value = indice + 1;
+  progresso.textContent = `${indice + 1} de ${etapas.length}`;
+  document.querySelector('#passo-cadastro').textContent = `Passo ${indice + 1} de ${etapas.length} — ${['Seus dados', 'Sua senha', 'Para concluir'][indice]}`;
+  document.querySelector('#voltar-etapa').hidden = indice === 0;
+  document.querySelector('#avancar-etapa').hidden = indice === etapas.length - 1;
+  formulario.querySelector('[type="submit"]').hidden = indice !== etapas.length - 1;
+  if (focar) etapas[indice].querySelector('h2').focus();
+}
+function conferirEtapa() {
+  limparErros();
+  if (etapaAtual === 1) {
+    formulario.elements.confirmacaoSenha.setCustomValidity(validarSenha(formulario.elements.senha.value, formulario.elements.confirmacaoSenha.value));
+  }
+  return [...etapas[etapaAtual].querySelectorAll('input')].every(campo => campo.reportValidity());
+}
+function atualizarRequisitos() {
+  if (!etapas.length) return;
+  const senha = formulario.elements.senha.value;
+  for (const [id, atendido, texto] of [
+    ['requisito-tamanho', senha.length >= 8, 'Pelo menos 8 caracteres'],
+    ['requisito-confirmacao', senha.length > 0 && senha === formulario.elements.confirmacaoSenha.value, 'As senhas devem coincidir'],
+  ]) {
+    const item = document.getElementById(id);
+    item.textContent = `${atendido ? '✓' : '○'} ${texto}`;
+    item.classList.toggle('concluido', atendido);
+  }
+}
+document.querySelector('#avancar-etapa')?.addEventListener('click', () => {
+  if (pronto && !ocupado && conferirEtapa()) mostrarEtapa(etapaAtual + 1);
+});
+document.querySelector('#voltar-etapa')?.addEventListener('click', () => {
+  if (pronto && !ocupado) { limparErros(); mostrarEtapa(etapaAtual - 1); }
+});
+formulario.addEventListener('input', atualizarRequisitos);
+
+
 // JSON com credenciais somente em cookies HttpOnly. Não há autenticação ou
 // dados pessoais em localStorage/sessionStorage nem repetição automática de POST.
 async function solicitar(acao, dados) {
@@ -64,6 +108,11 @@ function mostrarErro(falha) {
       campo.setCustomValidity(mensagem);
     }
   }
+  if (etapas.length) {
+    const invalido = formulario.querySelector('[aria-invalid="true"]');
+    const indice = etapas.findIndex(etapa => etapa.contains(invalido));
+    if (indice >= 0) mostrarEtapa(indice, false);
+  }
   erro.focus();
 }
 
@@ -83,6 +132,7 @@ function limparSegredos() {
     campo.value = "";
     if (campo.autocomplete === "new-password") campo.type = "password";
   });
+  atualizarRequisitos();
   const mostrar = document.querySelector(".cadastro-mostrar-senha");
   if (mostrar) {
     mostrar.textContent = "Mostrar senhas";
@@ -128,7 +178,18 @@ formulario.addEventListener("submit", (evento) => {
   evento.preventDefault();
   if (ocupado || !pronto) return;
   limparErros();
-  if (!formulario.reportValidity()) return;
+  if (etapas.length && etapaAtual < etapas.length - 1) {
+    if (conferirEtapa()) mostrarEtapa(etapaAtual + 1);
+    return;
+  }
+  if (etapas.length) {
+    const invalido = [...formulario.querySelectorAll('input')].find(campo => !campo.checkValidity());
+    if (invalido) {
+      mostrarEtapa(etapas.findIndex(etapa => etapa.contains(invalido)));
+      invalido.reportValidity();
+      return;
+    }
+  } else if (!formulario.reportValidity()) return;
   if (confirmacao) {
     const dados = { email: formulario.elements.email.value, codigo: formulario.elements.codigo.value.trim() };
     void executar(async (vigente) => {
@@ -239,6 +300,7 @@ window.addEventListener("pagehide", () => {
   ocupado = false;
   preparado = "";
   formulario.reset();
+  mostrarEtapa(0, false);
   limparSegredos();
   limparErros();
   clearTimeout(temporizador);

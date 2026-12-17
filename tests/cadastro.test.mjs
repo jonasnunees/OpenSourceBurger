@@ -55,12 +55,15 @@ function rascunho(extra = {}) {
 }
 
 test("cadastro exige WhatsApp com DDD e aceita ofertas desmarcadas, sem nascimento", () => {
+  assert.deepEqual(validarCadastro({ ...dados, nome: "Ana" }).erros, {});
+  assert.equal(validarSenha("abcdefgh", "abcdefgh"), "");
+  assert.ok(validarSenha("abcdefg", "abcdefg"));
   const resultado = validarCadastro(dados);
   assert.deepEqual(resultado.erros, {});
   assert.equal(resultado.dados.email, "ana@example.com");
   assert.equal(resultado.dados.telefone, "22999998888");
   for (const telefone of [undefined, null, "", "123", "abc"]) assert.ok(validarCadastro({ ...dados, telefone }).erros.telefone);
-  for (const entrada of [{ ...dados, nome: "Ana" }, { ...dados, email: "errado" }, { ...dados, telefone: "abc" }, { ...dados, aceiteTermos: "true" }, { ...dados, ofertas: "sim" }]) assert.ok(Object.keys(validarCadastro(entrada).erros).length);
+  for (const entrada of [{ ...dados, nome: "" }, { ...dados, email: "errado" }, { ...dados, telefone: "abc" }, { ...dados, aceiteTermos: "true" }, { ...dados, ofertas: "sim" }]) assert.ok(Object.keys(validarCadastro(entrada).erros).length);
   assert.equal(validarSenha("senha de 12+!", "senha de 12+!"), "");
   assert.ok(validarSenha("curta", "curta"));
   assert.ok(validarSenha("senha de 12+!", "outra"));

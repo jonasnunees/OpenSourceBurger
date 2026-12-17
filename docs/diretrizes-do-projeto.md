@@ -1,5 +1,12 @@
 # Diretrizes do OpenSourceBurger
 
+## Cadastro simplificado (17/12/2026)
+
+- Aceitar apenas o primeiro nome, sem exigir sobrenome. Não solicitar nascimento nem endereço no cadastro; endereço permanece em Minha conta ou na finalização do pedido.
+- Senhas de 8 a 128 caracteres, sem obrigar composição por maiúsculas, números ou símbolos. Aplicar a mesma política na redefinição.
+- Apresentar três etapas: Seus dados (nome, e-mail e WhatsApp), Sua senha e Para concluir (termos e ofertas opcionais). Mostrar progresso, Voltar e Avançar, validar antes de avançar e indicar tamanho mínimo e confirmação da senha em tempo real. Preservar confirmação real por código e validação no servidor.
+
+
 ## Cabeçalho do cadastro (17/12/2026)
 
 - Não exibir o link avulso "Meu carrinho" no cabeçalho da página de criar conta.
