@@ -40,8 +40,16 @@
             <input type="email" id="email-confirmacao" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" required>
           </div>
           <div class="cadastro-campo">
-            <label for="codigo-confirmacao">Código de confirmação</label>
-            <input type="text" id="codigo-confirmacao" name="codigo" autocomplete="one-time-code" inputmode="numeric" autocapitalize="none" spellcheck="false" maxlength="10" pattern="[0-9]{4,10}" aria-describedby="ajuda-codigo" required>
+            <span id="rotulo-codigo">Código de confirmação</span>
+            <div class="confirmacao-digitos" role="group" aria-labelledby="rotulo-codigo" aria-describedby="ajuda-codigo">
+              <input type="hidden" id="codigo-confirmacao" name="codigo" autocomplete="one-time-code">
+              <input type="text" data-digito-codigo aria-label="Dígito 1 de 6" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]" maxlength="6" spellcheck="false" required>
+              <input type="text" data-digito-codigo aria-label="Dígito 2 de 6" autocomplete="off" inputmode="numeric" pattern="[0-9]" maxlength="6" spellcheck="false" required>
+              <input type="text" data-digito-codigo aria-label="Dígito 3 de 6" autocomplete="off" inputmode="numeric" pattern="[0-9]" maxlength="6" spellcheck="false" required>
+              <input type="text" data-digito-codigo aria-label="Dígito 4 de 6" autocomplete="off" inputmode="numeric" pattern="[0-9]" maxlength="6" spellcheck="false" required>
+              <input type="text" data-digito-codigo aria-label="Dígito 5 de 6" autocomplete="off" inputmode="numeric" pattern="[0-9]" maxlength="6" spellcheck="false" required>
+              <input type="text" data-digito-codigo aria-label="Dígito 6 de 6" autocomplete="off" inputmode="numeric" pattern="[0-9]" maxlength="6" spellcheck="false" required>
+            </div>
             <p id="ajuda-codigo">Use o código recebido por e-mail. Se ele expirar, solicite outro abaixo.</p>
           </div>
           <button type="submit" class="cadastro-enviar">Confirmar e-mail</button>

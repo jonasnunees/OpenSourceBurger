@@ -19,6 +19,48 @@ let preparado = "";
 let reenvioApos = 0;
 let temporizador;
 
+// Os seis campos formam um único código para a API. Colar e autofill
+// distribuem os números; setas e Backspace permitem corrigir pelo teclado.
+const digitosCodigo = [...formulario.querySelectorAll('[data-digito-codigo]')];
+function sincronizarCodigo() {
+  if (digitosCodigo.length) formulario.elements.codigo.value = digitosCodigo.map(campo => campo.value).join('');
+}
+function preencherCodigo(texto, inicio) {
+  const numeros = texto.replace(/\D/g, '').slice(0, 6);
+  if (!numeros) return;
+  if (numeros.length === 6) inicio = 0;
+  [...numeros].slice(0, 6 - inicio).forEach((numero, i) => { digitosCodigo[inicio + i].value = numero; });
+  sincronizarCodigo();
+  digitosCodigo[Math.min(inicio + numeros.length, 5)].focus();
+}
+digitosCodigo.forEach((campo, indice) => {
+  campo.addEventListener('focus', () => campo.select());
+  campo.addEventListener('input', () => {
+    const valor = campo.value;
+    campo.value = '';
+    preencherCodigo(valor, indice);
+    sincronizarCodigo();
+  });
+  campo.addEventListener('paste', evento => {
+    evento.preventDefault();
+    limparErros();
+    preencherCodigo(evento.clipboardData.getData('text'), indice);
+  });
+  campo.addEventListener('keydown', evento => {
+    if (evento.key === 'ArrowLeft' || evento.key === 'ArrowRight') {
+      evento.preventDefault();
+      digitosCodigo[Math.max(0, Math.min(5, indice + (evento.key === 'ArrowLeft' ? -1 : 1)))].focus();
+    } else if (evento.key === 'Backspace' && !campo.value && indice > 0) {
+      evento.preventDefault();
+      digitosCodigo[indice - 1].value = '';
+      digitosCodigo[indice - 1].focus();
+      sincronizarCodigo();
+      limparErros();
+    }
+  });
+});
+
+
 // Só o cadastro usa etapas; a confirmação de e-mail mantém seu fluxo próprio.
 const etapas = [...formulario.querySelectorAll('[data-etapa]')];
 let etapaAtual = 0;
@@ -141,7 +183,7 @@ function dadosCadastro() {
 }
 
 function limparSegredos() {
-  formulario.querySelectorAll('input[type="password"], input[autocomplete="new-password"], input[autocomplete="one-time-code"]').forEach((campo) => {
+  formulario.querySelectorAll('input[type="password"], input[autocomplete="new-password"], input[autocomplete="one-time-code"], input[data-digito-codigo]').forEach((campo) => {
     campo.value = "";
     if (campo.autocomplete === "new-password") campo.type = "password";
   });
