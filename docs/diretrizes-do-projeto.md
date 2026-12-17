@@ -1,8 +1,9 @@
 # Diretrizes do OpenSourceBurger
 
-## Aviso de loja fechada ao recarregar (17/12/2026)
+## Aviso de loja fechada (17/12/2026)
 
-- Consultar o atendimento no servidor e apresentar o modal a cada carregamento fora do atendimento. Fechar o aviso não deve impedir sua apresentação ao recarregar; remover o marcador diário em sessionStorage. O catálogo continua acessível e o servidor mantém o bloqueio de pedidos.
+- Fora do atendimento, apresentar o aviso na primeira página acessada, inclusive quando não for index.html. Após a exibição, aguardar uma hora antes de exibir novamente em uma próxima navegação ou recarga. Compartilhar o instante em localStorage entre páginas e abas do mesmo navegador; registrar somente quando o modal realmente abrir. Se o armazenamento estiver indisponível, preservar a navegação e permitir o aviso sem persistência.
+- Consultar o atendimento no servidor antes de apresentar o modal. O catálogo continua acessível e o servidor mantém o bloqueio de pedidos. Esta decisão substitui a repetição a cada carregamento.
 
 ## Avisos de pedidos indisponíveis (17/12/2026)
 
