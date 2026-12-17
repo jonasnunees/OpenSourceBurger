@@ -52,7 +52,6 @@
 .senha h2 {
   width: 100%;
   padding: 0.25rem 0.5rem;
-  border: 2px solid var(--color-brand);
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 700;
@@ -245,10 +244,6 @@
   border: 1px solid var(--color-line);
   border-radius: 1rem;
   background: var(--color-surface);
-}
-
-.senha [data-senha-concluida] h2 {
-  border-color: var(--color-success);
 }
 
 .senha [data-link-tentar-novamente] {

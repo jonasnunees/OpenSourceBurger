@@ -65,6 +65,8 @@ Este documento reúne as decisões aprovadas para o desenvolvimento do projeto. 
 
 ## Identidade visual e CSS
 
+- Não aplicar molduras ou bordas decorativas aos títulos. Removidas as molduras do login, cadastro, confirmação de e-mail, recuperação e redefinição de senha, incluindo o título de conclusão.
+
 - Preservar a identidade visual da branch principal: Nunito para textos e navegação (pesos 400 a 800) e Barlow Condensed para títulos e ações de destaque (700 e 800), carregadas pelo Google Fonts com `display=swap` e fallback `sans-serif`.
 - Centralizar fontes e cores em variáveis CSS no arquivo `src/styles/global.css`. Manter os estilos específicos da página inicial em `src/styles/inicio.css`.
 - Paleta: destaque `#E67E22`, interação `#D35400`, fundo `#060A0F`, superfície `#1A1A1A`, texto `#FFFFFF`, texto secundário `#B3B3B3`, campos `#1E2028`, erro `#EF5350`, aviso `#FFD180` e sucesso `#81C784`. Usar texto escuro `#161616` sobre o laranja para preservar a legibilidade.
