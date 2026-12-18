@@ -203,6 +203,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Não apresentar recursos planejados como disponíveis nem tratar abertura do WhatsApp como confirmação de pedido.
 - Manter os estilos de documentos legais em `src/styles/legal.css`, usando a paleta global, numeração em destaque, separadores entre seções e largura de leitura limitada nas duas orientações móveis.
 - Manter o cabeçalho compartilhado (`.site-header`) em `src/styles/global.css`, sem depender dos estilos da página inicial.
+- Usar o menu compartilhado e o título em Barlow Condensed nos cabeçalhos da loja, inclusive na finalização e na revisão do pedido. Quando houver acesso direto ao carrinho, usar o ícone com nome acessível.
 
 ## Política de Privacidade
 

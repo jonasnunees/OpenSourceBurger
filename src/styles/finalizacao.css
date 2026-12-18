@@ -1,5 +1,19 @@
+.finalizacao-header [data-navigation] { min-width: 2.5rem; }
+.finalizacao-header > p { text-transform: uppercase; letter-spacing: 0.06em; }
+.finalizacao-header > a {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin-inline-start: auto;
+}
+
 /* Uma coluna com controles flexíveis mantém o formulário legível nas duas orientações. */
 .finalizacao { max-width: 42rem; margin: auto; padding: 1.25rem; padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+.finalizacao h1 { font: 800 2rem/1.15 var(--font-display); }
+.finalizacao h2 { font: 700 1.5rem/1.2 var(--font-display); }
 .finalizacao fieldset { border: 1px solid var(--color-muted); padding: 1rem; min-width: 0; }
 .finalizacao label { display: grid; gap: .4rem; margin: 1rem 0; }
 .finalizacao input, .finalizacao select, .finalizacao textarea { width: 100%; min-width: 0; min-height: 44px; padding: .65rem; border: 1px solid var(--color-muted); border-radius: .4rem; color: var(--color-content); background: var(--color-field); font: inherit; }
