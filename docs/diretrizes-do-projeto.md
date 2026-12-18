@@ -7,6 +7,7 @@
 
 ## Aviso de loja fechada (17/12/2026)
 
+- Em 18/12/2026, o atendimento em produção foi configurado temporariamente para 00h00 a 23h59, todos os dias, para permitir testes enquanto o sistema é finalizado. A pausa manual continua disponível. Ao concluir os testes, restaurar o horário comercial anterior, de 18h00 a 23h59, com fechamento às segundas-feiras.
 - Exibir também um aviso na própria finalização assim que o servidor indicar loja fechada ou pedidos pausados, inclusive para quem já viu o modal. Preservar o carrinho e a consulta ao catálogo. A validação na revisão e no registro continua no servidor.
 - Fora do atendimento, apresentar o aviso na primeira página acessada, inclusive quando não for index.html. Após a exibição, aguardar uma hora antes de exibir novamente em uma próxima navegação ou recarga. Compartilhar o instante em localStorage entre páginas e abas do mesmo navegador; registrar somente quando o modal realmente abrir. Se o armazenamento estiver indisponível, preservar a navegação e permitir o aviso sem persistência.
 - Consultar o atendimento no servidor antes de apresentar o modal. O catálogo continua acessível e o servidor mantém o bloqueio de pedidos. Esta decisão substitui a repetição a cada carregamento.
