@@ -82,12 +82,11 @@ function limpar() {
   $('#senha-equipe').type = 'password';
     for (const campo of ['cupom','situacao','data','modalidade','subtotal','taxa','total','pagamento','troco']) texto(`[data-detalhes-${campo}]`, '');
 }
-function erro(e) {
+function erro(e, { silencioso = false, tentar = false } = {}) {
   limpar(); acesso.hidden = false; bloquear(false);
-  texto('[data-admin-mensagem]', 'Consulta interrompida. Verifique o acesso ou tente novamente.');
-  $('[data-admin-erro]').hidden = false;
-  texto('[data-admin-erro]', e.message);
-  $('[data-admin-tentar]').hidden = false;
+  $('[data-admin-erro]').hidden = silencioso;
+  texto('[data-admin-erro]', silencioso ? '' : e.message);
+  $('[data-admin-tentar]').hidden = !tentar;
 }
 function bloquear(valor) {
   ocupado = valor;
@@ -228,7 +227,7 @@ async function carregarAuditoria(versao = geracao) {
   $('[data-auditoria-proxima]').disabled = eventos.length <= 50;
   texto('[data-auditoria-pagina]', `Página ${paginaAuditoria + 1}${eventos.length ? '' : ' · Nenhuma operação encontrada'}`);
 }
-async function carregar() {
+async function carregar(aposLogin = false) {
   if (ocupado || atualizando || document.hidden) return;
   atualizando = true;
   const versao = ++geracao;
@@ -250,7 +249,12 @@ async function carregar() {
     if (versao !== geracao) return;
     inicializado = true;
     texto('[data-admin-mensagem]', 'Dados atualizados. Use Atualizar pedidos para consultar novas alterações.');
-  } catch(e) { if (versao === geracao) erro(e); }
+  } catch(e) {
+    if (versao === geracao) {
+      const acessoNegado = [401, 403].includes(e.status);
+      erro(e, { silencioso: acessoNegado && !aposLogin, tentar: !acessoNegado });
+    }
+  }
   finally { if (versao === geracao) { if (ocupado) bloquear(false); atualizando = false; } }
 }
 async function abrirPedido(numero) {
@@ -356,7 +360,7 @@ $('[data-admin-login]').addEventListener('submit', async e => {
   try {
     await solicitarAuth('entrar', { email:$('#usuario-equipe').value, senha:$('#senha-equipe').value });
     if (versao !== geracao) return;
-    $('#senha-equipe').value = ''; bloquear(false); await carregar();
+    $('#senha-equipe').value = ''; bloquear(false); await carregar(true);
   } catch(e) { if (versao === geracao) erro(e); }
   finally { if (versao === geracao) bloquear(false); }
 });
@@ -364,8 +368,8 @@ $('[data-admin-login]').addEventListener('submit', async e => {
 $('[data-admin-sair]').addEventListener('click', async () => {
   if (ocupado) return;
   limpar(); acesso.hidden = false; bloquear(true);
-  try { await encerrarSessao(); texto('[data-admin-mensagem]', 'Saída confirmada.'); }
-  catch(e) { erro(e); texto('[data-admin-mensagem]', 'A saída não foi confirmada. Tente sair novamente.'); $('[data-admin-repetir-saida]').hidden = false; }
+  try { await encerrarSessao(); $('[data-admin-erro]').hidden = true; $('[data-admin-tentar]').hidden = true; $('[data-admin-repetir-saida]').hidden = true; }
+  catch(e) { erro(e); $('[data-admin-repetir-saida]').hidden = false; }
   finally { bloquear(false); }
 });
 $('[data-admin-repetir-saida]').addEventListener('click', () => $('[data-admin-sair]').click());

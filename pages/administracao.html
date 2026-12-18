@@ -26,13 +26,6 @@
     </header>
     <main id="conteudo-principal" class="administracao">
       <h1>Administração</h1>
-      <aside aria-labelledby="titulo-previa">
-        <h2 id="titulo-previa">Operação dos pedidos</h2>
-        <p>Confira cada pedido antes de confirmar o aceite. As alterações ficam registradas no histórico.</p>
-      </aside>
-      <p role="status" aria-atomic="true" tabindex="-1" data-admin-mensagem></p>
-      <p role="alert" tabindex="-1" data-admin-erro hidden></p>
-      <button type="button" data-admin-tentar disabled hidden>Tentar novamente</button>
 
       <!-- Os campos iniciam bloqueados. O script verifica a disponibilidade e
            a autorização do servidor determina quais seções podem ser exibidas. -->
@@ -52,15 +45,16 @@
           </fieldset>
         </form>
         <a href="recuperar-senha.html">Esqueci a senha</a>
+        <p role="alert" data-admin-erro hidden></p>
+        <button type="button" data-admin-tentar disabled hidden>Tentar novamente</button>
         <button type="button" data-admin-repetir-saida hidden disabled>Tentar sair novamente</button>
-        <p data-admin-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
-        <p data-admin-negado hidden>Sua conta não tem autorização para acessar a administração.</p>
         <noscript><p>Ative o JavaScript para verificar o acesso da equipe.</p></noscript>
       </section>
 
       <!-- Ocultar dados não substitui a autorização: todas as consultas e escritas
            são autorizadas no servidor, inclusive acessos diretos. -->
       <div data-admin-conteudo hidden>
+        <p role="status" aria-atomic="true" data-admin-mensagem></p>
         <section aria-labelledby="titulo-equipe-conectada">
           <h2 id="titulo-equipe-conectada">Equipe conectada</h2>
           <p data-admin-identidade></p>
@@ -84,6 +78,7 @@
 
         <section id="pedidos" role="tabpanel" aria-labelledby="aba-pedidos" tabindex="0">
           <h2 id="titulo-pedidos" tabindex="-1">Pedidos</h2>
+          <p>Confira cada pedido antes de confirmar o aceite. As alterações ficam registradas no histórico.</p>
           <p>O registro no site não significa aceite. Confirme o pedido somente após conferir os detalhes. Abrir o WhatsApp não comprova envio ou recebimento da mensagem.</p>
           <form data-admin-filtros>
             <fieldset disabled>
