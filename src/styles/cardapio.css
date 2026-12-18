@@ -36,45 +36,6 @@
   opacity: 1;
 }
 
-/* Apenas a faixa de categorias pode rolar horizontalmente, sem alargar a página. */
-.catalog-tabs {
-  display: flex;
-  max-width: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-muted) var(--color-surface);
-  border-block: 1px solid var(--color-line);
-  background: var(--color-surface);
-}
-
-.catalog-tabs > :is(a, button) {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  min-height: 3.25rem;
-  padding: 0.75rem 1.25rem;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: transparent;
-  color: var(--color-content);
-  font: inherit;
-  font-weight: 800;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 180ms ease, border-color 180ms ease;
-}
-
-.catalog-tabs > :is(a, button):hover {
-  color: var(--color-brand);
-}
-
-.catalog-tabs > :is(a, button):focus-visible {
-  outline-offset: -5px;
-}
-
 /* A âncora destaca uma categoria sem script. Quando as abas forem ativadas,
    aria-selected será a única fonte do destaque para evitar duas abas selecionadas. */
 .catalog:not(:has([role="tablist"])):not(:has(.catalog-panel:target)) #aba-gelados,
@@ -86,8 +47,7 @@
 .catalog:not(:has([role="tablist"])):has(#sorvetes:target) #aba-sorvetes,
 .catalog:not(:has([role="tablist"])):has(#picoles:target) #aba-picoles,
 .catalog:not(:has([role="tablist"])):has(#picoles-kibon:target) #aba-picoles-kibon,
-.catalog:not(:has([role="tablist"])):has(#doces:target) #aba-doces,
-.catalog-tabs > [aria-selected="true"] {
+.catalog:not(:has([role="tablist"])):has(#doces:target) #aba-doces {
   border-bottom-color: var(--color-brand);
   color: var(--color-brand);
 }
@@ -350,7 +310,6 @@
 
 /* Retira as transições para quem prefere reduzir movimentos. */
 @media (prefers-reduced-motion: reduce) {
-  .catalog-tabs > :is(a, button),
   .catalog-quantity button,
   .catalog-dialog,
   .catalog-dialog::backdrop {

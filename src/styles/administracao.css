@@ -47,7 +47,7 @@ body:has(.administracao) dialog p { line-height: 1.65; }
 body:has(.administracao) time { color: var(--color-muted); font-size: 0.9375rem; }
 
 /* Os campos permanecem legíveis quando bloqueados na prévia ou durante uma gravação. */
-body:has(.administracao) :is(button, input, select, textarea) {
+body:has(.administracao) :is(button:not([role="tab"]), input, select, textarea) {
   min-width: 0;
   max-width: 100%;
   min-height: 3rem;
@@ -74,7 +74,7 @@ body:has(.administracao) fieldset {
   border-radius: 0.75rem;
 }
 body:has(.administracao) legend { padding-inline: 0.5rem; color: var(--color-muted); }
-body:has(.administracao) button {
+body:has(.administracao) button:not([role="tab"]) {
   background: var(--color-field);
   color: var(--color-content);
   font-weight: 800;
@@ -91,32 +91,13 @@ body:has(.administracao) :is(button[type="submit"], [data-admin-atualizar], [dat
   color: var(--color-on-brand);
   border-color: var(--color-brand);
 }
-body:has(.administracao) button:enabled:hover { border-color: var(--color-brand); }
+body:has(.administracao) button:not([role="tab"]):enabled:hover { border-color: var(--color-brand); }
 body:has(.administracao) button[type="submit"]:enabled:hover { background: var(--color-brand-hover); }
 [data-admin-sair],
 body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-danger); }
 
-/* A navegação quebra em linhas, sem depender de uma faixa com rolagem horizontal. */
-[data-admin-abas] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  margin-bottom: 1.5rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.875rem;
-  background: var(--color-surface);
-}
-.administracao [data-admin-abas] [role="tab"] {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.875rem;
-}
-.administracao [data-admin-abas] [aria-selected="true"] {
-  background: var(--color-brand);
-  border-color: var(--color-brand);
-  color: var(--color-on-brand);
-}
-.administracao :is([role="tab"], [role="tabpanel"]):focus-visible {
+[data-admin-abas] { margin-bottom: 1.5rem; }
+.administracao [role="tabpanel"]:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
@@ -247,7 +228,7 @@ body:has(.administracao):has(dialog[open]) { overflow: hidden; }
   body:has(.administracao) dialog { max-height: calc(100dvh - 1rem); padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body:has(.administracao) button { transition: none; }
+  body:has(.administracao) button:not([role="tab"]) { transition: none; }
 }
 
 #campanhas pre, #campanhas li { white-space: pre-wrap; overflow-wrap: anywhere; }

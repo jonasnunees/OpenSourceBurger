@@ -36,7 +36,9 @@ function selecionarAba(aba) {
 
 listaAbas.addEventListener('click', evento => {
   const aba = evento.target.closest('[role="tab"]');
-  if (aba && !aba.hidden) selecionarAba(aba);
+  if (!aba || aba.hidden) return;
+  selecionarAba(aba);
+  aba.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
 });
 
 listaAbas.addEventListener('keydown', evento => {
@@ -54,7 +56,8 @@ listaAbas.addEventListener('keydown', evento => {
   evento.preventDefault();
   const aba = disponiveis[destinos[evento.key]];
   selecionarAba(aba);
-  aba.focus();
+  aba.focus({ preventScroll: true });
+  aba.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
 });
 
 // Dados pessoais ficam somente na memória e são removidos ao ocultar ou sair da página.

@@ -1,0 +1,48 @@
+/* Apenas a faixa de abas pode rolar horizontalmente, sem alargar a página. */
+.faixa-abas {
+  display: flex;
+  max-width: 100%;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-muted) var(--color-surface);
+  border-block: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.faixa-abas > :is(a, button) {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--color-content);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.faixa-abas > :is(a, button):hover {
+  color: var(--color-brand);
+}
+
+.faixa-abas > :is(a, button):focus-visible {
+  outline-offset: -5px;
+}
+
+.faixa-abas > [aria-selected="true"] {
+  border-bottom-color: var(--color-brand);
+  color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faixa-abas > :is(a, button) { transition: none; }
+}
