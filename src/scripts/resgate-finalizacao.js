@@ -1,21 +1,52 @@
 import { prepararPremios } from '../config/fidelidade.js';
+import { carregarPremios } from './premios-remotos.js';
 import { variantesPremio } from './regras-resgate.js';
+import { solicitarAuth } from './sessao.js';
 
-// Seleção local apenas para revisão; o servidor recalcula e efetiva o débito.
-export function montarResgate(form, produtos, rewardDefinitions) {
-  const escolha=form.elements.namedItem('premio');
-  const opcoes=document.querySelector('[data-resgate-opcoes]');
-  const aviso=document.querySelector('[data-resgate-aviso]');
-  const anterior=escolha.value || new URLSearchParams(location.search).get('resgate');
-  escolha.replaceChildren(new Option('Sem resgate',''));
-  const premios=prepararPremios(produtos,rewardDefinitions).filter(r=>r.available && r.productIds?.length && !r.demoPrice);
-  for(const r of premios) escolha.add(new Option(`${r.name} — ${r.requiredPoints} pontos`,r.id));
-  if(premios.some(r=>r.id===anterior)) escolha.value=anterior;
-  function exibir() {
+// A finalização recebe somente o prêmio escolhido na página de fidelidade.
+export async function montarResgate(form, produtos, conta) {
+  const id = new URLSearchParams(location.search).get('resgate');
+  const secao = form.querySelector('[data-resgate]');
+  const opcoes = secao.querySelector('[data-resgate-opcoes]');
+  const aviso = secao.querySelector('[data-resgate-aviso]');
+
+  function mostrarFalha(mensagem) {
+    return () => {
+      secao.hidden = false;
+      opcoes.replaceChildren();
+      aviso.textContent = mensagem;
+      return () => { throw new Error(mensagem); };
+    };
+  }
+
+  if (!id) return () => {
+    secao.hidden = true;
     opcoes.replaceChildren();
-    const definicao=rewardDefinitions.find(r=>r.id===escolha.value);
-    aviso.textContent=definicao?'Confirme a variante e os pontos na revisão antes de registrar.':'';
-    if(!definicao) return;
+    return () => null;
+  };
+  if (!conta) return mostrarFalha('Entre na sua conta e escolha o prêmio na página de fidelidade.');
+
+  let definicao;
+  let premio;
+  try {
+    const [definicoes, { resultado }] = await Promise.all([carregarPremios(), solicitarAuth('pontos')]);
+    definicao = definicoes.find(item => item.id === id);
+    if (!definicao) return mostrarFalha('Este prêmio está indisponível.');
+    [premio] = prepararPremios(produtos, [definicao]);
+    if (!premio?.available || !premio.productIds?.length || premio.demoPrice) {
+      return mostrarFalha('Este prêmio está indisponível.');
+    }
+    if (BigInt(resultado.saldo) < BigInt(premio.requiredPoints)) {
+      return mostrarFalha('Você ainda não tem pontos suficientes para este prêmio.');
+    }
+  } catch {
+    return mostrarFalha('Não foi possível conferir o prêmio. Recarregue a página para tentar novamente.');
+  }
+
+  return () => {
+    secao.hidden = false;
+    opcoes.replaceChildren();
+    aviso.textContent = `${premio.name} — ${premio.requiredPoints} pontos. Confira o custo na revisão.`;
     const label=document.createElement('label'); label.textContent='Variante do prêmio';
     const variante=document.createElement('select'); variante.name='variantePremio';
     const variantes=variantesPremio(definicao,produtos);
@@ -37,12 +68,12 @@ export function montarResgate(form, produtos, rewardDefinitions) {
       }
     }
     variante.addEventListener('change',mostrarGrupos); mostrarGrupos();
-  }
-  escolha.onchange=exibir; exibir();
-  return () => {
-    if(!escolha.value) return null;
-    const selections={};
-    for(const select of opcoes.querySelectorAll('[data-grupo-premio]')) selections[select.dataset.grupoPremio]=[...select.selectedOptions].map(o=>o.value).filter(Boolean);
-    return {id:escolha.value,productId:form.elements.namedItem('variantePremio').value,selections};
+    return () => {
+      const selections = {};
+      for (const select of opcoes.querySelectorAll('[data-grupo-premio]')) {
+        selections[select.dataset.grupoPremio] = [...select.selectedOptions].map(option => option.value).filter(Boolean);
+      }
+      return { id, productId: variante.value, selections };
+    };
   };
 }

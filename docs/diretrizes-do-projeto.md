@@ -791,6 +791,10 @@ Por solicitação do usuário, esta etapa registra somente as decisões aprovada
 - Idempotência e histórico: repetições e novas tentativas devem recuperar o mesmo resultado sem duplicar pedido, resgate ou débito. Preservar a identificação da conta, do pedido e do prêmio, as escolhas, o custo efetivamente confirmado e a data das movimentações.
 - Interface futura: apresentar confirmação somente após sucesso real do servidor, identificando o prêmio e os pontos utilizados, e atualizar o saldo oficial. Não apresentar seleção local como resgate concluído.
 
+## Escolha do prêmio de fidelidade (18/12/2026)
+
+- Iniciar a escolha exclusivamente em Programa de fidelidade, com saldo suficiente confirmado. A finalização comum não exibe seletor de prêmios. Quando aberta para um resgate, apresenta somente o prêmio escolhido, com suas opções e a revisão do custo, após consultar novamente o saldo e a disponibilidade.
+
 ## Fidelidade - implementação do resgate (16/12/2026)
 
 - O usuário autorizou a implementação completa desta etapa. Integrar escolha de um prêmio e variante à finalização, inclusive sem produtos pagos, com revisão assinada do custo atual e nova confirmação quando os valores mudarem. Conta confirmada obrigatória; sem cupom ou adicionais pagos. Preços fictícios e itens sem vínculo comercial permanecem sem resgate real.

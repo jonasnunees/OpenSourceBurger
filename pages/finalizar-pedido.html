@@ -53,13 +53,12 @@
           <label data-troco hidden>Troco para (R$)<input name="trocoPara" inputmode="decimal" maxlength="10"></label>
         </div>
         <label>Observações do pedido (opcional, até 300 caracteres)<textarea name="observacoes" maxlength="300" rows="3"></textarea></label>
-        <section aria-labelledby="titulo-resgate">
-          <h2 id="titulo-resgate">Prêmio de fidelidade</h2>
-          <label for="premio-pedido">Escolha um prêmio (opcional)</label>
-          <select id="premio-pedido" name="premio"><option value="">Sem resgate</option></select>
-          <div data-resgate-opcoes></div>
+        <section data-resgate hidden aria-labelledby="titulo-resgate">
+          <h2 id="titulo-resgate">Prêmio escolhido</h2>
           <p data-resgate-aviso role="status"></p>
-          <p>Exige conta confirmada. Um prêmio por pedido, sem cupom ou adicionais pagos. Você confirma o custo atual na revisão. Entrega segue a taxa normal; retirada não tem taxa.</p>
+          <div data-resgate-opcoes></div>
+          <a href="programa-fidelidade.html#premios">Voltar aos prêmios</a>
+          <a href="finalizar-pedido.html">Continuar sem o prêmio</a>
         </section>
         <section class="checkout-cupom" aria-labelledby="titulo-cupom">
             <h2 id="titulo-cupom">Cupom de desconto</h2>
@@ -69,7 +68,7 @@
             <a href="meus-cupons.html">Consultar ou adicionar cupons</a>
             <p>O cupom será validado ao revisar e registrar. Exige conta confirmada; não desconta entrega nem combina com resgates.</p>
           </section>
-          <p>Sem pedido mínimo. Resgates ainda indisponíveis.</p>
+          <p>Sem pedido mínimo.</p>
         <button type="submit" data-revisar>Revisar valores e dados</button>
       </fieldset>
     </form>

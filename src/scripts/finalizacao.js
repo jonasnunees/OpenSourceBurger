@@ -7,7 +7,6 @@ import { bandeiras } from './regras-finalizacao.js';
 import { resumoPedido, linkPedido } from './mensagem-pedido.js';
 import { situacoesPedido } from './regras-administracao.js';
 import { montarResgate } from './resgate-finalizacao.js';
-import { carregarPremios } from './premios-remotos.js';
 import { guardarCupomPedido, lerCupomPedido } from './cupom-pedido.js';
 import { normalizarCodigo } from './regras-cupons.js';
 
@@ -236,12 +235,13 @@ async function preparar() {
   const produtos=await carregarProdutos();
   if(atual!==geracao) return;
   itens=readSelection(produtos);
-  const premios=await carregarPremios();
   if(sessao==='verificando') await verificarSessao();
   if(atual!==geracao || !['autenticado','visitante','pendente'].includes(sessao)) return;
-  lerResgate=montarResgate(form,produtos,premios);
   identificacao=tentativa?.identificacao ?? (sessao==='autenticado'?'conta':'visitante');
   const conta=identificacao==='conta';
+  const prepararResgate=await montarResgate(form,produtos,conta);
+  if(atual!==geracao || (conta && sessao!=='autenticado')) return;
+  lerResgate=prepararResgate();
   $('[data-identificacao]').textContent=conta?'Pedido vinculado à sua conta.':'Pedido como visitante.';
   $('[data-revisar]').textContent=conta?'Revisar valores e dados':'Revisar pedido como visitante';
   $('[data-retomar]').hidden=true;
@@ -260,7 +260,11 @@ async function iniciar() {
   const codigo=codigoUrl || lerCupomPedido();
   if(codigo) {
     campo('cupom').value=codigo;
-    if(codigoUrl && guardarCupomPedido(codigoUrl)) history.replaceState(null,'',location.pathname);
+    if(codigoUrl && guardarCupomPedido(codigoUrl)) {
+      const url=new URL(location.href);
+      url.searchParams.delete('cupom');
+      history.replaceState(null,'',url);
+    }
   }
   tentativa=lerTentativa();
   identificacao=tentativa?.identificacao;
@@ -276,6 +280,7 @@ window.addEventListener('pagehide',()=>{
   inicializado=false; identificacao=undefined;
   campo('salvo').replaceChildren(new Option('Preencher manualmente',''));
   $('[data-salvos]').hidden=true;
+  lerResgate=()=>null;
   form.reset(); form.hidden=true;
   $('[data-resultado]').hidden=true; $('[data-revisao]').hidden=true;
   $('[data-comprovante]').textContent=''; $('[data-resumo]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
