@@ -17,9 +17,45 @@ const data = valor => new Date(valor).toLocaleString('pt-BR', { timeZone: 'Ameri
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 const conteudo = $('[data-admin-conteudo]'), acesso = $('[data-admin-acesso]');
 const detalhes = $('[data-admin-detalhes]'), confirmacao = $('[data-admin-confirmacao]');
+const listaAbas = $('[data-admin-abas]');
+const abas = [...listaAbas.querySelectorAll('[role="tab"]')];
+let abaAtiva = abas[0];
 let geracao = 0, pagina = 0, paginaAuditoria = 0, papel, ocupado = false, pendente, produtos = [], equipe = [];
 let atualizando = false, inicializado = false;
 let maisPedidos = false, maisAuditoria = false;
+
+function selecionarAba(aba) {
+  abaAtiva = aba;
+  for (const botao of abas) {
+    const ativa = botao === aba;
+    botao.setAttribute('aria-selected', String(ativa));
+    botao.tabIndex = ativa ? 0 : -1;
+    document.getElementById(botao.getAttribute('aria-controls')).hidden = !ativa;
+  }
+}
+
+listaAbas.addEventListener('click', evento => {
+  const aba = evento.target.closest('[role="tab"]');
+  if (aba && !aba.hidden) selecionarAba(aba);
+});
+
+listaAbas.addEventListener('keydown', evento => {
+  const disponiveis = abas.filter(aba => !aba.hidden);
+  const indice = disponiveis.indexOf(evento.target);
+  if (indice < 0) return;
+  const ultima = disponiveis.length - 1;
+  const destinos = {
+    ArrowLeft: indice === 0 ? ultima : indice - 1,
+    ArrowRight: indice === ultima ? 0 : indice + 1,
+    Home: 0,
+    End: ultima,
+  };
+  if (!Object.hasOwn(destinos, evento.key)) return;
+  evento.preventDefault();
+  const aba = disponiveis[destinos[evento.key]];
+  selecionarAba(aba);
+  aba.focus();
+});
 
 // Dados pessoais ficam somente na memória e são removidos ao ocultar ou sair da página.
 function limpar() {
@@ -55,7 +91,7 @@ function erro(e) {
 }
 function bloquear(valor) {
   ocupado = valor;
-  for (const campo of document.querySelectorAll('fieldset, button, [data-admin-busca-produtos], #situacao-produtos, [data-produto-precos] input, [data-opcoes-produto], [data-opcoes-grupo]')) campo.disabled = valor;
+  for (const campo of document.querySelectorAll('fieldset, button:not([role="tab"]), [data-admin-busca-produtos], #situacao-produtos, [data-produto-precos] input, [data-opcoes-produto], [data-opcoes-grupo]')) campo.disabled = valor;
   conteudo.setAttribute('aria-busy', String(valor));
   if (!valor) {
     for(const botao of document.querySelectorAll('[data-produto-alterar]'))botao.disabled=produtoArquivado(botao.dataset.produtoId);
@@ -206,7 +242,8 @@ async function carregar() {
     acesso.hidden = true; conteudo.hidden = false;
     texto('[data-admin-identidade]', `Conta: ${sessao.conta}`);
     texto('[data-admin-permissao]', papel === 'admin' ? 'Administrador' : 'Funcionário · operação de pedidos');
-    for (const secao of document.querySelectorAll('[data-admin-exclusivo]')) secao.hidden = papel !== 'admin';
+    for (const aba of abas) aba.hidden = aba.hasAttribute('data-admin-exclusivo') && papel !== 'admin';
+    selecionarAba(abaAtiva.hidden ? abas[0] : abaAtiva);
     await carregarPedidos(versao);
     if (versao !== geracao) return;
     if (papel === 'admin') { await carregarAdministracao(versao); if(versao===geracao) await carregarCampanhas(); }

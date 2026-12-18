@@ -100,7 +100,7 @@ body:has(.administracao) button[type="submit"]:enabled:hover { background: var(-
 body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-danger); }
 
 /* A navegação quebra em linhas, sem depender de uma faixa com rolagem horizontal. */
-[data-admin-conteudo] > nav {
+[data-admin-abas] {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -110,13 +110,18 @@ body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-
   border-radius: 0.875rem;
   background: var(--color-surface);
 }
-[data-admin-conteudo] > nav a {
-  display: flex;
-  align-items: center;
-  min-height: 3rem;
-  padding: 0.75rem 1rem;
-  color: var(--color-brand);
-  font-weight: 800;
+.administracao [data-admin-abas] [role="tab"] {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+}
+.administracao [data-admin-abas] [aria-selected="true"] {
+  background: var(--color-brand);
+  border-color: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.administracao :is([role="tab"], [role="tabpanel"]):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 .administracao nav[aria-label^="Paginação"],
 [data-detalhes-acoes] { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }

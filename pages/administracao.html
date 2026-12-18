@@ -67,22 +67,22 @@
           <p data-admin-permissao></p>
           <button type="button" data-admin-sair disabled>Sair da administração</button>
         </section>
-        <nav aria-label="Seções da administração">
-          <a href="#pedidos">Pedidos</a>
-          <a href="#resumo" data-admin-exclusivo hidden>Resumo de pedidos</a>
-          <a href="#cardapio" data-admin-exclusivo hidden>Disponibilidade do cardápio</a>
-          <a href="#atendimento" data-admin-exclusivo hidden>Atendimento</a>
-          <a href="#entrega" data-admin-exclusivo hidden>Entrega</a>
-          <a href="#opcoes" data-admin-exclusivo hidden>Opções e adicionais</a>
-          <a href="#cadastro-produtos" data-admin-exclusivo hidden>Cadastro de produtos</a>
-          <a href="#promocoes" data-admin-exclusivo hidden>Promoções</a>
-          <a href="#premios" data-admin-exclusivo hidden>Prêmios</a>
-          <a href="#equipe" data-admin-exclusivo hidden>Permissões da equipe</a>
-          <a href="#campanhas" data-admin-exclusivo hidden>Campanhas de cupons</a>
-          <a href="#auditoria" data-admin-exclusivo hidden>Histórico de operações</a>
-        </nav>
+        <div role="tablist" aria-label="Seções da administração" data-admin-abas>
+          <button type="button" role="tab" id="aba-pedidos" aria-controls="pedidos" aria-selected="true">Pedidos</button>
+          <button type="button" role="tab" id="aba-resumo" aria-controls="resumo" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Resumo de pedidos</button>
+          <button type="button" role="tab" id="aba-cardapio" aria-controls="cardapio" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Disponibilidade do cardápio</button>
+          <button type="button" role="tab" id="aba-atendimento" aria-controls="atendimento" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Atendimento</button>
+          <button type="button" role="tab" id="aba-entrega" aria-controls="entrega" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Entrega</button>
+          <button type="button" role="tab" id="aba-opcoes" aria-controls="opcoes" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Opções e adicionais</button>
+          <button type="button" role="tab" id="aba-cadastro-produtos" aria-controls="cadastro-produtos" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Cadastro de produtos</button>
+          <button type="button" role="tab" id="aba-promocoes" aria-controls="promocoes" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Promoções</button>
+          <button type="button" role="tab" id="aba-premios" aria-controls="premios" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Prêmios</button>
+          <button type="button" role="tab" id="aba-equipe" aria-controls="equipe" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Permissões da equipe</button>
+          <button type="button" role="tab" id="aba-campanhas" aria-controls="campanhas" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Campanhas de cupons</button>
+          <button type="button" role="tab" id="aba-auditoria" aria-controls="auditoria" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Histórico de operações</button>
+        </div>
 
-        <section id="pedidos" aria-labelledby="titulo-pedidos">
+        <section id="pedidos" role="tabpanel" aria-labelledby="aba-pedidos" tabindex="0">
           <h2 id="titulo-pedidos" tabindex="-1">Pedidos</h2>
           <p>O registro no site não significa aceite. Confirme o pedido somente após conferir os detalhes. Abrir o WhatsApp não comprova envio ou recebimento da mensagem.</p>
           <form data-admin-filtros>
@@ -117,12 +117,12 @@
           </nav>
         </section>
 
-        <section id="resumo" aria-labelledby="titulo-resumo" data-admin-exclusivo hidden>
+        <section id="resumo" role="tabpanel" aria-labelledby="aba-resumo" tabindex="0" hidden>
           <h2 id="titulo-resumo">Resumo de pedidos</h2>
           <p>Valores dos pedidos registrados não comprovam pagamento recebido.</p>
           <dl data-admin-resumo></dl>
         </section>
-        <section id="cardapio" aria-labelledby="titulo-cardapio" data-admin-exclusivo hidden>
+        <section id="cardapio" role="tabpanel" aria-labelledby="aba-cardapio" tabindex="0" hidden>
           <h2 id="titulo-cardapio">Disponibilidade e preços do cardápio</h2>
           <p>Revise o preço anterior e o novo antes de confirmar. Mudanças valem para novas compras; pedidos registrados mantêm seus valores. Adicionais serão administrados na etapa de opções.</p>
           <label for="busca-produtos">Buscar produto</label>
@@ -138,7 +138,7 @@
           <p role="status" data-admin-produtos-mensagem></p>
           <div data-admin-produtos></div>
         </section>
-        <section id="atendimento" aria-labelledby="titulo-atendimento" data-admin-exclusivo hidden>
+        <section id="atendimento" role="tabpanel" aria-labelledby="aba-atendimento" tabindex="0" hidden>
           <h2 id="titulo-atendimento">Horários e novos pedidos</h2>
           <p>Horário de Brasília. Configure um intervalo por dia, com abertura anterior ao fechamento. Pausar não cancela pedidos registrados. Retomar respeita a agenda semanal.</p>
           <p role="status" data-atendimento-status></p>
@@ -152,7 +152,7 @@
           </form>
           <button type="button" data-atendimento-atualizar disabled>Atualizar atendimento</button>
         </section>
-        <section id="entrega" aria-labelledby="titulo-entrega" data-admin-exclusivo hidden>
+        <section id="entrega" role="tabpanel" aria-labelledby="aba-entrega" tabindex="0" hidden>
           <h2 id="titulo-entrega">Bairros e taxas de entrega</h2>
           <p>Cadastre bairros, revise taxas e suspenda áreas sem excluir o histórico. Taxa zero significa entrega gratuita nessa área. Pedidos registrados mantêm seus valores.</p>
           <label>Buscar bairro ou cidade<input type="search" data-entrega-busca></label>
@@ -170,7 +170,7 @@
             <button type="submit">Revisar área de entrega</button>
           </fieldset></form>
         </section>
-        <section id="opcoes" aria-labelledby="titulo-opcoes" data-admin-exclusivo hidden>
+        <section id="opcoes" role="tabpanel" aria-labelledby="aba-opcoes" tabindex="0" hidden>
           <h2 id="titulo-opcoes">Opções e adicionais</h2>
           <p>Edite grupos ou cadastre novos grupos de adicionais. Para retirar uma opção de venda, desmarque sua disponibilidade. Opções indisponíveis permanecem no cadastro e no histórico.</p>
           <button type="button" data-opcoes-atualizar disabled>Atualizar opções</button>
@@ -190,7 +190,7 @@
             </fieldset></form>
           </div>
         </section>
-        <section id="cadastro-produtos" aria-labelledby="titulo-cadastro-produtos" data-admin-exclusivo hidden>
+        <section id="cadastro-produtos" role="tabpanel" aria-labelledby="aba-cadastro-produtos" tabindex="0" hidden>
           <h2 id="titulo-cadastro-produtos">Cadastro de produtos</h2>
           <p>Novos produtos começam pausados. Confira preço e opções e ative a venda no controle de disponibilidade. Promoções serão gerenciadas na etapa própria.</p>
           <label>Buscar produto<input type="search" data-cadastro-produto-busca></label>
@@ -212,7 +212,7 @@
             <button type="submit">Revisar cadastro</button>
           </fieldset></form>
         </section>
-        <section id="promocoes" aria-labelledby="titulo-promocoes-admin" data-admin-exclusivo hidden>
+        <section id="promocoes" role="tabpanel" aria-labelledby="aba-promocoes" tabindex="0" hidden>
           <h2 id="titulo-promocoes-admin">Promoções</h2>
           <p>Gerencie as ofertas existentes. Confira se os textos descrevem corretamente o preço e os itens incluídos. Novas campanhas e agendamento ficam para etapas futuras.</p>
           <button type="button" data-promocao-atualizar disabled>Atualizar promoções</button>
@@ -229,7 +229,7 @@
             <button type="submit">Revisar promoção</button>
           </fieldset></form></div>
         </section>
-        <section id="premios" aria-labelledby="titulo-premios-admin" data-admin-exclusivo hidden>
+        <section id="premios" role="tabpanel" aria-labelledby="aba-premios" tabindex="0" hidden>
           <h2 id="titulo-premios-admin">Prêmios de fidelidade</h2>
           <p>Ative ou desative prêmios e vincule produtos reais. O custo em pontos é calculado automaticamente com os preços atuais; os saldos anteriores são preservados.</p>
           <button type="button" data-premio-atualizar disabled>Atualizar prêmios</button>
@@ -245,7 +245,7 @@
             <button type="submit">Revisar prêmio</button>
           </fieldset></form></div>
         </section>
-        <section id="equipe" aria-labelledby="titulo-equipe" data-admin-exclusivo hidden>
+        <section id="equipe" role="tabpanel" aria-labelledby="aba-equipe" tabindex="0" hidden>
           <h2 id="titulo-equipe">Permissões da equipe</h2>
           <p>Funcionários operam pedidos. Administradores também gerenciam disponibilidade, acessos e histórico de operações.</p>
           <form data-admin-equipe-formulario>
@@ -265,7 +265,7 @@
           </form>
           <ul data-admin-equipe></ul>
         </section>
-        <section id="campanhas" data-admin-exclusivo hidden aria-labelledby="titulo-campanhas">
+        <section id="campanhas" role="tabpanel" aria-labelledby="aba-campanhas" tabindex="0" hidden>
           <h2 id="titulo-campanhas">Campanhas de cupons</h2>
           <p>Consulte recebimentos e usos. Suspender bloqueia novos recebimentos e aplicações, inclusive de cupons já recebidos. Retomar mantém os prazos e limites originais. Pedidos anteriores preservam seus descontos.</p>
           <p>Cadastre a configuração definitiva. Campanhas criadas não são editadas nesta etapa. Datas e horários de Brasília. Divulgue o código ao público escolhido depois da confirmação.</p>
@@ -296,7 +296,7 @@
             <button type="button" data-campanha-voltar>Voltar</button>
           </dialog>
         </section>
-        <section id="auditoria" aria-labelledby="titulo-auditoria" data-admin-exclusivo hidden>
+        <section id="auditoria" role="tabpanel" aria-labelledby="aba-auditoria" tabindex="0" hidden>
           <h2 id="titulo-auditoria">Histórico de operações</h2>
           <p>Consulte autor, data e alteração realizada.</p>
           <ol data-admin-auditoria></ol>
