@@ -52,27 +52,23 @@ Tudo isso com uma identidade visual própria: **tema escuro, destaques em laranj
 
 <p align="center">Um passeio pela experiência no celular.</p>
 
-<table>
-  <thead>
-    <tr>
-      <th align="center">🏠 Início</th>
-      <th align="center">🍔 Cardápio</th>
-      <th align="center">🎁 Fidelidade</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="docs/images/inicio.jpg"><img src="docs/images/inicio.jpg" width="250" alt="Tela inicial com a marca, acesso ao cardápio e informações de atendimento"></a></td>
-      <td align="center"><a href="docs/images/cardapio.jpg"><img src="docs/images/cardapio.jpg" width="250" alt="Cardápio na categoria Artesanais, com fotos, descrições, preços e seleção de quantidades"></a></td>
-      <td align="center"><a href="docs/images/fidelidade.jpg"><img src="docs/images/fidelidade.jpg" width="250" alt="Programa de fidelidade com busca, abas e lista de prêmios com seus custos em pontos"></a></td>
-    </tr>
-    <tr>
-      <td align="center">A porta de entrada para o próximo pedido.</td>
-      <td align="center">Escolha com os olhos e monte do seu jeito.</td>
-      <td align="center">Novos motivos para voltar.</td>
-    </tr>
-  </tbody>
-</table>
+<p align="center">
+  <strong>🏠 Início</strong><br>
+  <a href="docs/images/inicio.jpg"><img src="docs/images/inicio.jpg" width="250" alt="Tela inicial com a marca, acesso ao cardápio e informações de atendimento"></a><br>
+  A porta de entrada para o próximo pedido.
+</p>
+
+<p align="center">
+  <strong>🍔 Cardápio</strong><br>
+  <a href="docs/images/cardapio.jpg"><img src="docs/images/cardapio.jpg" width="250" alt="Cardápio na categoria Artesanais, com fotos, descrições, preços e seleção de quantidades"></a><br>
+  Escolha com os olhos e monte do seu jeito.
+</p>
+
+<p align="center">
+  <strong>🎁 Fidelidade</strong><br>
+  <a href="docs/images/fidelidade.jpg"><img src="docs/images/fidelidade.jpg" width="250" alt="Programa de fidelidade com busca, abas e lista de prêmios com seus custos em pontos"></a><br>
+  Novos motivos para voltar.
+</p>
 
 <p align="center"><sub>Capturas das telas públicas em formato de celular. Toque nas imagens para ampliar.</sub></p>
 
