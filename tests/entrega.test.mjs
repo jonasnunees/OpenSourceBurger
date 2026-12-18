@@ -4,6 +4,7 @@ import { taxaEmCentavos,validarArea,encontrarArea } from '../src/scripts/regras-
 import { validarOperacaoAdmin } from '../src/scripts/regras-administracao.js';
 import { criarRotaEntrega } from '../api/entrega.js';
 import { processarPedido } from '../server/pedidos.js';
+import { validarEndereco } from '../src/scripts/regras-enderecos.js';
 const area={id:'baleia',versao:0,bairro:'Baleia',cidade:'São Pedro da Aldeia',uf:'RJ',taxa:300,disponivel:true};
 test('entrega: valores em centavos exatos, incluindo entrega gratuita',()=>{
   for(const [v,c] of [['0',0],['0,00',0],['3,5',350],['10.01',1001],['21474836,47',2147483647]]) assert.equal(taxaEmCentavos(v),c);
@@ -44,4 +45,32 @@ test('entrega: mudança de taxa exige nova revisão e suspensão impede registro
   await assert.rejects(processarPedido(pedido,null,config,{...deps,areas:async()=>[{...area,taxa:400}]}),/mudaram/);
   await assert.rejects(processarPedido(pedido,null,config,{...deps,areas:async()=>[{...area,disponivel:false}]}),/fora da área/);
   await assert.rejects(processarPedido(pedido,null,config,{...deps,areas:async()=>{throw new Error('rede');}}),/rede/);
+});
+
+test('entrega com conta exige endereço próprio e conferência no registro; retirada dispensa consulta',async()=>{
+  const usuario={id:'cliente',confirmado:true};
+  const enderecoId='12345678-1234-4234-8234-123456789abc';
+  const endereco={destinatario:'Ana Silva',cep:'28940000',rua:'Rua A',numero:'1',bairro:'Baleia',cidade:area.cidade,uf:'RJ'};
+  const entrada={identificacao:'conta',nome:'Ana Silva',telefone:'22999998888',modalidade:'entrega',endereco,enderecoId,
+    itens:[{productId:'burger',quantity:1,selections:{},notes:''}],pagamento:{forma:'pix'},observacoes:''};
+  const {dados}=validarEndereco({...endereco,padrao:true});
+  let lista=[{id:enderecoId,data:dados,is_primary:true}];
+  let consultas=0;
+  const deps={aberta:()=>true,areas:async()=>[area],banco:async()=>null,
+    produtos:async()=>[{id:'burger',name:'Burger',price:1000,optionGroups:[],available:true}],
+    enderecos:async(dono,acao)=>{ consultas++; assert.equal(dono,usuario); assert.equal(acao,'enderecos'); return lista; }};
+  const config={segredo:'a'.repeat(64)};
+  const revisar=dados=>processarPedido({acao:'revisar',entrada:{...entrada,...dados}},usuario,config,deps);
+  await assert.rejects(revisar({enderecoId:undefined}),{status:400});
+  await assert.rejects(revisar({enderecoId:'22345678-1234-4234-8234-123456789abc'}),{status:409});
+  const resultado=await revisar({});
+  assert.deepEqual(resultado.dados.endereco,dados);
+  const registrar={acao:'registrar',entrada,revisao:resultado.revisao,chave:enderecoId,segredo:'c'.repeat(64)};
+  lista=[{id:enderecoId,data:{...dados,number:'2'}}];
+  await assert.rejects(processarPedido(registrar,usuario,config,deps),{status:409});
+  lista=[];
+  await assert.rejects(revisar({}),{status:409});
+  const antes=consultas;
+  assert.equal((await revisar({modalidade:'retirada',enderecoId:undefined,endereco:undefined})).dados.taxa,0);
+  assert.equal(consultas,antes);
 });

@@ -31,7 +31,16 @@
         <label>Modalidade<select name="modalidade"><option value="retirada">Retirada — sem taxa</option><option value="entrega">Entrega</option></select></label>
         <section data-endereco hidden aria-labelledby="titulo-endereco">
           <h2 id="titulo-endereco">Endereço de entrega</h2>
-          <label data-salvos hidden>Endereço salvo<select name="salvo"><option value="">Preencher manualmente</option></select></label>
+          <p data-endereco-aviso role="status"></p>
+          <div data-salvos hidden>
+            <label>Endereço salvo<select name="salvo"></select></label>
+            <pre data-endereco-resumo></pre>
+            <p>Podemos entregar neste endereço?</p>
+            <button type="button" data-confirmar-endereco>Entregar neste endereço</button>
+            <button type="button" data-novo-endereco>Cadastrar novo endereço</button>
+            <p data-limite-enderecos hidden>Você atingiu o limite de 5 endereços. <a href="enderecos.html">Gerenciar endereços</a></p>
+          </div>
+          <div data-endereco-manual hidden>
           <label>Destinatário<input name="destinatario" maxlength="150" autocomplete="shipping name"></label>
           <label>CEP (8 números)<input name="cep" inputmode="numeric" maxlength="8" autocomplete="shipping postal-code"></label>
           <button type="button" data-cep>Consultar CEP</button>
@@ -43,7 +52,10 @@
           <label>Cidade<input name="cidade" maxlength="150" autocomplete="shipping address-level2"></label>
           <label>UF<input name="uf" maxlength="2" autocomplete="shipping address-level1"></label>
           <label>Referência (opcional)<input name="referencia" maxlength="200"></label>
-          <p>Confira o endereço. A taxa será calculada pelo bairro atendido; o endereço não será salvo na conta por este formulário.</p>
+          <button type="button" data-salvar-endereco hidden>Salvar e usar este endereço</button>
+          <button type="button" data-cancelar-endereco hidden>Voltar aos endereços salvos</button>
+          </div>
+          <p>A taxa será calculada pelo bairro atendido.</p>
         </section>
         <h2>Pagamento no recebimento ou na retirada</h2>
         <label>Forma de pagamento<select name="forma"><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option><option value="credito">Crédito</option><option value="debito">Débito</option></select></label>

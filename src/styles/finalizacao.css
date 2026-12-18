@@ -7,6 +7,12 @@
 .finalizacao button, .finalizacao [data-whatsapp] { background: var(--color-brand); color: var(--color-on-brand); border: 0; border-radius: .5rem; font: inherit; font-weight: 800; cursor: pointer; }
 .finalizacao button:disabled { opacity: .55; cursor: wait; }
 .finalizacao section { margin: 1.25rem 0; }
+.finalizacao [data-endereco] button { margin-block: .25rem; }
+.finalizacao [data-novo-endereco], .finalizacao [data-cancelar-endereco] {
+  border: 1px solid var(--color-brand);
+  background: transparent;
+  color: var(--color-brand);
+}
 /* Mensagens de consulta e gravação não ficam encostadas nos controles. */
 .finalizacao [role="status"]:not(:empty) {
   padding: 1rem;

@@ -2,7 +2,7 @@ import { mountNavigation } from '../components/navegacao.js';
 import { carregarProdutos } from './catalogo-remoto.js';
 import { readSelection, saveSelection } from './selecao-pedido.js';
 import { solicitarAuth, observarSessao, verificarSessao } from './sessao.js';
-import { camposEndereco } from './regras-enderecos.js';
+import { camposEndereco, validarEndereco, mesmoEndereco } from './regras-enderecos.js';
 import { bandeiras } from './regras-finalizacao.js';
 import { resumoPedido, linkPedido } from './mensagem-pedido.js';
 import { situacoesPedido } from './regras-administracao.js';
@@ -16,6 +16,7 @@ const form=$('[data-formulario]'), campo=nome=>form.elements.namedItem(nome);
 const chaveLocal='osb:tentativa-pedido:v1';
 let tentativa, entrada, revisao, itens=[], enderecos=[], ocupado=false, geracao=0, cepGeracao=0, incerto=false;
 let sessao='verificando', identificacao, inicializado=false;
+let enderecosCarregados=false, cadastrandoEndereco=false, enderecoConfirmado;
 let lerResgate=()=>null;
 let cupom='';
 const aviso=texto=>{$('[data-aviso]').textContent=texto;};
@@ -44,8 +45,23 @@ function bloquear(valor) {
 }
 function invalidar() { revisao=null; $('[data-revisao]').hidden=true; }
 function atualizarCampos() {
-  $('[data-endereco]').hidden=campo('modalidade').value!=='entrega';
-  for(const nome of Object.keys(camposEndereco)) campo(nome).required=campo('modalidade').value==='entrega' && !['complemento','referencia'].includes(nome);
+  const entrega=campo('modalidade').value==='entrega';
+  const conta=identificacao==='conta';
+  const manual=entrega && (!conta || cadastrandoEndereco);
+  $('[data-endereco]').hidden=!entrega;
+  $('[data-salvos]').hidden=!entrega || !conta || !enderecos.length || cadastrandoEndereco;
+  $('[data-endereco-manual]').hidden=!manual;
+  $('[data-salvar-endereco]').hidden=!conta;
+  $('[data-cancelar-endereco]').hidden=!enderecos.length;
+  $('[data-novo-endereco]').hidden=enderecos.length>=5;
+  $('[data-limite-enderecos]').hidden=enderecos.length<5;
+  $('[data-confirmar-endereco]').disabled=Boolean(enderecoConfirmado);
+  $('[data-confirmar-endereco]').textContent=enderecoConfirmado?'Endereço confirmado':'Entregar neste endereço';
+  $('[data-revisar]').disabled=entrega && conta && !enderecoConfirmado;
+  for(const nome of Object.keys(camposEndereco)) {
+    campo(nome).disabled=!manual;
+    campo(nome).required=manual && !conta && !['complemento','referencia'].includes(nome);
+  }
   $('[data-bandeira]').hidden=!['credito','debito'].includes(campo('forma').value);
   $('[data-dinheiro]').hidden=campo('forma').value!=='dinheiro';
   $('[data-troco]').hidden=campo('troco').value!=='sim';
@@ -63,26 +79,118 @@ async function carregarConta() {
     const [conta, lista]=await Promise.all([solicitarAuth('conta'), solicitarAuth('enderecos')]);
     if(atual!==geracao) return;
     campo('nome').value=conta.nome; campo('telefone').value=conta.telefone || '';
-    enderecos=lista.enderecos;
-    campo('salvo').replaceChildren(new Option('Preencher manualmente',''));
-    for(const e of enderecos) campo('salvo').add(new Option(`${e.data.street}, ${e.data.number}${e.is_primary?' (padrão)':''}`,e.id));
-    $('[data-salvos]').hidden=!enderecos.length;
-    campo('salvo').value=enderecos.find(e=>e.is_primary)?.id || '';
-    preencherSalvo();
+    mostrarEnderecos(lista.enderecos);
     aviso(conta.telefone?'Confira seus dados e revise os valores.':'Cadastre seu WhatsApp em Minha conta antes de finalizar o pedido.');
   } catch(e) {
     if(atual===geracao) {
       $('[data-carregar-conta]').hidden=false;
+      $('[data-endereco-aviso]').textContent='Não foi possível consultar seus endereços. Tente carregar os dados da conta novamente.';
       aviso(e.message);
     }
   }
   finally { if(atual===geracao) bloquear(false); }
 }
-function preencherSalvo() {
-  const endereco=enderecos.find(e=>e.id===campo('salvo').value);
-  if(endereco) for(const [nome,[chave]] of Object.entries(camposEndereco)) campo(nome).value=endereco.data[chave] || '';
+function mostrarEnderecos(lista, selecionado) {
+  enderecos=lista;
+  enderecosCarregados=true;
+  cadastrandoEndereco=!lista.length;
+  enderecoConfirmado=lista.find(e=>e.id===selecionado);
+  campo('salvo').replaceChildren(...lista.map(e=>new Option(
+    `${e.data.street}, ${e.data.number} · ${e.data.neighborhood}${e.is_primary?' (padrão)':''}`,e.id)));
+  campo('salvo').value=selecionado ?? lista.find(e=>e.is_primary)?.id ?? lista[0]?.id ?? '';
+  mostrarEnderecoSelecionado();
 }
-campo('salvo').addEventListener('change',preencherSalvo);
+function mostrarEnderecoSelecionado() {
+  const dados=enderecos.find(e=>e.id===campo('salvo').value)?.data;
+  $('[data-endereco-resumo]').textContent=dados ? [
+    dados.recipient, `${dados.street}, ${dados.number}`, dados.complement,
+    `${dados.neighborhood} · ${dados.city}/${dados.state}`, `CEP ${dados.postalCode}`,
+    dados.reference && `Referência: ${dados.reference}`,
+  ].filter(Boolean).join('\n') : '';
+  $('[data-endereco-aviso]').textContent=enderecosCarregados && !enderecos.length
+    ? 'Você não possui um endereço cadastrado. Cadastre um endereço para continuar com a entrega.'
+    : '';
+  atualizarCampos();
+}
+const lerEnderecoManual=()=>Object.fromEntries(Object.keys(camposEndereco).map(nome=>[nome,campo(nome).value]));
+campo('salvo').addEventListener('change',()=>{
+  enderecoConfirmado=undefined;
+  mostrarEnderecoSelecionado();
+});
+campo('modalidade').addEventListener('change',()=>{
+  if(enderecoConfirmado) $('[data-endereco-aviso]').textContent='';
+  enderecoConfirmado=undefined;
+  atualizarCampos();
+});
+$('[data-confirmar-endereco]').addEventListener('click',()=>{
+  enderecoConfirmado=enderecos.find(e=>e.id===campo('salvo').value);
+  $('[data-endereco-aviso]').textContent='Endereço confirmado para entrega.';
+  atualizarCampos();
+  campo('forma').focus();
+});
+$('[data-novo-endereco]').addEventListener('click',()=>{
+  cadastrandoEndereco=true;
+  enderecoConfirmado=undefined;
+  invalidar();
+  $('[data-endereco-aviso]').textContent='';
+  atualizarCampos();
+  campo('destinatario').focus();
+});
+$('[data-cancelar-endereco]').addEventListener('click',()=>{
+  cepGeracao++;
+  cadastrandoEndereco=false;
+  mostrarEnderecoSelecionado();
+  campo('salvo').focus();
+});
+$('[data-salvar-endereco]').addEventListener('click',async()=>{
+  if(ocupado || sessao!=='autenticado' || !enderecosCarregados || !cadastrandoEndereco) return;
+  const dados={...lerEnderecoManual(),padrao:!enderecos.length};
+  const {dados:normalizados,erros}=validarEndereco(dados);
+  const mensagem=$('[data-endereco-aviso]');
+  for(const nome of Object.keys(camposEndereco)) campo(nome).setAttribute('aria-invalid',String(Boolean(erros[nome])));
+  const primeiroErro=Object.keys(erros)[0];
+  if(primeiroErro) {
+    mensagem.textContent=erros[primeiroErro];
+    campo(primeiroErro)?.focus();
+    return;
+  }
+  const atual=geracao;
+  cepGeracao++;
+  bloquear(true);
+  mensagem.textContent='Salvando endereço.';
+  try {
+    // A consulta inicial também recupera uma gravação cuja resposta se perdeu.
+    let {enderecos:lista}=await solicitarAuth('enderecos');
+    if(atual!==geracao) return;
+    let salvo=lista.find(e=>mesmoEndereco(e.data,normalizados));
+    if(!salvo) {
+      await solicitarAuth('salvar-endereco',{...dados,padrao:!lista.length});
+      if(atual!==geracao) return;
+      ({enderecos:lista}=await solicitarAuth('enderecos'));
+      if(atual!==geracao) return;
+      salvo=lista.find(e=>mesmoEndereco(e.data,normalizados));
+    }
+    if(!salvo) throw new Error('Não foi possível confirmar o endereço salvo. Tente novamente.');
+    mostrarEnderecos(lista,salvo.id);
+    mensagem.textContent='Endereço salvo na sua conta e confirmado para entrega.';
+    for(const nome of Object.keys(camposEndereco)) campo(nome).value='';
+  } catch(e) {
+    if(atual===geracao) mensagem.textContent=e.message;
+  } finally {
+    if(atual===geracao) {
+      bloquear(false);
+      if(enderecoConfirmado) campo('forma').focus();
+    }
+  }
+});
+function limparEnderecos() {
+  enderecos=[];
+  enderecosCarregados=cadastrandoEndereco=false;
+  enderecoConfirmado=undefined;
+  campo('salvo').replaceChildren();
+  for(const nome of Object.keys(camposEndereco)) campo(nome).removeAttribute('aria-invalid');
+  mostrarEnderecoSelecionado();
+}
 $('[data-carregar-conta]').addEventListener('click',carregarConta);
 $('[data-cep]').addEventListener('click',async()=>{
   const cep=campo('cep').value, atual=++cepGeracao, pagina=geracao;
@@ -101,7 +209,13 @@ $('[data-cep]').addEventListener('click',async()=>{
 });
 function lerEntrada() {
   const e={identificacao,nome:campo('nome').value,telefone:campo('telefone').value,modalidade:campo('modalidade').value,itens,observacoes:campo('observacoes').value,pagamento:{forma:campo('forma').value}};
-  if(e.modalidade==='entrega') e.endereco=Object.fromEntries(Object.keys(camposEndereco).map(nome=>[nome,campo(nome).value]));
+  if(e.modalidade==='entrega') {
+    if(identificacao==='conta' && !enderecoConfirmado) throw new Error('Confirme um endereço cadastrado para a entrega.');
+    e.endereco=enderecoConfirmado
+      ? Object.fromEntries(Object.entries(camposEndereco).map(([nome,[chave]])=>[nome,enderecoConfirmado.data[chave] || '']))
+      : lerEnderecoManual();
+    if(enderecoConfirmado) e.enderecoId=enderecoConfirmado.id;
+  }
   if(['credito','debito'].includes(e.pagamento.forma)) e.pagamento.bandeira=campo('bandeira').value;
   if(e.pagamento.forma==='dinheiro') {
     e.pagamento.precisaTroco=campo('troco').value==='sim';
@@ -271,8 +385,7 @@ async function iniciar() {
 window.addEventListener('pagehide',()=>{
   geracao++; cepGeracao++; ocupado=false; entrada=null; revisao=null; itens=[]; enderecos=[];
   inicializado=false; identificacao=undefined;
-  campo('salvo').replaceChildren(new Option('Preencher manualmente',''));
-  $('[data-salvos]').hidden=true;
+  limparEnderecos();
   lerResgate=()=>null;
   form.reset(); form.hidden=true;
   $('[data-resultado]').hidden=true; $('[data-revisao]').hidden=true;
@@ -305,8 +418,7 @@ observarSessao(estado=>{
   geracao++; cepGeracao++; ocupado=false; invalidar();
   form.hidden=true; $('[data-resultado]').hidden=true;
   $('[data-comprovante]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
-  form.reset(); enderecos=[]; campo('salvo').replaceChildren(new Option('Preencher manualmente',''));
-  $('[data-salvos]').hidden=true;
+  form.reset(); limparEnderecos();
   aviso(sessao==='erro'?estado.mensagem:'Entre novamente na mesma conta para continuar ou recuperar o pedido registrado.');
 });
 void iniciar();

@@ -1,6 +1,7 @@
 // A mesma validação é usada no navegador e no servidor.
 export const camposEndereco = { destinatario: ['recipient',150], cep: ['postalCode',8], rua: ['street',200], numero: ['number',20], complemento: ['complement',200], bairro: ['neighborhood',150], cidade: ['city',150], uf: ['state',2], referencia: ['reference',200] };
 export const idEnderecoValido = id => typeof id === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+export const mesmoEndereco = (a,b) => Object.values(camposEndereco).every(([chave])=>(a?.[chave] ?? '')===(b?.[chave] ?? ''));
 export function validarEndereco(entrada) {
   const dados = {}, erros = {};
   for (const [campo,[chave,max]] of Object.entries(camposEndereco)) {

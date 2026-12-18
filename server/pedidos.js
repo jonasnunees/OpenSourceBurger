@@ -7,6 +7,8 @@ import { calcularRevisao } from '../src/scripts/regras-finalizacao.js';
 import { consultarAtendimento } from './atendimento.js';
 import { consultarAreasEntrega } from './entrega.js';
 import { consultarPremios } from './premios.js';
+import { operarEnderecos } from './enderecos.js';
+import { idEnderecoValido, mesmoEndereco, validarEndereco } from '../src/scripts/regras-enderecos.js';
 
 export const hash = valor => createHash('sha256').update(JSON.stringify(valor)).digest('hex');
 // A imagem é apresentação, fora da comparação comercial feita pelo banco.
@@ -48,6 +50,15 @@ export async function processarPedido(corpo, usuario, config, deps={}) {
   const aberta = deps.aberta ? await deps.aberta() : (await (deps.atendimento ?? consultarAtendimento)()).aberta;
   if (!aberta) falhar(409,'A loja está fechada ou com novos pedidos pausados. Você pode consultar o catálogo e voltar depois.');
   if ((corpo.entrada?.identificacao==='conta') !== Boolean(usuario)) falhar(401,'Entre novamente ou escolha continuar como visitante.');
+  if (usuario && corpo.entrada.modalidade==='entrega') {
+    if (!idEnderecoValido(corpo.entrada.enderecoId)) falhar(400,'Confirme um endereço cadastrado para a entrega.');
+    const lista=await (deps.enderecos ?? operarEnderecos)(usuario,'enderecos');
+    const salvo=lista.find(e=>e.id===corpo.entrada.enderecoId);
+    const {dados,erros}=validarEndereco({...corpo.entrada.endereco,padrao:false});
+    if (!salvo || Object.keys(erros).length || !mesmoEndereco(salvo.data,dados)) {
+      falhar(409,'O endereço cadastrado mudou ou foi removido. Recarregue a finalização e confirme o endereço novamente.');
+    }
+  }
   const produtos=await (deps.produtos ?? listarProdutos)();
   let resgate;
   if (corpo.entrada?.resgate) {
