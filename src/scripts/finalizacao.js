@@ -20,6 +20,8 @@ let enderecosCarregados=false, cadastrandoEndereco=false, enderecoConfirmado;
 let lerResgate=()=>null;
 let cupom='';
 const aviso=texto=>{$('[data-aviso]').textContent=texto;};
+const avisoRevisao=$('[data-aviso-revisao]');
+const avisoRegistro=$('[data-aviso-registro]');
 const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 // Só guardamos a capacidade aleatória de consultar esta tentativa. Nome, endereço e
@@ -39,16 +41,18 @@ function bloquear(valor) {
   const aguardaSessao=['verificando','erro'].includes(sessao)
     || (identificacao==='conta' && sessao!=='autenticado');
   $('[data-campos]').disabled=valor || incerto || aguardaSessao;
-  atualizarBotaoRevisao();
+  $('[data-revisar]').disabled=$('[data-campos]').disabled;
   $('[data-registrar]').disabled=valor || !revisao || incerto || aguardaSessao;
+  $('[data-editar-pedido]').disabled=$('[data-registrar]').disabled;
   $('[data-retomar]').disabled=valor;
   form.setAttribute('aria-busy',String(valor));
 }
-function invalidar() { revisao=null; $('[data-revisao]').hidden=true; }
-function atualizarBotaoRevisao() {
-  const faltaEndereco=campo('modalidade').value==='entrega'
-    && identificacao==='conta' && !enderecoConfirmado;
-  $('[data-revisar]').disabled=$('[data-campos]').disabled || faltaEndereco;
+function invalidar() {
+  revisao=null;
+  $('[data-revisao]').hidden=true;
+  $('[data-resumo]').textContent='';
+  avisoRevisao.textContent='';
+  avisoRegistro.textContent='';
 }
 function atualizarCampos() {
   const entrega=campo('modalidade').value==='entrega';
@@ -63,7 +67,6 @@ function atualizarCampos() {
   $('[data-limite-enderecos]').hidden=enderecos.length<5;
   $('[data-confirmar-endereco]').disabled=Boolean(enderecoConfirmado);
   $('[data-confirmar-endereco]').textContent=enderecoConfirmado?'Endereço confirmado':'Entregar neste endereço';
-  atualizarBotaoRevisao();
   for(const nome of Object.keys(camposEndereco)) {
     campo(nome).disabled=!manual;
     campo(nome).required=manual && !conta && !['complemento','referencia'].includes(nome);
@@ -237,19 +240,37 @@ function lerEntrada() {
   return e;
 }
 form.addEventListener('submit',async event=>{
-  event.preventDefault(); if(ocupado || incerto) return;
+  event.preventDefault();
+  if(form.hidden || $('[data-campos]').disabled) return;
+  if(campo('modalidade').value==='entrega' && identificacao==='conta' && !enderecoConfirmado) {
+    avisoRevisao.textContent=!enderecosCarregados
+      ? 'Tente carregar os dados da conta novamente para consultar seus endereços.'
+      : cadastrandoEndereco
+        ? 'Salve o endereço de entrega antes de revisar o pedido.'
+        : 'Selecione e confirme o endereço de entrega antes de revisar o pedido.';
+    return;
+  }
   const atual=geracao; bloquear(true); invalidar();
+  avisoRevisao.textContent='Conferindo os dados e valores do pedido.';
   try {
     entrada=lerEntrada();
     const resultado=await solicitarAuth('finalizar',{acao:'revisar',identificacao:entrada.identificacao,entrada});
     if(atual!==geracao) return;
-    revisao=resultado.revisao;
     $('[data-resumo]').textContent=resumoPedido({dados:resultado.dados},false);
+    revisao=resultado.revisao;
+    avisoRevisao.textContent='';
+    form.hidden=true;
     $('[data-revisao]').hidden=false;
-    aviso('Confira os dados e valores. O pedido ainda não foi registrado.');
-    $('[data-revisao]').scrollIntoView({block:'start'});
-  } catch(e) { if(atual===geracao) aviso(e.message); }
+    aviso('');
+    $('#titulo-revisao').focus();
+  } catch(e) { if(atual===geracao) avisoRevisao.textContent=e.message; }
   finally { if(atual===geracao) bloquear(false); }
+});
+$('[data-editar-pedido]').addEventListener('click',()=>{
+  invalidar();
+  form.hidden=false;
+  bloquear(false);
+  campo('nome').focus();
 });
 
 // O carrinho pode ter recebido itens em outra página. Retira apenas as quantidades
@@ -301,8 +322,9 @@ $('[data-registrar]').addEventListener('click',async()=>{
   const segredo=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
   tentativa=tentativa ?? {chave:crypto.randomUUID(),segredo,identificacao:entrada.identificacao,limpo:false};
   if(tentativa.identificacao!==entrada.identificacao) { aviso('Mantenha a identificação da tentativa anterior para evitar duplicidade.'); return; }
-  if(!guardarTentativa()) { aviso('O navegador não permite guardar o acesso à tentativa. Habilite o armazenamento desta aba antes de registrar. Nenhum pedido foi enviado.'); return; }
+  if(!guardarTentativa()) { avisoRegistro.textContent='Habilite o armazenamento desta aba antes de registrar o pedido.'; return; }
   incerto=true; bloquear(true);
+  avisoRegistro.textContent='Registrando o pedido.';
   try {
     const r=await solicitarAuth('finalizar',{acao:'registrar',...tentativa,entrada,revisao});
     if(atual!==geracao) return;
@@ -310,7 +332,9 @@ $('[data-registrar]').addEventListener('click',async()=>{
   } catch(e) {
     if(atual!==geracao) return;
     aviso(e.message+' Consulte o resultado antes de tentar registrar novamente.');
+    avisoRegistro.textContent=e.message+' Use “Consultar resultado da tentativa” para conferir o registro.';
     $('[data-retomar]').hidden=false;
+    $('[data-retomar]').focus();
   } finally { if(atual===geracao) bloquear(false); }
 });
 async function retomar() {
@@ -388,7 +412,7 @@ async function iniciar() {
 }
 // Oculta e limpa conteúdo pessoal no histórico. Respostas de uma visita anterior são ignoradas.
 window.addEventListener('pagehide',()=>{
-  geracao++; cepGeracao++; ocupado=false; entrada=null; revisao=null; itens=[]; enderecos=[];
+  geracao++; cepGeracao++; ocupado=false; entrada=null; invalidar(); itens=[]; enderecos=[];
   inicializado=false; identificacao=undefined;
   limparEnderecos();
   lerResgate=()=>null;
@@ -410,8 +434,8 @@ observarSessao(estado=>{
   bloquear(ocupado);
   if(sessao==='verificando') return;
   if(sessao==='autenticado') {
-    if(form.hidden && $('[data-resultado]').hidden && identificacao==='conta' && !ocupado) void iniciar();
-    else if(identificacao==='visitante' && !tentativa && !form.hidden) {
+    if(form.hidden && !revisao && $('[data-resultado]').hidden && identificacao==='conta' && !ocupado) void iniciar();
+    else if(identificacao==='visitante' && !tentativa && (!form.hidden || revisao)) {
       geracao++; cepGeracao++; invalidar();
       form.hidden=true;
       void iniciar();

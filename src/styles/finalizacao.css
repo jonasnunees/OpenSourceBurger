@@ -26,8 +26,6 @@
 
 .finalizacao-acoes {
   margin-top: 1rem;
-}
-.finalizacao [data-formulario]:not([hidden]) ~ .finalizacao-acoes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .5rem;
@@ -48,7 +46,6 @@
   text-decoration: none;
 }
 .finalizacao .finalizacao-acoes a:hover { background: var(--color-surface); }
-.finalizacao [data-formulario][hidden] ~ .finalizacao-acoes [data-revisar] { display: none; }
 /* Escolhas de prêmio seguem a mesma coluna e permitem nomes longos em paisagem. */
 [data-resgate-opcoes], [data-resgate-opcoes] > div { display: grid; gap: .75rem; min-width: 0; }
 [data-resgate-opcoes] label { display: grid; gap: .4rem; overflow-wrap: anywhere; }

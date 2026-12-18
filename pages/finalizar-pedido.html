@@ -21,7 +21,7 @@
     <p data-entrar hidden><a href="login.html?destino=%2Fpages%2Ffinalizar-pedido.html">Entrar na conta ou recuperar acesso</a></p>
     <button type="button" data-retomar hidden>Consultar resultado da tentativa</button>
     <button type="button" data-verificar-sessao hidden>Tentar verificar a sessão novamente</button>
-    <form id="formulario-pedido" data-formulario hidden>
+    <form data-formulario hidden>
       <fieldset data-campos>
         <legend>Identificação</legend>
         <p data-identificacao></p>
@@ -73,11 +73,18 @@
           <a href="finalizar-pedido.html">Continuar sem o prêmio</a>
         </section>
       </fieldset>
+      <p role="status" aria-atomic="true" data-aviso-revisao></p>
+      <div class="finalizacao-acoes">
+        <a href="carrinho.html"><span aria-hidden="true">←</span> Voltar ao carrinho</a>
+        <button type="submit" data-revisar disabled>Revisão <span aria-hidden="true">→</span></button>
+      </div>
     </form>
     <section data-revisao hidden aria-labelledby="titulo-revisao">
-      <h2 id="titulo-revisao">Confira antes de registrar</h2><pre data-resumo></pre>
+      <h2 id="titulo-revisao" tabindex="-1">Revise seu pedido</h2><pre data-resumo></pre>
       <p>Registrar não significa que a loja aceitou. Depois, envie a mensagem pelo WhatsApp e confirme o atendimento com a loja.</p>
+      <button type="button" data-editar-pedido>Editar dados</button>
       <button type="button" data-registrar>Registrar e abrir WhatsApp</button>
+      <p role="status" aria-atomic="true" data-aviso-registro></p>
     </section>
     <section data-resultado hidden aria-labelledby="titulo-resultado">
       <h2 id="titulo-resultado">Pedido registrado</h2>
@@ -89,10 +96,6 @@
       <p data-limpeza role="status"></p>
       <button type="button" data-novo>Iniciar outro pedido</button>
     </section>
-    <div class="finalizacao-acoes">
-      <a href="carrinho.html"><span aria-hidden="true">←</span> Voltar ao carrinho</a>
-      <button type="submit" form="formulario-pedido" data-revisar disabled>Revisão <span aria-hidden="true">→</span></button>
-    </div>
   </main>
   <dialog data-confirmar-novo aria-labelledby="titulo-novo-pedido">
     <h2 id="titulo-novo-pedido">Iniciar outro pedido?</h2>
