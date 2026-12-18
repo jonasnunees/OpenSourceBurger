@@ -55,19 +55,19 @@ Tudo isso com uma identidade visual própria: **tema escuro, destaques em laranj
 <table>
   <thead>
     <tr>
-      <th align="center">­ƒÅá In├¡cio</th>
-      <th align="center">­ƒìö Card├ípio</th>
-      <th align="center">­ƒÄü Fidelidade</th>
+      <th align="center">🏠 Início</th>
+      <th align="center">🍔 Cardápio</th>
+      <th align="center">🎁 Fidelidade</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td align="center"><a href="docs/images/inicio.jpg"><img src="docs/images/inicio.jpg" width="250" alt="Tela inicial com a marca, acesso ao card├ípio e informa├º├Áes de atendimento"></a></td>
-      <td align="center"><a href="docs/images/cardapio.svg"><img src="docs/images/cardapio.svg" width="250" alt="Card├ípio na categoria Artesanais, com fotos, descri├º├Áes, pre├ºos e sele├º├úo de quantidades"></a></td>
-      <td align="center"><a href="docs/images/fidelidade.svg"><img src="docs/images/fidelidade.svg" width="250" alt="Programa de fidelidade com busca, abas e lista de pr├¬mios com seus custos em pontos"></a></td>
+      <td align="center"><a href="docs/images/inicio.jpg"><img src="docs/images/inicio.jpg" width="250" alt="Tela inicial com a marca, acesso ao cardápio e informações de atendimento"></a></td>
+      <td align="center"><a href="docs/images/cardapio.svg"><img src="docs/images/cardapio.svg" width="250" alt="Cardápio na categoria Artesanais, com fotos, descrições, preços e seleção de quantidades"></a></td>
+      <td align="center"><a href="docs/images/fidelidade.svg"><img src="docs/images/fidelidade.svg" width="250" alt="Programa de fidelidade com busca, abas e lista de prêmios com seus custos em pontos"></a></td>
     </tr>
     <tr>
-      <td align="center">A porta de entrada para o pr├│ximo pedido.</td>
+      <td align="center">A porta de entrada para o próximo pedido.</td>
       <td align="center">Escolha com os olhos e monte do seu jeito.</td>
       <td align="center">Novos motivos para voltar.</td>
     </tr>
