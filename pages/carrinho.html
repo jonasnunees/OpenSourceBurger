@@ -56,12 +56,29 @@
 
         <section class="cart-summary" aria-labelledby="titulo-resumo-pedido">
           <h2 id="titulo-resumo-pedido">Resumo do pedido</h2>
-          <a href="login.html">Meus Cupons</a>
           <p data-cart-item-count></p>
+          <details class="cart-coupon" data-cart-coupon hidden>
+            <summary>Você possui um cupom?</summary>
+            <form data-cart-coupon-form>
+              <label for="cupom-carrinho">Código do cupom</label>
+              <div class="cart-coupon-controls">
+                <input id="cupom-carrinho" name="cupom" maxlength="40" autocomplete="off"
+                  autocapitalize="characters" spellcheck="false" aria-describedby="aviso-cupom-carrinho" required disabled>
+                <button type="submit" disabled>Aplicar</button>
+              </div>
+              <button type="button" data-cart-coupon-remove hidden>Remover cupom</button>
+              <p id="aviso-cupom-carrinho" role="status"></p>
+              <a href="login.html" data-cart-coupon-login hidden>Entrar para usar o cupom</a>
+            </form>
+          </details>
           <dl>
             <div>
               <dt>Subtotal</dt>
               <dd data-cart-subtotal></dd>
+            </div>
+            <div data-cart-discount-row hidden>
+              <dt>Desconto do cupom</dt>
+              <dd data-cart-discount></dd>
             </div>
             <div>
               <dt>Total dos produtos</dt>

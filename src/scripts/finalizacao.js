@@ -8,6 +8,8 @@ import { resumoPedido, linkPedido } from './mensagem-pedido.js';
 import { situacoesPedido } from './regras-administracao.js';
 import { montarResgate } from './resgate-finalizacao.js';
 import { carregarPremios } from './premios-remotos.js';
+import { guardarCupomPedido, lerCupomPedido } from './cupom-pedido.js';
+import { normalizarCodigo } from './regras-cupons.js';
 
 mountNavigation(document.querySelector('[data-navigation]'));
 const $=seletor=>document.querySelector(seletor);
@@ -49,6 +51,7 @@ function atualizarCampos() {
 for(const nome of bandeiras) campo('bandeira').add(new Option(nome,nome));
 form.addEventListener('input',()=>{cepGeracao++; invalidar(); atualizarCampos();});
 form.addEventListener('change',()=>{invalidar(); atualizarCampos();});
+campo('cupom').addEventListener('input',()=>guardarCupomPedido(''));
 
 async function carregarConta() {
   const atual=geracao;
@@ -90,6 +93,7 @@ $('[data-cep]').addEventListener('click',async()=>{
   } catch { if(atual===cepGeracao && pagina===geracao) mensagem.textContent='Consulta indisponível. Preencha o endereço manualmente.'; }
 });
 $('[data-remover-cupom]').addEventListener('click',()=>{
+  guardarCupomPedido('');
   campo('cupom').value=''; invalidar(); aviso('Cupom removido. Revise para atualizar o total.');
 });
 function lerEntrada() {
@@ -144,6 +148,7 @@ async function limparEnviados(pedido) {
       }
     }
     if(!saveSelection(atual.filter(i=>i.quantity>0))) throw new Error();
+    if (pedido.dados.cupom?.codigo === lerCupomPedido()) guardarCupomPedido('');
     tentativa.limpo=true; guardarTentativa();
     $('[data-limpeza]').textContent='Os itens registrados foram retirados do carrinho.';
   } catch { $('[data-limpeza]').textContent='O pedido está registrado, mas não foi possível atualizar o carrinho. Confira-o antes de fazer outro pedido.'; }
@@ -225,10 +230,11 @@ async function preparar() {
   form.hidden=false; atualizarCampos(); aviso('Preencha os dados e revise os valores.');
 }
 async function iniciar() {
-  const codigo=new URLSearchParams(location.search).get('cupom');
-  if(codigo && /^[A-Z0-9_-]{3,40}$/.test(codigo)) {
+  const codigoUrl=normalizarCodigo(new URLSearchParams(location.search).get('cupom'));
+  const codigo=codigoUrl || lerCupomPedido();
+  if(codigo) {
     campo('cupom').value=codigo; campo('identificacao').value='conta';
-    history.replaceState(null,'',location.pathname);
+    if(codigoUrl && guardarCupomPedido(codigoUrl)) history.replaceState(null,'',location.pathname);
   }
   tentativa=lerTentativa();
   if(tentativa) { incerto=true; $('[data-retomar]').hidden=false; await retomar(); }

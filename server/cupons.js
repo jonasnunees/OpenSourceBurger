@@ -1,6 +1,25 @@
-import { obterBanco } from './banco.js';
+import { listarProdutos, obterBanco } from './banco.js';
 import { ErroSessao } from './sessao.js';
 import { validarCampanha, normalizarCodigo } from '../src/scripts/regras-cupons.js';
+import { calcularProdutos } from '../src/scripts/regras-finalizacao.js';
+
+export async function cotarCupomCarrinho(usuario, corpo, { produtos = listarProdutos, cupons = operarCupons } = {}) {
+  if (!usuario?.confirmado) throw new ErroSessao(401, 'Entre com uma conta confirmada para usar cupons.');
+  const codigo = normalizarCodigo(corpo.codigo);
+  if (!codigo) throw new ErroSessao(400, 'Informe um código válido.');
+  const { subtotal } = calcularProdutos(corpo.itens, await produtos());
+  const validar = () => cupons(usuario, { acao: 'validar', codigo, subtotal });
+  let cupom;
+  try {
+    cupom = await validar();
+  } catch (erro) {
+    // Só o clique em Aplicar pode adicionar um cupom novo à conta.
+    if (erro.codigo !== 'COUPON_MISSING' || corpo.acao !== 'aplicar-carrinho') throw erro;
+    await cupons(usuario, { acao: 'receber', codigo });
+    cupom = await validar();
+  }
+  return { subtotal, cupom };
+}
 
 // As funções SQL filtram pelo usuário do provedor, nunca por um ID do formulário.
 export async function operarCupons(usuario, corpo) {
@@ -31,7 +50,7 @@ export async function operarCupons(usuario, corpo) {
       FORBIDDEN: 'Sua conta não tem permissão para gerenciar campanhas.',
     };
     const codigo = Object.keys(mensagens).find(c => e.message?.includes(c));
-    if (codigo) throw new ErroSessao(codigo === 'FORBIDDEN' ? 403 : 409, mensagens[codigo]);
+    if (codigo) throw Object.assign(new ErroSessao(codigo === 'FORBIDDEN' ? 403 : 409, mensagens[codigo]), { codigo });
     throw e;
   }
 }

@@ -1,6 +1,6 @@
 import { excluirConta } from './exclusao-conta.js';
 import { consultarPontos } from './fidelidade.js';
-import { operarCupons } from './cupons.js';
+import { cotarCupomCarrinho, operarCupons } from './cupons.js';
 import { operarEnderecos } from "./enderecos.js";
 import { processarAdministracao } from './administracao.js';
 import { processarPedido, operarPedidoBanco } from './pedidos.js';
@@ -192,6 +192,9 @@ export function criarHandlerCadastro(dependencias = {}) {
         const usuario = await exigirSessao(executar);
         await consumir('cupons-ip', ip, 120, 900);
         await consumir('cupons-usuario', usuario.id, 120, 900);
+        if (['aplicar-carrinho', 'validar-carrinho'].includes(corpo?.acao)) {
+          return responder(200, { resultado: await cotarCupomCarrinho(usuario, corpo, dependencias) });
+        }
         return responder(200, { resultado: await (dependencias.cupons ?? operarCupons)(usuario, corpo) });
       }
       if (acao === 'administracao') {

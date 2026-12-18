@@ -83,6 +83,9 @@
 
 ## Carrinho
 
+- Substituir o link Meus Cupons no resumo por “Você possui um cupom?”, com campo recolhido e ações de aplicar e remover. Exibir o desconto validado pelo servidor entre subtotal e total dos produtos. Orientar login quando necessário, revalidar quando os itens mudarem e levar o cupom aplicado para a finalização, que confere novamente a validade antes de registrar o pedido.
+- Ao clicar em Aplicar, um código elegível ainda não recebido é adicionado à conta pelas regras vigentes da campanha. Revalidar os itens pelo catálogo no servidor, sem aceitar subtotal enviado pelo navegador. Revalidar após alterações no carrinho sem receber novos cupons automaticamente.
+
 - Implementar a interface em `src/scripts/carrinho.js`, consultando `/api/produtos` antes de restaurar a seleção compartilhada. Recalcular preços e descartar produtos/opções inválidos; em falhas da API, preservar o armazenamento e oferecer nova tentativa, sem substituir pelos preços locais.
 - Permitir alterar quantidades inteiras de 1 a 99, com limite por produto somando variantes, remover itens e editar opções e observações em diálogo nativo. Preservar observações de até 500 caracteres ao navegar; agrupar somente variantes com opções e observações iguais. Informar falhas de armazenamento sem bloquear a seleção em memória.
 - Conectar Meu Carrinho no menu compartilhado e os controles de revisão do cardápio à página do carrinho, substituindo a abertura do resumo local nesses acessos. Restaurar dados ao retornar pelo histórico. Manter finalização desativada e não transmitir pedidos.
@@ -90,7 +93,7 @@
 - Manter a apresentação em `src/styles/carrinho.css`, reutilizando fontes e cores globais. Usar cartões para itens e resumo, destaque laranja nas ações principais e vermelho na remoção. Adaptar controles a telas estreitas e manter a leitura em uma coluna nas duas orientações, com áreas seguras, foco visível, estados desativados e respeito ao movimento reduzido.
 
 - Usar `carrinho-390x844.webp` e `carrinho-vazio-390x844.webp` como referências para `pages/carrinho.html`. Seguir as etapas HTML, CSS e JavaScript, com concordância antes de cada etapa.
-- Preparar estado vazio com acesso ao cardápio, lista de itens com quantidade, detalhes, personalização e remoção, além de resumo com subtotal e total dos produtos. Disponibilizar Meus Cupons pelo login e Adicionar mais produtos pelo cardápio.
+- Preparar estado vazio com acesso ao cardápio, lista de itens com quantidade, detalhes, personalização e remoção, além de resumo com subtotal e total dos produtos. Disponibilizar Adicionar mais produtos pelo cardápio.
 - Reutilizar a seleção compartilhada entre cardápio e promoções na etapa de JavaScript, revalidando produtos e preços. Não apresentar itens fictícios nem presumir carrinho vazio antes da leitura. Manter controles dependentes de JavaScript desativados na etapa de HTML.
 - Informar que a taxa de entrega depende da modalidade e do endereço. Manter Finalizar pedido desativado enquanto o envio online estiver indisponível.
 

@@ -4,12 +4,43 @@ import { normalizarCodigo, validarCampanha } from '../src/scripts/regras-cupons.
 import { processarPedido } from '../server/pedidos.js';
 import { criarHandlerCadastro } from '../server/cadastro.js';
 import { resumoPedido } from '../src/scripts/mensagem-pedido.js';
+import { cotarCupomCarrinho } from '../server/cupons.js';
 const produto={id:'burger',name:'Hambúrguer',categoryId:'burgers',price:2500,optionGroups:[],available:true};
 const entrada=()=>({identificacao:'conta',nome:'Ana Silva',telefone:'22999998888',modalidade:'retirada',itens:[{productId:'burger',selections:{},quantity:2,notes:''}],pagamento:{forma:'pix'},observacoes:'',cupom:'TESTE'});
 const usuario={id:'conta-a',confirmado:true};
 const config={segredo:'a'.repeat(64),origem:'https://burger.example'};
 const cupom={codigo:'TESTE',desconto:500};
 const deps={aberta:()=>true,produtos:async()=>[produto],banco:async()=>null,cupons:async(u,c)=>{assert.equal(u,usuario);assert.equal(c.subtotal,5000);return cupom;}};
+test('carrinho calcula o subtotal pelo catálogo sem depender da modalidade ou do total enviado', async () => {
+  const promocao = { ...produto, categoryId: 'promotions', modalidades: ['entrega'] };
+  const itens = entrada().itens.map(item => ({ ...item, price: 1 }));
+  const resultado = await cotarCupomCarrinho(usuario, {
+    acao: 'aplicar-carrinho', codigo: ' teste ', subtotal: 99999, itens,
+  }, { ...deps, produtos: async () => [promocao] });
+  assert.deepEqual(resultado, { subtotal: 5000, cupom });
+});
+
+test('somente aplicação explícita recebe cupom novo e a revalidação usa a quantidade atual', async () => {
+  const chamadas = [];
+  let recebido = false;
+  const cupons = async (dono, operacao) => {
+    assert.equal(dono, usuario);
+    chamadas.push(operacao.acao);
+    if (operacao.acao === 'receber') { recebido = true; return; }
+    if (!recebido) throw Object.assign(new Error('Cupom ainda não recebido.'), { codigo: 'COUPON_MISSING' });
+    if (operacao.subtotal < 5000) throw new Error('Valor mínimo.');
+    return cupom;
+  };
+  const corpo = { acao: 'validar-carrinho', codigo: 'TESTE', itens: entrada().itens };
+  const dependencias = { ...deps, cupons };
+  await assert.rejects(cotarCupomCarrinho(null, corpo, dependencias), /conta confirmada/);
+  await assert.rejects(cotarCupomCarrinho(usuario, corpo, dependencias), /não recebido/);
+  assert.deepEqual(chamadas, ['validar']);
+  await cotarCupomCarrinho(usuario, { ...corpo, acao: 'aplicar-carrinho' }, dependencias);
+  assert.deepEqual(chamadas, ['validar', 'validar', 'receber', 'validar']);
+  corpo.itens[0].quantity = 1;
+  await assert.rejects(cotarCupomCarrinho(usuario, corpo, dependencias), /Valor mínimo/);
+});
 test('campanha exige limites, datas coerentes, valores inteiros e público explícito',()=>{
   const c={codigo:'TESTE',tipo:'percentual',valor:1000,minimo:0,teto:2000,limite:null,inicio:'2026-12-16T18:00:00-03:00',distribuicaoFim:'2026-12-17T18:00:00-03:00',usoFim:'2027-01-17T18:00:00-03:00',publico:[]};
   assert.equal(validarCampanha(c),c);

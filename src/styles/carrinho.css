@@ -223,9 +223,51 @@
   color: var(--color-brand);
 }
 
-.cart-summary > a:first-of-type {
+.cart-coupon summary {
+  padding-block: 0.5rem;
+  color: var(--color-brand);
+  cursor: pointer;
+}
+
+.cart-coupon form {
+  display: grid;
+  gap: 0.625rem;
+  margin-block-start: 0.5rem;
+}
+
+.cart-coupon-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cart-coupon :is(input, button) {
+  min-height: 2.75rem;
+  border: 1px solid var(--color-brand);
+  border-radius: 0.375rem;
+  padding-inline: 0.75rem;
+  background: transparent;
+  color: var(--color-brand);
+  font: inherit;
+}
+
+.cart-coupon input {
+  flex: 1 1 9rem;
+  min-width: 0;
+  color: inherit;
+}
+
+.cart-coupon :is(button, a) {
   justify-self: start;
-  margin-block: 0.5rem;
+}
+
+.cart-coupon [role="status"]:empty {
+  margin: 0;
+  height: 0;
+}
+
+[data-cart-discount-row] {
+  color: var(--color-brand);
 }
 
 .cart-summary dl {

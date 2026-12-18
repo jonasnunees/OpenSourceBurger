@@ -5,6 +5,7 @@ import { criarGruposOpcoes, ajustarEscolha } from "./opcoes-produto.js";
 import { mountNavigation } from "../components/navegacao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { readSelection, saveSelection } from "./selecao-pedido.js";
+import { montarCupomCarrinho } from "./cupom-carrinho.js";
 
 mountNavigation(document.querySelector("[data-navigation]"));
 
@@ -22,6 +23,7 @@ const editError = document.querySelector("[data-cart-edit-error]");
 const editPrice = document.querySelector("[data-cart-edit-price]");
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const money = (cents) => currency.format(cents / 100);
+const atualizarCupom = montarCupomCarrinho(money);
 let products = [];
 let selection = [];
 let editingIndex = -1;
@@ -43,7 +45,7 @@ function persist(message) {
 
 // Os cartões são reconstruídos após mudanças. Devolve o foco ao controle equivalente
 // para que teclado e leitor de tela não percam a posição na lista.
-function render(focusIndex, focusSelector = "[data-cart-quantity]") {
+function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCupom = false) {
   list.replaceChildren(...selection.map((item, index) => {
     const product = products.find((entry) => entry.id === item.productId);
     const row = template.content.firstElementChild.cloneNode(true);
@@ -109,12 +111,10 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]") {
     return row;
   }));
   const count = selection.reduce((sum, item) => sum + item.quantity, 0);
-  const total = money(selection.reduce((sum, item) => sum + item.price * item.quantity, 0));
   document.querySelector("[data-cart-count]").textContent = count;
   document.querySelector("[data-cart-count]").hidden = count === 0;
   document.querySelector("[data-cart-item-count]").textContent = `${count} ${count === 1 ? "item" : "itens"}`;
-  document.querySelector("[data-cart-subtotal]").textContent = total;
-  document.querySelector("[data-cart-total]").textContent = total;
+  atualizarCupom(selection, restaurarCupom);
   content.hidden = count === 0;
   empty.hidden = count !== 0;
   if (focusIndex !== undefined) {
@@ -210,7 +210,7 @@ async function load() {
     products = await carregarProdutos();
     selection = readSelection(products);
     persist("Os preços e as opções foram atualizados. Itens indisponíveis são removidos da seleção.");
-    render();
+    render(undefined, undefined, true);
     status.hidden = true;
     if (fromRetry) document.querySelector("#titulo-carrinho").focus();
   } catch {
