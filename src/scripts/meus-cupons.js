@@ -30,7 +30,7 @@ async function carregar() {
       li.append(titulo,p);
       if(c.suspenso && !c.usado) {const aviso=document.createElement('p');aviso.textContent='Campanha suspensa. Este cupom não pode ser aplicado enquanto a suspensão estiver ativa.';li.append(aviso);}
       if(!c.usado && !c.expirado && !c.suspenso) {
-        const a=document.createElement('a'); a.href=`finalizar-pedido.html?cupom=${encodeURIComponent(c.codigo)}`; a.textContent='Usar na finalização';li.append(a);
+        const a=document.createElement('a'); a.href=`carrinho.html?cupom=${encodeURIComponent(c.codigo)}`; a.textContent='Usar no carrinho';li.append(a);
       }
       $('[data-cupons-lista]').append(li);
     }

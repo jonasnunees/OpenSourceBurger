@@ -14,6 +14,8 @@ export function montarCupomCarrinho(money) {
   const linha = resumo.querySelector('[data-cart-discount-row]');
   const finalizar = resumo.querySelector('.cart-action');
   const destino = finalizar.getAttribute('href');
+  const url = new URL(location.href);
+  let codigoSugerido = normalizarCodigo(url.searchParams.get('cupom'));
   let itens = [], subtotal = 0, codigo = '', versao = 0, acaoPendente;
 
   function mostrarDesconto(desconto = 0) {
@@ -111,6 +113,13 @@ export function montarCupomCarrinho(money) {
     } else if (candidato) {
       campo.value = '';
       aviso.textContent = '';
+    }
+    if (itens.length && codigoSugerido) {
+      if (!candidato) campo.value = codigoSugerido;
+      painel.open = true;
+      codigoSugerido = '';
+      url.searchParams.delete('cupom');
+      history.replaceState(null, '', url);
     }
   };
 }

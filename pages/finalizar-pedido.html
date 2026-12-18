@@ -60,15 +60,7 @@
           <a href="programa-fidelidade.html#premios">Voltar aos prêmios</a>
           <a href="finalizar-pedido.html">Continuar sem o prêmio</a>
         </section>
-        <section class="checkout-cupom" aria-labelledby="titulo-cupom">
-            <h2 id="titulo-cupom">Cupom de desconto</h2>
-            <label for="cupom-pedido">Código recebido na sua conta</label>
-            <input id="cupom-pedido" name="cupom" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false">
-            <button type="button" data-remover-cupom>Remover cupom</button>
-            <a href="meus-cupons.html">Consultar ou adicionar cupons</a>
-            <p>O cupom será validado ao revisar e registrar. Exige conta confirmada; não desconta entrega nem combina com resgates.</p>
-          </section>
-          <p>Sem pedido mínimo.</p>
+        <p>Sem pedido mínimo.</p>
         <button type="submit" data-revisar>Revisar valores e dados</button>
       </fieldset>
     </form>
@@ -87,7 +79,7 @@
       <p data-limpeza role="status"></p>
       <button type="button" data-novo>Iniciar outro pedido</button>
     </section>
-    <a href="carrinho.html">Voltar ao carrinho</a>
+    <a class="finalizacao-voltar" href="carrinho.html"><span aria-hidden="true">←</span> Voltar ao carrinho</a>
   </main>
   <dialog data-confirmar-novo aria-labelledby="titulo-novo-pedido">
     <h2 id="titulo-novo-pedido">Iniciar outro pedido?</h2>

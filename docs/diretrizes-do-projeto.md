@@ -83,6 +83,8 @@
 
 ## Carrinho
 
+- Exibir o botão principal “Ir para a finalização” no resumo do carrinho com itens validados. Abrir `finalizar-pedido.html` e levar o cupom aplicado para a revisão.
+- Aplicar e remover cupons no carrinho. O acesso de Meus cupons abre o campo no carrinho para confirmação. A finalização revalida o cupom recebido e apresenta o desconto na revisão. Oferecer o botão "Voltar ao carrinho" com seta para a esquerda.
 - Substituir o link Meus Cupons no resumo por “Você possui um cupom?”, com campo recolhido e ações de aplicar e remover. Exibir o desconto validado pelo servidor entre subtotal e total dos produtos. Orientar login quando necessário, revalidar quando os itens mudarem e levar o cupom aplicado para a finalização, que confere novamente a validade antes de registrar o pedido.
 - Ao clicar em Aplicar, um código elegível ainda não recebido é adicionado à conta pelas regras vigentes da campanha. Revalidar os itens pelo catálogo no servidor, sem aceitar subtotal enviado pelo navegador. Revalidar após alterações no carrinho sem receber novos cupons automaticamente.
 
