@@ -16,7 +16,6 @@ export function montarResgate(form, produtos, rewardDefinitions) {
     const definicao=rewardDefinitions.find(r=>r.id===escolha.value);
     aviso.textContent=definicao?'Confirme a variante e os pontos na revisão antes de registrar.':'';
     if(!definicao) return;
-    form.elements.namedItem('identificacao').value='conta';
     const label=document.createElement('label'); label.textContent='Variante do prêmio';
     const variante=document.createElement('select'); variante.name='variantePremio';
     const variantes=variantesPremio(definicao,produtos);

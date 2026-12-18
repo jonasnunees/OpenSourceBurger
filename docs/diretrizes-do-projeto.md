@@ -652,6 +652,8 @@ As definições abaixo resolvem as pendências correspondentes da seção anteri
 
 ### Finalização integrada - 16/12/2026
 
+- Verificar a sessão antes de mostrar a identificação. Usar automaticamente a conta confirmada e carregar nome, WhatsApp e endereços salvos. Exibir a opção de entrar e a ação explícita de revisar como visitante quando a consulta confirmar ausência de sessão válida. Falha de consulta permite nova tentativa. Uma tentativa já iniciada mantém a identificação original.
+
 - Implementar pages/finalizar-pedido.html e módulos próprios de regras, mensagem e coordenação, usando a seleção compartilhada do carrinho. Nome e WhatsApp são obrigatórios; na conta, exigir também WhatsApp preenchido no perfil. Visitante é uma escolha explícita; sessão vencida não deve ser convertida silenciosamente em pedido visitante.
 - Entrega permite selecionar o endereço padrão da conta ou preencher manualmente, sem salvar automaticamente na conta. Campos do CEP permanecem corrigíveis. GET /api/cep consulta ViaCEP no servidor sem encaminhar identidade; tratar CEP inválido, inexistente, indisponível e respostas atrasadas.
 - POST /api/auth/finalizar oferece revisar, registrar e consultar, com origem própria, proteção por cabeçalho, limite persistente por IP, corpo limitado e no-store. GET /api/auth/pedidos exige sessão confirmada e consulta somente os 50 registros mais recentes da conta autenticada. O contexto de proprietário vem exclusivamente do provedor.

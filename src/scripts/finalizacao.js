@@ -16,6 +16,7 @@ const $=seletor=>document.querySelector(seletor);
 const form=$('[data-formulario]'), campo=nome=>form.elements.namedItem(nome);
 const chaveLocal='osb:tentativa-pedido:v1';
 let tentativa, entrada, revisao, itens=[], enderecos=[], ocupado=false, geracao=0, cepGeracao=0, incerto=false;
+let sessao='verificando', identificacao, inicializado=false;
 let lerResgate=()=>null;
 const aviso=texto=>{$('[data-aviso]').textContent=texto;};
 const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -34,14 +35,15 @@ function lerTentativa() {
 }
 function bloquear(valor) {
   ocupado=valor;
-  $('[data-campos]').disabled=valor || incerto;
-  $('[data-registrar]').disabled=valor || !revisao || incerto;
+  const aguardaSessao=['verificando','erro'].includes(sessao)
+    || (identificacao==='conta' && sessao!=='autenticado');
+  $('[data-campos]').disabled=valor || incerto || aguardaSessao;
+  $('[data-registrar]').disabled=valor || !revisao || incerto || aguardaSessao;
   $('[data-retomar]').disabled=valor;
   form.setAttribute('aria-busy',String(valor));
 }
 function invalidar() { revisao=null; $('[data-revisao]').hidden=true; }
 function atualizarCampos() {
-  $('[data-carregar-conta]').hidden=campo('identificacao').value!=='conta';
   $('[data-endereco]').hidden=campo('modalidade').value!=='entrega';
   for(const nome of Object.keys(camposEndereco)) campo(nome).required=campo('modalidade').value==='entrega' && !['complemento','referencia'].includes(nome);
   $('[data-bandeira]').hidden=!['credito','debito'].includes(campo('forma').value);
@@ -55,10 +57,11 @@ campo('cupom').addEventListener('input',()=>guardarCupomPedido(''));
 
 async function carregarConta() {
   const atual=geracao;
+  $('[data-carregar-conta]').hidden=true;
+  aviso('Carregando os dados da sua conta.');
   bloquear(true);
   try {
-    const conta=await solicitarAuth('conta');
-    const lista=await solicitarAuth('enderecos');
+    const [conta, lista]=await Promise.all([solicitarAuth('conta'), solicitarAuth('enderecos')]);
     if(atual!==geracao) return;
     campo('nome').value=conta.nome; campo('telefone').value=conta.telefone || '';
     enderecos=lista.enderecos;
@@ -67,8 +70,13 @@ async function carregarConta() {
     $('[data-salvos]').hidden=!enderecos.length;
     campo('salvo').value=enderecos.find(e=>e.is_primary)?.id || '';
     preencherSalvo();
-    aviso('Conta carregada. Confira o WhatsApp e confirme o endereço escolhido.');
-  } catch(e) { if(atual===geracao) aviso(e.message+' Entre na conta ou escolha visitante.'); }
+    aviso(conta.telefone?'Confira seus dados e revise os valores.':'Cadastre seu WhatsApp em Minha conta antes de finalizar o pedido.');
+  } catch(e) {
+    if(atual===geracao) {
+      $('[data-carregar-conta]').hidden=false;
+      aviso(e.message);
+    }
+  }
   finally { if(atual===geracao) bloquear(false); }
 }
 function preencherSalvo() {
@@ -97,7 +105,7 @@ $('[data-remover-cupom]').addEventListener('click',()=>{
   campo('cupom').value=''; invalidar(); aviso('Cupom removido. Revise para atualizar o total.');
 });
 function lerEntrada() {
-  const e={identificacao:campo('identificacao').value,nome:campo('nome').value,telefone:campo('telefone').value,modalidade:campo('modalidade').value,itens,observacoes:campo('observacoes').value,pagamento:{forma:campo('forma').value}};
+  const e={identificacao,nome:campo('nome').value,telefone:campo('telefone').value,modalidade:campo('modalidade').value,itens,observacoes:campo('observacoes').value,pagamento:{forma:campo('forma').value}};
   if(e.modalidade==='entrega') e.endereco=Object.fromEntries(Object.keys(camposEndereco).map(nome=>[nome,campo(nome).value]));
   if(['credito','debito'].includes(e.pagamento.forma)) e.pagamento.bandeira=campo('bandeira').value;
   if(e.pagamento.forma==='dinheiro') {
@@ -192,6 +200,10 @@ $('[data-registrar]').addEventListener('click',async()=>{
 });
 async function retomar() {
   if(ocupado || !tentativa) return;
+  if(tentativa.identificacao==='conta' && sessao!=='autenticado') {
+    aviso('Entre na mesma conta para consultar o pedido.');
+    return;
+  }
   const atual=geracao; incerto=true; bloquear(true);
   try {
     const r=await solicitarAuth('finalizar',{acao:'consultar',...tentativa});
@@ -200,14 +212,14 @@ async function retomar() {
     else {
       incerto=false;
       invalidar(); await preparar();
-      aviso('Nenhum registro encontrado para esta tentativa. Confira os dados e revise novamente.');
+      if(identificacao==='visitante') aviso('Nenhum registro encontrado para esta tentativa. Confira os dados e revise novamente.');
     }
   } catch(e) { if(atual===geracao) aviso(e.message+' Nenhum novo pedido será enviado. Se necessário, entre na mesma conta para consultar.'); }
   finally { if(atual===geracao) bloquear(false); }
 }
 $('[data-retomar]').addEventListener('click',retomar);
 $('[data-atualizar-pedido]').addEventListener('click',retomar);
-$('[data-verificar-sessao]').addEventListener('click',()=>void verificarSessao());
+$('[data-verificar-sessao]').addEventListener('click',()=>void iniciar());
 $('[data-novo]').addEventListener('click',()=>{
   if(!$('[data-limpeza]').textContent.startsWith('Os itens')) { $('[data-confirmar-novo]').showModal(); return; }
   try {sessionStorage.removeItem(chaveLocal);}catch { aviso('Não foi possível encerrar o acesso a esta tentativa.'); return; }
@@ -224,25 +236,46 @@ async function preparar() {
   const produtos=await carregarProdutos();
   if(atual!==geracao) return;
   itens=readSelection(produtos);
-  const premios=await carregarPremios();if(atual!==geracao)return;
+  const premios=await carregarPremios();
+  if(sessao==='verificando') await verificarSessao();
+  if(atual!==geracao || !['autenticado','visitante','pendente'].includes(sessao)) return;
   lerResgate=montarResgate(form,produtos,premios);
-  if(tentativa) campo('identificacao').value=tentativa.identificacao;
-  form.hidden=false; atualizarCampos(); aviso('Preencha os dados e revise os valores.');
+  identificacao=tentativa?.identificacao ?? (sessao==='autenticado'?'conta':'visitante');
+  const conta=identificacao==='conta';
+  $('[data-identificacao]').textContent=conta?'Pedido vinculado à sua conta.':'Pedido como visitante.';
+  $('[data-revisar]').textContent=conta?'Revisar valores e dados':'Revisar pedido como visitante';
+  $('[data-retomar]').hidden=true;
+  form.hidden=false; atualizarCampos(); bloquear(false);
+  if(conta) await carregarConta();
+  else aviso('Preencha os dados e revise os valores.');
 }
 async function iniciar() {
+  inicializado=false;
+  const atual=geracao;
+  await verificarSessao();
+  if(atual!==geracao) return;
+  if(!['autenticado','visitante','pendente'].includes(sessao)) return;
+  inicializado=true;
   const codigoUrl=normalizarCodigo(new URLSearchParams(location.search).get('cupom'));
   const codigo=codigoUrl || lerCupomPedido();
   if(codigo) {
-    campo('cupom').value=codigo; campo('identificacao').value='conta';
+    campo('cupom').value=codigo;
     if(codigoUrl && guardarCupomPedido(codigoUrl)) history.replaceState(null,'',location.pathname);
   }
   tentativa=lerTentativa();
-  if(tentativa) { incerto=true; $('[data-retomar]').hidden=false; await retomar(); }
+  identificacao=tentativa?.identificacao;
+  if(tentativa) {
+    incerto=true; $('[data-retomar]').hidden=false;
+    await retomar();
+  }
   else try { await preparar(); } catch { aviso('Não foi possível carregar o catálogo. Recarregue a página; sua seleção foi preservada.'); }
 }
 // Oculta e limpa conteúdo pessoal no histórico. Respostas de uma visita anterior são ignoradas.
 window.addEventListener('pagehide',()=>{
   geracao++; cepGeracao++; ocupado=false; entrada=null; revisao=null; itens=[]; enderecos=[];
+  inicializado=false; identificacao=undefined;
+  campo('salvo').replaceChildren(new Option('Preencher manualmente',''));
+  $('[data-salvos]').hidden=true;
   form.reset(); form.hidden=true;
   $('[data-resultado]').hidden=true; $('[data-revisao]').hidden=true;
   $('[data-comprovante]').textContent=''; $('[data-resumo]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
@@ -251,17 +284,31 @@ window.addEventListener('pageshow',e=>{if(e.persisted) void iniciar();});
 // A conta pode ser encerrada em outra aba enquanto esta tela está aberta.
 // Ocultamos os dados durante a consulta e recuperamos o pedido pela API após validar a sessão.
 observarSessao(estado=>{
+  sessao=estado.tipo;
   $('[data-verificar-sessao]').hidden=estado.tipo!=='erro';
-  if(campo('identificacao').value!=='conta' && tentativa?.identificacao!=='conta') return;
-  if(estado.tipo==='autenticado') {
-    if(tentativa) { ocupado=false; void retomar(); }
-    else form.hidden=false;
+  $('[data-entrar]').hidden=!['visitante','pendente'].includes(sessao);
+  if(!inicializado) {
+    aviso(sessao==='erro'?estado.mensagem:'Preparando finalização.');
     return;
   }
+  bloquear(ocupado);
+  if(sessao==='verificando') return;
+  if(sessao==='autenticado') {
+    if(form.hidden && $('[data-resultado]').hidden && identificacao==='conta' && !ocupado) void iniciar();
+    else if(identificacao==='visitante' && !tentativa && !form.hidden) {
+      geracao++; cepGeracao++; invalidar();
+      form.hidden=true;
+      void iniciar();
+    }
+    return;
+  }
+  if(sessao==='erro') aviso(estado.mensagem);
+  if(identificacao!=='conta') return;
   geracao++; cepGeracao++; ocupado=false; invalidar();
   form.hidden=true; $('[data-resultado]').hidden=true;
   $('[data-comprovante]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
-  if(['visitante','pendente'].includes(estado.tipo)) { form.reset(); enderecos=[]; campo('salvo').replaceChildren(new Option('Preencher manualmente','')); }
-  aviso(estado.tipo==='verificando'?'Revalidando a sessão.':'Entre novamente na mesma conta para continuar ou recuperar o pedido registrado.');
+  form.reset(); enderecos=[]; campo('salvo').replaceChildren(new Option('Preencher manualmente',''));
+  $('[data-salvos]').hidden=true;
+  aviso(sessao==='erro'?estado.mensagem:'Entre novamente na mesma conta para continuar ou recuperar o pedido registrado.');
 });
 void iniciar();

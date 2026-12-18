@@ -18,15 +18,14 @@
   <main id="conteudo-principal" class="finalizacao">
     <h1>Finalizar pedido</h1>
     <p role="status" aria-atomic="true" data-aviso>Preparando finalização.</p>
-    <p><a href="login.html?destino=%2Fpages%2Ffinalizar-pedido.html">Entrar na conta ou recuperar acesso</a></p>
+    <p data-entrar hidden><a href="login.html?destino=%2Fpages%2Ffinalizar-pedido.html">Entrar na conta ou recuperar acesso</a></p>
     <button type="button" data-retomar hidden>Consultar resultado da tentativa</button>
     <button type="button" data-verificar-sessao hidden>Tentar verificar a sessão novamente</button>
     <form data-formulario hidden>
       <fieldset data-campos>
         <legend>Identificação</legend>
-        <label>Como deseja pedir?<select name="identificacao"><option value="visitante">Como visitante</option><option value="conta">Usar minha conta</option></select></label>
-        <p><a href="login.html?destino=%2Fpages%2Ffinalizar-pedido.html">Entrar ou criar uma conta</a> para usar endereços salvos e histórico.</p>
-        <button type="button" data-carregar-conta hidden>Carregar minha conta e endereços</button>
+        <p data-identificacao></p>
+        <button type="button" data-carregar-conta hidden>Tentar carregar os dados da conta novamente</button>
         <label>Nome completo<input name="nome" autocomplete="name" required minlength="3" maxlength="150"></label>
         <label>WhatsApp com DDD<input name="telefone" autocomplete="tel-national" type="tel" required maxlength="20"></label>
         <label>Modalidade<select name="modalidade"><option value="retirada">Retirada — sem taxa</option><option value="entrega">Entrega</option></select></label>
@@ -71,7 +70,7 @@
             <p>O cupom será validado ao revisar e registrar. Exige conta confirmada; não desconta entrega nem combina com resgates.</p>
           </section>
           <p>Sem pedido mínimo. Resgates ainda indisponíveis.</p>
-        <button type="submit">Revisar valores e dados</button>
+        <button type="submit" data-revisar>Revisar valores e dados</button>
       </fieldset>
     </form>
     <section data-revisao hidden aria-labelledby="titulo-revisao">
