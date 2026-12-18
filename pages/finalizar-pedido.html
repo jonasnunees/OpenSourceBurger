@@ -102,18 +102,18 @@
     </section>
     <section data-resultado hidden aria-labelledby="titulo-resultado">
       <h2 id="titulo-resultado">Pedido registrado</h2>
-      <p>Registrado — confirme o atendimento pelo WhatsApp.</p><pre data-comprovante></pre>
-      <p>Toque em Enviar no WhatsApp. A equipe informa o aceite e o andamento no painel; consulte novamente este pedido para atualizar a situação. Cancelamentos devem ser solicitados à loja pelo WhatsApp ou presencialmente.</p>
-      <button type="button" data-atualizar-pedido>Atualizar situação do pedido</button>
-      <p>Se pediu como visitante, guarde o número e a mensagem no WhatsApp. O acesso a este resumo pode ser perdido ao fechar a aba.</p>
-      <a data-whatsapp target="_blank" rel="noopener noreferrer">Abrir mensagem no WhatsApp (nova aba)</a>
+      <section aria-labelledby="titulo-andamento">
+        <h3 id="titulo-andamento">Andamento do pedido</h3>
+        <ol class="pedido-etapas" role="list" data-etapas-pedido></ol>
+        <p data-situacao-pedido role="status" aria-atomic="true"></p>
+        <p data-falha-andamento role="status"></p>
+      </section>
+      <p data-orientacao-envio>Toque em Enviar no WhatsApp para que a loja receba seu pedido.</p>
+      <pre data-comprovante></pre>
+      <p>Para solicitar um cancelamento, fale com a loja pelo WhatsApp ou presencialmente.</p>
+      <p data-orientacao-visitante hidden>Guarde o número do pedido e a conversa no WhatsApp. O acompanhamento como visitante está disponível nesta aba até você voltar à página inicial ou fechar a aba.</p>
       <p data-limpeza role="status"></p>
-      <button type="button" data-novo>Iniciar outro pedido</button>
+      <a href="../index.html" data-voltar-inicio>Voltar à página inicial</a>
     </section>
   </main>
-  <dialog data-confirmar-novo aria-labelledby="titulo-novo-pedido">
-    <h2 id="titulo-novo-pedido">Iniciar outro pedido?</h2>
-    <p>O pedido anterior já está registrado. Confira o carrinho para não pedir os mesmos itens novamente. Esta ação encerra o acesso ao resumo desta tentativa nesta aba; guarde o número e a mensagem no WhatsApp.</p>
-    <form method="dialog"><button value="cancelar">Voltar ao pedido registrado</button><button value="novo">Entendi, vou revisar o carrinho para outro pedido</button></form>
-  </dialog>
 </body></html>

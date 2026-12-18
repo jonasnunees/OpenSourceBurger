@@ -5,7 +5,7 @@ import { solicitarAuth, observarSessao, verificarSessao } from './sessao.js';
 import { camposEndereco, validarEndereco, mesmoEndereco } from './regras-enderecos.js';
 import { bandeiras } from './regras-finalizacao.js';
 import { resumoPedido, linkPedido } from './mensagem-pedido.js';
-import { situacoesPedido } from './regras-administracao.js';
+import { proximasSituacoes, situacoesPedido } from './regras-administracao.js';
 import { montarResgate } from './resgate-finalizacao.js';
 import { guardarCupomPedido, lerCupomPedido } from './cupom-pedido.js';
 import { normalizarCodigo } from './regras-cupons.js';
@@ -15,6 +15,12 @@ mountNavigation(document.querySelector('[data-navigation]'));
 const $=seletor=>document.querySelector(seletor);
 const form=$('[data-formulario]'), campo=nome=>form.elements.namedItem(nome);
 const escolha=$('[data-identificar-pedido]');
+const resultado=$('[data-resultado]');
+const etapasPedido=$('[data-etapas-pedido]');
+const situacaoPedido=$('[data-situacao-pedido]');
+const falhaAndamento=$('[data-falha-andamento]');
+const intervaloAndamento=15000;
+let pedidoExibido, timerAndamento, consultaAndamento;
 const chaveLocal='osb:tentativa-pedido:v1';
 let tentativa, entrada, revisao, itens=[], enderecos=[], ocupado=false, geracao=0, cepGeracao=0, incerto=false;
 let sessao='verificando', identificacao, inicializado=false;
@@ -322,6 +328,77 @@ async function limparEnviados(pedido) {
     $('[data-limpeza]').textContent='Os itens registrados foram retirados do carrinho.';
   } catch { $('[data-limpeza]').textContent='O pedido está registrado, mas não foi possível atualizar o carrinho. Confira-o antes de fazer outro pedido.'; }
 }
+function mostrarAndamento(pedido) {
+  pedidoExibido=pedido;
+  falhaAndamento.textContent='';
+  const texto=`Situação atual: ${situacoesPedido[pedido.situacao] ?? 'Indisponível'}.`;
+  if(situacaoPedido.textContent===texto) return;
+  const etapas=[];
+  for(let etapa='registrado'; etapa; [etapa]=proximasSituacoes(etapa,pedido.dados.modalidade)) {
+    etapas.push(etapa);
+  }
+  const cancelado=pedido.situacao==='cancelado';
+  if(cancelado) {
+    const anterior=pedido.historico?.findLast(evento=>evento.situacao==='cancelado')?.anterior;
+    etapas.splice(Math.max(1,etapas.indexOf(anterior)+1),etapas.length,'cancelado');
+  }
+  const atual=etapas.indexOf(pedido.situacao);
+  etapasPedido.replaceChildren(...etapas.map((etapa,indice)=>{
+    const item=document.createElement('li');
+    item.textContent=situacoesPedido[etapa];
+    if(indice<=atual) item.dataset.alcancada='';
+    if(indice===atual) item.setAttribute('aria-current','step');
+    return item;
+  }));
+  situacaoPedido.textContent=texto;
+  $('[data-orientacao-envio]').hidden=pedido.situacao!=='registrado';
+}
+function agendarAndamento(atraso=intervaloAndamento) {
+  clearTimeout(timerAndamento);
+  if(document.hidden || resultado.hidden || !pedidoExibido || consultaAndamento
+    || ['concluido','cancelado'].includes(pedidoExibido.situacao)) return;
+  timerAndamento=setTimeout(atualizarAndamento,atraso);
+}
+async function atualizarAndamento() {
+  if(document.hidden || resultado.hidden) return;
+  if(tentativa.identificacao==='conta' && sessao!=='autenticado') {
+    agendarAndamento();
+    return;
+  }
+  const consulta={};
+  consultaAndamento=consulta;
+  const { chave, segredo, identificacao }=tentativa;
+  let proximaConsulta=intervaloAndamento;
+  try {
+    const { pedido }=await solicitarAuth('finalizar',{acao:'consultar',chave,segredo,identificacao});
+    if(consultaAndamento!==consulta) return;
+    if(!pedido || pedido.numero!==pedidoExibido.numero) throw new Error();
+    if(pedido.situacao!==pedidoExibido.situacao) {
+      $('[data-comprovante]').textContent=resumoPedido(pedido)+$('[data-comprovante]').textContent.slice(resumoPedido(pedidoExibido).length);
+    }
+    mostrarAndamento(pedido);
+  } catch(erro) {
+    if(consultaAndamento!==consulta) return;
+    if(erro.status===429) proximaConsulta=60000;
+    const mensagem='Não foi possível atualizar agora. Tentaremos novamente em instantes.';
+    if(falhaAndamento.textContent!==mensagem) falhaAndamento.textContent=mensagem;
+  } finally {
+    if(consultaAndamento===consulta) {
+      consultaAndamento=null;
+      agendarAndamento(proximaConsulta);
+    }
+  }
+}
+function limparAndamento() {
+  clearTimeout(timerAndamento);
+  consultaAndamento=null;
+  pedidoExibido=null;
+  etapasPedido.replaceChildren();
+  situacaoPedido.textContent='';
+  falhaAndamento.textContent='';
+}
+document.addEventListener('visibilitychange',()=>agendarAndamento(0));
+
 async function mostrarPedido(pedido, abrir=false) {
   const pagina=geracao;
   incerto=false; form.hidden=true; $('[data-revisao]').hidden=true; $('[data-retomar]').hidden=true;
@@ -333,13 +410,15 @@ async function mostrarPedido(pedido, abrir=false) {
       $('[data-comprovante]').textContent+=`\nSaldo atual: ${new Intl.NumberFormat('pt-BR').format(BigInt(resultado.saldo))} pontos.`;
     } catch { if(pagina!==geracao) return; $('[data-comprovante]').textContent+='\nResgate registrado. Consulte o saldo atualizado em Meus pontos.'; }
   }
-  const link=$('[data-whatsapp]'); link.href=linkPedido(pedido);
-  $('[data-resultado]').hidden=false;
-  aviso(`Situação na última consulta: ${situacoesPedido[pedido.situacao] || 'Registrado'}. Envie a mensagem pelo WhatsApp e consulte novamente para acompanhar as alterações da equipe.`);
+  $('[data-orientacao-visitante]').hidden=tentativa.identificacao!=='visitante';
+  mostrarAndamento(pedido);
+  resultado.hidden=false;
+  aviso('');
+  agendarAndamento();
   const atual=geracao;
   await limparEnviados(pedido);
   // Navega na mesma aba após a gravação, sem depender de pop-up liberado pelo navegador.
-  if(abrir && atual===geracao) location.assign(link.href);
+  if(abrir && atual===geracao) location.assign(linkPedido(pedido));
 }
 $('[data-registrar]').addEventListener('click',async()=>{
   if(ocupado || !revisao || incerto) return;
@@ -382,18 +461,13 @@ async function retomar() {
   finally { if(atual===geracao) bloquear(false); }
 }
 $('[data-retomar]').addEventListener('click',retomar);
-$('[data-atualizar-pedido]').addEventListener('click',retomar);
 $('[data-verificar-sessao]').addEventListener('click',()=>void iniciar());
-$('[data-novo]').addEventListener('click',()=>{
-  if(!$('[data-limpeza]').textContent.startsWith('Os itens')) { $('[data-confirmar-novo]').showModal(); return; }
-  try {sessionStorage.removeItem(chaveLocal);}catch { aviso('Não foi possível encerrar o acesso a esta tentativa.'); return; }
-  location.assign('cardapio.html');
-});
-$('[data-confirmar-novo]').addEventListener('close',()=>{
-  if($('[data-confirmar-novo]').returnValue!=='novo') { $('[data-novo]').focus(); return; }
+$('[data-voltar-inicio]').addEventListener('click',evento=>{
   try { sessionStorage.removeItem(chaveLocal); }
-  catch { aviso('Não foi possível encerrar o acesso a esta tentativa.'); return; }
-  location.assign('carrinho.html');
+  catch {
+    evento.preventDefault();
+    aviso('Não foi possível encerrar o acesso a esta tentativa.');
+  }
 });
 async function preparar(visitanteEscolhido=false) {
   const atual=geracao;
@@ -477,7 +551,8 @@ window.addEventListener('pagehide',()=>{
   lerResgate=()=>null;
   form.reset(); form.hidden=true;
   $('[data-resultado]').hidden=true; $('[data-revisao]').hidden=true;
-  $('[data-comprovante]').textContent=''; $('[data-resumo]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
+  limparAndamento();
+  $('[data-comprovante]').textContent=''; $('[data-resumo]').textContent='';
 });
 window.addEventListener('pageshow',e=>{
   if(e.persisted) {
@@ -517,7 +592,8 @@ observarSessao(estado=>{
   if(identificacao!=='conta') return;
   geracao++; cepGeracao++; ocupado=false; invalidar();
   form.hidden=true; $('[data-resultado]').hidden=true;
-  $('[data-comprovante]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
+  limparAndamento();
+  $('[data-comprovante]').textContent='';
   form.reset(); limparEnderecos();
   aviso(sessao==='erro'?estado.mensagem:'Entre novamente na mesma conta para continuar ou recuperar o pedido registrado.');
 });

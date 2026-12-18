@@ -36,7 +36,7 @@ Pedidos, resumo e filtros usam Brasília. Consultas aceitam intervalos de até 3
 
 O resumo soma valores dos pedidos concluídos pela data de criação. Ele não comprova recebimento financeiro. Não há cobrança online, marcação de pagamento, reembolso, concessão de cupons ou crédito automático de pontos nessa operação.
 
-Clientes autenticados consultam o andamento em Meus pedidos. Visitantes usam o acesso privado guardado na aba da finalização e o botão Atualizar situação do pedido. Não existe consulta pública pelo número. Fechar a aba pode perder a capacidade de consulta do visitante.
+Na confirmação, a situação é atualizada automaticamente para clientes autenticados e visitantes. Clientes autenticados também podem consultar o andamento em Meus pedidos. O acesso do visitante é privado e fica guardado na aba da finalização até voltar à página inicial ou fechar a aba. A consulta exige esse acesso e não pode ser feita pelo número do pedido.
 
 ## Consistência e segurança
 

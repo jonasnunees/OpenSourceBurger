@@ -1,5 +1,11 @@
 # Diretrizes do OpenSourceBurger
 
+## Andamento na confirmação do pedido (18/12/2026)
+
+- Na confirmação, mostrar as etapas em uma barra horizontal com marcadores e conexões cinza para etapas futuras e laranja para etapas alcançadas. Usar a etapa de entrega ou retirada conforme a modalidade e mostrar o cancelamento quando registrado.
+- Atualizar pela consulta autorizada existente para visitantes e contas a cada quinze segundos enquanto a tela estiver visível e o pedido estiver em andamento. Consultar ao voltar à aba, preservar a última situação conhecida em falhas temporárias e repetir automaticamente.
+- Retirar os botões de atualização manual e de abertura avulsa da mensagem na confirmação. Preservar a abertura do WhatsApp ao registrar o pedido. A ação “Voltar à página inicial” encerra o acompanhamento dessa tentativa na aba.
+
 ## Apresentação do projeto no README (17/12/2026)
 
 - Manter o README da raiz como apresentação do projeto, destacando a proposta, funcionalidades, experiência do cliente e recursos do estabelecimento, com identidade visual, acesso ao site e capturas reais de algumas telas. Usar linguagem acessível, sem transformar o arquivo em manual técnico para desenvolvedores.

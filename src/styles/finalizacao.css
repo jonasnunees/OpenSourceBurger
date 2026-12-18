@@ -18,7 +18,8 @@
 .finalizacao label { display: grid; gap: .4rem; margin: 1rem 0; }
 .finalizacao input, .finalizacao select, .finalizacao textarea { width: 100%; min-width: 0; min-height: 44px; padding: .65rem; border: 1px solid var(--color-muted); border-radius: .4rem; color: var(--color-content); background: var(--color-field); font: inherit; }
 .finalizacao button, .finalizacao a { display: inline-block; min-height: 44px; padding: .65rem; overflow-wrap: anywhere; }
-.finalizacao button, .finalizacao [data-whatsapp] { background: var(--color-brand); color: var(--color-on-brand); border: 0; border-radius: .5rem; font: inherit; font-weight: 800; cursor: pointer; }
+.finalizacao button, .finalizacao [data-voltar-inicio] { background: var(--color-brand); color: var(--color-on-brand); border: 0; border-radius: .5rem; font: inherit; font-weight: 800; cursor: pointer; }
+.finalizacao [data-voltar-inicio] { text-decoration: none; }
 .finalizacao button:disabled { opacity: .55; cursor: wait; }
 .finalizacao section { margin: 1.25rem 0; }
 .finalizacao [data-endereco] button { margin-block: .25rem; }
@@ -39,9 +40,44 @@
   background: var(--color-surface);
 }
 .finalizacao pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--color-surface); padding: 1rem; border-radius: .5rem; }
-[data-confirmar-novo] { max-width: min(90vw, 28rem); max-height: 85dvh; overflow-y: auto; padding: 1.25rem; border: 1px solid var(--color-brand); border-radius: .6rem; background: var(--color-surface); color: var(--color-content); }
-[data-confirmar-novo] button { min-height: 44px; padding: .6rem; margin: .3rem; font: inherit; }
-[data-confirmar-novo]::backdrop { background: #000b; }
+.pedido-etapas {
+  display: flex;
+  list-style: none;
+  margin-block: 1rem .5rem;
+  padding: 0;
+}
+.pedido-etapas li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 1.5rem .125rem 0;
+  text-align: center;
+  font-size: .75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  --cor-etapa: var(--color-muted);
+}
+.pedido-etapas [data-alcancada] { --cor-etapa: var(--color-brand); }
+.pedido-etapas li[aria-current="step"] { font-weight: 800; }
+.pedido-etapas li::before, .pedido-etapas li:not(:first-child)::after {
+  content: "";
+  position: absolute;
+  background: var(--cor-etapa);
+}
+.pedido-etapas li::before {
+  inset-block-start: 0;
+  inset-inline-start: calc(50% - .375rem);
+  z-index: 1;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+}
+.pedido-etapas li:not(:first-child)::after {
+  inset-block-start: .3125rem;
+  inset-inline-end: 50%;
+  width: 100%;
+  height: .125rem;
+}
 
 .finalizacao-acoes {
   margin-top: 1rem;
