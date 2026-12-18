@@ -170,11 +170,19 @@ body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-
 body:has(.administracao) input[type="checkbox"] { display: inline-block; width: 1.25rem; min-height: 1.25rem; accent-color: var(--color-brand); }
 [data-produto-precos] [role="alert"]:empty { display: none; }
 [data-pedido-total] { font-weight: 800; }
+/* O texto identifica a situação, e a cor ajuda a localizar o pedido na lista. */
+[data-situacao="registrado"] { --cor-situacao-pedido: var(--color-warning); }
+[data-situacao="confirmado"] { --cor-situacao-pedido: var(--color-success); }
+[data-situacao="em_preparo"] { --cor-situacao-pedido: #90caf9; }
+[data-situacao="saiu_entrega"] { --cor-situacao-pedido: #ce93d8; }
+[data-situacao="pronto_retirada"] { --cor-situacao-pedido: #80deea; }
+[data-situacao="concluido"] { --cor-situacao-pedido: #80cbc4; }
+[data-situacao="cancelado"] { --cor-situacao-pedido: #ff7976; }
 [data-pedido-situacao],
-[data-detalhes-situacao] { color: var(--color-warning); font-weight: 800; }
-/* A situação continua escrita por extenso; a cor é somente um reforço visual. */
-body:has(.administracao) [data-situacao="concluido"] { border-color: var(--color-success); }
-body:has(.administracao) [data-situacao="cancelado"] { border-color: var(--color-danger); }
+[data-detalhes-situacao] { color: var(--cor-situacao-pedido, var(--color-content)); font-weight: 800; }
+body:has(.administracao) :is(article, button):is([data-situacao="concluido"], [data-situacao="cancelado"]) {
+  border-color: var(--cor-situacao-pedido);
+}
 [data-admin-auditoria] > li,
 [data-detalhes-historico] > li,
 [data-detalhes-itens] > li {

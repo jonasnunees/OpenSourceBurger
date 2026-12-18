@@ -272,6 +272,7 @@ function preencherDetalhes(pedido) {
   texto('[data-detalhes-cupom]', d.cupom ? `${d.cupom.codigo}: ${dinheiro(d.cupom.desconto)}` : 'Sem cupom');
   texto('[data-detalhes-numero]', '#' + pedido.numero);
   texto('[data-detalhes-situacao]', situacoesPedido[pedido.situacao]);
+  $('[data-detalhes-situacao]').dataset.situacao = pedido.situacao;
   tempo($('[data-detalhes-data]'), pedido.criadoEm);
   texto('[data-detalhes-nome]', d.nome); texto('[data-detalhes-whatsapp]', d.telefone);
   texto('[data-detalhes-modalidade]', d.modalidade === 'entrega' ? 'Entrega' : 'Retirada');
