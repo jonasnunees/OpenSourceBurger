@@ -9,6 +9,7 @@ import { situacoesPedido } from './regras-administracao.js';
 import { montarResgate } from './resgate-finalizacao.js';
 import { guardarCupomPedido, lerCupomPedido } from './cupom-pedido.js';
 import { normalizarCodigo } from './regras-cupons.js';
+import { consultarSituacaoAtendimento } from './aviso-loja-fechada.js';
 
 mountNavigation(document.querySelector('[data-navigation]'));
 const $=seletor=>document.querySelector(seletor);
@@ -23,7 +24,22 @@ let cupom='';
 const aviso=texto=>{$('[data-aviso]').textContent=texto;};
 const avisoRevisao=$('[data-aviso-revisao]');
 const avisoRegistro=$('[data-aviso-registro]');
+const avisoAtendimento=$('[data-aviso-atendimento]');
 const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+
+async function atualizarAvisoAtendimento() {
+  const atual=geracao;
+  avisoAtendimento.textContent='';
+  try {
+    const { aberta, aceitando }=await consultarSituacaoAtendimento();
+    if(atual!==geracao || aberta!==false) return;
+    avisoAtendimento.textContent=aceitando===false
+      ? 'Novos pedidos estão temporariamente pausados. Seu carrinho ficará disponível para você voltar depois.'
+      : 'A loja está fechada. Seu carrinho ficará disponível para você voltar no horário de atendimento.';
+  } catch {
+    // A revisão do pedido ainda consulta o atendimento no servidor.
+  }
+}
 
 // Só guardamos a capacidade aleatória de consultar esta tentativa. Nome, endereço e
 // comprovante permanecem na memória; o segredo nunca entra em URL ou mensagem.
@@ -463,7 +479,12 @@ window.addEventListener('pagehide',()=>{
   $('[data-resultado]').hidden=true; $('[data-revisao]').hidden=true;
   $('[data-comprovante]').textContent=''; $('[data-resumo]').textContent=''; $('[data-whatsapp]').removeAttribute('href');
 });
-window.addEventListener('pageshow',e=>{if(e.persisted) void iniciar();});
+window.addEventListener('pageshow',e=>{
+  if(e.persisted) {
+    void iniciar();
+    void atualizarAvisoAtendimento();
+  }
+});
 // A conta pode ser encerrada em outra aba enquanto esta tela está aberta.
 // Ocultamos os dados durante a consulta e recuperamos o pedido pela API após validar a sessão.
 observarSessao(estado=>{
@@ -501,3 +522,4 @@ observarSessao(estado=>{
   aviso(sessao==='erro'?estado.mensagem:'Entre novamente na mesma conta para continuar ou recuperar o pedido registrado.');
 });
 void iniciar();
+void atualizarAvisoAtendimento();

@@ -1,6 +1,16 @@
 const chaveAviso = 'osb:aviso-loja-fechada:exibido-em';
 const intervaloAviso = 60 * 60 * 1000;
 
+let consultaAtendimento;
+export function consultarSituacaoAtendimento() {
+  consultaAtendimento ??= (async () => {
+    const resposta = await fetch('/api/atendimento', { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    if (!resposta.ok) throw new Error('Atendimento indisponível.');
+    return resposta.json();
+  })().finally(() => { consultaAtendimento = undefined; });
+  return consultaAtendimento;
+}
+
 function avisoRecente() {
   try {
     const instante = Number(localStorage.getItem(chaveAviso));
@@ -13,9 +23,7 @@ function avisoRecente() {
 export async function avisarLojaFechada() {
   if(document.querySelector('[data-loja-fechada]') || avisoRecente()) return;
   try {
-    const r=await fetch('/api/atendimento',{cache:'no-store',signal:AbortSignal.timeout(10000)});
-    if(!r.ok) return;
-    const d=await r.json();
+    const d=await consultarSituacaoAtendimento();
     if(d.aberta!==false) return;
     // Reconfere o intervalo após a consulta, inclusive se outra aba exibiu o aviso.
     if(avisoRecente()) return;

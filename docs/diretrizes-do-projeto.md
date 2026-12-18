@@ -7,11 +7,13 @@
 
 ## Aviso de loja fechada (17/12/2026)
 
+- Exibir também um aviso na própria finalização assim que o servidor indicar loja fechada ou pedidos pausados, inclusive para quem já viu o modal. Preservar o carrinho e a consulta ao catálogo. A validação na revisão e no registro continua no servidor.
 - Fora do atendimento, apresentar o aviso na primeira página acessada, inclusive quando não for index.html. Após a exibição, aguardar uma hora antes de exibir novamente em uma próxima navegação ou recarga. Compartilhar o instante em localStorage entre páginas e abas do mesmo navegador; registrar somente quando o modal realmente abrir. Se o armazenamento estiver indisponível, preservar a navegação e permitir o aviso sem persistência.
 - Consultar o atendimento no servidor antes de apresentar o modal. O catálogo continua acessível e o servidor mantém o bloqueio de pedidos. Esta decisão substitui a repetição a cada carregamento.
 
 ## Avisos de pedidos indisponíveis (17/12/2026)
 
+- Remover também de Promoções o aviso antigo de que o envio online está indisponível. O aviso de atendimento comunica o fechamento ou a pausa de novos pedidos.
 - Remover também da tela inicial o aviso antigo de envio online indisponível, sua referência no link Ver cardápio e o estilo exclusivo sem uso.
 - Remover o aviso antigo de indisponibilidade do envio e fechamento, suas referências de acessibilidade, o rótulo "em breve" do carrinho e o estilo sem uso. O fluxo atual permite revisar no carrinho, finalizar, registrar no servidor e abrir a mensagem no WhatsApp. O cliente ainda precisa tocar em Enviar e confirmar o atendimento com a loja. Esta decisão substitui as orientações antigas de manter a finalização desativada.
 
@@ -370,6 +372,7 @@ A imagem `inicio-390x844.webp`, fornecida pelo usuário, é a referência visual
 - Manter link de pular para o conteúdo, foco contrastante e acesso ao carrinho também no login. Priorizar a primeira imagem visível e reservar as dimensões do logo.
 - Gerar dist limpo e exclusivamente público. Compartilhar os cabeçalhos de segurança entre servidor local e Vercel; registrar falhas do catálogo sem detalhes internos nem dados de clientes.
 - Login e Carrinho não devem ser indexados. Gerar canonical, Open Graph, robots.txt e sitemap.xml a partir de PUBLIC_SITE_URL HTTPS configurada. Sem domínio configurado e em previews da Vercel, manter o build fora dos buscadores. Não inventar dados estruturados comerciais.
+- Na Vercel, PUBLIC_SITE_URL está configurada somente para produção com a origem https://open-source-burger.vercel.app. A configuração entra em vigor no próximo deploy de produção.
 - Executar npm test e npm run build antes de concluir alterações; cobrir regras de fidelidade, paginação acima de 40 itens, restauração entre páginas, falhas de rede/armazenamento e isolamento de arquivos privados. Validar interfaces móveis nas duas orientações.
 
 ## Recuperação e redefinição de senha

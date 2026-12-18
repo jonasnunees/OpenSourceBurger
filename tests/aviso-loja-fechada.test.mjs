@@ -1,6 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { avisarLojaFechada } from '../src/scripts/aviso-loja-fechada.js';
+import { avisarLojaFechada, consultarSituacaoAtendimento } from '../src/scripts/aviso-loja-fechada.js';
+
+test('checkout e modal compartilham a consulta em andamento e podem consultar novamente após falha', async t => {
+  let consultas = 0;
+  t.mock.method(globalThis, 'fetch', async () => {
+    consultas++;
+    if (consultas === 1) return { ok: false };
+    return { ok: true, json: async () => ({ aberta: false, aceitando: false }) };
+  });
+  const primeira = consultarSituacaoAtendimento();
+  const simultanea = consultarSituacaoAtendimento();
+  assert.equal(primeira, simultanea);
+  await assert.rejects(primeira);
+  assert.equal(consultas, 1);
+  assert.deepEqual(await consultarSituacaoAtendimento(), { aberta: false, aceitando: false });
+  assert.equal(consultas, 2);
+});
 
 test('aviso de loja fechada aguarda uma hora para reaparecer e permanece ausente com loja aberta', async t => {
   const originais = Object.fromEntries(['document', 'fetch', 'localStorage'].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
