@@ -1,5 +1,9 @@
 # Diretrizes do OpenSourceBurger
 
+## Mensagem da finalização do pedido (18/12/2026)
+
+- Usar linhas em branco entre identificação, contato, endereço, itens, totais, pagamento e observações. Listar os adicionais abaixo do item, um por linha com o preço unitário validado e registrado pelo servidor. O valor do item e o subtotal já incluem os adicionais. Para comprovantes anteriores, usar a descrição registrada quando não houver preços individuais.
+
 ## Andamento na confirmação do pedido (18/12/2026)
 
 - Na confirmação, mostrar as etapas em uma barra horizontal com marcadores e conexões cinza para etapas futuras e laranja para etapas alcançadas. Usar a etapa de entrega ou retirada conforme a modalidade e mostrar o cancelamento quando registrado.

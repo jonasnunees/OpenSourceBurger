@@ -31,6 +31,8 @@ export function prepareItem(product, selections = {}) {
   let price = product.price;
   let extras = 0;
   const names = [];
+  const variants = [];
+  const addOns = [];
   const validated = {};
   for (const group of product.optionGroups) {
     const ids = selections[group.id] ?? [];
@@ -46,13 +48,20 @@ export function prepareItem(product, selections = {}) {
     if (options.some((option) => !Number.isSafeInteger(option.price) || option.price < 0)) {
       throw new Error("Opção sem preço válido.");
     }
-    if (group.replacesBasePrice && options.length) price = options[0].price;
-    else extras += options.reduce((total, option) => total + option.price, 0);
+    if (group.replacesBasePrice && options.length) {
+      price = options[0].price;
+      variants.push(options[0].name);
+    } else {
+      for (const { name, price } of options) {
+        extras += price;
+        addOns.push({ name, price });
+      }
+    }
     // A ordem das opções não cria variantes diferentes para a mesma escolha.
     validated[group.id] = group.options.filter((option) => ids.includes(option.id)).map((option) => option.id);
     names.push(...options.map((option) => option.name));
   }
   price += extras;
   if (!Number.isSafeInteger(price) || price <= 0) throw new Error("Produto sem preço válido.");
-  return { productId: product.id, selections: validated, price, description: names.join(", ") };
+  return { productId: product.id, selections: validated, price, description: names.join(", "), variants, addOns };
 }

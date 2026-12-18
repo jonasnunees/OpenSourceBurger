@@ -8,6 +8,29 @@ import { processarPedido } from '../server/pedidos.js';
 import { criarHandlerCadastro } from '../server/cadastro.js';
 import { resumoPedido, linkPedido } from '../src/scripts/mensagem-pedido.js';
 
+test('WhatsApp preserva os blocos e discrimina adicionais já incluídos no total', () => {
+  const e = entrada();
+  e.itens[0].selections = { extras: ['bacon', 'ovo'] };
+  const personalizado = {
+    ...produto,
+    optionGroups: [{
+      id: 'extras', minSelections: 0, maxSelections: 2,
+      options: [
+        { id: 'bacon', name: 'Bacon Picado', price: 350, available: true },
+        { id: 'ovo', name: 'Ovo', price: 200, available: true },
+      ],
+    }],
+  };
+  const dados = calcularRevisao(e, [personalizado]);
+  const mensagem = new URL(linkPedido({ numero: '12', dados })).searchParams.get('text').replaceAll('\u00a0', ' ');
+  assert.match(mensagem, /\n\nCliente: Ana Silva/);
+  assert.match(mensagem, /\n\n2 × Hambúrguer \(R\$ 30,50 cada\): R\$ 61,00\n\nAdicionais:\n- Bacon Picado \(R\$ 3,50 por unidade\)\n- Ovo \(R\$ 2,00 por unidade\)/);
+  assert.match(mensagem, /\n\nSubtotal: R\$ 61,00\nTaxa: R\$ 0,00\nTotal: R\$ 61,00\n\nPagamento/);
+  assert.match(mensagem, /\n\nObservações do pedido: Por favor, conferir\.\nOlá!/);
+  const { variants, addOns, ...itemHistorico } = dados.itens[0];
+  assert.match(resumoPedido({ numero: '12', dados: { ...dados, itens: [itemHistorico] } }), /Opções: Bacon Picado, Ovo/);
+});
+
 const produto={id:'burger',name:'Hambúrguer',categoryId:'burgers',description:'',price:2500,optionGroups:[],available:true};
 const entrada=()=>({identificacao:'visitante',nome:'Ana Silva',telefone:'22999998888',modalidade:'retirada',itens:[{productId:'burger',selections:{},quantity:2,notes:'Sem cebola'}],pagamento:{forma:'pix'},observacoes:'Por favor, conferir.'});
 const config={segredo:'a'.repeat(64),origem:'https://burger.example'};
