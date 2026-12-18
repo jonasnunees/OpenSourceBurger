@@ -17,6 +17,7 @@ export function montarCupomCarrinho(money) {
   const url = new URL(location.href);
   let codigoSugerido = normalizarCodigo(url.searchParams.get('cupom'));
   let itens = [], subtotal = 0, codigo = '', versao = 0, acaoPendente;
+  let semConta = false;
 
   function mostrarDesconto(desconto = 0) {
     linha.hidden = desconto === 0;
@@ -77,6 +78,11 @@ export function montarCupomCarrinho(money) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (aplicar.disabled) return;
+    if (semConta) {
+      login.hidden = false;
+      aviso.textContent = 'Entre com uma conta confirmada para usar cupons.';
+      return;
+    }
     const candidato = normalizarCodigo(campo.value);
     if (!candidato) {
       aviso.textContent = 'Informe um código válido.';
@@ -91,10 +97,12 @@ export function montarCupomCarrinho(money) {
     campo.focus();
   });
   observarSessao(({ tipo }) => {
-    if (!['visitante', 'pendente'].includes(tipo) || (!codigo && !campo.readOnly)) return;
+    if (['verificando', 'erro'].includes(tipo)) return;
+    semConta = ['visitante', 'pendente'].includes(tipo);
+    login.hidden = !semConta;
+    if (!semConta) return;
     limparAplicacao();
-    login.hidden = false;
-    aviso.textContent = 'Entre com uma conta confirmada para usar cupons.';
+    aviso.textContent = '';
   });
 
   return (selecao, restaurar) => {
@@ -107,7 +115,7 @@ export function montarCupomCarrinho(money) {
     painel.hidden = !itens.length;
     campo.disabled = !itens.length;
     limparAplicacao();
-    if (itens.length && candidato) {
+    if (itens.length && candidato && !semConta) {
       painel.open = true;
       void conferir(candidato, acao);
     } else if (candidato) {

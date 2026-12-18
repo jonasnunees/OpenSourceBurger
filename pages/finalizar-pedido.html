@@ -26,7 +26,11 @@
   <main id="conteudo-principal" class="finalizacao">
     <h1>Finalizar pedido</h1>
     <p role="status" aria-atomic="true" data-aviso>Preparando finalização.</p>
-    <p data-entrar hidden><a href="login.html?destino=%2Fpages%2Ffinalizar-pedido.html">Entrar na conta ou recuperar acesso</a></p>
+    <div class="finalizacao-acoes" data-identificar-pedido hidden>
+      <a href="login.html?destino=%2Fpages%2Ffinalizar-pedido.html">Entrar na minha conta</a>
+      <button type="button" data-continuar-visitante>Continuar sem conta</button>
+    </div>
+    <p data-entrar hidden><a href="login.html?destino=%2Fpages%2Ffinalizar-pedido.html">Entrar na minha conta</a></p>
     <button type="button" data-retomar hidden>Consultar resultado da tentativa</button>
     <button type="button" data-verificar-sessao hidden>Tentar verificar a sessão novamente</button>
     <form data-formulario hidden>
@@ -49,6 +53,7 @@
             <p data-limite-enderecos hidden>Você atingiu o limite de 5 endereços. <a href="enderecos.html">Gerenciar endereços</a></p>
           </div>
           <div data-endereco-manual hidden>
+          <p data-endereco-visitante hidden>Informe o endereço para este pedido.</p>
           <label>Destinatário<input name="destinatario" maxlength="150" autocomplete="shipping name"></label>
           <label>CEP (8 números)<input name="cep" inputmode="numeric" maxlength="8" autocomplete="shipping postal-code"></label>
           <button type="button" data-cep>Consultar CEP</button>

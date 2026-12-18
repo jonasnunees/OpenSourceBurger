@@ -13,6 +13,7 @@ import { normalizarCodigo } from './regras-cupons.js';
 mountNavigation(document.querySelector('[data-navigation]'));
 const $=seletor=>document.querySelector(seletor);
 const form=$('[data-formulario]'), campo=nome=>form.elements.namedItem(nome);
+const escolha=$('[data-identificar-pedido]');
 const chaveLocal='osb:tentativa-pedido:v1';
 let tentativa, entrada, revisao, itens=[], enderecos=[], ocupado=false, geracao=0, cepGeracao=0, incerto=false;
 let sessao='verificando', identificacao, inicializado=false;
@@ -61,6 +62,7 @@ function atualizarCampos() {
   $('[data-endereco]').hidden=!entrega;
   $('[data-salvos]').hidden=!entrega || !conta || !enderecos.length || cadastrandoEndereco;
   $('[data-endereco-manual]').hidden=!manual;
+  $('[data-endereco-visitante]').hidden=!manual || conta;
   $('[data-salvar-endereco]').hidden=!conta;
   $('[data-cancelar-endereco]').hidden=!enderecos.length;
   $('[data-novo-endereco]').hidden=enderecos.length>=5;
@@ -78,6 +80,13 @@ function atualizarCampos() {
 for(const nome of bandeiras) campo('bandeira').add(new Option(nome,nome));
 form.addEventListener('input',()=>{cepGeracao++; invalidar(); atualizarCampos();});
 form.addEventListener('change',()=>{invalidar(); atualizarCampos();});
+function sugerirDestinatario() {
+  if(identificacao==='visitante' && campo('modalidade').value==='entrega' && !campo('destinatario').value.trim()) {
+    campo('destinatario').value=campo('nome').value.trim();
+  }
+}
+campo('modalidade').addEventListener('change',sugerirDestinatario);
+campo('nome').addEventListener('change',sugerirDestinatario);
 
 async function carregarConta() {
   const atual=geracao;
@@ -234,7 +243,7 @@ function lerEntrada() {
       e.pagamento.trocoPara=Math.round(Number(valor.replace(',','.'))*100);
     }
   }
-  if(cupom) e.cupom=cupom;
+  if(identificacao==='conta' && cupom) e.cupom=cupom;
   const resgate=lerResgate();
   if(resgate) e.resgate=resgate;
   return e;
@@ -370,50 +379,84 @@ $('[data-confirmar-novo]').addEventListener('close',()=>{
   catch { aviso('Não foi possível encerrar o acesso a esta tentativa.'); return; }
   location.assign('carrinho.html');
 });
-async function preparar() {
+async function preparar(visitanteEscolhido=false) {
   const atual=geracao;
   const produtos=await carregarProdutos();
   if(atual!==geracao) return;
   itens=readSelection(produtos);
   if(sessao==='verificando') await verificarSessao();
   if(atual!==geracao || !['autenticado','visitante','pendente'].includes(sessao)) return;
+  if(!tentativa && sessao!=='autenticado' && !visitanteEscolhido) {
+    cupom='';
+    guardarCupomPedido('');
+    aviso('');
+    escolha.hidden=false;
+    return;
+  }
   identificacao=tentativa?.identificacao ?? (sessao==='autenticado'?'conta':'visitante');
   const conta=identificacao==='conta';
   const prepararResgate=await montarResgate(form,produtos,conta);
   if(atual!==geracao || (conta && sessao!=='autenticado')) return;
   lerResgate=prepararResgate();
+  escolha.hidden=true;
   $('[data-identificacao]').textContent=conta?'Pedido vinculado à sua conta.':'Pedido como visitante.';
   $('[data-retomar]').hidden=true;
   form.hidden=false; atualizarCampos(); bloquear(false);
   if(conta) await carregarConta();
   else aviso('Preencha os dados e revise os valores.');
 }
+function mostrarFalhaCatalogo() {
+  aviso('Não foi possível carregar o catálogo. Recarregue a página; sua seleção foi preservada.');
+}
+$('[data-continuar-visitante]').addEventListener('click',async ()=>{
+  if(escolha.hidden || !['visitante','pendente'].includes(sessao)) return;
+  escolha.hidden=true;
+  aviso('Preparando finalização.');
+  const atual=geracao;
+  try {
+    await preparar(true);
+    if(atual===geracao && identificacao==='visitante' && !form.hidden) campo('nome').focus();
+  } catch {
+    if(atual===geracao) mostrarFalhaCatalogo();
+  }
+});
 async function iniciar() {
   inicializado=false;
+  escolha.hidden=true;
   const atual=geracao;
   await verificarSessao();
   if(atual!==geracao) return;
   if(!['autenticado','visitante','pendente'].includes(sessao)) return;
   inicializado=true;
   const codigoUrl=normalizarCodigo(new URLSearchParams(location.search).get('cupom'));
-  cupom=codigoUrl || lerCupomPedido();
-  if(codigoUrl && guardarCupomPedido(codigoUrl)) {
+  const conta=sessao==='autenticado';
+  cupom=conta ? codigoUrl || lerCupomPedido() : '';
+  if(!conta) guardarCupomPedido('');
+  if(codigoUrl && (!conta || guardarCupomPedido(codigoUrl))) {
     const url=new URL(location.href);
     url.searchParams.delete('cupom');
     history.replaceState(null,'',url);
   }
   tentativa=lerTentativa();
   identificacao=tentativa?.identificacao;
+  $('[data-entrar]').hidden=!tentativa || conta;
   if(tentativa) {
     incerto=true; $('[data-retomar]').hidden=false;
     await retomar();
   }
-  else try { await preparar(); } catch { aviso('Não foi possível carregar o catálogo. Recarregue a página; sua seleção foi preservada.'); }
+  else if(conta) {
+    try { await preparar(); } catch { if(atual===geracao) mostrarFalhaCatalogo(); }
+  } else {
+    aviso('');
+    escolha.hidden=false;
+  }
 }
 // Oculta e limpa conteúdo pessoal no histórico. Respostas de uma visita anterior são ignoradas.
 window.addEventListener('pagehide',()=>{
   geracao++; cepGeracao++; ocupado=false; entrada=null; invalidar(); itens=[]; enderecos=[];
   inicializado=false; identificacao=undefined;
+  escolha.hidden=true;
+  $('[data-entrar]').hidden=true;
   limparEnderecos();
   lerResgate=()=>null;
   form.reset(); form.hidden=true;
@@ -426,7 +469,8 @@ window.addEventListener('pageshow',e=>{if(e.persisted) void iniciar();});
 observarSessao(estado=>{
   sessao=estado.tipo;
   $('[data-verificar-sessao]').hidden=estado.tipo!=='erro';
-  $('[data-entrar]').hidden=!['visitante','pendente'].includes(sessao);
+  const semConta=['visitante','pendente'].includes(sessao);
+  $('[data-entrar]').hidden=!semConta || (!tentativa && identificacao!=='conta');
   if(!inicializado) {
     aviso(sessao==='erro'?estado.mensagem:'Preparando finalização.');
     return;
@@ -434,7 +478,10 @@ observarSessao(estado=>{
   bloquear(ocupado);
   if(sessao==='verificando') return;
   if(sessao==='autenticado') {
-    if(form.hidden && !revisao && $('[data-resultado]').hidden && identificacao==='conta' && !ocupado) void iniciar();
+    if(!tentativa && !identificacao) {
+      geracao++;
+      void iniciar();
+    } else if(form.hidden && !revisao && $('[data-resultado]').hidden && identificacao==='conta' && !ocupado) void iniciar();
     else if(identificacao==='visitante' && !tentativa && (!form.hidden || revisao)) {
       geracao++; cepGeracao++; invalidar();
       form.hidden=true;
@@ -442,7 +489,10 @@ observarSessao(estado=>{
     }
     return;
   }
-  if(sessao==='erro') aviso(estado.mensagem);
+  if(sessao==='erro') {
+    escolha.hidden=true;
+    aviso(estado.mensagem);
+  }
   if(identificacao!=='conta') return;
   geracao++; cepGeracao++; ocupado=false; invalidar();
   form.hidden=true; $('[data-resultado]').hidden=true;
