@@ -21,7 +21,7 @@
     <p data-entrar hidden><a href="login.html?destino=%2Fpages%2Ffinalizar-pedido.html">Entrar na conta ou recuperar acesso</a></p>
     <button type="button" data-retomar hidden>Consultar resultado da tentativa</button>
     <button type="button" data-verificar-sessao hidden>Tentar verificar a sessão novamente</button>
-    <form data-formulario hidden>
+    <form id="formulario-pedido" data-formulario hidden>
       <fieldset data-campos>
         <legend>Identificação</legend>
         <p data-identificacao></p>
@@ -72,8 +72,6 @@
           <a href="programa-fidelidade.html#premios">Voltar aos prêmios</a>
           <a href="finalizar-pedido.html">Continuar sem o prêmio</a>
         </section>
-        <p>Sem pedido mínimo.</p>
-        <button type="submit" data-revisar>Revisar valores e dados</button>
       </fieldset>
     </form>
     <section data-revisao hidden aria-labelledby="titulo-revisao">
@@ -91,7 +89,10 @@
       <p data-limpeza role="status"></p>
       <button type="button" data-novo>Iniciar outro pedido</button>
     </section>
-    <a class="finalizacao-voltar" href="carrinho.html"><span aria-hidden="true">←</span> Voltar ao carrinho</a>
+    <div class="finalizacao-acoes">
+      <a href="carrinho.html"><span aria-hidden="true">←</span> Voltar ao carrinho</a>
+      <button type="submit" form="formulario-pedido" data-revisar disabled>Revisão <span aria-hidden="true">→</span></button>
+    </div>
   </main>
   <dialog data-confirmar-novo aria-labelledby="titulo-novo-pedido">
     <h2 id="titulo-novo-pedido">Iniciar outro pedido?</h2>

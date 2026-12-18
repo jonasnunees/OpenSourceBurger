@@ -39,11 +39,17 @@ function bloquear(valor) {
   const aguardaSessao=['verificando','erro'].includes(sessao)
     || (identificacao==='conta' && sessao!=='autenticado');
   $('[data-campos]').disabled=valor || incerto || aguardaSessao;
+  atualizarBotaoRevisao();
   $('[data-registrar]').disabled=valor || !revisao || incerto || aguardaSessao;
   $('[data-retomar]').disabled=valor;
   form.setAttribute('aria-busy',String(valor));
 }
 function invalidar() { revisao=null; $('[data-revisao]').hidden=true; }
+function atualizarBotaoRevisao() {
+  const faltaEndereco=campo('modalidade').value==='entrega'
+    && identificacao==='conta' && !enderecoConfirmado;
+  $('[data-revisar]').disabled=$('[data-campos]').disabled || faltaEndereco;
+}
 function atualizarCampos() {
   const entrega=campo('modalidade').value==='entrega';
   const conta=identificacao==='conta';
@@ -57,7 +63,7 @@ function atualizarCampos() {
   $('[data-limite-enderecos]').hidden=enderecos.length<5;
   $('[data-confirmar-endereco]').disabled=Boolean(enderecoConfirmado);
   $('[data-confirmar-endereco]').textContent=enderecoConfirmado?'Endereço confirmado':'Entregar neste endereço';
-  $('[data-revisar]').disabled=entrega && conta && !enderecoConfirmado;
+  atualizarBotaoRevisao();
   for(const nome of Object.keys(camposEndereco)) {
     campo(nome).disabled=!manual;
     campo(nome).required=manual && !conta && !['complemento','referencia'].includes(nome);
@@ -353,7 +359,6 @@ async function preparar() {
   if(atual!==geracao || (conta && sessao!=='autenticado')) return;
   lerResgate=prepararResgate();
   $('[data-identificacao]').textContent=conta?'Pedido vinculado à sua conta.':'Pedido como visitante.';
-  $('[data-revisar]').textContent=conta?'Revisar valores e dados':'Revisar pedido como visitante';
   $('[data-retomar]').hidden=true;
   form.hidden=false; atualizarCampos(); bloquear(false);
   if(conta) await carregarConta();

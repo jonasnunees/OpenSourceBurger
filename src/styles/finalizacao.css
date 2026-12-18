@@ -24,18 +24,26 @@
 [data-confirmar-novo] button { min-height: 44px; padding: .6rem; margin: .3rem; font: inherit; }
 [data-confirmar-novo]::backdrop { background: #000b; }
 
-.finalizacao .finalizacao-voltar {
+.finalizacao-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+.finalizacao .finalizacao-acoes :is(a, button) {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
-  margin-top: 1rem;
   border: 1px solid var(--color-brand);
   border-radius: .5rem;
+  background: transparent;
   color: var(--color-brand);
   font-weight: 800;
   text-decoration: none;
 }
-.finalizacao-voltar:hover { background: var(--color-surface); }
+.finalizacao .finalizacao-acoes :is(a, button:enabled):hover { background: var(--color-surface); }
+.finalizacao [data-formulario][hidden] ~ .finalizacao-acoes [data-revisar] { display: none; }
 /* Escolhas de prêmio seguem a mesma coluna e permitem nomes longos em paisagem. */
 [data-resgate-opcoes], [data-resgate-opcoes] > div { display: grid; gap: .75rem; min-width: 0; }
 [data-resgate-opcoes] label { display: grid; gap: .4rem; overflow-wrap: anywhere; }
