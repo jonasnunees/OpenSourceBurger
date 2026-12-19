@@ -256,6 +256,23 @@ summary {
   }
 }
 
+.administracao nav[aria-label^="Paginação"],
+[data-detalhes-acoes],
+.conta-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.cart-editor fieldset label,
+.exclusao-confirmacao {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--touch-target);
+}
+
 /* Permite pular o cabeçalho com teclado, mantendo o link visível quando focado. */
 .skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: var(--z-skip-link); padding: var(--space-md) var(--space-lg); background: var(--color-content); color: var(--color-page); transform: translateY(-200%); }
 .skip-link:focus { transform: none; }

@@ -1,0 +1,85 @@
+.login,
+.senha {
+  width: 100%;
+  max-width: var(--width-auth);
+  margin-inline: auto;
+  padding: 3rem var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.minha-conta,
+.conta-interna,
+.meus-pedidos,
+.meus-cupons {
+  width: 100%;
+  max-width: var(--width-account);
+  margin-inline: auto;
+  padding: var(--account-top, 1.75rem) var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.minha-conta,
+.conta-interna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  --account-top: var(--space-xl);
+}
+
+.minha-conta h1,
+.meus-pedidos h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 10vw, 3rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.conta-formulario,
+.endereco-cartao,
+.pedido-cartao {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.enderecos-lista,
+.pedidos-lista,
+.pedido-itens {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 22rem) {
+  .meus-cupons,
+  .meus-pedidos {
+    padding-inline: var(--safe-left-compact) var(--safe-right-compact);
+  }
+
+  .conta-formulario,
+  .endereco-cartao,
+  .pedido-cartao {
+    padding: var(--space-lg);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .login,
+  .senha {
+    padding-top: 1.25rem;
+  }
+
+  .minha-conta,
+  .conta-interna,
+  .meus-pedidos,
+  .meus-cupons {
+    padding-top: var(--space-lg);
+  }
+
+  .minha-conta,
+  .conta-interna {
+    gap: 1.25rem;
+  }
+}

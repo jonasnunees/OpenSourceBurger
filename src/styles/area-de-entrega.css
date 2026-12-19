@@ -13,33 +13,8 @@
   line-height: 1.2;
 }
 
-/* Organiza rótulos e campos em coluna, permitindo que encolham sem ultrapassar a tela. */
-.delivery-city,
-.delivery-search {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  min-width: 0;
-}
-
-.delivery-area label {
-  font-size: var(--text-sm);
-  font-weight: 800;
-}
-
-/* Padroniza os campos de cidade e pesquisa com área confortável para toque. */
 .delivery-area select,
 .delivery-area input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--input-height);
-  padding: 0.875rem var(--space-lg);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--color-field);
-  color: var(--color-content);
-  font: inherit;
-  font-size: var(--text-base);
   line-height: 1.5;
 }
 

@@ -1,0 +1,44 @@
+.login-field,
+.cadastro-campo,
+.senha-campo,
+.delivery-city,
+.delivery-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+:is(.login-field, .cadastro-campo, .senha-campo, .delivery-area, .cupons-resgate) label {
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+:is(.login-field, .cadastro-campo, .senha-campo, .delivery-area, .cupons-resgate) input,
+.delivery-area select,
+.conta-formulario input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--input-height);
+  border: 1px solid var(--color-line);
+  background: var(--color-field);
+  color: var(--color-content);
+  font: inherit;
+}
+
+:is(.login-field, .cadastro-campo, .senha-campo, .delivery-area) input,
+.delivery-area select,
+.conta-formulario input:not([type="checkbox"]) {
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+}
+
+:is(.login-field, .cadastro-campo, .senha-campo) input {
+  padding: var(--space-md);
+}
+
+.delivery-area select,
+.delivery-area input,
+.cupons-resgate input {
+  padding: 0.875rem var(--space-lg);
+}

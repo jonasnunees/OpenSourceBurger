@@ -1,0 +1,17 @@
+.login-form button,
+.senha-formulario button {
+  min-height: var(--touch-target);
+  font: inherit;
+  cursor: pointer;
+}
+
+.login-form .login-submit,
+.senha-formulario .senha-enviar {
+  min-height: 3.125rem;
+  padding: var(--space-md) var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+  font-weight: 800;
+}
