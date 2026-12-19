@@ -1,4 +1,62 @@
 /* Variáveis compartilhadas: concentram fontes e cores para manter a identidade visual em todas as páginas. */
+:root {
+  /* Espaçamentos */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+  --space-2xl: 2rem;
+
+  /* Cantos arredondados */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
+
+  /* Controles e largura de leitura */
+  --touch-target: 2.75rem;
+  --input-height: 3.25rem;
+  --width-auth: 28rem;
+  --width-account: 34rem;
+
+  /* Tipografia */
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+
+  /* Áreas seguras */
+  --safe-left: max(1.25rem, env(safe-area-inset-left));
+  --safe-right: max(1.25rem, env(safe-area-inset-right));
+  --safe-left-compact: max(1rem, env(safe-area-inset-left));
+  --safe-right-compact: max(1rem, env(safe-area-inset-right));
+  --safe-left-wide: max(1.5rem, env(safe-area-inset-left));
+  --safe-right-wide: max(1.5rem, env(safe-area-inset-right));
+  --safe-bottom: max(2rem, env(safe-area-inset-bottom));
+
+  /* Situações dos pedidos */
+  --status-registered: var(--color-warning);
+  --status-confirmed: var(--color-success);
+  --status-preparing: #90caf9;
+  --status-delivering: #ce93d8;
+  --status-ready: #80deea;
+  --status-completed: #80cbc4;
+  --status-cancelled: #ff7976;
+
+  /* Empilhamento */
+  --z-indicator: 1;
+  --z-order-summary: 10;
+  --z-skip-link: 100;
+}
+
+:root,
+::backdrop {
+  /* Fundos de diálogos */
+  --backdrop-light: rgb(0 0 0 / 65%);
+  --backdrop-default: rgb(0 0 0 / 70%);
+  --backdrop-strong: rgb(0 0 0 / 75%);
+  --backdrop-navigation: rgb(0 0 0 / 80%);
+}
+
 :root,
 .navigation-dialog {
   color-scheme: dark;
@@ -93,9 +151,9 @@ summary {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-lg);
   min-height: var(--header-height);
-  padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
+  padding: var(--space-md) var(--safe-right-compact) var(--space-md) var(--safe-left-compact);
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-line);
 }
@@ -107,7 +165,7 @@ summary {
 }
 
 /* Permite pular o cabeçalho com teclado, mantendo o link visível quando focado. */
-.skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: 100; padding: 0.75rem 1rem; background: var(--color-content); color: var(--color-page); transform: translateY(-200%); }
+.skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: var(--z-skip-link); padding: var(--space-md) var(--space-lg); background: var(--color-content); color: var(--color-page); transform: translateY(-200%); }
 .skip-link:focus { transform: none; }
 [hidden] { display: none !important; }
 /* Recupera a composição do aviso original, compartilhada pelas páginas públicas. */
@@ -117,10 +175,10 @@ body:has(.loja-fechada[open]) { overflow: hidden; }
   width: min(90%, 22.5rem);
   max-height: calc(100dvh - 2rem);
   margin: auto;
-  padding: 2rem 1.75rem 1.5rem;
+  padding: var(--space-2xl) 1.75rem var(--space-xl);
   overflow-y: auto;
   border: 0;
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-content);
   text-align: center;
@@ -133,14 +191,14 @@ body:has(.loja-fechada[open]) { overflow: hidden; }
 
 .loja-fechada[open] { opacity: 1; transform: translateY(0); }
 .loja-fechada::backdrop {
-  background: rgb(0 0 0 / 65%);
+  background: var(--backdrop-light);
   opacity: 0;
   transition: opacity 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
 }
 .loja-fechada[open]::backdrop { opacity: 1; }
 
 .loja-fechada h2 {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-xl);
   font-family: var(--font-display);
   font-size: 1.5rem;
   font-weight: 700;
@@ -149,21 +207,21 @@ body:has(.loja-fechada[open]) { overflow: hidden; }
 }
 
 .loja-fechada p {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-lg);
   color: var(--color-muted);
   font-size: 0.95rem;
   line-height: 1.6;
 }
 
-.loja-fechada .loja-fechada-horarios { margin-bottom: 1.75rem; font-size: 0.875rem; }
+.loja-fechada .loja-fechada-horarios { margin-bottom: 1.75rem; font-size: var(--text-sm); }
 .loja-fechada-horarios strong { color: var(--color-brand); }
 
 .loja-fechada button {
   width: 100%;
   min-height: 3rem;
-  padding: 0.75rem 1rem;
+  padding: var(--space-md) var(--space-lg);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--color-brand);
   color: var(--color-on-brand);
   font: inherit;

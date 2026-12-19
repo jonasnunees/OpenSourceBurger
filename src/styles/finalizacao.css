@@ -5,24 +5,24 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
   margin-inline-start: auto;
 }
 
 /* Uma coluna com controles flexíveis mantém o formulário legível nas duas orientações. */
-.finalizacao { max-width: 42rem; margin: auto; padding: 1.25rem; padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+.finalizacao { max-width: 42rem; margin: auto; padding: 1.25rem; padding-bottom: var(--safe-bottom); }
 .finalizacao h1 { font: 800 2rem/1.15 var(--font-display); }
 .finalizacao h2 { font: 700 1.5rem/1.2 var(--font-display); }
-.finalizacao fieldset { border: 1px solid var(--color-muted); padding: 1rem; min-width: 0; }
-.finalizacao label { display: grid; gap: .4rem; margin: 1rem 0; }
+.finalizacao fieldset { border: 1px solid var(--color-muted); padding: var(--space-lg); min-width: 0; }
+.finalizacao label { display: grid; gap: .4rem; margin: var(--space-lg) 0; }
 .finalizacao input, .finalizacao select, .finalizacao textarea { width: 100%; min-width: 0; min-height: 44px; padding: .65rem; border: 1px solid var(--color-muted); border-radius: .4rem; color: var(--color-content); background: var(--color-field); font: inherit; }
 .finalizacao button, .finalizacao a { display: inline-block; min-height: 44px; padding: .65rem; overflow-wrap: anywhere; }
-.finalizacao button, .finalizacao [data-voltar-inicio] { background: var(--color-brand); color: var(--color-on-brand); border: 0; border-radius: .5rem; font: inherit; font-weight: 800; cursor: pointer; }
+.finalizacao button, .finalizacao [data-voltar-inicio] { background: var(--color-brand); color: var(--color-on-brand); border: 0; border-radius: var(--radius-sm); font: inherit; font-weight: 800; cursor: pointer; }
 .finalizacao [data-voltar-inicio] { text-decoration: none; }
 .finalizacao button:disabled { opacity: .55; cursor: wait; }
 .finalizacao section { margin: 1.25rem 0; }
-.finalizacao [data-endereco] button { margin-block: .25rem; }
+.finalizacao [data-endereco] button { margin-block: var(--space-xs); }
 .finalizacao [data-novo-endereco], .finalizacao [data-cancelar-endereco] {
   border: 1px solid var(--color-brand);
   background: transparent;
@@ -30,27 +30,27 @@
 }
 /* Mensagens de consulta e gravação não ficam encostadas nos controles. */
 .finalizacao [role="status"]:not(:empty) {
-  padding: 1rem;
+  padding: var(--space-lg);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .finalizacao [data-aviso-atendimento]:not(:empty) {
-  margin-block: 1rem;
+  margin-block: var(--space-lg);
   border-inline-start: 3px solid var(--color-brand);
   background: var(--color-surface);
 }
-.finalizacao pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--color-surface); padding: 1rem; border-radius: .5rem; }
+.finalizacao pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--color-surface); padding: var(--space-lg); border-radius: var(--radius-sm); }
 .pedido-etapas {
   display: flex;
   list-style: none;
-  margin-block: 1rem .5rem;
+  margin-block: var(--space-lg) .5rem;
   padding: 0;
 }
 .pedido-etapas li {
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  padding: 1.5rem .125rem 0;
+  padding: var(--space-xl) .125rem 0;
   text-align: center;
   font-size: .75rem;
   line-height: 1.25;
@@ -67,7 +67,7 @@
 .pedido-etapas li::before {
   inset-block-start: 0;
   inset-inline-start: calc(50% - .375rem);
-  z-index: 1;
+  z-index: var(--z-indicator);
   width: .75rem;
   height: .75rem;
   border-radius: 50%;
@@ -80,18 +80,18 @@
 }
 
 .finalizacao-acoes {
-  margin-top: 1rem;
+  margin-top: var(--space-lg);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .5rem;
+  gap: var(--space-sm);
 }
 .finalizacao .finalizacao-acoes :is(a, button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .5rem;
+  gap: var(--space-sm);
   border: 1px solid var(--color-brand);
-  border-radius: .5rem;
+  border-radius: var(--radius-sm);
   text-align: center;
 }
 .finalizacao .finalizacao-acoes a {
@@ -102,5 +102,5 @@
 }
 .finalizacao .finalizacao-acoes a:hover { background: var(--color-surface); }
 /* Escolhas de prêmio seguem a mesma coluna e permitem nomes longos em paisagem. */
-[data-resgate-opcoes], [data-resgate-opcoes] > div { display: grid; gap: .75rem; min-width: 0; }
+[data-resgate-opcoes], [data-resgate-opcoes] > div { display: grid; gap: var(--space-md); min-width: 0; }
 [data-resgate-opcoes] label { display: grid; gap: .4rem; overflow-wrap: anywhere; }

@@ -20,7 +20,7 @@
   justify-content: center;
   min-width: 0;
   min-height: 3.5rem;
-  padding: 0.75rem 0.375rem;
+  padding: var(--space-md) 0.375rem;
   border: 0;
   border-bottom: 3px solid transparent;
   background: transparent;
@@ -56,7 +56,7 @@
 }
 
 .loyalty-panel {
-  padding: 1.25rem max(var(--loyalty-spacing), env(safe-area-inset-right)) 1.5rem max(var(--loyalty-spacing), env(safe-area-inset-left));
+  padding: 1.25rem max(var(--loyalty-spacing), env(safe-area-inset-right)) var(--space-xl) max(var(--loyalty-spacing), env(safe-area-inset-left));
   scroll-margin-top: 1rem;
 }
 
@@ -67,13 +67,13 @@
 /* Organiza a busca e seu rótulo antes da lista de prêmios. */
 .loyalty-search {
   position: relative;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-lg);
 }
 
 .loyalty-search label {
   display: block;
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
+  margin-bottom: var(--space-sm);
+  font-size: var(--text-sm);
   font-weight: 700;
 }
 
@@ -81,13 +81,13 @@
   width: 100%;
   min-width: 0;
   min-height: 3rem;
-  padding: 0.75rem 1rem;
+  padding: var(--space-md) var(--space-lg);
   border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   color: var(--color-content);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .loyalty-search input::placeholder {
@@ -108,8 +108,8 @@
 .loyalty-reward {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding-block: 0.75rem;
+  gap: var(--space-lg);
+  padding-block: var(--space-md);
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -137,9 +137,9 @@
   width: 5rem;
   height: 5rem;
   border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
-  padding: 0.25rem;
+  padding: var(--space-xs);
 }
 
 /* Ajusta a imagem à miniatura preservando suas proporções. */
@@ -158,7 +158,7 @@
 .loyalty-reward-info [data-resgatar] {
   width: auto;
   max-width: 100%;
-  margin-top: 0.5rem;
+  margin-top: var(--space-sm);
 }
 
 .loyalty-reward-name {
@@ -185,7 +185,7 @@
 
 .loyalty-results,
 .loyalty [data-rewards-unavailable] {
-  margin-top: 1rem;
+  margin-top: var(--space-lg);
   color: var(--color-muted);
   font-size: 0.9375rem;
 }
@@ -196,9 +196,9 @@
 .loyalty-login-button {
   width: 100%;
   min-height: 3rem;
-  padding: 0.75rem 1rem;
+  padding: var(--space-md) var(--space-lg);
   border: 1px solid var(--color-brand);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-brand);
   color: var(--color-on-brand);
   font: inherit;
@@ -207,7 +207,7 @@
 }
 
 .loyalty [data-load-more] {
-  margin-top: 1rem;
+  margin-top: var(--space-lg);
 }
 
 .loyalty-login-button {
@@ -225,29 +225,29 @@
 }
 
 .loyalty-panel > h2:not(.visually-hidden) {
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-lg);
   font-family: var(--font-display);
   font-size: 1.875rem;
   line-height: 1.2;
 }
 
 .loyalty-panel > h3 {
-  margin: 1.5rem 0 0.75rem;
+  margin: var(--space-xl) 0 var(--space-md);
   font-size: 1.125rem;
   line-height: 1.4;
 }
 
 .loyalty-panel > p + p {
-  margin-top: 1rem;
+  margin-top: var(--space-lg);
 }
 
 .loyalty-panel > ol {
-  margin-block: 1rem;
-  padding-inline-start: 1.5rem;
+  margin-block: var(--space-lg);
+  padding-inline-start: var(--space-xl);
 }
 
 .loyalty-panel > ol > li + li {
-  margin-top: 0.75rem;
+  margin-top: var(--space-md);
 }
 
 .loyalty-panel > ol > li::marker {
@@ -257,16 +257,16 @@
 
 /* Apresentação reservada ao saldo, que só será exibido após integração autenticada. */
 .loyalty-summary {
-  margin-top: 1.5rem;
-  padding: 1.5rem;
+  margin-top: var(--space-xl);
+  padding: var(--space-xl);
   border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-surface);
   text-align: center;
 }
 
 .loyalty-summary-value {
-  margin-top: 0.5rem;
+  margin-top: var(--space-sm);
   color: var(--color-brand);
   font-family: var(--font-display);
   font-size: 3rem;
@@ -277,20 +277,20 @@
 /* Tabela do regulamento para comparar gasto, arredondamento e pontos ganhos. */
 .loyalty-examples {
   width: 100%;
-  margin-block: 1.5rem;
+  margin-block: var(--space-xl);
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .loyalty-examples caption {
-  padding-bottom: 0.75rem;
+  padding-bottom: var(--space-md);
   font-weight: 800;
   text-align: start;
 }
 
 .loyalty-examples :is(th, td) {
-  padding: 0.75rem 0.375rem;
+  padding: var(--space-md) 0.375rem;
   border-bottom: 1px solid var(--color-line);
   text-align: start;
   vertical-align: top;
@@ -308,11 +308,11 @@
 /* Reduz espaçamentos em telas de pouca altura para facilitar o uso com o celular na horizontal. */
 @media (orientation: landscape) and (max-height: 32rem) {
   .loyalty-tabs > :is(a, button) {
-    min-height: 2.75rem;
+    min-height: var(--touch-target);
   }
 
   .loyalty-panel {
-    padding-top: 1rem;
+    padding-top: var(--space-lg);
   }
 }
 

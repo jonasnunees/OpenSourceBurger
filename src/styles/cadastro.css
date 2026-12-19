@@ -1,7 +1,7 @@
 /* As duas telas compartilham cores e medidas, mantendo o fluxo de conta consistente. */
 .cadastro-cabecalho {
   flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
+  gap: var(--space-sm) var(--space-md);
 }
 
 .cadastro-cabecalho [data-navigation] {
@@ -20,9 +20,9 @@
   align-items: center;
   justify-content: center;
   min-height: 2.75rem;
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
 }
 
 /* A altura livre permite rolar todo o formulário, inclusive com o teclado aberto. */
@@ -30,14 +30,14 @@
   width: 100%;
   max-width: 30rem;
   margin-inline: auto;
-  padding: 2rem max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  padding: var(--space-2xl) var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 
 .cadastro-introducao {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-md);
   text-align: center;
 }
 
@@ -54,7 +54,7 @@
 
 .cadastro h1 {
   width: 100%;
-  padding: 0.375rem 0.5rem;
+  padding: 0.375rem var(--space-sm);
   font-family: var(--font-display);
   font-size: 1.875rem;
   line-height: 1.2;
@@ -64,18 +64,18 @@
 .cadastro-campo > p,
 #aviso-reenvio {
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 /* O aviso permanece legível sem diminuir a opacidade de todo o formulário. */
 .cadastro > [role="status"],
 .cadastro > [role="alert"] {
   margin-top: 1.25rem;
-  padding: 1rem;
+  padding: var(--space-lg);
   border: 1px solid currentColor;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-md);
   color: var(--color-warning);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .cadastro > [role="alert"] {
@@ -90,7 +90,7 @@
   margin-top: 1.25rem;
   padding: 1.25rem;
   border: 1px solid var(--color-line);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -98,7 +98,7 @@
 .cadastro-formulario fieldset {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: var(--space-lg);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -107,7 +107,7 @@
 
 .cadastro-formulario legend {
   max-width: 100%;
-  padding: 0 0 1rem;
+  padding: 0 0 var(--space-lg);
   font-size: 1.125rem;
   font-weight: 800;
 }
@@ -115,26 +115,26 @@
 .cadastro-campo {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-sm);
   min-width: 0;
 }
 
 .cadastro-campo label {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 800;
 }
 
 .cadastro-campo input {
   width: 100%;
   min-width: 0;
-  min-height: 3.25rem;
-  padding: 0.75rem;
+  min-height: var(--input-height);
+  padding: var(--space-md);
   border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-field);
   color: var(--color-content);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .cadastro input[aria-invalid="true"] {
@@ -145,7 +145,7 @@
 .cadastro-consentimento {
   display: flex;
   align-items: flex-start;
-  gap: 0.75rem;
+  gap: var(--space-md);
   min-width: 0;
 }
 
@@ -153,7 +153,7 @@
   flex-shrink: 0;
   width: 1.25rem;
   height: 1.25rem;
-  margin: 0.75rem 0 0;
+  margin: var(--space-md) 0 0;
   accent-color: var(--color-brand);
 }
 
@@ -161,8 +161,8 @@
   display: flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-block: 0.5rem;
-  font-size: 0.875rem;
+  padding-block: var(--space-sm);
+  font-size: var(--text-sm);
 }
 
 .cadastro-formulario button,
@@ -170,9 +170,9 @@
 .cadastro-acoes a {
   min-height: 2.75rem;
   max-width: 100%;
-  padding: 0.75rem 1rem;
+  padding: var(--space-md) var(--space-lg);
   border: 1px solid var(--color-brand);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-brand);
   font: inherit;
@@ -185,8 +185,8 @@
 .cadastro-acoes {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: var(--space-md);
+  margin-top: var(--space-lg);
 }
 
 .cadastro-acoes a {
@@ -216,12 +216,12 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  padding-block: 0.5rem;
-  font-size: 0.875rem;
+  padding-block: var(--space-sm);
+  font-size: var(--text-sm);
 }
 
 .cadastro-links {
-  margin-top: 1rem;
+  margin-top: var(--space-lg);
 }
 
 /* O foco usa o contorno global; o hover só é aplicado em ações disponíveis. */
@@ -238,7 +238,7 @@
 
 @media (max-width: 22rem) {
   .cadastro-formulario {
-    padding: 1rem;
+    padding: var(--space-lg);
   }
 
   .cadastro-cabecalho > p {
@@ -249,11 +249,11 @@
 /* Em paisagem, reduzir os espaços preserva os controles e a rolagem vertical. */
 @media (orientation: landscape) and (max-height: 32rem) {
   .cadastro {
-    padding-top: 1rem;
+    padding-top: var(--space-lg);
   }
 
   .cadastro-introducao {
-    gap: 0.5rem;
+    gap: var(--space-sm);
   }
 
   .cadastro-introducao img {
@@ -263,14 +263,14 @@
 }
 
 /* Uma etapa por vez, com progresso e retorno sem apagar os dados digitados. */
-.cadastro-formulario [data-etapa] { display: flex; flex-direction: column; gap: 1rem; }
+.cadastro-formulario [data-etapa] { display: flex; flex-direction: column; gap: var(--space-lg); }
 .cadastro-formulario h2 { font-family: var(--font-display); font-size: 1.5rem; }
 .cadastro-progresso progress { width: 100%; height: 0.5rem; accent-color: var(--color-brand); }
-.cadastro-progresso p { margin-top: 0.5rem; color: var(--color-muted); font-size: 0.875rem; }
-.cadastro-etapas-acoes { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.cadastro-progresso p { margin-top: var(--space-sm); color: var(--color-muted); font-size: var(--text-sm); }
+.cadastro-etapas-acoes { display: flex; justify-content: space-between; gap: var(--space-md); flex-wrap: wrap; }
 #avancar-etapa, .cadastro-etapas-acoes .cadastro-enviar { margin-left: auto; }
-.cadastro-requisitos { list-style: none; padding: 0; color: var(--color-muted); font-size: 0.875rem; }
-.cadastro-requisitos li + li { margin-top: 0.5rem; }
+.cadastro-requisitos { list-style: none; padding: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.cadastro-requisitos li + li { margin-top: var(--space-sm); }
 .cadastro-requisitos .concluido { color: var(--color-success); }
 @media (prefers-reduced-motion: no-preference) {
   .cadastro-formulario [data-etapa]:not([hidden]) { animation: etapa-entrada 180ms ease-out; }
@@ -292,7 +292,7 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
-.cadastro-campo > #rotulo-codigo { font-size: 0.875rem; font-weight: 800; }
+.cadastro-campo > #rotulo-codigo { font-size: var(--text-sm); font-weight: 800; }
 
 /* Confirmação de sucesso sem repetir os avisos da etapa de código. */
 .confirmacao-sucesso-icone { color: var(--color-success); flex-shrink: 0; }

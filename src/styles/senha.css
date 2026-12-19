@@ -14,31 +14,31 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 2.75rem;
+  width: var(--touch-target);
   min-height: 2.75rem;
   margin-left: auto;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
 }
 
 /* A largura limitada preserva a leitura em paisagem; a altura permanece livre para rolar. */
 .senha {
   width: 100%;
-  max-width: 28rem;
+  max-width: var(--width-auth);
   margin-inline: auto;
-  padding: 3rem max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  padding: 3rem var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 
 .senha-introducao {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-sm);
   text-align: center;
 }
 
 .senha-introducao > a {
   display: inline-block;
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-xs);
   border-radius: 0.25rem;
 }
 
@@ -51,7 +51,7 @@
 .senha h1,
 .senha h2 {
   width: 100%;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-xs) var(--space-sm);
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 700;
@@ -62,25 +62,25 @@
 .senha-introducao > p,
 .senha-estado > p:not(.senha-links) {
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   text-align: center;
 }
 
 .senha-estado > h1,
 .senha-estado > h2 {
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-top: var(--space-sm);
+  margin-bottom: var(--space-sm);
 }
 
 /* O aviso explica a indisponibilidade sem reduzir o contraste dos campos desativados. */
 .senha-formulario {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding: 1.5rem;
+  gap: var(--space-lg);
+  margin-top: var(--space-xl);
+  padding: var(--space-xl);
   border: 1px solid var(--color-line);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -92,26 +92,26 @@
 .senha-campo {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-sm);
   min-width: 0;
 }
 
 .senha-campo label {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 800;
 }
 
 .senha-campo input {
   width: 100%;
   min-width: 0;
-  min-height: 3.25rem;
-  padding: 0.75rem;
+  min-height: var(--input-height);
+  padding: var(--space-md);
   border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-field);
   color: var(--color-content);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .senha-formulario button {
@@ -122,9 +122,9 @@
 
 .senha-formulario .senha-enviar {
   min-height: 3.125rem;
-  padding: 0.75rem 1rem;
+  padding: var(--space-md) var(--space-lg);
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-brand);
   color: var(--color-on-brand);
   font-weight: 800;
@@ -137,7 +137,7 @@
 }
 
 .senha-links {
-  margin-top: 1.5rem;
+  margin-top: var(--space-xl);
 }
 
 .senha-links a {
@@ -167,7 +167,7 @@
 
 @media (max-width: 22rem) {
   .senha-header {
-    gap: 0.5rem;
+    gap: var(--space-sm);
   }
 
   .senha-header > p {
@@ -175,7 +175,7 @@
   }
 
   .senha-formulario {
-    padding: 1rem;
+    padding: var(--space-lg);
   }
 }
 
@@ -193,8 +193,8 @@
 .senha > [data-link-verificando] {
   padding: 0.875rem;
   border: 1px solid currentColor;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -208,7 +208,7 @@
 .senha #erro-nova-senha,
 .senha #erro-confirmar-senha {
   color: var(--color-danger);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .senha [data-recuperacao-concluida] {
@@ -221,27 +221,27 @@
 
 .senha #politica-nova-senha {
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
 /* Falha de consulta e conclusão usam cartões sem altura fixa para permitir rolagem. */
 .senha [data-link-falha],
 .senha [data-senha-concluida] {
-  margin-top: 1.5rem;
-  padding: 1rem;
+  margin-top: var(--space-xl);
+  padding: var(--space-lg);
   border: 1px solid var(--color-line);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
 .senha [data-link-tentar-novamente] {
   width: 100%;
   min-height: 2.75rem;
-  margin-top: 1rem;
-  padding: 0.75rem 1rem;
+  margin-top: var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
   border: 1px solid var(--color-brand);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-field);
   color: var(--color-content);
   font: inherit;

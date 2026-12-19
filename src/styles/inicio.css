@@ -6,7 +6,7 @@
   justify-content: center;
   min-height: calc(100vh - var(--header-height));
   min-height: calc(100svh - var(--header-height));
-  padding: 2rem max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  padding: var(--space-2xl) var(--safe-right) var(--safe-bottom) var(--safe-left);
   text-align: center;
 }
 
@@ -21,7 +21,7 @@
 }
 
 .home-tagline {
-  margin-top: 0.75rem;
+  margin-top: var(--space-md);
   color: var(--color-muted);
   font-size: 1.125rem;
   font-weight: 600;
@@ -37,8 +37,8 @@
   align-items: center;
   justify-content: center;
   min-height: 3.5rem;
-  padding: 0.875rem 1.5rem;
-  border-radius: 999px;
+  padding: 0.875rem var(--space-xl);
+  border-radius: var(--radius-pill);
   background: var(--color-brand);
   color: var(--color-on-brand);
   font-family: var(--font-display);
@@ -57,13 +57,13 @@
 /* Agrupa prazos e acesso aos horários com espaçamento próprio. */
 .service-info {
   margin-top: 1.75rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .service-info ul {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-sm);
   padding: 0;
   list-style: none;
 }
@@ -83,11 +83,11 @@
 
 .service-info .hours-trigger {
   margin-top: 1.25rem;
-  min-height: 2.75rem;
-  padding: 0.75rem;
+  min-height: var(--touch-target);
+  padding: var(--space-md);
   text-decoration: underline;
   text-underline-offset: 0.25rem;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 /* Duração compartilhada pelo modal e pelo fundo escurecido. */
@@ -117,7 +117,7 @@ body:has(.hours-dialog[open]) {
   padding: 1.25rem;
   overflow-y: auto;
   border: 1px solid var(--color-line);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
   color: var(--color-content);
 }
@@ -128,7 +128,7 @@ body:has(.hours-dialog[open]) {
 }
 
 .hours-dialog::backdrop {
-  background: rgb(0 0 0 / 75%);
+  background: var(--backdrop-strong);
   opacity: 0;
   transition:
     opacity var(--hours-transition-duration) ease,
@@ -165,8 +165,8 @@ body:has(.hours-dialog[open]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
 }
 
 .hours-dialog h2 {
@@ -180,9 +180,9 @@ body:has(.hours-dialog[open]) {
 }
 
 .hours-close {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
+  min-height: var(--touch-target);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
   background: var(--color-brand);
   color: var(--color-on-brand);
   font-weight: 700;
@@ -192,12 +192,12 @@ body:has(.hours-dialog[open]) {
 .hours-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .hours-table th,
 .hours-table td {
-  padding: 0.75rem 0;
+  padding: var(--space-md) 0;
   border-bottom: 1px solid var(--color-line);
 }
 
@@ -214,7 +214,7 @@ body:has(.hours-dialog[open]) {
 }
 
 .hours-table td {
-  padding-left: 0.75rem;
+  padding-left: var(--space-md);
   text-align: right;
 }
 
@@ -237,7 +237,7 @@ body:has(.hours-dialog[open]) {
 /* Reduz espaçamentos em telas de pouca altura para facilitar o uso com o celular na horizontal. */
 @media (orientation: landscape) and (max-height: 35rem) {
   .home {
-    padding-block: 1.5rem;
+    padding-block: var(--space-xl);
   }
 
   .home .home-logo {

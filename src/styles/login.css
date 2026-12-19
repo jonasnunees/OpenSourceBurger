@@ -13,10 +13,10 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 2.75rem;
+  width: var(--touch-target);
   min-height: 2.75rem;
   margin-left: auto;
-  padding: 0.5rem;
+  padding: var(--space-sm);
   border: 0;
   background: transparent;
   color: var(--color-content);
@@ -25,23 +25,23 @@
 /* Limita a largura de leitura, sem fixar altura ou impedir a rolagem e o zoom. */
 .login {
   width: 100%;
-  max-width: 28rem;
+  max-width: var(--width-auth);
   margin-inline: auto;
-  padding: 3rem max(1.25rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+  padding: 3rem var(--safe-right) var(--safe-bottom) var(--safe-left);
 }
 
 .login-introduction {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xl);
   text-align: center;
 }
 
 .login-introduction > a {
   display: inline-block;
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--space-xs);
   border-radius: 0.25rem;
 }
 
@@ -53,7 +53,7 @@
 
 .login-introduction h1 {
   width: 100%;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-xs) var(--space-sm);
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 700;
@@ -62,17 +62,17 @@
 
 .login-introduction p {
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 /* Mantém os campos em uma coluna, inclusive quando o texto é ampliado. */
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.5rem;
+  gap: var(--space-lg);
+  padding: var(--space-xl);
   border: 1px solid var(--color-line);
-  border-radius: 1rem;
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
@@ -85,26 +85,26 @@
 .login-field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-sm);
   min-width: 0;
 }
 
 .login-field label {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   font-weight: 800;
 }
 
 .login-field input {
   width: 100%;
   min-width: 0;
-  min-height: 3.25rem;
-  padding: 0.75rem;
+  min-height: var(--input-height);
+  padding: var(--space-md);
   border: 1px solid var(--color-line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-field);
   color: var(--color-content);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-base);
 }
 
 .login-form button {
@@ -118,9 +118,9 @@
   align-items: center;
   justify-content: center;
   min-height: 3.125rem;
-  padding: 0.75rem 1rem;
+  padding: var(--space-md) var(--space-lg);
   border: 1px solid var(--color-brand);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--color-brand);
   font-weight: 800;
@@ -130,9 +130,9 @@
 
 .login-form .login-submit {
   min-height: 3.125rem;
-  padding: 0.75rem 1rem;
+  padding: var(--space-md) var(--space-lg);
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   background: var(--color-brand);
   color: var(--color-on-brand);
   font-weight: 800;
@@ -147,9 +147,9 @@
 }
 
 .login-account-options {
-  margin-top: 1rem;
+  margin-top: var(--space-lg);
   color: var(--color-muted);
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   line-height: 1.6;
   text-align: center;
 }
@@ -169,7 +169,7 @@
   }
 
   .login-introduction {
-    margin-bottom: 1rem;
+    margin-bottom: var(--space-lg);
   }
 }
 
@@ -181,11 +181,11 @@
 
 .login-field [data-login-erro-email],
 .login-field [data-login-erro-senha] {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 [data-login-sessao] {
-  margin-top: 1rem;
+  margin-top: var(--space-lg);
 }
 
 /* O estado ocupado será aplicado pela integração, sem animação de carregamento. */

@@ -11,7 +11,7 @@
   flex-direction: column;
   align-items: center;
   gap: 1.25rem;
-  padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) 1.5rem max(1.5rem, env(safe-area-inset-left));
+  padding: var(--space-xl) var(--safe-right-wide) var(--space-xl) var(--safe-left-wide);
   background: var(--color-surface);
   text-align: center;
 }
@@ -19,7 +19,7 @@
 /* Apresenta o endereço sem o itálico padrão do elemento address. */
 .location-address {
   max-width: 30rem;
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-style: normal;
 }
 
@@ -28,11 +28,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
+  gap: var(--space-md);
   width: 100%;
   max-width: 19.25rem;
   min-height: 3.25rem;
-  padding: 0.75rem 1.25rem;
+  padding: var(--space-md) 1.25rem;
   border-radius: 2rem;
   background: var(--color-brand);
   color: var(--color-on-brand);
@@ -84,7 +84,7 @@
 
 .location-map p {
   max-width: 25rem;
-  padding: 2rem max(1.5rem, env(safe-area-inset-right)) 2rem max(1.5rem, env(safe-area-inset-left));
+  padding: var(--space-2xl) var(--safe-right-wide) var(--space-2xl) var(--safe-left-wide);
   color: var(--color-muted);
   text-align: center;
 }
@@ -100,8 +100,8 @@
 /* Reduz espaçamentos em telas de pouca altura para facilitar o uso com o celular na horizontal. */
 @media (orientation: landscape) and (max-height: 32rem) {
   .location-info {
-    gap: 1rem;
-    padding-block: 1rem;
+    gap: var(--space-lg);
+    padding-block: var(--space-lg);
   }
 }
 

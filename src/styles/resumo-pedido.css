@@ -14,10 +14,10 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
   margin-left: auto;
-  padding: 0.5rem;
+  padding: var(--space-sm);
   border: 0;
   background: transparent;
   color: var(--color-content);
@@ -28,8 +28,8 @@
   top: 0;
   right: 0;
   min-width: 1.125rem;
-  padding-inline: 0.25rem;
-  border-radius: 1rem;
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-lg);
   background: var(--color-danger);
   color: var(--color-on-brand);
   font: 800 0.75rem/1.5 var(--font-body);
@@ -38,9 +38,9 @@
 /* Fixa a barra no rodapé e respeita a área reservada aos controles do celular. */
 .catalog-order-bar {
   position: fixed;
-  z-index: 10;
+  z-index: var(--z-order-summary);
   inset: auto 0 0;
-  padding: 0.75rem max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  padding: var(--space-md) var(--safe-right-compact) max(0.75rem, env(safe-area-inset-bottom)) var(--safe-left-compact);
   background: var(--color-brand);
   color: var(--color-on-brand);
 }
@@ -49,9 +49,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: var(--space-lg);
   width: 100%;
-  min-height: 2.75rem;
+  min-height: var(--touch-target);
   padding: 0;
   border: 0;
   border-radius: 0.375rem;
@@ -62,9 +62,9 @@
 }
 
 .catalog-order-badge {
-  padding: 0.375rem 0.75rem;
+  padding: 0.375rem var(--space-md);
   border: 1px solid currentColor;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-sm);
   font-size: 1.125rem;
   font-variant-numeric: tabular-nums;
 }
