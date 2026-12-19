@@ -34,16 +34,13 @@
 }
 .conta-interna h2 { font-size: 1.125rem; line-height: 1.4; }
 .conta-interna a { color: var(--color-brand); }
-.conta-interna > a,
-.conta-interna .conta-aviso > a {
+.conta-interna > a {
   display: inline-flex;
   align-items: center;
   align-self: flex-start;
   min-height: 2.75rem;
 }
 
-/* O aviso permanece visível: a aparência dos campos não indica integração ativa. */
-.conta-interna .conta-aviso,
 .conta-interna [data-enderecos-vazio],
 .conta-interna [data-enderecos-erro] {
   padding: 1rem;
@@ -51,11 +48,8 @@
   border-radius: 0.5rem;
   background: var(--color-surface);
 }
-.conta-interna .conta-aviso h2,
 .conta-interna [data-enderecos-vazio] h2 { color: var(--color-warning); }
-.conta-interna .conta-aviso p,
 .conta-interna [data-enderecos-vazio] p { margin-top: 0.5rem; font-size: 0.875rem; }
-.conta-interna .conta-aviso > a { margin-top: 0.5rem; }
 
 /* O fieldset mantém a desativação conjunta sem acrescentar a borda nativa do navegador. */
 .conta-formulario,

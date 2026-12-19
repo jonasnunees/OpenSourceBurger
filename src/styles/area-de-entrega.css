@@ -74,10 +74,6 @@
   border-bottom: 1px solid var(--color-line);
 }
 
-.delivery-neighborhoods > div[hidden] {
-  display: none;
-}
-
 .delivery-neighborhoods dt {
   display: flex;
   align-items: center;

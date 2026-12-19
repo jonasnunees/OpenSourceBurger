@@ -199,26 +199,6 @@
   color: var(--color-on-brand);
 }
 
-/* O botão permanece dentro do campo sem sobrepor a senha digitada. */
-.cadastro-senha { position: relative; }
-.cadastro-senha input { padding-right: 3.5rem; }
-.cadastro-senha .cadastro-olho {
-  position: absolute;
-  right: 0.25rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  min-height: 2.75rem;
-  padding: 0.5rem;
-  border: 0;
-  color: var(--color-muted);
-}
-.cadastro-olho-risco { display: none; }
-.cadastro-olho[aria-pressed="true"] .cadastro-olho-risco { display: block; }
-
 /* :disabled também alcança os controles bloqueados pelo fieldset pai. */
 .cadastro button:disabled,
 .cadastro input:disabled {
@@ -251,8 +231,7 @@
     border-color: var(--color-brand-hover);
   }
 
-  .cadastro a:hover,
-  .cadastro-olho:not(:disabled):hover {
+  .cadastro a:hover {
     text-decoration-thickness: 2px;
   }
 }
@@ -284,7 +263,6 @@
 }
 
 /* Uma etapa por vez, com progresso e retorno sem apagar os dados digitados. */
-.cadastro-formulario [hidden] { display: none; }
 .cadastro-formulario [data-etapa] { display: flex; flex-direction: column; gap: 1rem; }
 .cadastro-formulario h2 { font-family: var(--font-display); font-size: 1.5rem; }
 .cadastro-progresso progress { width: 100%; height: 0.5rem; accent-color: var(--color-brand); }
@@ -318,4 +296,3 @@
 
 /* Confirmação de sucesso sem repetir os avisos da etapa de código. */
 .confirmacao-sucesso-icone { color: var(--color-success); flex-shrink: 0; }
-.confirmacao-sucesso-icone[hidden] { display: none; }

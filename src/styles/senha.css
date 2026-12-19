@@ -130,17 +130,6 @@
   font-weight: 800;
 }
 
-.senha-mostrar {
-  align-self: flex-start;
-  padding: 0.5rem 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-brand);
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
 .senha button:disabled,
 .senha input:disabled {
   opacity: 1;

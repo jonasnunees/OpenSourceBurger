@@ -254,7 +254,6 @@
     transition: none;
   }
 }
-.pedido-resumo { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Dados livres precisam quebrar linha sem alargar os cartões em paisagem. */
 .pedido-cartao { overflow-wrap: anywhere; }

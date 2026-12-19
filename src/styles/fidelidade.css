@@ -64,11 +64,6 @@
   border-top: 1px solid var(--color-line);
 }
 
-/* Garante que painéis e controles marcados como ocultos não ocupem espaço. */
-.loyalty [hidden] {
-  display: none;
-}
-
 /* Organiza a busca e seu rótulo antes da lista de prêmios. */
 .loyalty-search {
   position: relative;
@@ -184,14 +179,12 @@
 }
 
 /* Evita espaço vazio quando ainda não existe mensagem de resultado. */
-.loyalty-results:empty,
-#estado-pontos:empty {
+.loyalty-results:empty {
   display: none;
 }
 
 .loyalty-results,
-.loyalty [data-rewards-unavailable],
-.loyalty [data-account-unavailable] {
+.loyalty [data-rewards-unavailable] {
   margin-top: 1rem;
   color: var(--color-muted);
   font-size: 0.9375rem;

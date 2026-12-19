@@ -41,37 +41,6 @@
   font-size: 0.875rem;
 }
 
-/* O aviso permanece legível e visível enquanto a página for uma prévia. */
-.cupons-aviso {
-  margin-top: 1.5rem;
-  padding: 1rem;
-  border: 1px solid var(--color-line);
-  border-left: 3px solid var(--color-warning);
-  border-radius: 0.75rem;
-  background: var(--color-surface);
-}
-
-.cupons-aviso h2 {
-  color: var(--color-warning);
-  font-size: 1rem;
-  line-height: 1.4;
-}
-
-.cupons-aviso p {
-  margin-top: 0.5rem;
-  color: var(--color-muted);
-  font-size: 0.875rem;
-}
-
-.cupons-aviso a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  margin-top: 0.5rem;
-  color: var(--color-brand);
-  font-weight: 800;
-}
-
 /* O cartão reproduz a superfície escura e os cantos suaves da referência. */
 .cupons-resgate {
   margin-top: 1.5rem;

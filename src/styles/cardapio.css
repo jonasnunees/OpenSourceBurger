@@ -7,12 +7,6 @@
   padding-bottom: calc(var(--catalog-order-space) + env(safe-area-inset-bottom));
 }
 
-/* Mantém elementos com hidden ocultos mesmo quando outra regra usa flex ou grid. */
-.catalog [hidden],
-.catalog-header [hidden] {
-  display: none;
-}
-
 .catalog-search {
   padding: 0.75rem max(var(--catalog-spacing), env(safe-area-inset-right)) 0.75rem max(var(--catalog-spacing), env(safe-area-inset-left));
 }

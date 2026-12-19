@@ -39,12 +39,6 @@
     calc(3.5rem + env(safe-area-inset-bottom)) max(var(--cart-spacing), env(safe-area-inset-left));
 }
 
-/* Evita que display: grid ou flex torne visíveis os estados ainda ocultos. */
-.cart-page [hidden],
-.cart-header [hidden] {
-  display: none;
-}
-
 .cart-page h1 {
   margin-bottom: 1.25rem;
   font: 800 2rem/1.15 var(--font-display);
@@ -259,11 +253,6 @@
 
 .cart-coupon :is(button, a) {
   justify-self: start;
-}
-
-.cart-coupon [role="status"]:empty {
-  margin: 0;
-  height: 0;
 }
 
 [data-cart-discount-row] {

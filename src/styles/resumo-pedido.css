@@ -73,6 +73,3 @@
   outline-color: var(--color-on-brand);
   outline-offset: 2px;
 }
-
-
-.catalog-order-bar[hidden], .catalog-header [hidden] { display: none; }
