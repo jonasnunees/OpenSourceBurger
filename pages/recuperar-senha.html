@@ -2,19 +2,29 @@
 <html lang="pt-BR">
   <head>
     <!-- Estas telas de conta não devem aparecer nos resultados dos buscadores. -->
-    <meta charset="utf-8">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Solicite a recuperação da senha da sua conta do Open Source Burger.">
-    <meta name="theme-color" content="#060a0f">
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Solicite a recuperação da senha da sua conta do Open Source Burger."
+    />
+    <meta name="theme-color" content="#060a0f" />
     <title>Open Source Burger | Recuperar senha</title>
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/senha.css">
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/senha.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -23,16 +33,35 @@
       <div data-navigation></div>
       <p>Recuperar senha</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2 3h3l3 13h11l3-10H6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
         </svg>
       </a>
     </header>
 
     <main id="conteudo-principal" class="senha">
       <section class="senha-introducao" aria-labelledby="titulo-recuperacao">
-        <a href="../index.html" aria-label="Open Source Burger - Página inicial">
-          <img src="../src/assets/images/logo.webp" alt="Open Source Burger" width="64" height="64">
+        <a
+          href="../index.html"
+          aria-label="Open Source Burger - Página inicial"
+        >
+          <img
+            src="../src/assets/images/logo.webp"
+            alt="Open Source Burger"
+            width="64"
+            height="64"
+          />
         </a>
         <h1 id="titulo-recuperacao" tabindex="-1">Esqueci minha senha</h1>
         <p>Informe seu e-mail abaixo para iniciar a redefinição da senha</p>
@@ -40,15 +69,42 @@
 
       <!-- Sem JavaScript, os controles ficam desativados. O módulo bloqueia o envio
            na etapa de integração real com o serviço. -->
-      <form class="senha-formulario" aria-labelledby="titulo-recuperacao" aria-describedby="aviso-recuperacao">
-        <p id="aviso-recuperacao" role="status" aria-atomic="true" tabindex="-1">Ative o JavaScript para solicitar o link de recuperação de senha.</p>
+      <form
+        method="post"
+        class="senha-formulario"
+        aria-labelledby="titulo-recuperacao"
+        aria-describedby="aviso-recuperacao"
+      >
+        <p
+          id="aviso-recuperacao"
+          role="status"
+          aria-atomic="true"
+          tabindex="-1"
+        >
+          Ative o JavaScript para solicitar o link de recuperação de senha.
+        </p>
         <!-- As mensagens só serão exibidas conforme o resultado real da solicitação. -->
-        <p data-senha-processando role="status" aria-atomic="true" hidden>Solicitando recuperação. Aguarde.</p>
+        <p data-senha-processando role="status" aria-atomic="true" hidden>
+          Solicitando recuperação. Aguarde.
+        </p>
         <p data-senha-erro role="alert" tabindex="-1" hidden></p>
-        <p data-recuperacao-concluida role="status" tabindex="-1" hidden>Se houver uma conta elegível para este e-mail, você receberá um link para redefinir a senha. Confira também a pasta de spam.</p>
+        <p data-recuperacao-concluida role="status" tabindex="-1" hidden>
+          Se houver uma conta elegível para este e-mail, você receberá um link
+          para redefinir a senha. Confira também a pasta de spam.
+        </p>
         <div class="senha-campo">
           <label for="email-recuperacao">E-mail cadastrado</label>
-          <input type="email" id="email-recuperacao" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="erro-email-recuperacao" required disabled>
+          <input
+            type="email"
+            id="email-recuperacao"
+            name="email"
+            autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            aria-describedby="erro-email-recuperacao"
+            required
+            disabled
+          />
         </div>
         <p id="erro-email-recuperacao" hidden></p>
         <button type="submit" class="senha-enviar" disabled>Enviar link</button>

@@ -2,19 +2,29 @@
 <html lang="pt-BR">
   <head>
     <!-- Permite leitura e zoom nas duas orientações do celular. -->
-    <meta charset="utf-8">
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Revise os produtos, as personalizações e os valores da sua seleção no Open Source Burger.">
-    <meta name="theme-color" content="#060a0f">
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Revise os produtos, as personalizações e os valores da sua seleção no Open Source Burger."
+    />
+    <meta name="theme-color" content="#060a0f" />
     <title>Open Source Burger | Meu carrinho</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/carrinho.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/carrinho.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -24,8 +34,19 @@
       <p>Meu carrinho</p>
       <!-- Identifica a página atual; a contagem só aparece após ler a seleção real. -->
       <a href="carrinho.html" aria-current="page" aria-label="Meu carrinho">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2 3h3l3 13h11l3-10H6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
         </svg>
         <span data-cart-count hidden></span>
       </a>
@@ -33,14 +54,25 @@
 
     <main id="conteudo-principal" class="cart-page">
       <h1 id="titulo-carrinho" tabindex="-1">Meu carrinho</h1>
-      <p>Revise os produtos, as personalizações e os valores antes de continuar.</p>
+      <p>
+        Revise os produtos, as personalizações e os valores antes de continuar.
+      </p>
 
       <!-- Não presume que o carrinho esteja vazio antes de consultar o armazenamento.
            O script escolhe o estado correto após carregar e validar os produtos. -->
-      <p id="aviso-carrinho" data-cart-status role="status" aria-atomic="true">Carregando carrinho.</p>
-      <button type="button" data-cart-retry hidden disabled>Tentar novamente</button>
+      <p id="aviso-carrinho" data-cart-status role="status" aria-atomic="true">
+        Carregando carrinho.
+      </p>
+      <button type="button" data-cart-retry hidden disabled>
+        Tentar novamente
+      </button>
 
-      <section class="cart-empty" data-cart-empty aria-labelledby="titulo-carrinho-vazio" hidden>
+      <section
+        class="cart-empty"
+        data-cart-empty
+        aria-labelledby="titulo-carrinho-vazio"
+        hidden
+      >
         <h2 id="titulo-carrinho-vazio">Seu carrinho está vazio</h2>
         <p>Escolha seus produtos para começar um pedido.</p>
         <a class="cart-action" href="cardapio.html">Explorar cardápio</a>
@@ -50,7 +82,9 @@
            O total dos produtos será calculado em centavos, sem taxa de entrega. -->
       <div class="cart-content" data-cart-content hidden>
         <section aria-labelledby="titulo-itens-carrinho">
-          <h2 id="titulo-itens-carrinho" class="visually-hidden">Produtos selecionados</h2>
+          <h2 id="titulo-itens-carrinho" class="visually-hidden">
+            Produtos selecionados
+          </h2>
           <ul class="cart-items" data-cart-items></ul>
         </section>
 
@@ -59,17 +93,30 @@
           <p data-cart-item-count></p>
           <details class="cart-coupon" data-cart-coupon hidden>
             <summary>Você possui um cupom?</summary>
-            <form data-cart-coupon-form>
+            <form method="post" data-cart-coupon-form>
               <p>Para usar um cupom, entre com uma conta confirmada.</p>
               <label for="cupom-carrinho">Código do cupom</label>
               <div class="cart-coupon-controls">
-                <input id="cupom-carrinho" name="cupom" maxlength="40" autocomplete="off"
-                  autocapitalize="characters" spellcheck="false" aria-describedby="aviso-cupom-carrinho" required disabled>
+                <input
+                  id="cupom-carrinho"
+                  name="cupom"
+                  maxlength="40"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  aria-describedby="aviso-cupom-carrinho"
+                  required
+                  disabled
+                />
                 <button type="submit" disabled>Aplicar</button>
               </div>
-              <button type="button" data-cart-coupon-remove hidden>Remover cupom</button>
+              <button type="button" data-cart-coupon-remove hidden>
+                Remover cupom
+              </button>
               <p id="aviso-cupom-carrinho" role="status"></p>
-              <a href="login.html" data-cart-coupon-login hidden>Entrar para usar o cupom</a>
+              <a href="login.html" data-cart-coupon-login hidden
+                >Entrar para usar o cupom</a
+              >
             </form>
           </details>
           <dl>
@@ -86,10 +133,21 @@
               <dd data-cart-total></dd>
             </div>
           </dl>
-          <p>A taxa de entrega será definida após a escolha da modalidade e do endereço.</p>
+          <p>
+            A taxa de entrega será definida após a escolha da modalidade e do
+            endereço.
+          </p>
           <!-- O servidor valida atendimento, disponibilidade e preços na finalização. -->
-          <a class="cart-action" href="finalizar-pedido.html" aria-describedby="aviso-finalizacao">Ir para a finalização</a>
-          <p id="aviso-finalizacao">Revise os dados e registre o pedido antes de encaminhá-lo ao WhatsApp da loja.</p>
+          <a
+            class="cart-action"
+            href="finalizar-pedido.html"
+            aria-describedby="aviso-finalizacao"
+            >Ir para a finalização</a
+          >
+          <p id="aviso-finalizacao">
+            Revise os dados e registre o pedido antes de encaminhá-lo ao
+            WhatsApp da loja.
+          </p>
           <a href="cardapio.html">Adicionar mais produtos</a>
         </section>
       </div>
@@ -101,22 +159,55 @@
           <article class="cart-item-card">
             <h2 data-cart-item-name></h2>
             <p>Unid.: <span data-cart-item-price></span></p>
-            <div class="cart-quantity" role="group" aria-label="Quantidade do produto">
-              <button type="button" data-cart-decrease aria-label="Diminuir quantidade" disabled>−</button>
+            <div
+              class="cart-quantity"
+              role="group"
+              aria-label="Quantidade do produto"
+            >
+              <button
+                type="button"
+                data-cart-decrease
+                aria-label="Diminuir quantidade"
+                disabled
+              >
+                −
+              </button>
               <label>
                 <span class="visually-hidden">Quantidade</span>
-                <input type="number" data-cart-quantity min="1" max="99" step="1" inputmode="numeric" disabled>
+                <input
+                  type="number"
+                  data-cart-quantity
+                  min="1"
+                  max="99"
+                  step="1"
+                  inputmode="numeric"
+                  disabled
+                />
               </label>
-              <button type="button" data-cart-increase aria-label="Aumentar quantidade" disabled>+</button>
+              <button
+                type="button"
+                data-cart-increase
+                aria-label="Aumentar quantidade"
+                disabled
+              >
+                +
+              </button>
             </div>
             <details data-cart-item-details>
               <summary>Detalhes e observações</summary>
               <ul data-cart-item-options></ul>
               <p data-cart-item-notes hidden></p>
             </details>
-            <p>Total do item (<span data-cart-item-quantity></span> ×): <strong data-cart-item-total></strong></p>
-            <button type="button" data-cart-customize disabled>Personalizar meu pedido</button>
-            <button type="button" class="cart-remove" data-cart-remove disabled>Remover</button>
+            <p>
+              Total do item (<span data-cart-item-quantity></span> ×):
+              <strong data-cart-item-total></strong>
+            </p>
+            <button type="button" data-cart-customize disabled>
+              Personalizar meu pedido
+            </button>
+            <button type="button" class="cart-remove" data-cart-remove disabled>
+              Remover
+            </button>
           </article>
         </li>
       </template>
@@ -129,19 +220,33 @@
     <dialog class="cart-editor" aria-labelledby="titulo-edicao">
       <div class="cart-editor-header">
         <h2 id="titulo-edicao"></h2>
-        <form method="dialog"><button type="submit" autofocus aria-label="Fechar personalização">Fechar</button></form>
+        <form method="dialog">
+          <button type="submit" autofocus aria-label="Fechar personalização">
+            Fechar
+          </button>
+        </form>
       </div>
       <form data-cart-edit-form>
         <!-- As abas dependerão das informações disponíveis para cada produto.
              O modelo evita anunciar abas que ainda não têm comportamento. -->
-        <div class="personalization-tabs" data-personalization-tabs hidden></div>
+        <div
+          class="personalization-tabs"
+          data-personalization-tabs
+          hidden
+        ></div>
         <template id="modelo-aba-personalizacao">
           <button type="button" disabled></button>
         </template>
 
         <div class="personalization-content">
-          <p>Ao salvar, serão aplicadas as opções e os preços atuais do cardápio.</p>
-          <section data-personalization-ingredients aria-labelledby="titulo-ingredientes-edicao" hidden>
+          <p>
+            Ao salvar, serão aplicadas as opções e os preços atuais do cardápio.
+          </p>
+          <section
+            data-personalization-ingredients
+            aria-labelledby="titulo-ingredientes-edicao"
+            hidden
+          >
             <h3 id="titulo-ingredientes-edicao">Ingredientes do lanche</h3>
             <p>Para remover um ingrediente, utilize o campo de observação.</p>
             <ul data-personalization-ingredient-list></ul>
@@ -151,22 +256,51 @@
                Na etapa de comportamento, cada grupo poderá ter sua própria aba. -->
           <div data-cart-groups></div>
 
-          <section data-personalization-notes aria-labelledby="titulo-observacoes-edicao">
+          <section
+            data-personalization-notes
+            aria-labelledby="titulo-observacoes-edicao"
+          >
             <h3 id="titulo-observacoes-edicao">Observações</h3>
             <fieldset data-personalization-quick-notes hidden disabled>
               <legend>Observações rápidas · Opcional</legend>
               <div data-personalization-quick-note-list></div>
             </fieldset>
             <label for="observacoes-item">Alguma observação? · Opcional</label>
-            <textarea id="observacoes-item" maxlength="500" rows="4" placeholder="Ex.: sem cebola, ponto da carne, embalagem separada…" aria-describedby="limite-observacoes-item"></textarea>
-            <p id="limite-observacoes-item">Até 500 caracteres, incluindo as observações rápidas.</p>
+            <textarea
+              id="observacoes-item"
+              maxlength="500"
+              rows="4"
+              placeholder="Ex.: sem cebola, ponto da carne, embalagem separada…"
+              aria-describedby="limite-observacoes-item"
+            ></textarea>
+            <p id="limite-observacoes-item">
+              Até 500 caracteres, incluindo as observações rápidas.
+            </p>
           </section>
 
-          <section data-personalization-companions aria-labelledby="titulo-acompanhamentos-edicao" hidden>
+          <section
+            data-personalization-companions
+            aria-labelledby="titulo-acompanhamentos-edicao"
+            hidden
+          >
             <h3 id="titulo-acompanhamentos-edicao">Leve Também · Opcional</h3>
-            <p>Os produtos escolhidos aqui serão adicionados como itens separados no carrinho.</p>
-            <p data-personalization-companion-status role="status" aria-atomic="true"></p>
-            <button type="button" data-personalization-companion-retry hidden disabled>Tentar novamente</button>
+            <p>
+              Os produtos escolhidos aqui serão adicionados como itens separados
+              no carrinho.
+            </p>
+            <p
+              data-personalization-companion-status
+              role="status"
+              aria-atomic="true"
+            ></p>
+            <button
+              type="button"
+              data-personalization-companion-retry
+              hidden
+              disabled
+            >
+              Tentar novamente
+            </button>
             <ul data-personalization-companion-list></ul>
           </section>
 
@@ -175,10 +309,36 @@
           <fieldset data-personalization-quantity hidden disabled>
             <legend>Quantidade do produto</legend>
             <div class="cart-quantity">
-              <button type="button" data-personalization-decrease aria-label="Diminuir quantidade do produto" disabled>−</button>
-              <label for="quantidade-produto-edicao" class="visually-hidden">Quantidade do produto</label>
-              <input id="quantidade-produto-edicao" data-personalization-quantity-input type="number" min="1" max="99" step="1" inputmode="numeric" value="1" disabled>
-              <button type="button" data-personalization-increase aria-label="Aumentar quantidade do produto" disabled>+</button>
+              <button
+                type="button"
+                data-personalization-decrease
+                aria-label="Diminuir quantidade do produto"
+                disabled
+              >
+                −
+              </button>
+              <label for="quantidade-produto-edicao" class="visually-hidden"
+                >Quantidade do produto</label
+              >
+              <input
+                id="quantidade-produto-edicao"
+                data-personalization-quantity-input
+                type="number"
+                min="1"
+                max="99"
+                step="1"
+                inputmode="numeric"
+                value="1"
+                disabled
+              />
+              <button
+                type="button"
+                data-personalization-increase
+                aria-label="Aumentar quantidade do produto"
+                disabled
+              >
+                +
+              </button>
             </div>
           </fieldset>
           <p data-cart-edit-error role="alert"></p>
@@ -192,18 +352,59 @@
     <!-- Cada acompanhamento recebe identificação e limites próprios ao ser carregado. -->
     <template id="modelo-acompanhamento-personalizacao">
       <li class="personalization-companion">
-        <img data-companion-image alt="" width="64" height="64" loading="lazy" decoding="async">
+        <img
+          data-companion-image
+          alt=""
+          width="64"
+          height="64"
+          loading="lazy"
+          decoding="async"
+        />
         <h4 data-companion-name></h4>
         <p data-companion-price></p>
-        <p data-companion-unavailable hidden>Indisponível para adicionar aqui</p>
-        <div class="cart-quantity" role="group" aria-label="Quantidade do acompanhamento">
-          <button type="button" data-companion-decrease aria-label="Diminuir quantidade do acompanhamento" disabled>−</button>
-          <label><span class="visually-hidden">Quantidade do acompanhamento</span><input data-companion-quantity type="number" min="0" max="99" step="1" inputmode="numeric" value="0" disabled></label>
-          <button type="button" data-companion-increase aria-label="Aumentar quantidade do acompanhamento" disabled>+</button>
+        <p data-companion-unavailable hidden>
+          Indisponível para adicionar aqui
+        </p>
+        <div
+          class="cart-quantity"
+          role="group"
+          aria-label="Quantidade do acompanhamento"
+        >
+          <button
+            type="button"
+            data-companion-decrease
+            aria-label="Diminuir quantidade do acompanhamento"
+            disabled
+          >
+            −
+          </button>
+          <label
+            ><span class="visually-hidden">Quantidade do acompanhamento</span
+            ><input
+              data-companion-quantity
+              type="number"
+              min="0"
+              max="99"
+              step="1"
+              inputmode="numeric"
+              value="0"
+              disabled
+          /></label>
+          <button
+            type="button"
+            data-companion-increase
+            aria-label="Aumentar quantidade do acompanhamento"
+            disabled
+          >
+            +
+          </button>
         </div>
       </li>
     </template>
-    <noscript>Ative o JavaScript para consultar e alterar os produtos do carrinho. <a href="cardapio.html">Voltar ao cardápio</a>.</noscript>
+    <noscript
+      >Ative o JavaScript para consultar e alterar os produtos do carrinho.
+      <a href="cardapio.html">Voltar ao cardápio</a>.</noscript
+    >
     <script type="module" src="../src/scripts/carrinho.js"></script>
   </body>
 </html>

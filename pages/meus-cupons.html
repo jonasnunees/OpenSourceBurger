@@ -2,20 +2,30 @@
 <html lang="pt-BR">
   <head>
     <!-- A área pessoal não deve aparecer nos resultados dos buscadores. -->
-    <meta charset="utf-8">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Consulte seus cupons de desconto no Open Source Burger.">
-    <meta name="theme-color" content="#060a0f">
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Consulte seus cupons de desconto no Open Source Burger."
+    />
+    <meta name="theme-color" content="#060a0f" />
     <title>Open Source Burger | Meus cupons</title>
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/meus-cupons.css">
-    <link rel="stylesheet" href="../src/styles/sessao.css">
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/meus-cupons.css" />
+    <link rel="stylesheet" href="../src/styles/sessao.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -24,8 +34,19 @@
       <div data-navigation></div>
       <p>Meus cupons</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2 3h3l3 13h11l3-10H6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
         </svg>
       </a>
     </header>
@@ -35,53 +56,123 @@
 
       <!-- A estrutura é pública; dados pessoais só serão revelados após validação
            no servidor. O conteúdo fica oculto também sem JavaScript. -->
-      <section class="sessao-estado" data-sessao-estado aria-labelledby="titulo-sessao">
+      <section
+        class="sessao-estado"
+        data-sessao-estado
+        aria-labelledby="titulo-sessao"
+      >
         <h2 id="titulo-sessao">Acesso à conta</h2>
-        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>Verificando sua sessão…</p>
+        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>
+          Verificando sua sessão…
+        </p>
         <p data-sessao-carregando hidden>Verificando sua sessão…</p>
-        <p data-sessao-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
-        <p role="alert" data-sessao-erro hidden>Não foi possível verificar a sessão. Tente novamente.</p>
-        <button type="button" data-sessao-tentar hidden disabled>Tentar novamente</button>
+        <p data-sessao-expirada hidden>
+          Sua sessão terminou. Entre novamente para continuar.
+        </p>
+        <p role="alert" data-sessao-erro hidden>
+          Não foi possível verificar a sessão. Tente novamente.
+        </p>
+        <button type="button" data-sessao-tentar hidden disabled>
+          Tentar novamente
+        </button>
         <a href="login.html" data-sessao-login>Ir para o login</a>
-        <a href="confirmar-email.html" data-sessao-confirmar hidden>Confirmar meu e-mail</a>
-        <button type="button" data-sessao-sair hidden disabled>Sair da conta</button>
-        <noscript><p>Ative o JavaScript para verificar sua sessão e acessar sua conta.</p></noscript>
+        <a href="confirmar-email.html" data-sessao-confirmar hidden
+          >Confirmar meu e-mail</a
+        >
+        <button type="button" data-sessao-sair hidden disabled>
+          Sair da conta
+        </button>
+        <noscript
+          ><p>
+            Ative o JavaScript para verificar sua sessão e acessar sua conta.
+          </p></noscript
+        >
       </section>
 
       <div data-sessao-conteudo hidden>
-      <p>Seus cupons de desconto disponíveis</p>
+        <p>Seus cupons de desconto disponíveis</p>
 
-      <!-- Sem autenticação, esta estrutura não consulta nem inventa cupons pessoais. -->
-      <section class="cupons-resgate" aria-labelledby="titulo-resgate-cupom">
-        <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Zm8 0v3m0 3v4m0 3v3" fill="none" stroke="currentColor" stroke-width="2" />
-        </svg>
-        <h2 id="titulo-resgate-cupom">Tem um cupom do Instagram?</h2>
-        <p>Adicione o código à sua conta e use um cupom ao revisar seu pedido.</p>
-        <form aria-labelledby="titulo-resgate-cupom" aria-describedby="aviso-aplicacao-cupom">
-          <label for="codigo-cupom">Código do cupom</label>
-          <input id="codigo-cupom" name="codigo-cupom" type="text" placeholder="Ex: STORY10" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40">
-          <button type="submit" data-cupom-aplicar>Adicionar à minha conta</button>
-          <p id="aviso-aplicacao-cupom">Um cupom por pedido. Desconto sobre produtos, sem desconto na entrega. Não combina com resgates.</p>
-        </form>
-        <p role="status" aria-atomic="true" data-cupom-mensagem></p>
-      </section>
-
-      <section class="cupons-disponiveis" aria-labelledby="titulo-cupons-disponiveis">
-        <h2 id="titulo-cupons-disponiveis" class="visually-hidden">Seus cupons</h2>
-        <!-- A lista será preenchida somente com dados reais e acesso autorizado. -->
-        <ul class="cupons-lista" data-cupons-lista hidden></ul>
-        <div class="cupons-vazio" data-cupons-vazio hidden>
-          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Zm8 0v3m0 3v4m0 3v3" fill="none" stroke="currentColor" stroke-width="2" />
+        <!-- Sem autenticação, esta estrutura não consulta nem inventa cupons pessoais. -->
+        <section class="cupons-resgate" aria-labelledby="titulo-resgate-cupom">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Zm8 0v3m0 3v4m0 3v3"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            />
           </svg>
-          <h3>Nenhum cupom disponível</h3>
-          <p>Você não possui cupons no momento. Fique de olho nas nossas promoções!</p>
-        </div>
-        <p role="status" data-cupons-carregando>Carregando seus cupons.</p>
-        <button type="button" data-cupons-tentar hidden>Tentar novamente</button>
-        <a class="cupons-promocoes" href="promocoes.html">Ver promoções</a>
-      </section>
+          <h2 id="titulo-resgate-cupom">Tem um cupom do Instagram?</h2>
+          <p>
+            Adicione o código à sua conta e use um cupom ao revisar seu pedido.
+          </p>
+          <form method="post" aria-labelledby="titulo-resgate-cupom">
+            <label for="codigo-cupom">Código do cupom</label>
+            <input
+              id="codigo-cupom"
+              name="codigo-cupom"
+              type="text"
+              placeholder="Ex: STORY10"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="40"
+              required
+              aria-describedby="aviso-aplicacao-cupom"
+            />
+            <button type="submit" data-cupom-aplicar>
+              Adicionar à minha conta
+            </button>
+            <p id="aviso-aplicacao-cupom">
+              Um cupom por pedido. Desconto sobre produtos, sem desconto na
+              entrega. Não combina com resgates.
+            </p>
+          </form>
+          <p role="status" aria-atomic="true" data-cupom-mensagem></p>
+        </section>
+
+        <section
+          class="cupons-disponiveis"
+          aria-labelledby="titulo-cupons-disponiveis"
+        >
+          <h2 id="titulo-cupons-disponiveis" class="visually-hidden">
+            Seus cupons
+          </h2>
+          <!-- A lista será preenchida somente com dados reais e acesso autorizado. -->
+          <ul class="cupons-lista" data-cupons-lista hidden></ul>
+          <div class="cupons-vazio" data-cupons-vazio hidden>
+            <svg
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Zm8 0v3m0 3v4m0 3v3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              />
+            </svg>
+            <h3>Nenhum cupom disponível</h3>
+            <p>
+              Você não possui cupons no momento. Fique de olho nas nossas
+              promoções!
+            </p>
+          </div>
+          <p role="status" data-cupons-carregando>Carregando seus cupons.</p>
+          <button type="button" data-cupons-tentar hidden>
+            Tentar novamente
+          </button>
+          <a class="cupons-promocoes" href="promocoes.html">Ver promoções</a>
+        </section>
       </div>
     </main>
     <!-- O módulo consulta e recebe cupons pela API autenticada. -->

@@ -2,21 +2,31 @@
 <html lang="pt-BR">
   <head>
     <!-- Configura a leitura em português e a adaptação às duas orientações do celular. -->
-    <meta charset="utf-8">
-    <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Acesse sua conta do Open Source Burger para aproveitar os benefícios do programa de fidelidade.">
-    <meta name="theme-color" content="#060a0f">
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Acesse sua conta do Open Source Burger para aproveitar os benefícios do programa de fidelidade."
+    />
+    <meta name="theme-color" content="#060a0f" />
     <title>Open Source Burger | Entrar</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/login.css">
-    <link rel="stylesheet" href="../src/styles/sessao.css">
-    <link rel="stylesheet" href="../src/styles/campo-senha.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/login.css" />
+    <link rel="stylesheet" href="../src/styles/sessao.css" />
+    <link rel="stylesheet" href="../src/styles/campo-senha.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -25,16 +35,35 @@
       <div data-navigation></div>
       <p>Entrar</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2 3h3l3 13h11l3-10H6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
         </svg>
       </a>
     </header>
 
     <main id="conteudo-principal" class="login">
       <section class="login-introduction" aria-labelledby="titulo-login">
-        <a href="../index.html" aria-label="Open Source Burger - Página inicial">
-          <img src="../src/assets/images/logo.webp" alt="Open Source Burger" width="64" height="64">
+        <a
+          href="../index.html"
+          aria-label="Open Source Burger - Página inicial"
+        >
+          <img
+            src="../src/assets/images/logo.webp"
+            alt="Open Source Burger"
+            width="64"
+            height="64"
+          />
         </a>
         <h1 id="titulo-login">Bem-vindo à Lanchonete</h1>
         <p>Faça login para aproveitar nossos benefícios</p>
@@ -42,39 +71,115 @@
 
       <!-- O script confere a disponibilidade antes de habilitar o formulário.
            Sem JavaScript, os campos permanecem desativados. -->
-      <form class="login-form" aria-labelledby="titulo-login" aria-describedby="aviso-login" data-login-formulario>
-        <p id="aviso-login" role="status" aria-atomic="true" tabindex="-1">Verificando a disponibilidade do login…</p>
-        <p role="alert" aria-atomic="true" tabindex="-1" data-login-erro hidden></p>
-        <p role="status" aria-atomic="true" data-login-processando hidden>Entrando… Aguarde.</p>
-        <p data-login-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
-        <p data-login-destino hidden>Após entrar, você retornará à página solicitada.</p>
-        <button type="button" data-login-tentar hidden disabled>Tentar novamente</button>
+      <form
+        method="post"
+        class="login-form"
+        aria-labelledby="titulo-login"
+        aria-describedby="aviso-login"
+        data-login-formulario
+      >
+        <p id="aviso-login" role="status" aria-atomic="true" tabindex="-1">
+          Verificando a disponibilidade do login…
+        </p>
+        <p
+          role="alert"
+          aria-atomic="true"
+          tabindex="-1"
+          data-login-erro
+          hidden
+        ></p>
+        <p role="status" aria-atomic="true" data-login-processando hidden>
+          Entrando… Aguarde.
+        </p>
+        <p data-login-expirada hidden>
+          Sua sessão terminou. Entre novamente para continuar.
+        </p>
+        <p data-login-destino hidden>
+          Após entrar, você retornará à página solicitada.
+        </p>
+        <button type="button" data-login-tentar hidden disabled>
+          Tentar novamente
+        </button>
         <div class="login-field">
           <label for="email">E-mail</label>
-          <input type="email" id="email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required disabled aria-describedby="erro-email">
-        <p id="erro-email" data-login-erro-email hidden></p>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+            disabled
+            aria-describedby="erro-email"
+          />
+          <p id="erro-email" data-login-erro-email hidden></p>
         </div>
         <div class="login-field">
           <label for="senha">Senha</label>
-          <div class="campo-senha"><input type="password" id="senha" name="senha" autocomplete="current-password" required disabled aria-describedby="erro-senha">
-<button type="button" class="campo-senha-olho" aria-label="Mostrar senha" aria-controls="senha" aria-pressed="false" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="campo-senha-risco" d="m3 3 18 18"/></svg></button></div>
+          <div class="campo-senha">
+            <input
+              type="password"
+              id="senha"
+              name="senha"
+              autocomplete="current-password"
+              required
+              disabled
+              aria-describedby="erro-senha"
+            />
+            <button
+              type="button"
+              class="campo-senha-olho"
+              aria-label="Mostrar senha"
+              aria-controls="senha"
+              aria-pressed="false"
+              disabled
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                <path class="campo-senha-risco" d="m3 3 18 18" />
+              </svg>
+            </button>
+          </div>
           <p id="erro-senha" data-login-erro-senha hidden></p>
         </div>
         <button type="submit" class="login-submit" disabled>Entrar</button>
-        <a class="login-recover" href="recuperar-senha.html">Esqueceu a senha?</a>
+        <a class="login-recover" href="recuperar-senha.html"
+          >Esqueceu a senha?</a
+        >
       </form>
 
-      <noscript><p>Ative o JavaScript para usar o formulário de login.</p></noscript>
+      <noscript
+        ><p>Ative o JavaScript para usar o formulário de login.</p></noscript
+      >
       <section data-login-sessao hidden aria-labelledby="titulo-login-sessao">
         <h2 id="titulo-login-sessao">Acesso à conta</h2>
         <p role="status" data-login-sessao-mensagem></p>
-        <a href="minha-conta.html" data-login-continuar>Continuar para minha conta</a>
-        <a href="confirmar-email.html" data-login-confirmar hidden>Confirmar meu e-mail</a>
+        <a href="minha-conta.html" data-login-continuar
+          >Continuar para minha conta</a
+        >
+        <a href="confirmar-email.html" data-login-confirmar hidden
+          >Confirmar meu e-mail</a
+        >
         <button type="button" data-login-sair disabled>Sair da conta</button>
       </section>
 
       <!-- Acessos ao cadastro e à recuperação real de senha. -->
-      <p class="login-account-options">Ainda não possui uma conta? <a href="cadastro.html">Crie uma conta</a> grátis agora mesmo e aproveite nossos benefícios!</p>
+      <p class="login-account-options">
+        Ainda não possui uma conta?
+        <a href="cadastro.html">Crie uma conta</a> grátis agora mesmo e
+        aproveite nossos benefícios!
+      </p>
     </main>
     <script type="module" src="../src/scripts/login.js"></script>
   </body>

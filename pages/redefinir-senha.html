@@ -2,21 +2,31 @@
 <html lang="pt-BR">
   <head>
     <!-- A página pode receber um link privado e deve permanecer fora dos buscadores. -->
-    <meta charset="utf-8">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="referrer" content="no-referrer">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Redefina a senha da sua conta do Open Source Burger ou solicite um novo link de recuperação.">
-    <meta name="theme-color" content="#060a0f">
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Redefina a senha da sua conta do Open Source Burger ou solicite um novo link de recuperação."
+    />
+    <meta name="theme-color" content="#060a0f" />
     <title>Open Source Burger | Redefinir senha</title>
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/senha.css">
-    <link rel="stylesheet" href="../src/styles/campo-senha.css">
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/senha.css" />
+    <link rel="stylesheet" href="../src/styles/campo-senha.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -25,62 +35,211 @@
       <div data-navigation></div>
       <p>Redefinir senha</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2 3h3l3 13h11l3-10H6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
         </svg>
       </a>
     </header>
 
     <main id="conteudo-principal" class="senha">
+      <h1 class="visually-hidden">Redefinir senha</h1>
       <div class="senha-introducao">
-        <a href="../index.html" aria-label="Open Source Burger - Página inicial">
-          <img src="../src/assets/images/logo.webp" alt="Open Source Burger" width="64" height="64">
+        <a
+          href="../index.html"
+          aria-label="Open Source Burger - Página inicial"
+        >
+          <img
+            src="../src/assets/images/logo.webp"
+            alt="Open Source Burger"
+            width="64"
+            height="64"
+          />
         </a>
       </div>
 
-      <p data-link-verificando role="status" aria-atomic="true" hidden>Verificando o link de recuperação. Aguarde.</p>
-      <section class="senha-estado" data-link-falha aria-labelledby="titulo-falha-link" hidden>
-        <h2 id="titulo-falha-link" tabindex="-1">Não foi possível verificar o link</h2>
+      <p data-link-verificando role="status" aria-atomic="true" hidden>
+        Verificando o link de recuperação. Aguarde.
+      </p>
+      <section
+        class="senha-estado"
+        data-link-falha
+        aria-labelledby="titulo-falha-link"
+        hidden
+      >
+        <h2 id="titulo-falha-link" tabindex="-1">
+          Não foi possível verificar o link
+        </h2>
         <p>Tente novamente para continuar com segurança.</p>
-        <button type="button" data-link-tentar-novamente disabled>Tentar novamente</button>
+        <button type="button" data-link-tentar-novamente disabled>
+          Tentar novamente
+        </button>
       </section>
-      <section class="senha-estado" data-senha-concluida aria-labelledby="titulo-senha-concluida" hidden>
+      <section
+        class="senha-estado"
+        data-senha-concluida
+        aria-labelledby="titulo-senha-concluida"
+        hidden
+      >
         <h2 id="titulo-senha-concluida" tabindex="-1">Senha alterada</h2>
-        <p>As sessões anteriores foram encerradas. Entre novamente com sua nova senha.</p>
-        <p class="senha-links"><a href="login.html">Entrar na minha conta</a></p>
+        <p>
+          As sessões anteriores foram encerradas. Entre novamente com sua nova
+          senha.
+        </p>
+        <p class="senha-links">
+          <a href="login.html">Entrar na minha conta</a>
+        </p>
       </section>
 
       <!-- Sem validação de um link pelo servidor, somente o estado de indisponibilidade aparece. -->
-      <section class="senha-estado" data-link-invalido aria-labelledby="titulo-link-invalido">
-        <h1 id="titulo-link-invalido" tabindex="-1">Link inválido ou expirado</h1>
-        <p>Este link pode ser inválido, ter expirado ou já ter sido utilizado. Solicite um novo link.</p>
-        <p class="senha-links"><a href="recuperar-senha.html">Solicitar novo link</a></p>
+      <section
+        class="senha-estado"
+        data-link-invalido
+        aria-labelledby="titulo-link-invalido"
+      >
+        <h2 id="titulo-link-invalido" tabindex="-1">
+          Link inválido ou expirado
+        </h2>
+        <p>
+          Este link pode ser inválido, ter expirado ou já ter sido utilizado.
+          Solicite um novo link.
+        </p>
+        <p class="senha-links">
+          <a href="recuperar-senha.html">Solicitar novo link</a>
+        </p>
       </section>
 
       <!-- Estrutura reservada para um link validado pelo backend; nunca confiar apenas na URL.
            O formulário permanece oculto e desativado enquanto não existir essa integração. -->
-      <section class="senha-estado" data-link-valido aria-labelledby="titulo-redefinicao" hidden>
+      <section
+        class="senha-estado"
+        data-link-valido
+        aria-labelledby="titulo-redefinicao"
+        hidden
+      >
         <h2 id="titulo-redefinicao" tabindex="-1">Redefinir minha senha</h2>
-        <p>Escolha uma nova senha. Após a alteração, as sessões anteriores serão encerradas e você precisará entrar novamente.</p>
-        <form class="senha-formulario" aria-labelledby="titulo-redefinicao" aria-describedby="aviso-redefinicao">
-          <p id="aviso-redefinicao" role="status" aria-atomic="true" tabindex="-1">Ative o JavaScript e use o link recebido por e-mail para redefinir sua senha.</p>
-          <p id="politica-nova-senha">Use pelo menos 8 caracteres, incluindo uma letra maiúscula, uma minúscula e um número. Símbolos são opcionais. Você pode colar a senha ou usar um gerenciador de senhas.</p>
-          <p data-senha-processando role="status" aria-atomic="true" hidden>Alterando a senha. Aguarde.</p>
+        <p>
+          Escolha uma nova senha. Após a alteração, as sessões anteriores serão
+          encerradas e você precisará entrar novamente.
+        </p>
+        <form
+          method="post"
+          class="senha-formulario"
+          aria-labelledby="titulo-redefinicao"
+          aria-describedby="aviso-redefinicao"
+        >
+          <p
+            id="aviso-redefinicao"
+            role="status"
+            aria-atomic="true"
+            tabindex="-1"
+          >
+            Ative o JavaScript e use o link recebido por e-mail para redefinir
+            sua senha.
+          </p>
+          <p id="politica-nova-senha">
+            Use pelo menos 8 caracteres, incluindo uma letra maiúscula, uma
+            minúscula e um número. Símbolos são opcionais. Você pode colar a
+            senha ou usar um gerenciador de senhas.
+          </p>
+          <p data-senha-processando role="status" aria-atomic="true" hidden>
+            Alterando a senha. Aguarde.
+          </p>
           <p data-senha-erro role="alert" tabindex="-1" hidden></p>
           <div class="senha-campo">
             <label for="nova-senha">Nova senha</label>
-            <div class="campo-senha"><input type="password" id="nova-senha" maxlength="128" name="nova-senha" minlength="8" aria-describedby="politica-nova-senha erro-nova-senha" autocomplete="new-password" required disabled>
-<button type="button" class="campo-senha-olho" aria-label="Mostrar senha" aria-controls="nova-senha" aria-pressed="false" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="campo-senha-risco" d="m3 3 18 18"/></svg></button></div>
+            <div class="campo-senha">
+              <input
+                type="password"
+                id="nova-senha"
+                maxlength="128"
+                name="nova-senha"
+                minlength="8"
+                aria-describedby="politica-nova-senha erro-nova-senha"
+                autocomplete="new-password"
+                required
+                disabled
+              />
+              <button
+                type="button"
+                class="campo-senha-olho"
+                aria-label="Mostrar senha"
+                aria-controls="nova-senha"
+                aria-pressed="false"
+                disabled
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path class="campo-senha-risco" d="m3 3 18 18" />
+                </svg>
+              </button>
+            </div>
           </div>
           <div class="senha-campo">
             <label for="confirmar-senha">Confirmar nova senha</label>
-            <div class="campo-senha"><input type="password" id="confirmar-senha" maxlength="128" name="confirmar-senha" minlength="8" aria-describedby="erro-confirmar-senha" autocomplete="new-password" required disabled>
-<button type="button" class="campo-senha-olho" aria-label="Mostrar senha" aria-controls="confirmar-senha" aria-pressed="false" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="campo-senha-risco" d="m3 3 18 18"/></svg></button></div>
+            <div class="campo-senha">
+              <input
+                type="password"
+                id="confirmar-senha"
+                maxlength="128"
+                name="confirmar-senha"
+                minlength="8"
+                aria-describedby="erro-confirmar-senha"
+                autocomplete="new-password"
+                required
+                disabled
+              />
+              <button
+                type="button"
+                class="campo-senha-olho"
+                aria-label="Mostrar senha"
+                aria-controls="confirmar-senha"
+                aria-pressed="false"
+                disabled
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path class="campo-senha-risco" d="m3 3 18 18" />
+                </svg>
+              </button>
+            </div>
           </div>
           <p id="erro-nova-senha" hidden></p>
           <p id="erro-confirmar-senha" hidden></p>
 
-          <button type="submit" class="senha-enviar" disabled>Salvar nova senha</button>
+          <button type="submit" class="senha-enviar" disabled>
+            Salvar nova senha
+          </button>
         </form>
         <p class="senha-links"><a href="login.html">Voltar para o login</a></p>
       </section>

@@ -1,21 +1,31 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8">
+    <meta charset="utf-8" />
     <!-- As telas da conta contêm dados pessoais e ficam fora dos buscadores. -->
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Atualize os dados do seu perfil no Open Source Burger.">
-    <meta name="theme-color" content="#060a0f">
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Atualize os dados do seu perfil no Open Source Burger."
+    />
+    <meta name="theme-color" content="#060a0f" />
     <title>Open Source Burger | Meus dados</title>
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Nunito:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/dados-conta.css">
-    <link rel="stylesheet" href="../src/styles/sessao.css">
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&amp;family=Nunito:wght@400;500;600;700;800&amp;display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/dados-conta.css" />
+    <link rel="stylesheet" href="../src/styles/sessao.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -24,8 +34,19 @@
       <div data-navigation></div>
       <p>Meus dados</p>
       <a href="carrinho.html" aria-label="Meu carrinho">
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2 3h3l3 13h11l3-10H6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
         </svg>
       </a>
     </header>
@@ -34,54 +55,125 @@
 
       <!-- A estrutura é pública; dados pessoais só serão revelados após validação
            no servidor. O conteúdo fica oculto também sem JavaScript. -->
-      <section class="sessao-estado" data-sessao-estado aria-labelledby="titulo-sessao">
+      <section
+        class="sessao-estado"
+        data-sessao-estado
+        aria-labelledby="titulo-sessao"
+      >
         <h2 id="titulo-sessao">Acesso à conta</h2>
-        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>Verificando sua sessão…</p>
+        <p role="status" aria-atomic="true" tabindex="-1" data-sessao-mensagem>
+          Verificando sua sessão…
+        </p>
         <p data-sessao-carregando hidden>Verificando sua sessão…</p>
-        <p data-sessao-expirada hidden>Sua sessão terminou. Entre novamente para continuar.</p>
-        <p role="alert" data-sessao-erro hidden>Não foi possível verificar a sessão. Tente novamente.</p>
-        <button type="button" data-sessao-tentar hidden disabled>Tentar novamente</button>
+        <p data-sessao-expirada hidden>
+          Sua sessão terminou. Entre novamente para continuar.
+        </p>
+        <p role="alert" data-sessao-erro hidden>
+          Não foi possível verificar a sessão. Tente novamente.
+        </p>
+        <button type="button" data-sessao-tentar hidden disabled>
+          Tentar novamente
+        </button>
         <a href="login.html" data-sessao-login>Ir para o login</a>
-        <a href="confirmar-email.html" data-sessao-confirmar hidden>Confirmar meu e-mail</a>
-        <button type="button" data-sessao-sair hidden disabled>Sair da conta</button>
-        <noscript><p>Ative o JavaScript para verificar sua sessão e acessar sua conta.</p></noscript>
+        <a href="confirmar-email.html" data-sessao-confirmar hidden
+          >Confirmar meu e-mail</a
+        >
+        <button type="button" data-sessao-sair hidden disabled>
+          Sair da conta
+        </button>
+        <noscript
+          ><p>
+            Ative o JavaScript para verificar sua sessão e acessar sua conta.
+          </p></noscript
+        >
       </section>
 
       <div data-sessao-conteudo hidden>
-      <!-- A consulta e a gravação terão estados separados da verificação da sessão. -->
-      <section data-perfil-estado aria-label="Consulta dos dados">
-        <p role="status" aria-atomic="true" data-perfil-carregando hidden>Carregando seus dados.</p>
-        <p role="alert" data-perfil-erro hidden></p>
-        <button type="button" data-perfil-tentar hidden disabled>Tentar carregar novamente</button>
-      </section>
-      <!-- O backend será responsável por autorizar e validar cada gravação.
+        <!-- A consulta e a gravação terão estados separados da verificação da sessão. -->
+        <section data-perfil-estado aria-label="Consulta dos dados">
+          <p role="status" aria-atomic="true" data-perfil-carregando hidden>
+            Carregando seus dados.
+          </p>
+          <p role="alert" data-perfil-erro hidden></p>
+          <button type="button" data-perfil-tentar hidden disabled>
+            Tentar carregar novamente
+          </button>
+        </section>
+        <!-- O backend será responsável por autorizar e validar cada gravação.
            Até essa integração, o conjunto permanece bloqueado. -->
-      <form class="conta-formulario" aria-labelledby="titulo-pagina" data-perfil-formulario>
-        <fieldset disabled>
-          <legend class="visually-hidden">Dados do perfil</legend>
-          <label for="nome">Nome</label>
-          <input id="nome" name="nome" type="text" autocomplete="name" minlength="1" maxlength="150" required aria-describedby="erro-nome">
-          <p id="erro-nome" data-perfil-erro-nome hidden></p>
-          <label for="email">E-mail</label>
-          <input id="email" name="email" type="email" autocomplete="email" readonly aria-describedby="aviso-email">
-          <p id="aviso-email">O e-mail da sua autenticação não pode ser alterado nesta tela.</p>
-          <label for="telefone">WhatsApp com DDD</label>
-          <input id="telefone" name="telefone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" required aria-describedby="aviso-telefone erro-telefone">
-          <p id="aviso-telefone">Informe seu WhatsApp com DDD. A loja usará esse número para falar sobre seu pedido.</p>
-          <p id="erro-telefone" data-perfil-erro-telefone hidden></p>
-          <label class="conta-checkbox" for="ofertas">
-            <input id="ofertas" name="ofertas" type="checkbox">
-            Quero receber novidades e ofertas por e-mail.
-          </label>
-          <!-- A ação só poderá enviar o formulário após autorização no backend. -->
-          <button type="submit" data-perfil-salvar disabled>Salvar alterações</button>
-        </fieldset>
-      </form>
-      <p role="status" aria-atomic="true" data-perfil-processando hidden>Salvando suas alterações.</p>
-      <p role="alert" tabindex="-1" data-perfil-erro-gravacao hidden></p>
-      <p data-perfil-preservado hidden>Suas alterações continuam no formulário. Confira os dados e tente salvar novamente.</p>
-      <p role="status" aria-atomic="true" tabindex="-1" data-perfil-mensagem></p>
-      <a href="minha-conta.html">Voltar para minha conta</a>
+        <form
+          method="post"
+          class="conta-formulario"
+          aria-labelledby="titulo-pagina"
+          data-perfil-formulario
+        >
+          <fieldset disabled>
+            <legend class="visually-hidden">Dados do perfil</legend>
+            <label for="nome">Nome</label>
+            <input
+              id="nome"
+              name="nome"
+              type="text"
+              autocomplete="name"
+              minlength="1"
+              maxlength="150"
+              required
+              aria-describedby="erro-nome"
+            />
+            <p id="erro-nome" data-perfil-erro-nome hidden></p>
+            <label for="email">E-mail</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              readonly
+              aria-describedby="aviso-email"
+            />
+            <p id="aviso-email">
+              O e-mail da sua autenticação não pode ser alterado nesta tela.
+            </p>
+            <label for="telefone">WhatsApp com DDD</label>
+            <input
+              id="telefone"
+              name="telefone"
+              type="tel"
+              inputmode="tel"
+              autocomplete="tel"
+              maxlength="15"
+              required
+              aria-describedby="aviso-telefone erro-telefone"
+            />
+            <p id="aviso-telefone">
+              Informe seu WhatsApp com DDD. A loja usará esse número para falar
+              sobre seu pedido.
+            </p>
+            <p id="erro-telefone" data-perfil-erro-telefone hidden></p>
+            <label class="conta-checkbox" for="ofertas">
+              <input id="ofertas" name="ofertas" type="checkbox" />
+              Quero receber novidades e ofertas por e-mail.
+            </label>
+            <!-- A ação só poderá enviar o formulário após autorização no backend. -->
+            <button type="submit" data-perfil-salvar disabled>
+              Salvar alterações
+            </button>
+          </fieldset>
+        </form>
+        <p role="status" aria-atomic="true" data-perfil-processando hidden>
+          Salvando suas alterações.
+        </p>
+        <p role="alert" tabindex="-1" data-perfil-erro-gravacao hidden></p>
+        <p data-perfil-preservado hidden>
+          Suas alterações continuam no formulário. Confira os dados e tente
+          salvar novamente.
+        </p>
+        <p
+          role="status"
+          aria-atomic="true"
+          tabindex="-1"
+          data-perfil-mensagem
+        ></p>
+        <a href="minha-conta.html">Voltar para minha conta</a>
       </div>
     </main>
     <!-- Conecta o menu e protege a prévia sem consultar ou salvar dados pessoais. -->

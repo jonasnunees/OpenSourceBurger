@@ -2,20 +2,30 @@
 <html lang="pt-BR">
   <head>
     <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
-    <meta charset="utf-8">
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Confira as promoções do Open Source Burger e as condições de entrega e retirada de cada oferta.">
+    <meta charset="utf-8" />
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Confira as promoções do Open Source Burger e as condições de entrega e retirada de cada oferta."
+    />
     <title>Open Source Burger | Promoções</title>
-    <meta name="theme-color" content="#060a0f">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/resumo-pedido.css">
-    <link rel="stylesheet" href="../src/styles/promocoes.css">
-    <link rel="stylesheet" href="../src/styles/voltar-ao-topo.css">
+    <meta name="theme-color" content="#060a0f" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/resumo-pedido.css" />
+    <link rel="stylesheet" href="../src/styles/promocoes.css" />
+    <link rel="stylesheet" href="../src/styles/voltar-ao-topo.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -24,15 +34,32 @@
       <div data-navigation></div>
       <p>Promoções</p>
       <button type="button" data-open-cart aria-label="Meu carrinho" disabled>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2 3h3l3 13h11l3-10H6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </svg>
         <span data-cart-count hidden>0</span>
       </button>
     </header>
 
     <main id="conteudo-principal" class="promotions-page">
       <h1 id="titulo-promocoes" tabindex="-1">Promoções</h1>
-      <p id="aviso-promocoes" role="status" aria-atomic="true">Carregando promoções.</p>
-      <button type="button" data-promotions-retry hidden>Tentar novamente</button>
+      <p id="aviso-promocoes" role="status" aria-atomic="true">
+        Carregando promoções.
+      </p>
+      <button type="button" data-promotions-retry hidden>
+        Tentar novamente
+      </button>
       <noscript>Ative o JavaScript para carregar as promoções.</noscript>
 
       <!-- A lista receberá os cartões das cinco ofertas da branch principal.
@@ -41,7 +68,10 @@
       <section aria-labelledby="titulo-ofertas">
         <h2 id="titulo-ofertas" class="visually-hidden">Ofertas disponíveis</h2>
         <ul class="promotions-list" data-promotions-list></ul>
-        <p data-promotions-empty hidden>Nenhuma promoção disponível. Volte mais tarde para conferir as ofertas.</p>
+        <p data-promotions-empty hidden>
+          Nenhuma promoção disponível. Volte mais tarde para conferir as
+          ofertas.
+        </p>
       </section>
 
       <!-- template é um modelo invisível que o script copiará para cada oferta.
@@ -59,29 +89,58 @@
               <p class="promotion-detail" data-promotion-detail></p>
               <p class="promotion-price" data-promotion-price></p>
               <!-- O script habilita a ação após validar o produto e seu preço. -->
-              <button type="button" class="promotion-action" data-promotion-add disabled>Adicionar ao pedido</button>
+              <button
+                type="button"
+                class="promotion-action"
+                data-promotion-add
+                disabled
+              >
+                Adicionar ao pedido
+              </button>
               <!-- Exibe somente falhas junto do botão, sem deslocar o foco. -->
-              <p class="promotion-feedback" role="status" aria-live="polite" aria-atomic="true" data-promotion-feedback></p>
+              <p
+                class="promotion-feedback"
+                role="status"
+                aria-atomic="true"
+                data-promotion-feedback
+              ></p>
             </div>
           </article>
         </li>
       </template>
       <template id="modelo-imagem-promocao">
-        <img width="640" height="320" loading="lazy" decoding="async" alt="">
+        <img width="640" height="320" loading="lazy" decoding="async" alt="" />
       </template>
 
       <div class="catalog-order-bar" data-order-bar hidden>
         <button type="button" data-close-order disabled>
-          <span class="catalog-order-badge"><span data-order-count>0</span> <span data-order-unit>itens</span></span>
+          <span class="catalog-order-badge"
+            ><span data-order-count>0</span>
+            <span data-order-unit>itens</span></span
+          >
           <span>Revisar pedido</span>
         </button>
       </div>
-      <p class="visually-hidden" role="status" aria-atomic="true" data-selection-feedback></p>
+      <p
+        class="visually-hidden"
+        role="status"
+        aria-atomic="true"
+        data-selection-feedback
+      ></p>
     </main>
-    <noscript>Ative o JavaScript para consultar as promoções e suas condições.</noscript>
+    <noscript
+      >Ative o JavaScript para consultar as promoções e suas
+      condições.</noscript
+    >
     <!-- O componente compartilhado exibe o botão após uma altura de rolagem.
          inert impede interação e foco enquanto o controle estiver oculto. -->
-    <button class="back-to-top" type="button" data-back-to-top aria-label="Voltar ao topo" inert>
+    <button
+      class="back-to-top"
+      type="button"
+      data-back-to-top
+      aria-label="Voltar ao topo"
+      inert
+    >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="m5 12 7-7 7 7M12 5v15" />
       </svg>
