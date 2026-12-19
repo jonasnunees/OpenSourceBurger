@@ -1,27 +1,42 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex, nofollow">
-    <meta name="referrer" content="no-referrer">
-    <meta name="description" content="Área restrita da equipe do Open Source Burger para operação de pedidos.">
-    <meta name="theme-color" content="#060a0f">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Área restrita da equipe do Open Source Burger para operação de pedidos."
+    />
+    <meta name="theme-color" content="#060a0f" />
     <title>Open Source Burger | Administração</title>
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/faixa-abas.css">
-    <link rel="stylesheet" href="../src/styles/administracao.css">
-    <link rel="stylesheet" href="../src/styles/campo-senha.css">
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/faixa-abas.css" />
+    <link rel="stylesheet" href="../src/styles/administracao.css" />
+    <link rel="stylesheet" href="../src/styles/campo-senha.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
     <header class="administracao-cabecalho">
       <a href="../index.html" aria-label="Open Source Burger - Página inicial">
-        <img src="../src/assets/images/logo.webp" alt="Open Source Burger" width="64" height="64">
+        <img
+          src="../src/assets/images/logo.webp"
+          alt="Open Source Burger"
+          width="64"
+          height="64"
+        />
       </a>
       <p>Gestão da loja</p>
     </header>
@@ -32,24 +47,75 @@
            a autorização do servidor determina quais seções podem ser exibidas. -->
       <section aria-labelledby="titulo-acesso" data-admin-acesso>
         <h2 id="titulo-acesso">Entrar na administração</h2>
-        <p>Acesso exclusivo da equipe. A conta de cliente não concede permissão administrativa.</p>
+        <p>
+          Acesso exclusivo da equipe. A conta de cliente não concede permissão
+          administrativa.
+        </p>
         <form data-admin-login>
           <fieldset disabled>
             <legend>Identificação da equipe</legend>
             <label for="usuario-equipe">E-mail da equipe</label>
-            <input id="usuario-equipe" name="usuario" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="200" required>
+            <input
+              id="usuario-equipe"
+              name="usuario"
+              type="email"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              maxlength="200"
+              required
+            />
             <label for="senha-equipe">Senha</label>
-            <div class="campo-senha"><input id="senha-equipe" name="senha" type="password" autocomplete="current-password" maxlength="200" required>
-<button type="button" class="campo-senha-olho" aria-label="Mostrar senha" aria-controls="senha-equipe" aria-pressed="false" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="campo-senha-risco" d="m3 3 18 18"/></svg></button></div>
+            <div class="campo-senha">
+              <input
+                id="senha-equipe"
+                name="senha"
+                type="password"
+                autocomplete="current-password"
+                maxlength="200"
+                required
+              />
+              <button
+                type="button"
+                class="campo-senha-olho"
+                aria-label="Mostrar senha"
+                aria-controls="senha-equipe"
+                aria-pressed="false"
+                disabled
+              >
+                <svg
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                  <path class="campo-senha-risco" d="m3 3 18 18" />
+                </svg>
+              </button>
+            </div>
 
             <button type="submit">Entrar</button>
           </fieldset>
         </form>
         <a href="recuperar-senha.html">Esqueci a senha</a>
         <p role="alert" data-admin-erro hidden></p>
-        <button type="button" data-admin-tentar disabled hidden>Tentar novamente</button>
-        <button type="button" data-admin-repetir-saida hidden disabled>Tentar sair novamente</button>
-        <noscript><p>Ative o JavaScript para verificar o acesso da equipe.</p></noscript>
+        <button type="button" data-admin-tentar disabled hidden>
+          Tentar novamente
+        </button>
+        <button type="button" data-admin-repetir-saida hidden disabled>
+          Tentar sair novamente
+        </button>
+        <noscript
+          ><p>
+            Ative o JavaScript para verificar o acesso da equipe.
+          </p></noscript
+        >
       </section>
 
       <!-- Ocultar dados não substitui a autorização: todas as consultas e escritas
@@ -60,32 +126,182 @@
           <h2 id="titulo-equipe-conectada">Equipe conectada</h2>
           <p data-admin-identidade></p>
           <p data-admin-permissao></p>
-          <button type="button" data-admin-sair disabled>Sair da administração</button>
+          <button type="button" data-admin-sair disabled>
+            Sair da administração
+          </button>
         </section>
-        <div class="faixa-abas" role="tablist" aria-label="Seções da administração" data-admin-abas>
-          <button type="button" role="tab" id="aba-pedidos" aria-controls="pedidos" aria-selected="true">Pedidos</button>
-          <button type="button" role="tab" id="aba-resumo" aria-controls="resumo" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Resumo de pedidos</button>
-          <button type="button" role="tab" id="aba-cardapio" aria-controls="cardapio" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Disponibilidade do cardápio</button>
-          <button type="button" role="tab" id="aba-atendimento" aria-controls="atendimento" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Atendimento</button>
-          <button type="button" role="tab" id="aba-entrega" aria-controls="entrega" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Entrega</button>
-          <button type="button" role="tab" id="aba-opcoes" aria-controls="opcoes" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Opções e adicionais</button>
-          <button type="button" role="tab" id="aba-cadastro-produtos" aria-controls="cadastro-produtos" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Cadastro de produtos</button>
-          <button type="button" role="tab" id="aba-promocoes" aria-controls="promocoes" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Promoções</button>
-          <button type="button" role="tab" id="aba-premios" aria-controls="premios" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Prêmios</button>
-          <button type="button" role="tab" id="aba-equipe" aria-controls="equipe" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Permissões da equipe</button>
-          <button type="button" role="tab" id="aba-campanhas" aria-controls="campanhas" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Campanhas de cupons</button>
-          <button type="button" role="tab" id="aba-auditoria" aria-controls="auditoria" aria-selected="false" tabindex="-1" data-admin-exclusivo hidden>Histórico de operações</button>
+        <div
+          class="faixa-abas"
+          role="tablist"
+          aria-label="Seções da administração"
+          data-admin-abas
+        >
+          <button
+            type="button"
+            role="tab"
+            id="aba-pedidos"
+            aria-controls="pedidos"
+            aria-selected="true"
+          >
+            Pedidos
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-resumo"
+            aria-controls="resumo"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Resumo de pedidos
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-cardapio"
+            aria-controls="cardapio"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Disponibilidade do cardápio
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-atendimento"
+            aria-controls="atendimento"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Atendimento
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-entrega"
+            aria-controls="entrega"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Entrega
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-opcoes"
+            aria-controls="opcoes"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Opções e adicionais
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-cadastro-produtos"
+            aria-controls="cadastro-produtos"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Cadastro de produtos
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-promocoes"
+            aria-controls="promocoes"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Promoções
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-premios"
+            aria-controls="premios"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Prêmios
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-equipe"
+            aria-controls="equipe"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Permissões da equipe
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-campanhas"
+            aria-controls="campanhas"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Campanhas de cupons
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="aba-auditoria"
+            aria-controls="auditoria"
+            aria-selected="false"
+            tabindex="-1"
+            data-admin-exclusivo
+            hidden
+          >
+            Histórico de operações
+          </button>
         </div>
 
-        <section id="pedidos" role="tabpanel" aria-labelledby="aba-pedidos" tabindex="0">
+        <section
+          id="pedidos"
+          role="tabpanel"
+          aria-labelledby="aba-pedidos"
+          tabindex="0"
+        >
           <h2 id="titulo-pedidos" tabindex="-1">Pedidos</h2>
-          <p>Confira cada pedido antes de confirmar o aceite. As alterações ficam registradas no histórico.</p>
-          <p>O registro no site não significa aceite. Confirme o pedido somente após conferir os detalhes. Abrir o WhatsApp não comprova envio ou recebimento da mensagem.</p>
+          <p>
+            Confira cada pedido antes de confirmar o aceite. As alterações ficam
+            registradas no histórico.
+          </p>
+          <p>
+            O registro no site não significa aceite. Confirme o pedido somente
+            após conferir os detalhes. Abrir o WhatsApp não comprova envio ou
+            recebimento da mensagem.
+          </p>
           <form data-admin-filtros>
             <fieldset disabled>
               <legend>Filtrar pedidos</legend>
-              <label for="pedidos-inicio">De</label><input id="pedidos-inicio" name="inicio" type="date" required>
-              <label for="pedidos-fim">Até</label><input id="pedidos-fim" name="fim" type="date" required>
+              <label for="pedidos-inicio">De</label
+              ><input id="pedidos-inicio" name="inicio" type="date" required />
+              <label for="pedidos-fim">Até</label
+              ><input id="pedidos-fim" name="fim" type="date" required />
               <label for="pedidos-situacao">Situação</label>
               <select id="pedidos-situacao" name="situacao">
                 <option value="">Todas</option>
@@ -102,154 +318,452 @@
             </fieldset>
           </form>
           <p>Datas e horários da loja: Brasília.</p>
-          <button type="button" data-admin-atualizar disabled>Atualizar pedidos</button>
-          <p role="status" data-admin-pedidos-carregando hidden>Consultando pedidos.</p>
-          <p data-admin-pedidos-vazio hidden>Nenhum pedido encontrado para os filtros selecionados.</p>
+          <button type="button" data-admin-atualizar disabled>
+            Atualizar pedidos
+          </button>
+          <p role="status" data-admin-pedidos-carregando hidden>
+            Consultando pedidos.
+          </p>
+          <div role="status">
+            <p data-admin-pedidos-vazio hidden>
+              Nenhum pedido encontrado para os filtros selecionados.
+            </p>
+          </div>
           <ul class="administracao-pedidos" data-admin-pedidos></ul>
           <nav aria-label="Paginação dos pedidos">
-            <button type="button" data-admin-anterior disabled>Página anterior</button>
+            <button type="button" data-admin-anterior disabled>
+              Página anterior
+            </button>
             <p data-admin-pagina></p>
-            <button type="button" data-admin-proxima disabled>Próxima página</button>
+            <button type="button" data-admin-proxima disabled>
+              Próxima página
+            </button>
           </nav>
         </section>
 
-        <section id="resumo" role="tabpanel" aria-labelledby="aba-resumo" tabindex="0" hidden>
+        <section
+          id="resumo"
+          role="tabpanel"
+          aria-labelledby="aba-resumo"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-resumo">Resumo de pedidos</h2>
-          <p>Valores dos pedidos registrados não comprovam pagamento recebido.</p>
+          <p>
+            Valores dos pedidos registrados não comprovam pagamento recebido.
+          </p>
           <dl data-admin-resumo></dl>
         </section>
-        <section id="cardapio" role="tabpanel" aria-labelledby="aba-cardapio" tabindex="0" hidden>
+        <section
+          id="cardapio"
+          role="tabpanel"
+          aria-labelledby="aba-cardapio"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-cardapio">Disponibilidade e preços do cardápio</h2>
-          <p>Revise o preço anterior e o novo antes de confirmar. Mudanças valem para novas compras; pedidos registrados mantêm seus valores. Adicionais serão administrados na etapa de opções.</p>
+          <p>
+            Revise o preço anterior e o novo antes de confirmar. Mudanças valem
+            para novas compras; pedidos registrados mantêm seus valores.
+            Adicionais serão administrados na etapa de opções.
+          </p>
           <label for="busca-produtos">Buscar produto</label>
-          <input id="busca-produtos" type="search" data-admin-busca-produtos disabled>
+          <input
+            id="busca-produtos"
+            type="search"
+            data-admin-busca-produtos
+            disabled
+          />
           <label for="situacao-produtos">Situação de venda</label>
           <select id="situacao-produtos" disabled>
             <option value="">Todos os produtos</option>
             <option value="disponivel">Disponíveis</option>
             <option value="pausado">Pausados</option>
           </select>
-          <button type="button" data-admin-produtos-atualizar disabled>Atualizar produtos</button>
-          <p>Pausar impede novas compras e resgates deste produto. Pedidos já registrados permanecem preservados.</p>
+          <button type="button" data-admin-produtos-atualizar disabled>
+            Atualizar produtos
+          </button>
+          <p>
+            Pausar impede novas compras e resgates deste produto. Pedidos já
+            registrados permanecem preservados.
+          </p>
           <p role="status" data-admin-produtos-mensagem></p>
           <div data-admin-produtos></div>
         </section>
-        <section id="atendimento" role="tabpanel" aria-labelledby="aba-atendimento" tabindex="0" hidden>
+        <section
+          id="atendimento"
+          role="tabpanel"
+          aria-labelledby="aba-atendimento"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-atendimento">Horários e novos pedidos</h2>
-          <p>Horário de Brasília. Configure um intervalo por dia, com abertura anterior ao fechamento. Pausar não cancela pedidos registrados. Retomar respeita a agenda semanal.</p>
+          <p>
+            Horário de Brasília. Configure um intervalo por dia, com abertura
+            anterior ao fechamento. Pausar não cancela pedidos registrados.
+            Retomar respeita a agenda semanal.
+          </p>
           <p role="status" data-atendimento-status></p>
           <form data-atendimento-form>
             <fieldset disabled>
               <legend>Configurações de atendimento</legend>
-              <label><input type="checkbox" name="aceitando"> Habilitar novos pedidos dentro dos horários configurados</label>
+              <label
+                ><input type="checkbox" name="aceitando" /> Habilitar novos
+                pedidos dentro dos horários configurados</label
+              >
               <div data-atendimento-dias></div>
               <button type="submit">Revisar atendimento</button>
             </fieldset>
           </form>
-          <button type="button" data-atendimento-atualizar disabled>Atualizar atendimento</button>
+          <button type="button" data-atendimento-atualizar disabled>
+            Atualizar atendimento
+          </button>
         </section>
-        <section id="entrega" role="tabpanel" aria-labelledby="aba-entrega" tabindex="0" hidden>
+        <section
+          id="entrega"
+          role="tabpanel"
+          aria-labelledby="aba-entrega"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-entrega">Bairros e taxas de entrega</h2>
-          <p>Cadastre bairros, revise taxas e suspenda áreas sem excluir o histórico. Taxa zero significa entrega gratuita nessa área. Pedidos registrados mantêm seus valores.</p>
-          <label>Buscar bairro ou cidade<input type="search" data-entrega-busca></label>
+          <p>
+            Cadastre bairros, revise taxas e suspenda áreas sem excluir o
+            histórico. Taxa zero significa entrega gratuita nessa área. Pedidos
+            registrados mantêm seus valores.
+          </p>
+          <label
+            >Buscar bairro ou cidade<input type="search" data-entrega-busca
+          /></label>
           <p role="status" data-entrega-status></p>
-          <button type="button" data-entrega-atualizar disabled>Atualizar áreas</button>
-          <button type="button" data-entrega-nova disabled>Cadastrar bairro</button>
+          <button type="button" data-entrega-atualizar disabled>
+            Atualizar áreas
+          </button>
+          <button type="button" data-entrega-nova disabled>
+            Cadastrar bairro
+          </button>
           <div data-entrega-lista></div>
           <h3 data-entrega-editor>Cadastrar bairro</h3>
-          <form data-entrega-form><fieldset disabled><legend>Dados da área</legend>
-            <label>Bairro<input name="bairro" required maxlength="150"></label>
-            <label>Cidade<input name="cidade" required maxlength="150"></label>
-            <label>UF<input name="uf" required minlength="2" maxlength="2" autocapitalize="characters"></label>
-            <label>Taxa (R$)<input name="taxa" required inputmode="decimal" maxlength="11"></label>
-            <label><input name="disponivel" type="checkbox" checked> Entrega disponível</label>
-            <button type="submit">Revisar área de entrega</button>
-          </fieldset></form>
+          <form data-entrega-form>
+            <fieldset disabled>
+              <legend>Dados da área</legend>
+              <label
+                >Bairro<input name="bairro" required maxlength="150"
+              /></label>
+              <label
+                >Cidade<input name="cidade" required maxlength="150"
+              /></label>
+              <label
+                >UF<input
+                  name="uf"
+                  required
+                  minlength="2"
+                  maxlength="2"
+                  autocapitalize="characters"
+              /></label>
+              <label
+                >Taxa (R$)<input
+                  name="taxa"
+                  required
+                  inputmode="decimal"
+                  maxlength="11"
+              /></label>
+              <label
+                ><input name="disponivel" type="checkbox" checked /> Entrega
+                disponível</label
+              >
+              <button type="submit">Revisar área de entrega</button>
+            </fieldset>
+          </form>
         </section>
-        <section id="opcoes" role="tabpanel" aria-labelledby="aba-opcoes" tabindex="0" hidden>
+        <section
+          id="opcoes"
+          role="tabpanel"
+          aria-labelledby="aba-opcoes"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-opcoes">Opções e adicionais</h2>
-          <p>Edite grupos ou cadastre novos grupos de adicionais. Para retirar uma opção de venda, desmarque sua disponibilidade. Opções indisponíveis permanecem no cadastro e no histórico.</p>
-          <button type="button" data-opcoes-atualizar disabled>Atualizar opções</button>
+          <p>
+            Edite grupos ou cadastre novos grupos de adicionais. Para retirar
+            uma opção de venda, desmarque sua disponibilidade. Opções
+            indisponíveis permanecem no cadastro e no histórico.
+          </p>
+          <button type="button" data-opcoes-atualizar disabled>
+            Atualizar opções
+          </button>
           <p role="status" data-opcoes-status></p>
           <label>Produto<select data-opcoes-produto disabled></select></label>
           <label>Grupo<select data-opcoes-grupo disabled></select></label>
-          <button type="button" data-opcoes-novo-grupo disabled>Cadastrar grupo de adicionais</button>
+          <button type="button" data-opcoes-novo-grupo disabled>
+            Cadastrar grupo de adicionais
+          </button>
           <div data-opcoes-editor hidden>
             <p data-opcoes-tipo></p>
-            <form data-opcoes-form><fieldset disabled><legend>Editar grupo</legend>
-              <label>Nome do grupo<input name="nome" required maxlength="100"></label>
-              <label>Mínimo de escolhas (0 torna o grupo opcional)<input name="minimo" type="number" required min="0" max="30" step="1"></label>
-              <label>Máximo de escolhas<input name="maximo" type="number" required min="0" max="30" step="1"></label>
-              <div data-opcoes-itens></div>
-              <button type="button" data-opcoes-adicionar>Adicionar escolha</button>
-              <button type="submit">Revisar opções e adicionais</button>
-            </fieldset></form>
+            <form data-opcoes-form>
+              <fieldset disabled>
+                <legend>Editar grupo</legend>
+                <label
+                  >Nome do grupo<input name="nome" required maxlength="100"
+                /></label>
+                <label
+                  >Mínimo de escolhas (0 torna o grupo opcional)<input
+                    name="minimo"
+                    type="number"
+                    required
+                    min="0"
+                    max="30"
+                    step="1"
+                /></label>
+                <label
+                  >Máximo de escolhas<input
+                    name="maximo"
+                    type="number"
+                    required
+                    min="0"
+                    max="30"
+                    step="1"
+                /></label>
+                <div data-opcoes-itens></div>
+                <button type="button" data-opcoes-adicionar>
+                  Adicionar escolha
+                </button>
+                <button type="submit">Revisar opções e adicionais</button>
+              </fieldset>
+            </form>
           </div>
         </section>
-        <section id="cadastro-produtos" role="tabpanel" aria-labelledby="aba-cadastro-produtos" tabindex="0" hidden>
+        <section
+          id="cadastro-produtos"
+          role="tabpanel"
+          aria-labelledby="aba-cadastro-produtos"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-cadastro-produtos">Cadastro de produtos</h2>
-          <p>Novos produtos começam pausados. Confira preço e opções e ative a venda no controle de disponibilidade. Promoções serão gerenciadas na etapa própria.</p>
-          <label>Buscar produto<input type="search" data-cadastro-produto-busca></label>
+          <p>
+            Novos produtos começam pausados. Confira preço e opções e ative a
+            venda no controle de disponibilidade. Promoções serão gerenciadas na
+            etapa própria.
+          </p>
+          <label
+            >Buscar produto<input type="search" data-cadastro-produto-busca
+          /></label>
           <p role="status" data-cadastro-produto-status></p>
-          <button type="button" data-cadastro-produto-atualizar disabled>Atualizar cadastros</button>
-          <button type="button" data-cadastro-produto-novo disabled>Novo produto</button>
+          <button type="button" data-cadastro-produto-atualizar disabled>
+            Atualizar cadastros
+          </button>
+          <button type="button" data-cadastro-produto-novo disabled>
+            Novo produto
+          </button>
           <div data-cadastro-produto-lista></div>
           <h3 data-cadastro-produto-titulo>Cadastrar produto</h3>
-          <form data-cadastro-produto-form><fieldset disabled><legend>Dados comerciais</legend>
-            <label>Nome<input name="nome" required maxlength="150"></label>
-            <label>Descrição<textarea name="descricao" maxlength="2000"></textarea></label>
-            <label>Categoria<select name="categoria" required></select></label>
-            <label data-cadastro-produto-preco>Preço inicial (R$)<input name="preco" inputmode="decimal" maxlength="11" required></label>
-            <label>Imagem (opcional)<input name="imagem" maxlength="300" aria-describedby="orientacao-imagem-produto"></label>
-            <p id="orientacao-imagem-produto">Use o caminho de uma imagem publicada, como /src/assets/images/products/acai.webp. Deixe vazio para exibir sem imagem.</p>
-            <img data-cadastro-produto-previa alt="Prévia da imagem do produto" width="160" height="160" hidden>
-            <label data-cadastro-produto-arquivo hidden><input name="arquivado" type="checkbox"> Arquivar produto e impedir novas compras</label>
-            <p>Arquivar preserva o histórico. Restaurar o cadastro mantém as vendas pausadas até a ativação pelo controle de disponibilidade. Preços existentes são alterados na gestão de preços.</p>
-            <button type="submit">Revisar cadastro</button>
-          </fieldset></form>
+          <form data-cadastro-produto-form>
+            <fieldset disabled>
+              <legend>Dados comerciais</legend>
+              <label>Nome<input name="nome" required maxlength="150" /></label>
+              <label
+                >Descrição<textarea
+                  name="descricao"
+                  maxlength="2000"
+                ></textarea>
+              </label>
+              <label
+                >Categoria<select name="categoria" required></select
+              ></label>
+              <label data-cadastro-produto-preco
+                >Preço inicial (R$)<input
+                  name="preco"
+                  inputmode="decimal"
+                  maxlength="11"
+                  required
+              /></label>
+              <label
+                >Imagem (opcional)<input
+                  name="imagem"
+                  maxlength="300"
+                  aria-describedby="orientacao-imagem-produto"
+              /></label>
+              <p id="orientacao-imagem-produto">
+                Use o caminho de uma imagem publicada, como
+                /src/assets/images/products/acai.webp. Deixe vazio para exibir
+                sem imagem.
+              </p>
+              <img
+                data-cadastro-produto-previa
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                alt="Prévia da imagem do produto"
+                width="160"
+                height="160"
+                hidden
+              />
+              <label data-cadastro-produto-arquivo hidden
+                ><input name="arquivado" type="checkbox" /> Arquivar produto e
+                impedir novas compras</label
+              >
+              <p>
+                Arquivar preserva o histórico. Restaurar o cadastro mantém as
+                vendas pausadas até a ativação pelo controle de disponibilidade.
+                Preços existentes são alterados na gestão de preços.
+              </p>
+              <button type="submit">Revisar cadastro</button>
+            </fieldset>
+          </form>
         </section>
-        <section id="promocoes" role="tabpanel" aria-labelledby="aba-promocoes" tabindex="0" hidden>
+        <section
+          id="promocoes"
+          role="tabpanel"
+          aria-labelledby="aba-promocoes"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-promocoes-admin">Promoções</h2>
-          <p>Gerencie as ofertas existentes. Confira se os textos descrevem corretamente o preço e os itens incluídos. Novas campanhas e agendamento ficam para etapas futuras.</p>
-          <button type="button" data-promocao-atualizar disabled>Atualizar promoções</button>
-          <p role="status" data-promocao-status></p><div data-promocao-lista></div>
-          <div data-promocao-editor hidden><form data-promocao-form><fieldset disabled><legend>Editar promoção</legend>
-            <label>Título<input name="titulo" required maxlength="150"></label>
-            <label>Descrição<textarea name="descricao" maxlength="2000"></textarea></label>
-            <label>Preço da oferta (R$)<input name="preco" required inputmode="decimal" maxlength="11"></label>
-            <label>Imagem publicada (opcional)<input name="imagem" maxlength="300" placeholder="/src/assets/images/promotions/acai.webp"></label>
-            <label><input type="checkbox" name="disponivel"> Promoção disponível</label>
-            <label><input type="checkbox" name="entrega"> Permitir entrega</label>
-            <label><input type="checkbox" name="retirada"> Permitir retirada</label>
-            <p>Selecione pelo menos uma modalidade. Pausar impede novas compras; pedidos registrados mantêm seus valores e condições.</p>
-            <button type="submit">Revisar promoção</button>
-          </fieldset></form></div>
+          <p>
+            Gerencie as ofertas existentes. Confira se os textos descrevem
+            corretamente o preço e os itens incluídos. Novas campanhas e
+            agendamento ficam para etapas futuras.
+          </p>
+          <button type="button" data-promocao-atualizar disabled>
+            Atualizar promoções
+          </button>
+          <p role="status" data-promocao-status></p>
+          <div data-promocao-lista></div>
+          <div data-promocao-editor hidden>
+            <form data-promocao-form>
+              <fieldset disabled>
+                <legend>Editar promoção</legend>
+                <label
+                  >Título<input name="titulo" required maxlength="150"
+                /></label>
+                <label
+                  >Descrição<textarea
+                    name="descricao"
+                    maxlength="2000"
+                  ></textarea>
+                </label>
+                <label
+                  >Preço da oferta (R$)<input
+                    name="preco"
+                    required
+                    inputmode="decimal"
+                    maxlength="11"
+                /></label>
+                <label
+                  >Imagem publicada (opcional)<input
+                    name="imagem"
+                    maxlength="300"
+                    placeholder="/src/assets/images/promotions/acai.webp"
+                /></label>
+                <label
+                  ><input type="checkbox" name="disponivel" /> Promoção
+                  disponível</label
+                >
+                <label
+                  ><input type="checkbox" name="entrega" /> Permitir
+                  entrega</label
+                >
+                <label
+                  ><input type="checkbox" name="retirada" /> Permitir
+                  retirada</label
+                >
+                <p>
+                  Selecione pelo menos uma modalidade. Pausar impede novas
+                  compras; pedidos registrados mantêm seus valores e condições.
+                </p>
+                <button type="submit">Revisar promoção</button>
+              </fieldset>
+            </form>
+          </div>
         </section>
-        <section id="premios" role="tabpanel" aria-labelledby="aba-premios" tabindex="0" hidden>
+        <section
+          id="premios"
+          role="tabpanel"
+          aria-labelledby="aba-premios"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-premios-admin">Prêmios de fidelidade</h2>
-          <p>Ative ou desative prêmios e vincule produtos reais. O custo em pontos é calculado automaticamente com os preços atuais; os saldos anteriores são preservados.</p>
-          <button type="button" data-premio-atualizar disabled>Atualizar prêmios</button>
-          <p role="status" data-premio-status></p><div data-premio-lista></div>
-          <div data-premio-editor hidden><form data-premio-form><fieldset disabled><legend>Editar prêmio</legend>
-            <label>Nome do prêmio<input name="nome" required maxlength="150"></label>
-            <label>Quantidade incluída<input name="quantidade" type="number" min="1" max="99" step="1" required></label>
-            <label>Produtos elegíveis<select name="produtos" multiple size="8" aria-describedby="orientacao-produtos-premio"></select></label>
-            <p id="orientacao-produtos-premio">Selecione um ou mais produtos. Em computadores, use Ctrl ou Command para selecionar várias opções. Em prêmios genéricos, o custo considera o maior preço elegível.</p>
-            <label>Variante incluída<select name="opcao"></select></label>
-            <label><input name="ativo" type="checkbox"> Prêmio ativo para novos resgates</label>
-            <p>Ativar exige produtos e variantes disponíveis. Adicionais pagos não são incluídos. Desativar não desfaz resgates já registrados.</p>
-            <button type="submit">Revisar prêmio</button>
-          </fieldset></form></div>
+          <p>
+            Ative ou desative prêmios e vincule produtos reais. O custo em
+            pontos é calculado automaticamente com os preços atuais; os saldos
+            anteriores são preservados.
+          </p>
+          <button type="button" data-premio-atualizar disabled>
+            Atualizar prêmios
+          </button>
+          <p role="status" data-premio-status></p>
+          <div data-premio-lista></div>
+          <div data-premio-editor hidden>
+            <form data-premio-form>
+              <fieldset disabled>
+                <legend>Editar prêmio</legend>
+                <label
+                  >Nome do prêmio<input name="nome" required maxlength="150"
+                /></label>
+                <label
+                  >Quantidade incluída<input
+                    name="quantidade"
+                    type="number"
+                    min="1"
+                    max="99"
+                    step="1"
+                    required
+                /></label>
+                <label
+                  >Produtos elegíveis<select
+                    name="produtos"
+                    multiple
+                    size="8"
+                    aria-describedby="orientacao-produtos-premio"
+                  ></select
+                ></label>
+                <p id="orientacao-produtos-premio">
+                  Selecione um ou mais produtos. Em computadores, use Ctrl ou
+                  Command para selecionar várias opções. Em prêmios genéricos, o
+                  custo considera o maior preço elegível.
+                </p>
+                <label>Variante incluída<select name="opcao"></select></label>
+                <label
+                  ><input name="ativo" type="checkbox" /> Prêmio ativo para
+                  novos resgates</label
+                >
+                <p>
+                  Ativar exige produtos e variantes disponíveis. Adicionais
+                  pagos não são incluídos. Desativar não desfaz resgates já
+                  registrados.
+                </p>
+                <button type="submit">Revisar prêmio</button>
+              </fieldset>
+            </form>
+          </div>
         </section>
-        <section id="equipe" role="tabpanel" aria-labelledby="aba-equipe" tabindex="0" hidden>
+        <section
+          id="equipe"
+          role="tabpanel"
+          aria-labelledby="aba-equipe"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-equipe">Permissões da equipe</h2>
-          <p>Funcionários operam pedidos. Administradores também gerenciam disponibilidade, acessos e histórico de operações.</p>
+          <p>
+            Funcionários operam pedidos. Administradores também gerenciam
+            disponibilidade, acessos e histórico de operações.
+          </p>
           <form data-admin-equipe-formulario>
             <fieldset disabled>
               <legend>Alterar acesso de uma conta</legend>
               <label for="conta-equipe">Identificador da conta</label>
-              <input id="conta-equipe" name="conta" maxlength="200" required aria-describedby="orientacao-conta-equipe">
-              <p id="orientacao-conta-equipe">Informe a identificação da conta validada pelo serviço de autenticação.</p>
+              <input
+                id="conta-equipe"
+                name="conta"
+                maxlength="200"
+                required
+                aria-describedby="orientacao-conta-equipe"
+              />
+              <p id="orientacao-conta-equipe">
+                Informe a identificação da conta validada pelo serviço de
+                autenticação.
+              </p>
               <label for="permissao-equipe">Permissão</label>
               <select id="permissao-equipe" name="permissao">
                 <option value="employee">Funcionário</option>
@@ -261,58 +775,159 @@
           </form>
           <ul data-admin-equipe></ul>
         </section>
-        <section id="campanhas" role="tabpanel" aria-labelledby="aba-campanhas" tabindex="0" hidden>
+        <section
+          id="campanhas"
+          role="tabpanel"
+          aria-labelledby="aba-campanhas"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-campanhas">Campanhas de cupons</h2>
-          <p>Consulte recebimentos e usos. Suspender bloqueia novos recebimentos e aplicações, inclusive de cupons já recebidos. Retomar mantém os prazos e limites originais. Pedidos anteriores preservam seus descontos.</p>
-          <p>Cadastre a configuração definitiva. Campanhas criadas não são editadas nesta etapa. Datas e horários de Brasília. Divulgue o código ao público escolhido depois da confirmação.</p>
+          <p>
+            Consulte recebimentos e usos. Suspender bloqueia novos recebimentos
+            e aplicações, inclusive de cupons já recebidos. Retomar mantém os
+            prazos e limites originais. Pedidos anteriores preservam seus
+            descontos.
+          </p>
+          <p>
+            Cadastre a configuração definitiva. Campanhas criadas não são
+            editadas nesta etapa. Datas e horários de Brasília. Divulgue o
+            código ao público escolhido depois da confirmação.
+          </p>
           <form data-campanha-form>
-            <fieldset disabled><legend>Nova campanha</legend>
-              <label>Código<input name="codigo" required minlength="3" maxlength="40" pattern="[A-Za-z0-9_-]{3,40}" autocomplete="off"></label>
-              <label>Tipo<select name="tipo"><option value="fixo">Valor fixo em reais</option><option value="percentual">Percentual</option></select></label>
-              <label>Valor (R$ ou %)<input name="valor" required inputmode="decimal"></label>
-              <label>Mínimo de produtos (R$)<input name="minimo" required inputmode="decimal"></label>
-              <label>Teto do desconto (R$)<input name="teto" required inputmode="decimal"></label>
-              <label>Limite global de usos (opcional)<input name="limite" type="number" min="1" max="10000000" step="1"></label>
-              <label>Início da distribuição<input name="inicio" type="datetime-local" required></label>
-              <label>Fim da distribuição<input name="distribuicaoFim" type="datetime-local" required></label>
-              <label>Encerramento do uso<input name="usoFim" type="datetime-local" required></label>
-              <label>E-mails elegíveis (opcional, separados por vírgula)<textarea name="publico" maxlength="10000"></textarea></label>
-              <p>Sem e-mails, qualquer conta confirmada pode receber. Um recebimento e um uso por conta. Validade de até 30 dias, limitada ao encerramento do uso.</p>
+            <fieldset disabled>
+              <legend>Nova campanha</legend>
+              <label>
+                Código (3 a 40 caracteres: letras de A a Z, números, hífen ou
+                sublinhado)
+                <input
+                  name="codigo"
+                  required
+                  minlength="3"
+                  maxlength="40"
+                  pattern="[A-Za-z0-9_\-]{3,40}"
+                  autocomplete="off"
+                />
+              </label>
+              <label
+                >Tipo<select name="tipo">
+                  <option value="fixo">Valor fixo em reais</option>
+                  <option value="percentual">Percentual</option>
+                </select></label
+              >
+              <label
+                >Valor (R$ ou %)<input
+                  name="valor"
+                  required
+                  inputmode="decimal"
+              /></label>
+              <label
+                >Mínimo de produtos (R$)<input
+                  name="minimo"
+                  required
+                  inputmode="decimal"
+              /></label>
+              <label
+                >Teto do desconto (R$)<input
+                  name="teto"
+                  required
+                  inputmode="decimal"
+              /></label>
+              <label
+                >Limite global de usos (opcional)<input
+                  name="limite"
+                  type="number"
+                  min="1"
+                  max="10000000"
+                  step="1"
+              /></label>
+              <label
+                >Início da distribuição<input
+                  name="inicio"
+                  type="datetime-local"
+                  required
+              /></label>
+              <label
+                >Fim da distribuição<input
+                  name="distribuicaoFim"
+                  type="datetime-local"
+                  required
+              /></label>
+              <label
+                >Encerramento do uso<input
+                  name="usoFim"
+                  type="datetime-local"
+                  required
+              /></label>
+              <label
+                >E-mails elegíveis (opcional, separados por vírgula)<textarea
+                  name="publico"
+                  maxlength="10000"
+                ></textarea>
+              </label>
+              <p>
+                Sem e-mails, qualquer conta confirmada pode receber. Um
+                recebimento e um uso por conta. Validade de até 30 dias,
+                limitada ao encerramento do uso.
+              </p>
               <button type="submit">Revisar campanha</button>
             </fieldset>
           </form>
           <p role="status" data-campanha-aviso></p>
-          <button type="button" data-campanhas-atualizar>Atualizar campanhas</button>
+          <button type="button" data-campanhas-atualizar>
+            Atualizar campanhas
+          </button>
           <ul data-campanhas-lista></ul>
-          <dialog data-campanha-dialog aria-labelledby="titulo-revisao-campanha">
+          <dialog
+            data-campanha-dialog
+            aria-labelledby="titulo-revisao-campanha"
+          >
             <h2 id="titulo-revisao-campanha">Confirmar campanha</h2>
             <pre data-campanha-resumo></pre>
             <p role="status" data-campanha-retorno></p>
-            <button type="button" data-campanha-confirmar>Criar campanha</button>
+            <button type="button" data-campanha-confirmar>
+              Criar campanha
+            </button>
             <button type="button" data-campanha-voltar>Voltar</button>
           </dialog>
         </section>
-        <section id="auditoria" role="tabpanel" aria-labelledby="aba-auditoria" tabindex="0" hidden>
+        <section
+          id="auditoria"
+          role="tabpanel"
+          aria-labelledby="aba-auditoria"
+          tabindex="0"
+          hidden
+        >
           <h2 id="titulo-auditoria">Histórico de operações</h2>
           <p>Consulte autor, data e alteração realizada.</p>
           <ol data-admin-auditoria></ol>
           <nav aria-label="Paginação do histórico de operações">
-            <button type="button" data-auditoria-anterior disabled>Página anterior</button>
+            <button type="button" data-auditoria-anterior disabled>
+              Página anterior
+            </button>
             <p data-auditoria-pagina></p>
-            <button type="button" data-auditoria-proxima disabled>Próxima página</button>
+            <button type="button" data-auditoria-proxima disabled>
+              Próxima página
+            </button>
           </nav>
         </section>
       </div>
 
       <!-- Os modelos ficam inativos até serem preenchidos com respostas reais. -->
       <template id="modelo-admin-pedido">
-        <li><article>
-          <h3>Pedido <span data-pedido-numero></span></h3>
-          <p><time data-pedido-data></time></p>
-          <p data-pedido-situacao></p><p data-pedido-cliente></p>
-          <p data-pedido-modalidade></p><p data-pedido-total></p>
-          <button type="button" data-pedido-abrir disabled>Ver detalhes</button>
-        </article></li>
+        <li>
+          <article>
+            <h3>Pedido <span data-pedido-numero></span></h3>
+            <p><time data-pedido-data></time></p>
+            <p data-pedido-situacao></p>
+            <p data-pedido-cliente></p>
+            <p data-pedido-modalidade></p>
+            <p data-pedido-total></p>
+            <button type="button" data-pedido-abrir disabled>
+              Ver detalhes
+            </button>
+          </article>
+        </li>
       </template>
       <template id="modelo-admin-item">
         <li>
@@ -325,40 +940,76 @@
         </li>
       </template>
       <template id="modelo-admin-evento">
-        <li><p data-evento-descricao></p><p data-evento-autor></p><time data-evento-data></time><p data-evento-motivo hidden></p></li>
+        <li>
+          <p data-evento-descricao></p>
+          <p data-evento-autor></p>
+          <time data-evento-data></time>
+          <p data-evento-motivo hidden></p>
+        </li>
       </template>
       <template id="modelo-admin-produto">
-        <article><h3 data-produto-nome></h3><p data-produto-disponibilidade></p><button type="button" data-produto-alterar disabled>Alterar disponibilidade</button><div data-produto-precos></div></article>
+        <article>
+          <h3 data-produto-nome></h3>
+          <p data-produto-disponibilidade></p>
+          <button type="button" data-produto-alterar disabled>
+            Alterar disponibilidade
+          </button>
+          <div data-produto-precos></div>
+        </article>
       </template>
     </main>
 
     <!-- dialog oferece contenção de foco e fechamento por Esc. O JavaScript
          preencherá o pedido autorizado e devolverá o foco ao botão de origem. -->
     <dialog aria-labelledby="titulo-detalhes" data-admin-detalhes>
-      <h2 id="titulo-detalhes" tabindex="-1">Detalhes do pedido <span data-detalhes-numero></span></h2>
-      <button type="button" data-admin-fechar-detalhes disabled>Fechar detalhes</button>
-      <p data-detalhes-situacao></p><p><time data-detalhes-data></time></p>
-      <h3>Cliente</h3><p data-detalhes-nome></p><p data-detalhes-whatsapp></p>
-      <h3>Entrega ou retirada</h3><p data-detalhes-modalidade></p><p data-detalhes-endereco hidden></p>
-      <h3>Itens</h3><ul data-detalhes-itens></ul>
-      <h3>Observações do pedido</h3><p data-detalhes-observacao></p>
+      <h2 id="titulo-detalhes" tabindex="-1">
+        Detalhes do pedido <span data-detalhes-numero></span>
+      </h2>
+      <button type="button" data-admin-fechar-detalhes disabled>
+        Fechar detalhes
+      </button>
+      <p data-detalhes-situacao></p>
+      <p><time data-detalhes-data></time></p>
+      <h3>Cliente</h3>
+      <p data-detalhes-nome></p>
+      <p data-detalhes-whatsapp></p>
+      <h3>Entrega ou retirada</h3>
+      <p data-detalhes-modalidade></p>
+      <p data-detalhes-endereco hidden></p>
+      <h3>Itens</h3>
+      <ul data-detalhes-itens></ul>
+      <h3>Observações do pedido</h3>
+      <p data-detalhes-observacao></p>
       <h3>Valores e pagamento</h3>
       <dl>
-        <dt>Subtotal</dt><dd data-detalhes-subtotal></dd>
-        <dt>Desconto de cupom</dt><dd data-detalhes-cupom></dd>
-        <dt>Taxa de entrega</dt><dd data-detalhes-taxa></dd>
-        <dt>Total</dt><dd data-detalhes-total></dd>
-        <dt>Forma de pagamento</dt><dd data-detalhes-pagamento></dd>
-        <dt>Troco</dt><dd data-detalhes-troco></dd>
+        <dt>Subtotal</dt>
+        <dd data-detalhes-subtotal></dd>
+        <dt>Desconto de cupom</dt>
+        <dd data-detalhes-cupom></dd>
+        <dt>Taxa de entrega</dt>
+        <dd data-detalhes-taxa></dd>
+        <dt>Total</dt>
+        <dd data-detalhes-total></dd>
+        <dt>Forma de pagamento</dt>
+        <dd data-detalhes-pagamento></dd>
+        <dt>Troco</dt>
+        <dd data-detalhes-troco></dd>
       </dl>
-      <p>Pagamento no recebimento ou na retirada. A situação do pedido não comprova pagamento.</p>
+      <p>
+        Pagamento no recebimento ou na retirada. A situação do pedido não
+        comprova pagamento.
+      </p>
       <section aria-labelledby="titulo-andamento">
         <h3 id="titulo-andamento">Operar pedido</h3>
-        <p>Somente as próximas situações permitidas serão disponibilizadas após a consulta ao servidor.</p>
+        <p>
+          Somente as próximas situações permitidas serão disponibilizadas após a
+          consulta ao servidor.
+        </p>
         <div data-detalhes-acoes></div>
         <p role="alert" data-detalhes-erro hidden></p>
       </section>
-      <h3>Histórico do pedido</h3><ol data-detalhes-historico></ol>
+      <h3>Histórico do pedido</h3>
+      <ol data-detalhes-historico></ol>
     </dialog>
     <dialog aria-labelledby="titulo-confirmacao" data-admin-confirmacao>
       <h2 id="titulo-confirmacao" tabindex="-1">Confirmar alteração</h2>
@@ -368,15 +1019,31 @@
           <legend>Revisão da alteração</legend>
           <div data-confirmacao-motivo hidden>
             <label for="motivo-cancelamento">Motivo do cancelamento</label>
-            <textarea id="motivo-cancelamento" name="motivo" minlength="3" maxlength="300" aria-describedby="orientacao-cancelamento"></textarea>
-            <p id="orientacao-cancelamento">Informe de 3 a 300 caracteres. O motivo ficará no histórico. Esta ação não realiza reembolso.</p>
+            <textarea
+              id="motivo-cancelamento"
+              name="motivo"
+              minlength="3"
+              maxlength="300"
+              aria-describedby="orientacao-cancelamento"
+            ></textarea>
+            <p id="orientacao-cancelamento">
+              Informe de 3 a 300 caracteres. O motivo ficará no histórico. Esta
+              ação não realiza reembolso.
+            </p>
           </div>
           <button type="submit">Confirmar alteração</button>
           <button type="button" data-confirmacao-voltar>Fechar revisão</button>
         </fieldset>
-        <p role="status" data-confirmacao-processando hidden>Salvando alteração. Aguarde.</p>
+        <div role="status">
+          <p data-confirmacao-processando hidden>
+            Salvando alteração. Aguarde.
+          </p>
+        </div>
         <p role="alert" data-confirmacao-erro hidden></p>
-        <p data-confirmacao-conflito hidden>Este registro foi atualizado por outra operação. Atualize os dados e revise a alteração antes de tentar novamente.</p>
+        <p data-confirmacao-conflito hidden>
+          Este registro foi atualizado por outra operação. Atualize os dados e
+          revise a alteração antes de tentar novamente.
+        </p>
       </form>
     </dialog>
     <script type="module" src="../src/scripts/administracao.js"></script>
