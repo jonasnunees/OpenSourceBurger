@@ -50,6 +50,10 @@
   box-shadow: 0 0.5rem 1.375rem rgb(0 0 0 / 35%);
 }
 
+.order-button[href]:not([aria-disabled="true"]):active {
+  background: var(--color-brand-hover);
+}
+
 .order-button[aria-disabled="true"] {
   cursor: not-allowed;
 }
@@ -90,12 +94,6 @@
   font-size: var(--text-base);
 }
 
-/* Duração compartilhada pelo modal e pelo fundo escurecido. */
-.hours-dialog,
-.hours-dialog::backdrop {
-  --hours-transition-duration: 220ms;
-}
-
 /* Impede que a página de trás role enquanto o modal de horários estiver aberto. */
 body:has(.hours-dialog[open]) {
   overflow: hidden;
@@ -106,10 +104,10 @@ body:has(.hours-dialog[open]) {
   opacity: 0;
   transform: translateY(0.75rem) scale(0.98);
   transition:
-    opacity var(--hours-transition-duration) ease,
-    transform var(--hours-transition-duration) ease,
-    display var(--hours-transition-duration) allow-discrete,
-    overlay var(--hours-transition-duration) allow-discrete;
+    opacity var(--duration-dialog) ease,
+    transform var(--duration-dialog) ease,
+    display var(--duration-dialog) allow-discrete,
+    overlay var(--duration-dialog) allow-discrete;
   width: min(30rem, calc(100% - 2rem));
   max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
@@ -131,9 +129,9 @@ body:has(.hours-dialog[open]) {
   background: var(--backdrop-strong);
   opacity: 0;
   transition:
-    opacity var(--hours-transition-duration) ease,
-    display var(--hours-transition-duration) allow-discrete,
-    overlay var(--hours-transition-duration) allow-discrete;
+    opacity var(--duration-dialog) ease,
+    display var(--duration-dialog) allow-discrete,
+    overlay var(--duration-dialog) allow-discrete;
 }
 
 .hours-dialog[open]::backdrop {

@@ -113,10 +113,15 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 180ms ease;
+  transition: background-color var(--duration-default) ease;
 }
 
-.promotion-action:enabled:hover,
+@media (hover: hover) {
+  .promotion-action:enabled:hover {
+    background: var(--color-brand-hover);
+  }
+}
+
 .promotion-action:enabled:active {
   background: var(--color-brand-hover);
 }
@@ -127,8 +132,8 @@
 }
 
 .promotion-action:disabled {
-  background: var(--color-field);
-  color: var(--color-muted);
+  background: var(--disabled-background);
+  color: var(--disabled-text);
   cursor: not-allowed;
 }
 

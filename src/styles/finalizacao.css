@@ -8,7 +8,6 @@
 .finalizacao button, .finalizacao a { display: inline-block; min-height: 44px; padding: .65rem; overflow-wrap: anywhere; }
 .finalizacao button, .finalizacao [data-voltar-inicio] { background: var(--color-brand); color: var(--color-on-brand); border: 0; border-radius: var(--radius-sm); font: inherit; font-weight: 800; cursor: pointer; }
 .finalizacao [data-voltar-inicio] { text-decoration: none; }
-.finalizacao button:disabled { opacity: .55; cursor: wait; }
 .finalizacao section { margin: 1.25rem 0; }
 .finalizacao [data-endereco] button { margin-block: var(--space-xs); }
 .finalizacao [data-novo-endereco], .finalizacao [data-cancelar-endereco] {
@@ -88,7 +87,31 @@
   font-weight: 800;
   text-decoration: none;
 }
-.finalizacao .finalizacao-acoes a:hover { background: var(--color-surface); }
+.finalizacao button:disabled {
+  color: var(--disabled-text);
+  background: var(--disabled-background);
+  cursor: not-allowed;
+}
+
+.finalizacao:has([data-formulario][aria-busy="true"]) button:disabled {
+  cursor: progress;
+}
+
+@media (hover: hover) {
+  .finalizacao .finalizacao-acoes a[href]:hover {
+    background: var(--color-surface);
+  }
+
+  .finalizacao :is([data-revisar], [data-registrar]):enabled:hover,
+  .finalizacao [data-voltar-inicio][href]:hover {
+    background: var(--color-brand-hover);
+  }
+}
+
+.finalizacao :is([data-revisar], [data-registrar]):enabled:active,
+.finalizacao [data-voltar-inicio][href]:active {
+  background: var(--color-brand-hover);
+}
 /* Escolhas de prêmio seguem a mesma coluna e permitem nomes longos em paisagem. */
 [data-resgate-opcoes], [data-resgate-opcoes] > div { display: grid; gap: var(--space-md); min-width: 0; }
 [data-resgate-opcoes] label { display: grid; gap: .4rem; overflow-wrap: anywhere; }

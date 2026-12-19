@@ -4,8 +4,8 @@
   font-weight: 800;
   line-height: 1.1;
 }
-.conta-interna h2 { font-size: 1.125rem; line-height: 1.4; }
-.conta-interna a { color: var(--color-brand); }
+:where(.conta-interna) h2 { font-size: 1.125rem; line-height: 1.4; }
+:where(.conta-interna) a { color: var(--color-brand); }
 .conta-interna > a {
   display: inline-flex;
   align-items: center;
@@ -64,7 +64,7 @@
 }
 
 /* As ações preservam pelo menos 44 pixels de altura para facilitar o toque. */
-.conta-interna button,
+:where(.conta-interna) button,
 .conta-acoes > a,
 .conta-formulario > a {
   display: inline-flex;
@@ -140,7 +140,7 @@
 .conta-interna dialog > button { margin-top: var(--space-lg); }
 
 @media (hover: hover) {
-  .conta-interna a[href]:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .conta-interna a[href]:where(:not([aria-disabled="true"])):hover { text-decoration: underline; text-decoration-thickness: 2px; }
   .conta-interna button:not(:disabled):hover { border-color: var(--color-brand); }
   .conta-formulario button[type="submit"]:not(:disabled):hover,
   .conta-acoes > a[href="editar-endereco.html"]:hover { background: var(--color-brand-hover); }
@@ -209,8 +209,8 @@
 /* O bloqueio permanece legível e visível durante consulta e gravação. */
 .conta-formulario[data-perfil-formulario] button:disabled {
   border-style: dashed;
-  background: var(--color-field);
-  color: var(--color-muted);
+  background: var(--disabled-background);
+  color: var(--disabled-text);
 }
 .conta-formulario[data-perfil-formulario][aria-busy="true"] {
   border-color: var(--color-warning);
@@ -285,8 +285,8 @@
 .conta-interna:has([data-enderecos-lista]) button:disabled,
 .conta-interna [data-endereco-novo][aria-disabled="true"] {
   border-style: dashed;
-  background: var(--color-field);
-  color: var(--color-muted);
+  background: var(--disabled-background);
+  color: var(--disabled-text);
   cursor: not-allowed;
 }
 .conta-interna button,

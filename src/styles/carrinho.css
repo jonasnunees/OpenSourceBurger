@@ -101,7 +101,7 @@
   color: var(--color-content);
   font: 800 1rem/1.4 var(--font-body);
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition: background-color var(--duration-default) ease, border-color var(--duration-default) ease;
 }
 
 .cart-quantity button,
@@ -287,13 +287,6 @@
   max-width: 21rem;
 }
 
-/* Diferencia ações indisponíveis sem ocultar o texto que explica sua condição. */
-.cart-page button:disabled,
-.cart-page input:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 /* Em telas estreitas ou com texto ampliado, a quantidade ganha sua própria linha. */
 @media (max-width: 23rem) {
   .cart-item-card {
@@ -343,8 +336,8 @@
   font: inherit;
   opacity: 0;
   transform: translateY(0.5rem);
-  transition: opacity 180ms ease, transform 180ms ease,
-    display 180ms allow-discrete, overlay 180ms allow-discrete;
+  transition: opacity var(--duration-default) ease, transform var(--duration-default) ease,
+    display var(--duration-default) allow-discrete, overlay var(--duration-default) allow-discrete;
 }
 
 /* Só aplica flex quando aberto: o diálogo fechado permanece invisível. */
@@ -358,7 +351,7 @@
 .cart-editor::backdrop {
   background: var(--backdrop-default);
   opacity: 0;
-  transition: opacity 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+  transition: opacity var(--duration-default) ease, display var(--duration-default) allow-discrete, overlay var(--duration-default) allow-discrete;
 }
 
 .cart-editor[open]::backdrop { opacity: 1; }
@@ -404,7 +397,7 @@
   color: var(--color-content);
   font: 800 1rem/1.4 var(--font-body);
   cursor: pointer;
-  transition: background-color 180ms ease, border-color 180ms ease;
+  transition: background-color var(--duration-default) ease, border-color var(--duration-default) ease;
 }
 
 .cart-editor-header form { flex-shrink: 0; }
@@ -492,8 +485,22 @@
 .cart-editor [data-cart-edit-price] { margin-bottom: var(--space-md); font-weight: 800; }
 .cart-editor [data-cart-edit-error] { color: var(--color-danger); }
 .cart-editor :is([role="status"], [role="alert"]):empty { display: none; }
-.cart-editor button:disabled,
-.cart-editor input:disabled { opacity: 0.55; cursor: not-allowed; }
+:is(.cart-page, .cart-editor) :is(input, button):disabled {
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+.cart-editor .personalization-footer button:disabled {
+  color: var(--disabled-text);
+  background: var(--disabled-background);
+  border-color: var(--color-line);
+}
+
+.cart-page a.cart-action[href]:active,
+.cart-editor .personalization-footer button:enabled:active {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
 
 @media (hover: hover) {
   .cart-page button:not(:disabled):hover,
@@ -501,7 +508,7 @@
     background: var(--color-field);
   }
 
-  .cart-page .cart-action:not(:disabled):hover,
+  .cart-page a.cart-action[href]:hover,
   .cart-editor .personalization-footer button:not(:disabled):hover {
     border-color: var(--color-brand-hover);
     background: var(--color-brand-hover);

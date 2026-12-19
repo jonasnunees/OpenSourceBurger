@@ -170,6 +170,17 @@
   color: var(--color-on-brand);
 }
 
+.cadastro-formulario .cadastro-enviar:enabled:active {
+  background: var(--color-brand-hover);
+  border-color: var(--color-brand-hover);
+}
+
+.cadastro-formulario .cadastro-enviar:disabled {
+  color: var(--disabled-text);
+  background: var(--disabled-background);
+  border-color: var(--color-line);
+}
+
 /* :disabled também alcança os controles bloqueados pelo fieldset pai. */
 .cadastro button:disabled,
 .cadastro input:disabled {
@@ -244,7 +255,7 @@
 .cadastro-requisitos li + li { margin-top: var(--space-sm); }
 .cadastro-requisitos .concluido { color: var(--color-success); }
 @media (prefers-reduced-motion: no-preference) {
-  .cadastro-formulario [data-etapa]:not([hidden]) { animation: etapa-entrada 180ms ease-out; }
+  .cadastro-formulario [data-etapa]:not([hidden]) { animation: etapa-entrada var(--duration-default) ease-out; }
   @keyframes etapa-entrada { from { opacity: 0; transform: translateX(0.75rem); } to { opacity: 1; transform: translateX(0); } }
 }
 

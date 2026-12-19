@@ -18,7 +18,7 @@
   visibility: hidden;
   pointer-events: none;
   transform: translateY(0.75rem);
-  transition: opacity 220ms ease, transform 220ms ease, background-color 180ms ease, visibility 0s linear 220ms;
+  transition: opacity var(--duration-dialog) ease, transform var(--duration-dialog) ease, background-color var(--duration-default) ease, visibility 0s linear var(--duration-dialog);
 }
 
 /* O JavaScript adiciona esta classe após a rolagem; o botão reaparece com transição suave. */
@@ -45,12 +45,18 @@
 @media (hover: hover) {
   .back-to-top.is-visible:hover {
     background: var(--color-brand-hover);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .back-to-top.is-visible:hover {
     transform: translateY(-2px);
   }
 }
 
 /* Respeita a preferência do dispositivo por reduzir movimentos, retirando animações e transições. */
 @media (prefers-reduced-motion: reduce) {
+  .back-to-top.is-visible { transform: none; }
   .back-to-top {
     transition: none;
   }

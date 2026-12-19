@@ -102,7 +102,7 @@
 .exclusao-dialogo::backdrop { background: var(--backdrop-strong); }
 .exclusao-dialogo p { margin-block: var(--space-lg); overflow-wrap: anywhere; }
 .exclusao-dialogo form { display: grid; gap: var(--space-md); }
-:where(.exclusao-dialogo) .campo-senha input {
+:where(.exclusao-dialogo .campo-senha) input {
   width: 100%;
   min-height: 3rem;
   padding: var(--space-md);
@@ -127,7 +127,9 @@
 }
 .conta-sessao .conta-excluir, .exclusao-acoes .conta-excluir { color: var(--color-danger); border-color: var(--color-danger); }
 .exclusao-dialogo [data-exclusao-mensagem]:empty { display: none; }
-.exclusao-dialogo button:disabled { opacity: 0.6; cursor: wait; }
+.exclusao-dialogo button:disabled { cursor: not-allowed; }
+.exclusao-dialogo [aria-busy="true"] button:disabled { cursor: progress; }
+.exclusao-acoes button:disabled { border-style: dashed; }
 
 /* Hierarquia visual da confirmação de exclusão, sem espaçamentos duplicados. */
 [data-conta-excluida] h2 {
@@ -165,7 +167,7 @@
 
 /* Somente links com destino recebem resposta visual à passagem do ponteiro. */
 @media (hover: hover) {
-  .minha-conta a[href]:hover {
+  .minha-conta a[href]:where(:not([aria-disabled="true"])):hover {
     color: var(--color-warning);
   }
 

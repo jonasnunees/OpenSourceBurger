@@ -155,11 +155,13 @@
   color: var(--color-brand);
   font: 800 1.25rem var(--font-body);
   cursor: pointer;
-  transition: background-color 180ms ease;
+  transition: background-color var(--duration-default) ease;
 }
 
-.catalog-quantity button:enabled:hover {
-  background: var(--color-field);
+@media (hover: hover) {
+  .catalog-quantity button:enabled:hover {
+    background: var(--color-field);
+  }
 }
 
 .catalog-quantity [data-product-quantity] {
@@ -170,13 +172,13 @@
 }
 
 .catalog button:disabled,
-.catalog-header button:disabled,
 .catalog input:disabled {
   cursor: not-allowed;
 }
 
 .catalog-quantity button:disabled {
-  opacity: 0.4;
+  color: var(--disabled-text);
+  background: var(--disabled-background);
 }
 
 .catalog-results,
@@ -202,7 +204,7 @@
   font: inherit;
   opacity: 0;
   transform: translateY(0.5rem);
-  transition: opacity 180ms ease, transform 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+  transition: opacity var(--duration-default) ease, transform var(--duration-default) ease, display var(--duration-default) allow-discrete, overlay var(--duration-default) allow-discrete;
 }
 
 .catalog-dialog[open] {
@@ -213,7 +215,7 @@
 .catalog-dialog::backdrop {
   background: var(--backdrop-default);
   opacity: 0;
-  transition: opacity 180ms ease, display 180ms allow-discrete, overlay 180ms allow-discrete;
+  transition: opacity var(--duration-default) ease, display var(--duration-default) allow-discrete, overlay var(--duration-default) allow-discrete;
 }
 
 .catalog-dialog[open]::backdrop { opacity: 1; }

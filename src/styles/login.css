@@ -117,7 +117,7 @@
 }
 
 .login-form .login-submit:disabled {
-  border: 1px dashed var(--color-on-brand);
+  border: 1px dashed var(--color-muted);
 }
 
 @media (hover: hover) {

@@ -71,6 +71,16 @@
   font-weight: 800;
 }
 
+.cupons-resgate button:enabled:active {
+  background: var(--color-brand-hover);
+}
+
+.cupons-resgate button:disabled {
+  color: var(--disabled-text);
+  background: var(--disabled-background);
+  border-color: var(--color-line);
+}
+
 /* A indisponibilidade tem explicação em texto; a opacidade não reduz a leitura. */
 .cupons-resgate :disabled {
   cursor: not-allowed;

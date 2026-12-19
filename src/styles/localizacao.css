@@ -42,7 +42,7 @@
   line-height: 1.25;
   text-decoration: none;
   text-transform: uppercase;
-  transition: background-color 180ms ease;
+  transition: background-color var(--duration-default) ease;
 }
 
 /* Acrescenta um ícone decorativo usando máscara SVG, sem incluir texto extra na leitura. */

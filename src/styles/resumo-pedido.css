@@ -24,6 +24,15 @@
   cursor: pointer;
 }
 
+.catalog-header [data-open-cart]:disabled,
+.catalog-order-bar > button:disabled {
+  cursor: not-allowed;
+}
+
+.catalog-order-bar > button:enabled:active {
+  background: var(--color-brand-hover);
+}
+
 .catalog-order-badge {
   padding: 0.375rem var(--space-md);
   border: 1px solid currentColor;

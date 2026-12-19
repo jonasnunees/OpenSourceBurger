@@ -55,6 +55,10 @@
   --backdrop-default: rgb(0 0 0 / 70%);
   --backdrop-strong: rgb(0 0 0 / 75%);
   --backdrop-navigation: rgb(0 0 0 / 80%);
+
+  --duration-fast: 160ms;
+  --duration-default: 180ms;
+  --duration-dialog: 220ms;
 }
 
 :root,
@@ -69,6 +73,8 @@
   --color-content: #ffffff;
   --color-muted: #b3b3b3;
   --color-field: #1e2028;
+  --disabled-background: var(--color-field);
+  --disabled-text: var(--color-muted);
   --color-danger: #ef5350;
   --color-warning: #ffd180;
   --color-success: #81c784;
@@ -87,6 +93,8 @@
   --color-content: #161616;
   --color-muted: #595959;
   --color-field: #e9e9e9;
+  --disabled-background: var(--color-field);
+  --disabled-text: var(--color-muted);
   --color-line: rgb(0 0 0 / 15%);
   --color-focus: #9a4000;
 }
@@ -294,15 +302,15 @@ body:has(.loja-fechada[open]) { overflow: hidden; }
   box-shadow: 0 1.5rem 3.75rem rgb(0 0 0 / 70%);
   opacity: 0;
   transform: translateY(0.75rem);
-  transition: opacity 220ms ease, transform 220ms ease,
-    display 220ms allow-discrete, overlay 220ms allow-discrete;
+  transition: opacity var(--duration-dialog) ease, transform var(--duration-dialog) ease,
+    display var(--duration-dialog) allow-discrete, overlay var(--duration-dialog) allow-discrete;
 }
 
 .loja-fechada[open] { opacity: 1; transform: translateY(0); }
 .loja-fechada::backdrop {
   background: var(--backdrop-light);
   opacity: 0;
-  transition: opacity 220ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+  transition: opacity var(--duration-dialog) ease, display var(--duration-dialog) allow-discrete, overlay var(--duration-dialog) allow-discrete;
 }
 .loja-fechada[open]::backdrop { opacity: 1; }
 
@@ -324,6 +332,10 @@ body:has(.loja-fechada[open]) { overflow: hidden; }
 
 .loja-fechada .loja-fechada-horarios { margin-bottom: 1.75rem; font-size: var(--text-sm); }
 .loja-fechada-horarios strong { color: var(--color-brand); }
+
+.loja-fechada button:enabled:active {
+  background: var(--color-brand-hover);
+}
 
 .loja-fechada button {
   width: 100%;

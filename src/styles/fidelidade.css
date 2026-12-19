@@ -33,11 +33,13 @@
   text-decoration: none;
   text-transform: uppercase;
   cursor: pointer;
-  transition: color 180ms ease, border-color 180ms ease;
+  transition: color var(--duration-default) ease, border-color var(--duration-default) ease;
 }
 
-.loyalty-tabs > :is(a, button):hover {
-  color: var(--color-content);
+@media (hover: hover) {
+  .loyalty-tabs > :is(a[href], button:enabled):not([aria-disabled="true"]):hover {
+    color: var(--color-content);
+  }
 }
 
 .loyalty-tabs > :is(a, button):focus-visible {
@@ -206,6 +208,14 @@
   cursor: pointer;
 }
 
+.loyalty [data-load-more]:disabled,
+.loyalty-login-button:disabled {
+  background: var(--disabled-background);
+  color: var(--disabled-text);
+  border-color: var(--color-line);
+  cursor: not-allowed;
+}
+
 .loyalty [data-load-more] {
   margin-top: var(--space-lg);
 }
@@ -218,9 +228,15 @@
   text-decoration: none;
 }
 
-.loyalty [data-load-more]:hover,
-.loyalty-login-button:hover,
-.loyalty-login-button:active {
+@media (hover: hover) {
+  .loyalty [data-load-more]:enabled:hover,
+  .loyalty-login-button:is(a[href], button:enabled):hover {
+    background: var(--color-brand-hover);
+  }
+}
+
+.loyalty [data-load-more]:enabled:active,
+.loyalty-login-button:is(a[href], button:enabled):active {
   background: var(--color-brand-hover);
 }
 

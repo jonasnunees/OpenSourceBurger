@@ -20,7 +20,7 @@
   font-size: var(--text-sm);
 }
 
-.meus-pedidos a {
+:where(.meus-pedidos) a {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
@@ -94,7 +94,7 @@
   border-radius: 0.25rem;
   color: var(--color-brand);
   font-weight: 800;
-  transition: color 160ms ease;
+  transition: color var(--duration-fast) ease;
 }
 
 .pedido-detalhes[open] summary {

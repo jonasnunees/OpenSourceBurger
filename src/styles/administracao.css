@@ -80,10 +80,9 @@ body:has(.administracao) legend { padding-inline: var(--space-sm); color: var(--
   font-weight: 800;
   cursor: pointer;
   line-height: 1.4;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
 }
 :where(body:has(.administracao)) :is(button, input, select, textarea):disabled {
-  opacity: 0.65;
   cursor: not-allowed;
 }
 body:has(.administracao) :is(button[type="submit"], [data-admin-atualizar], [data-pedido-abrir]) {
@@ -91,8 +90,25 @@ body:has(.administracao) :is(button[type="submit"], [data-admin-atualizar], [dat
   color: var(--color-on-brand);
   border-color: var(--color-brand);
 }
-:where(body:has(.administracao)) button:not(:where([role="tab"], .campo-senha-olho)):enabled:hover { border-color: var(--color-brand); }
-body:has(.administracao) button[type="submit"]:enabled:hover { background: var(--color-brand-hover); }
+body:has(.administracao) button:disabled:not(:where(.campo-senha-olho, [role="tab"])) {
+  background: var(--disabled-background);
+  color: var(--disabled-text);
+  border-style: dashed;
+}
+
+@media (hover: hover) {
+  :where(body:has(.administracao)) button:not(:where([role="tab"], .campo-senha-olho)):enabled:hover {
+    border-color: var(--color-brand);
+  }
+
+  body:has(.administracao) button[type="submit"]:enabled:hover {
+    background: var(--color-brand-hover);
+  }
+}
+
+body:has(.administracao) button[type="submit"]:enabled:active {
+  background: var(--color-brand-hover);
+}
 button[data-admin-sair],
 body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-danger); }
 

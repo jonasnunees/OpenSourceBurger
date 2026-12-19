@@ -3,6 +3,6 @@
 .campo-senha input { width: 100%; padding-inline-end: var(--password-control-space); }
 .campo-senha .campo-senha-olho { position: absolute; top: 50%; inset-inline-end: var(--space-xs); display: inline-flex; align-items: center; justify-content: center; width: var(--touch-target); min-height: var(--touch-target); height: var(--touch-target); margin: 0; padding: var(--space-sm); border: 0; border-radius: .375rem; background: transparent; color: var(--color-muted); transform: translateY(-50%); cursor: pointer; }
 .campo-senha-olho:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
-.campo-senha-olho:disabled { cursor: not-allowed; }
+.campo-senha .campo-senha-olho:disabled { cursor: not-allowed; }
 .campo-senha-risco { display: none; }
 .campo-senha-olho[aria-pressed="true"] .campo-senha-risco { display: block; }
