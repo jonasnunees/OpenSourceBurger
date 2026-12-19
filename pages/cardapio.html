@@ -2,20 +2,30 @@
 <html lang="pt-BR">
   <head>
     <!-- Configura o idioma, a leitura e a adaptação às duas orientações do celular. -->
-    <meta charset="utf-8">
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Conheça o cardápio do Open Source Burger: açaí, hambúrgueres, batatas, bebidas, sorvetes, picolés e doces.">
-    <meta name="theme-color" content="#060a0f">
+    <meta charset="utf-8" />
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Conheça o cardápio do Open Source Burger: açaí, hambúrgueres, batatas, bebidas, sorvetes, picolés e doces."
+    />
+    <meta name="theme-color" content="#060a0f" />
     <title>Open Source Burger | Cardápio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/resumo-pedido.css">
-    <link rel="stylesheet" href="../src/styles/faixa-abas.css">
-    <link rel="stylesheet" href="../src/styles/cardapio.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/resumo-pedido.css" />
+    <link rel="stylesheet" href="../src/styles/faixa-abas.css" />
+    <link rel="stylesheet" href="../src/styles/cardapio.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -25,19 +35,43 @@
       <p>Cardápio</p>
       <!-- O script habilita o acesso ao carrinho após carregar a seleção. -->
       <button type="button" data-open-cart aria-label="Meu carrinho" disabled>
-        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M2 3h3l3 13h11l3-10H6" fill="none" stroke="currentColor" stroke-width="2" />
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M2 3h3l3 13h11l3-10H6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
         </svg>
         <span data-cart-count hidden>0</span>
       </button>
     </header>
 
     <main id="conteudo-principal" class="catalog">
-      <h1 id="titulo-cardapio" class="visually-hidden" tabindex="-1">Cardápio</h1>
+      <h1 id="titulo-cardapio" class="visually-hidden" tabindex="-1">
+        Cardápio
+      </h1>
 
       <div class="catalog-search" role="search" aria-label="Buscar no cardápio">
-        <label class="visually-hidden" for="buscar-produto">Pesquisar produtos</label>
-        <input type="search" id="buscar-produto" name="produto" placeholder="Pesquisar..." autocomplete="off" aria-controls="categorias-cardapio" aria-describedby="aviso-cardapio" disabled>
+        <label class="visually-hidden" for="buscar-produto"
+          >Pesquisar produtos</label
+        >
+        <input
+          type="search"
+          id="buscar-produto"
+          name="produto"
+          placeholder="Pesquisar..."
+          autocomplete="off"
+          aria-controls="categorias-cardapio"
+          aria-describedby="aviso-cardapio"
+          disabled
+        />
       </div>
 
       <!-- As âncoras funcionam sem JavaScript. A etapa de comportamento as transformará
@@ -54,49 +88,133 @@
         <a id="aba-doces" href="#doces">Doces</a>
       </nav>
 
-      <p id="aviso-cardapio" data-catalog-unavailable role="status">Carregando produtos…</p>
+      <p id="aviso-cardapio" data-catalog-unavailable role="status"></p>
+      <noscript
+        >Ative o JavaScript para carregar os produtos e pesquisar no
+        cardápio.</noscript
+      >
       <button type="button" data-retry-catalog hidden>Tentar novamente</button>
-      <p id="resultado-produtos" class="catalog-results" role="status" aria-atomic="true"></p>
-      <p data-empty-results hidden>Nenhum produto encontrado. Tente pesquisar por outro nome ou ingrediente.</p>
+      <p
+        id="resultado-produtos"
+        class="catalog-results"
+        role="status"
+        aria-atomic="true"
+      ></p>
+      <p data-empty-results hidden>
+        Nenhum produto encontrado. Tente pesquisar por outro nome ou
+        ingrediente.
+      </p>
 
       <!-- Os produtos serão inseridos nas listas a partir da configuração compartilhada.
            Preços e descrições ficam fora do HTML para evitar informações divergentes. -->
       <div id="categorias-cardapio" class="catalog-content">
-        <section id="gelados" class="catalog-panel" aria-labelledby="titulo-gelados">
+        <section
+          id="gelados"
+          class="catalog-panel"
+          aria-labelledby="titulo-gelados"
+        >
           <h2 id="titulo-gelados">Gelados</h2>
-          <ul class="catalog-products" data-category="gelados" aria-labelledby="titulo-gelados"></ul>
+          <ul
+            class="catalog-products"
+            data-category="gelados"
+            aria-labelledby="titulo-gelados"
+          ></ul>
         </section>
-        <section id="artesanais" class="catalog-panel" aria-labelledby="titulo-artesanais">
+        <section
+          id="artesanais"
+          class="catalog-panel"
+          aria-labelledby="titulo-artesanais"
+        >
           <h2 id="titulo-artesanais">Artesanais</h2>
-          <ul class="catalog-products" data-category="artesanais" aria-labelledby="titulo-artesanais"></ul>
+          <ul
+            class="catalog-products"
+            data-category="artesanais"
+            aria-labelledby="titulo-artesanais"
+          ></ul>
         </section>
-        <section id="tradicionais" class="catalog-panel" aria-labelledby="titulo-tradicionais">
+        <section
+          id="tradicionais"
+          class="catalog-panel"
+          aria-labelledby="titulo-tradicionais"
+        >
           <h2 id="titulo-tradicionais">Tradicionais</h2>
-          <ul class="catalog-products" data-category="tradicionais" aria-labelledby="titulo-tradicionais"></ul>
+          <ul
+            class="catalog-products"
+            data-category="tradicionais"
+            aria-labelledby="titulo-tradicionais"
+          ></ul>
         </section>
-        <section id="batatas" class="catalog-panel" aria-labelledby="titulo-batatas">
+        <section
+          id="batatas"
+          class="catalog-panel"
+          aria-labelledby="titulo-batatas"
+        >
           <h2 id="titulo-batatas">Batatas</h2>
-          <ul class="catalog-products" data-category="batatas" aria-labelledby="titulo-batatas"></ul>
+          <ul
+            class="catalog-products"
+            data-category="batatas"
+            aria-labelledby="titulo-batatas"
+          ></ul>
         </section>
-        <section id="bebidas" class="catalog-panel" aria-labelledby="titulo-bebidas">
+        <section
+          id="bebidas"
+          class="catalog-panel"
+          aria-labelledby="titulo-bebidas"
+        >
           <h2 id="titulo-bebidas">Bebidas</h2>
-          <ul class="catalog-products" data-category="bebidas" aria-labelledby="titulo-bebidas"></ul>
+          <ul
+            class="catalog-products"
+            data-category="bebidas"
+            aria-labelledby="titulo-bebidas"
+          ></ul>
         </section>
-        <section id="sorvetes" class="catalog-panel" aria-labelledby="titulo-sorvetes">
+        <section
+          id="sorvetes"
+          class="catalog-panel"
+          aria-labelledby="titulo-sorvetes"
+        >
           <h2 id="titulo-sorvetes">Sorvetes</h2>
-          <ul class="catalog-products" data-category="sorvetes" aria-labelledby="titulo-sorvetes"></ul>
+          <ul
+            class="catalog-products"
+            data-category="sorvetes"
+            aria-labelledby="titulo-sorvetes"
+          ></ul>
         </section>
-        <section id="picoles" class="catalog-panel" aria-labelledby="titulo-picoles">
+        <section
+          id="picoles"
+          class="catalog-panel"
+          aria-labelledby="titulo-picoles"
+        >
           <h2 id="titulo-picoles">Picolés</h2>
-          <ul class="catalog-products" data-category="picoles" aria-labelledby="titulo-picoles"></ul>
+          <ul
+            class="catalog-products"
+            data-category="picoles"
+            aria-labelledby="titulo-picoles"
+          ></ul>
         </section>
-        <section id="picoles-kibon" class="catalog-panel" aria-labelledby="titulo-picoles-kibon">
+        <section
+          id="picoles-kibon"
+          class="catalog-panel"
+          aria-labelledby="titulo-picoles-kibon"
+        >
           <h2 id="titulo-picoles-kibon">Kibon</h2>
-          <ul class="catalog-products" data-category="picoles-kibon" aria-labelledby="titulo-picoles-kibon"></ul>
+          <ul
+            class="catalog-products"
+            data-category="picoles-kibon"
+            aria-labelledby="titulo-picoles-kibon"
+          ></ul>
         </section>
-        <section id="doces" class="catalog-panel" aria-labelledby="titulo-doces">
+        <section
+          id="doces"
+          class="catalog-panel"
+          aria-labelledby="titulo-doces"
+        >
           <h2 id="titulo-doces">Doces</h2>
-          <ul class="catalog-products" data-category="doces" aria-labelledby="titulo-doces"></ul>
+          <ul
+            class="catalog-products"
+            data-category="doces"
+            aria-labelledby="titulo-doces"
+          ></ul>
         </section>
       </div>
 
@@ -108,7 +226,15 @@
             <!-- O nome ao lado já identifica o produto; alt vazio evita leitura repetida.
                  O endereço será preenchido com uma imagem existente ou criada para o item. -->
             <span class="catalog-thumbnail" aria-hidden="true">
-              <img data-product-image alt="" width="96" height="96" loading="lazy" decoding="async">
+              <img
+                data-product-image
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                alt=""
+                width="96"
+                height="96"
+                loading="lazy"
+                decoding="async"
+              />
             </span>
             <div class="catalog-product-info">
               <h3 data-product-name></h3>
@@ -116,10 +242,30 @@
               <p class="catalog-description" data-product-description></p>
               <p data-product-unavailable hidden>Indisponível</p>
             </div>
-            <div class="catalog-quantity" role="group" aria-label="Quantidade do produto">
-              <button type="button" data-decrease aria-label="Remover uma unidade" disabled>−</button>
-              <span data-product-quantity aria-live="polite" aria-atomic="true">0</span>
-              <button type="button" data-increase aria-label="Adicionar uma unidade" disabled>+</button>
+            <div
+              class="catalog-quantity"
+              role="group"
+              aria-label="Quantidade do produto"
+            >
+              <button
+                type="button"
+                data-decrease
+                aria-label="Remover uma unidade"
+                disabled
+              >
+                −
+              </button>
+              <span data-product-quantity aria-live="polite" aria-atomic="true"
+                >0</span
+              >
+              <button
+                type="button"
+                data-increase
+                aria-label="Adicionar uma unidade"
+                disabled
+              >
+                +
+              </button>
             </div>
           </article>
         </li>
@@ -128,26 +274,36 @@
       <!-- A barra aparece quando houver itens selecionados e leva ao carrinho. -->
       <div class="catalog-order-bar" data-order-bar hidden>
         <button type="button" data-close-order disabled>
-          <span class="catalog-order-badge"><span data-order-count>0</span> <span data-order-unit>itens</span></span>
+          <span class="catalog-order-badge"
+            ><span data-order-count>0</span>
+            <span data-order-unit>itens</span></span
+          >
           <span>Revisar pedido</span>
         </button>
       </div>
       <p data-storage-feedback role="status" aria-atomic="true"></p>
     </main>
     <!-- dialog mantém o foco no modal e oferece fechamento nativo pela tecla Esc. -->
-    <dialog id="personalizar-produto" class="catalog-dialog" aria-labelledby="titulo-personalizacao">
+    <dialog
+      id="personalizar-produto"
+      class="catalog-dialog"
+      aria-labelledby="titulo-personalizacao"
+    >
       <div class="catalog-dialog-header">
         <h2 id="titulo-personalizacao"></h2>
-        <form method="dialog"><button type="submit" autofocus>Fechar</button></form>
+        <form method="dialog">
+          <button type="submit" autofocus>Fechar</button>
+        </form>
       </div>
       <form id="formulario-personalizacao">
         <div data-option-groups></div>
         <p data-customization-error role="alert"></p>
-        <p data-customization-price></p>
-        <button class="catalog-primary" type="submit">Adicionar à seleção</button>
+        <p data-customization-price role="status" aria-atomic="true"></p>
+        <button class="catalog-primary" type="submit">
+          Adicionar à seleção
+        </button>
       </form>
     </dialog>
-    <noscript>Ative o JavaScript para carregar os produtos e pesquisar no cardápio.</noscript>
     <script type="module" src="../src/scripts/cardapio.js"></script>
   </body>
 </html>
