@@ -46,10 +46,10 @@
 
 /* Sem o JavaScript, destaca o link indicado pela âncora da URL.
    Com as abas ativas, usa somente aria-selected para evitar duas opções destacadas ao mesmo tempo. */
-.loyalty:not(:has([role="tablist"])):not(:has(.loyalty-panel:target)) #aba-premios,
-.loyalty:not(:has([role="tablist"])):has(#premios:target) #aba-premios,
-.loyalty:not(:has([role="tablist"])):has(#meus-pontos:target) #aba-meus-pontos,
-.loyalty:not(:has([role="tablist"])):has(#regulamento:target) #aba-regulamento,
+.loyalty:where(:not(:has([role="tablist"])):not(:has(.loyalty-panel:target))) .loyalty-tabs > :where(#aba-premios),
+.loyalty:where(:not(:has([role="tablist"])):has(#premios:target)) .loyalty-tabs > :where(#aba-premios),
+.loyalty:where(:not(:has([role="tablist"])):has(#meus-pontos:target)) .loyalty-tabs > :where(#aba-meus-pontos),
+.loyalty:where(:not(:has([role="tablist"])):has(#regulamento:target)) .loyalty-tabs > :where(#aba-regulamento),
 .loyalty .loyalty-tabs > [aria-selected="true"] {
   border-bottom-color: var(--color-brand);
   color: var(--color-content);

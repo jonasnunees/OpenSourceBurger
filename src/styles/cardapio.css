@@ -32,16 +32,16 @@
 
 /* A âncora destaca uma categoria sem script. Quando as abas forem ativadas,
    aria-selected será a única fonte do destaque para evitar duas abas selecionadas. */
-.catalog:not(:has([role="tablist"])):not(:has(.catalog-panel:target)) #aba-gelados,
-.catalog:not(:has([role="tablist"])):has(#gelados:target) #aba-gelados,
-.catalog:not(:has([role="tablist"])):has(#artesanais:target) #aba-artesanais,
-.catalog:not(:has([role="tablist"])):has(#tradicionais:target) #aba-tradicionais,
-.catalog:not(:has([role="tablist"])):has(#batatas:target) #aba-batatas,
-.catalog:not(:has([role="tablist"])):has(#bebidas:target) #aba-bebidas,
-.catalog:not(:has([role="tablist"])):has(#sorvetes:target) #aba-sorvetes,
-.catalog:not(:has([role="tablist"])):has(#picoles:target) #aba-picoles,
-.catalog:not(:has([role="tablist"])):has(#picoles-kibon:target) #aba-picoles-kibon,
-.catalog:not(:has([role="tablist"])):has(#doces:target) #aba-doces {
+.catalog:where(:not(:has([role="tablist"])):not(:has(.catalog-panel:target))) .catalog-tabs > :where(#aba-gelados),
+.catalog:where(:not(:has([role="tablist"])):has(#gelados:target)) .catalog-tabs > :where(#aba-gelados),
+.catalog:where(:not(:has([role="tablist"])):has(#artesanais:target)) .catalog-tabs > :where(#aba-artesanais),
+.catalog:where(:not(:has([role="tablist"])):has(#tradicionais:target)) .catalog-tabs > :where(#aba-tradicionais),
+.catalog:where(:not(:has([role="tablist"])):has(#batatas:target)) .catalog-tabs > :where(#aba-batatas),
+.catalog:where(:not(:has([role="tablist"])):has(#bebidas:target)) .catalog-tabs > :where(#aba-bebidas),
+.catalog:where(:not(:has([role="tablist"])):has(#sorvetes:target)) .catalog-tabs > :where(#aba-sorvetes),
+.catalog:where(:not(:has([role="tablist"])):has(#picoles:target)) .catalog-tabs > :where(#aba-picoles),
+.catalog:where(:not(:has([role="tablist"])):has(#picoles-kibon:target)) .catalog-tabs > :where(#aba-picoles-kibon),
+.catalog:where(:not(:has([role="tablist"])):has(#doces:target)) .catalog-tabs > :where(#aba-doces) {
   border-bottom-color: var(--color-brand);
   color: var(--color-brand);
 }

@@ -182,8 +182,7 @@
 .exclusao-dialogo::backdrop { background: var(--backdrop-strong); }
 .exclusao-dialogo p { margin-block: var(--space-lg); overflow-wrap: anywhere; }
 .exclusao-dialogo form { display: grid; gap: var(--space-md); }
-.exclusao-dialogo .campo-senha input {
-  box-sizing: border-box;
+:where(.exclusao-dialogo) .campo-senha input {
   width: 100%;
   min-height: 3rem;
   padding: var(--space-md);

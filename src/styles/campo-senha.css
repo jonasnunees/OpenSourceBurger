@@ -1,7 +1,7 @@
 /* Controle compartilhado por todos os campos de senha. */
-.campo-senha { position: relative; width: 100%; min-width: 0; }
-.campo-senha input { box-sizing: border-box; width: 100%; padding-right: 3.5rem !important; }
-.campo-senha .campo-senha-olho { position: absolute; top: 50%; right: .25rem; display: inline-flex; align-items: center; justify-content: center; width: var(--touch-target); min-height: var(--touch-target); height: var(--touch-target); margin: 0; padding: var(--space-sm); border: 0; border-radius: .375rem; background: transparent; color: var(--color-muted); transform: translateY(-50%); cursor: pointer; }
+.campo-senha { --password-control-space: 3.5rem; position: relative; width: 100%; min-width: 0; }
+.campo-senha input { width: 100%; padding-inline-end: var(--password-control-space); }
+.campo-senha .campo-senha-olho { position: absolute; top: 50%; inset-inline-end: var(--space-xs); display: inline-flex; align-items: center; justify-content: center; width: var(--touch-target); min-height: var(--touch-target); height: var(--touch-target); margin: 0; padding: var(--space-sm); border: 0; border-radius: .375rem; background: transparent; color: var(--color-muted); transform: translateY(-50%); cursor: pointer; }
 .campo-senha-olho:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 1px; }
 .campo-senha-olho:disabled { cursor: not-allowed; }
 .campo-senha-risco { display: none; }

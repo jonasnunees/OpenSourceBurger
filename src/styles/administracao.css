@@ -47,7 +47,7 @@ body:has(.administracao) dialog p { line-height: 1.65; }
 body:has(.administracao) time { color: var(--color-muted); font-size: 0.9375rem; }
 
 /* Os campos permanecem legíveis quando bloqueados na prévia ou durante uma gravação. */
-body:has(.administracao) :is(button:not([role="tab"]), input, select, textarea) {
+:where(body:has(.administracao)) :is(button:not(:where([role="tab"], .campo-senha-olho)), input, select, textarea) {
   min-width: 0;
   max-width: 100%;
   min-height: 3rem;
@@ -56,7 +56,7 @@ body:has(.administracao) :is(button:not([role="tab"]), input, select, textarea) 
   border-radius: 0.625rem;
   font: inherit;
 }
-body:has(.administracao) :is(input, select, textarea) {
+:where(body:has(.administracao)) :is(input, select, textarea) {
   display: block;
   width: 100%;
   background: var(--color-field);
@@ -74,7 +74,7 @@ body:has(.administracao) fieldset {
   border-radius: var(--radius-md);
 }
 body:has(.administracao) legend { padding-inline: var(--space-sm); color: var(--color-muted); }
-body:has(.administracao) button:not([role="tab"]) {
+:where(body:has(.administracao)) button:not(:where([role="tab"], .campo-senha-olho)) {
   background: var(--color-field);
   color: var(--color-content);
   font-weight: 800;
@@ -82,7 +82,7 @@ body:has(.administracao) button:not([role="tab"]) {
   line-height: 1.4;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
-body:has(.administracao) :is(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+:where(body:has(.administracao)) :is(button, input, select, textarea):disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
@@ -91,9 +91,9 @@ body:has(.administracao) :is(button[type="submit"], [data-admin-atualizar], [dat
   color: var(--color-on-brand);
   border-color: var(--color-brand);
 }
-body:has(.administracao) button:not([role="tab"]):enabled:hover { border-color: var(--color-brand); }
+:where(body:has(.administracao)) button:not(:where([role="tab"], .campo-senha-olho)):enabled:hover { border-color: var(--color-brand); }
 body:has(.administracao) button[type="submit"]:enabled:hover { background: var(--color-brand-hover); }
-[data-admin-sair],
+button[data-admin-sair],
 body:has(.administracao) button[data-situacao="cancelado"] { color: var(--color-danger); }
 
 [data-admin-abas] { margin-bottom: var(--space-xl); }
@@ -228,7 +228,7 @@ body:has(.administracao):has(dialog[open]) { overflow: hidden; }
   body:has(.administracao) dialog { max-height: calc(100dvh - 1rem); padding: var(--space-lg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  body:has(.administracao) button:not([role="tab"]) { transition: none; }
+  :where(body:has(.administracao)) button:not(:where([role="tab"], .campo-senha-olho)) { transition: none; }
 }
 
 #campanhas pre, #campanhas li { white-space: pre-wrap; overflow-wrap: anywhere; }
