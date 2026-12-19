@@ -4,16 +4,6 @@
   line-height: 1.35;
 }
 
-/* Os cartões repetem as bordas discretas e os cantos arredondados da referência. */
-.conta-perfil,
-.conta-acessos {
-  min-width: 0;
-  padding: var(--space-xl);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
 .minha-conta dl,
 .minha-conta dd {
   margin: 0;
@@ -89,21 +79,6 @@
   opacity: 1;
 }
 
-/* Somente links com destino recebem resposta visual à passagem do ponteiro. */
-@media (hover: hover) {
-  .minha-conta a[href]:hover {
-    color: var(--color-warning);
-  }
-}
-
-/* Em telas estreitas ou ampliadas, protege a área útil sem cortar os cartões. */
-@media (max-width: 22rem) {
-  .conta-perfil,
-  .conta-acessos {
-    padding: var(--space-lg);
-  }
-}
-
 /* Recursos sem consulta real não recebem a aparência de um link disponível. */
 .conta-links [aria-disabled="true"] {
   color: var(--color-muted);
@@ -115,7 +90,6 @@
 
 /* A confirmação permanece acessível em telas baixas e com teclado aberto. */
 .exclusao-dialogo {
-  box-sizing: border-box;
   width: min(32rem, calc(100% - 2rem));
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
@@ -189,7 +163,12 @@
   outline-offset: 3px;
 }
 
+/* Somente links com destino recebem resposta visual à passagem do ponteiro. */
 @media (hover: hover) {
+  .minha-conta a[href]:hover {
+    color: var(--color-warning);
+  }
+
   .minha-conta [data-conta-excluida] > a:hover {
     background: var(--color-brand-hover);
     color: var(--color-on-brand);

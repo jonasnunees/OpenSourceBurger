@@ -126,12 +126,6 @@
   padding-left: 1.25rem;
 }
 
-/* O estado vazio concentra o convite ao cardápio, mantendo a volta à conta abaixo. */
-.pedidos-vazio {
-  margin-top: 3rem;
-  text-align: center;
-}
-
 .pedidos-vazio h2 {
   max-width: 19rem;
   margin-inline: auto;
@@ -163,12 +157,6 @@
   .meus-pedidos a[href]:hover,
   .pedido-detalhes summary:hover {
     color: var(--color-warning);
-  }
-}
-
-@media (orientation: landscape) and (max-height: 32rem) {
-  .pedidos-vazio {
-    margin-top: var(--space-2xl);
   }
 }
 

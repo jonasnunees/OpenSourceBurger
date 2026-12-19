@@ -1,5 +1,5 @@
 /* Uma coluna com controles flexíveis mantém o formulário legível nas duas orientações. */
-.finalizacao { max-width: 42rem; margin: auto; padding: 1.25rem; padding-bottom: var(--safe-bottom); }
+.finalizacao { max-width: 42rem; margin: auto; padding: 1.25rem 1.25rem var(--safe-bottom); }
 .finalizacao h1 { font: 800 2rem/1.15 var(--font-display); }
 .finalizacao h2 { font: 700 1.5rem/1.2 var(--font-display); }
 .finalizacao fieldset { border: 1px solid var(--color-muted); padding: var(--space-lg); min-width: 0; }

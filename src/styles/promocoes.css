@@ -175,14 +175,6 @@
   }
 }
 
-/* Respeita quem prefere interações sem movimento. */
-@media (prefers-reduced-motion: reduce) {
-  .promotion-action {
-    transition: none;
-  }
-}
-
-
 /* Como na branch principal, os cartões sobem 40px ao entrar na área visível.
    A classe só é aplicada quando o navegador consegue observar a rolagem. */
 .promotion-reveal {
@@ -199,9 +191,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .promotion-action,
+  .promotion-reveal {
+    transition: none;
+  }
+
   .promotion-reveal {
     transform: none;
-    transition: none;
   }
 }
 

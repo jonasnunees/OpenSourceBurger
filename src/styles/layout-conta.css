@@ -32,11 +32,38 @@
   line-height: 1.15;
 }
 
+.cupons-disponiveis,
+.pedidos-vazio {
+  margin-top: 3rem;
+  text-align: center;
+}
+
+.conta-formulario,
+.endereco-cartao,
+.pedido-cartao,
+.conta-perfil,
+.conta-acessos {
+  min-width: 0;
+}
+
 .conta-formulario,
 .endereco-cartao,
 .pedido-cartao {
-  min-width: 0;
   padding: 1.25rem;
+}
+
+.conta-perfil,
+.conta-acessos,
+.senha-formulario {
+  padding: var(--space-xl);
+}
+
+.conta-formulario,
+.endereco-cartao,
+.pedido-cartao,
+.conta-perfil,
+.conta-acessos,
+.senha-formulario {
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -60,7 +87,10 @@
 
   .conta-formulario,
   .endereco-cartao,
-  .pedido-cartao {
+  .pedido-cartao,
+  .conta-perfil,
+  .conta-acessos,
+  .senha-formulario {
     padding: var(--space-lg);
   }
 }
@@ -81,5 +111,10 @@
   .minha-conta,
   .conta-interna {
     gap: 1.25rem;
+  }
+
+  .cupons-disponiveis,
+  .pedidos-vazio {
+    margin-top: var(--space-2xl);
   }
 }

@@ -89,11 +89,6 @@
   display: none;
 }
 
-.cupons-disponiveis {
-  margin-top: 3rem;
-  text-align: center;
-}
-
 .cupons-disponiveis p {
   color: var(--color-muted);
 }
@@ -129,12 +124,6 @@
 @media (hover: hover) {
   .meus-cupons a[href]:hover {
     color: var(--color-warning);
-  }
-}
-
-@media (orientation: landscape) and (max-height: 32rem) {
-  .cupons-disponiveis {
-    margin-top: var(--space-2xl);
   }
 }
 

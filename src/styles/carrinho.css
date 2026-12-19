@@ -294,17 +294,6 @@
   cursor: not-allowed;
 }
 
-@media (hover: hover) {
-  .cart-page button:not(:disabled):hover {
-    background: var(--color-field);
-  }
-
-  .cart-page .cart-action:not(:disabled):hover {
-    border-color: var(--color-brand-hover);
-    background: var(--color-brand-hover);
-  }
-}
-
 /* Em telas estreitas ou com texto ampliado, a quantidade ganha sua própria linha. */
 @media (max-width: 23rem) {
   .cart-item-card {
@@ -333,13 +322,6 @@
 
   .cart-empty {
     margin-top: var(--space-xl);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cart-page button,
-  .cart-action {
-    transition: none;
   }
 }
 
@@ -514,8 +496,16 @@
 .cart-editor input:disabled { opacity: 0.55; cursor: not-allowed; }
 
 @media (hover: hover) {
-  .cart-editor button:not(:disabled):hover { background: var(--color-field); }
-  .cart-editor .personalization-footer button:not(:disabled):hover { background: var(--color-brand-hover); border-color: var(--color-brand-hover); }
+  .cart-page button:not(:disabled):hover,
+  .cart-editor button:not(:disabled):hover {
+    background: var(--color-field);
+  }
+
+  .cart-page .cart-action:not(:disabled):hover,
+  .cart-editor .personalization-footer button:not(:disabled):hover {
+    border-color: var(--color-brand-hover);
+    background: var(--color-brand-hover);
+  }
 }
 
 /* Em paisagem, reduz os espaços fixos para preservar a área de leitura. */
@@ -527,5 +517,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cart-editor, .cart-editor::backdrop, .cart-editor button { transition: none; }
+  .cart-page button,
+  .cart-action,
+  .cart-editor,
+  .cart-editor::backdrop,
+  .cart-editor button {
+    transition: none;
+  }
 }
