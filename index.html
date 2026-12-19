@@ -2,21 +2,28 @@
 <html lang="pt-BR">
   <head>
     <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
-    <meta charset="utf-8">
-    <link rel="icon" href="src/assets/images/favicon.svg" type="image/svg+xml">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <link
+      rel="icon"
+      href="src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
       content="Conheça a Open Source Burger e consulte os horários de atendimento e os prazos estimados de entrega e retirada."
-    >
+    />
     <title>Open Source Burger | Início</title>
-    <meta name="theme-color" content="#060a0f">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="src/styles/global.css">
-    <link rel="stylesheet" href="src/styles/inicio.css">
-    <link rel="stylesheet" href="src/styles/navegacao.css">
+    <meta name="theme-color" content="#060a0f" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="src/styles/global.css" />
+    <link rel="stylesheet" href="src/styles/inicio.css" />
+    <link rel="stylesheet" href="src/styles/navegacao.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -29,29 +36,43 @@
     <!-- Conteúdo principal: os títulos e seções organizam a leitura da página. -->
     <main id="conteudo-principal" class="home" tabindex="-1">
       <h1 class="visually-hidden">Open Source Burger</h1>
-      <img class="home-logo" src="src/assets/images/logo.webp" alt="" width="500" height="500" fetchpriority="high">
+      <img
+        class="home-logo"
+        src="src/assets/images/logo.webp"
+        alt=""
+        width="500"
+        height="500"
+        fetchpriority="high"
+      />
       <p class="home-tagline">Sabor que conecta!</p>
 
       <!-- O catálogo permite consultar produtos e montar uma seleção local. -->
       <p class="home-action">
-        <a class="order-button" href="pages/cardapio.html">
-          Ver cardápio
-        </a>
+        <a class="order-button" href="pages/cardapio.html"> Ver cardápio </a>
       </p>
 
       <section class="service-info" aria-labelledby="titulo-atendimento">
-        <h2 id="titulo-atendimento" class="visually-hidden">Informações de atendimento</h2>
+        <h2 id="titulo-atendimento" class="visually-hidden">
+          Informações de atendimento
+        </h2>
         <!-- Prazos estimados transcritos da referência; validar antes da publicação. -->
         <ul>
           <li>
             <time datetime="PT30M">30 minutos</time> — tempo estimado de entrega
           </li>
           <li>
-            <time datetime="PT20M">20 minutos</time> — retirada e consumo no local
+            <time datetime="PT20M">20 minutos</time> — retirada e consumo no
+            local
           </li>
         </ul>
 
-        <button type="button" class="hours-trigger" data-open-hours aria-haspopup="dialog" aria-controls="horarios">
+        <button
+          type="button"
+          class="hours-trigger"
+          data-open-hours
+          aria-haspopup="dialog"
+          aria-controls="horarios"
+        >
           Confira os horários de atendimento
         </button>
         <noscript>
@@ -68,8 +89,15 @@
         </form>
       </div>
       <table class="hours-table">
-        <caption class="visually-hidden">Atendimento por dia da semana</caption>
-        <thead class="visually-hidden"><tr><th scope="col">Dia</th><th scope="col">Horário</th></tr></thead>
+        <caption class="visually-hidden">
+          Atendimento por dia da semana
+        </caption>
+        <thead class="visually-hidden">
+          <tr>
+            <th scope="col">Dia</th>
+            <th scope="col">Horário</th>
+          </tr>
+        </thead>
         <tbody id="hours-list"></tbody>
       </table>
     </dialog>
