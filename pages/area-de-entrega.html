@@ -2,18 +2,28 @@
 <html lang="pt-BR">
   <head>
     <!-- Define codificação, adaptação à tela, descrição, fontes e estilos desta página. -->
-    <meta charset="utf-8">
-    <link rel="icon" href="../src/assets/images/favicon.svg" type="image/svg+xml">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Consulte os bairros atendidos e as taxas de entrega do Open Source Burger em São Pedro da Aldeia/RJ.">
+    <meta charset="utf-8" />
+    <link
+      rel="icon"
+      href="../src/assets/images/favicon.svg"
+      type="image/svg+xml"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Consulte os bairros atendidos e as taxas de entrega do Open Source Burger em São Pedro da Aldeia/RJ."
+    />
     <title>Open Source Burger | Área de Entrega</title>
-    <meta name="theme-color" content="#060a0f">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../src/styles/global.css">
-    <link rel="stylesheet" href="../src/styles/navegacao.css">
-    <link rel="stylesheet" href="../src/styles/area-de-entrega.css">
+    <meta name="theme-color" content="#060a0f" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Nunito:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../src/styles/global.css" />
+    <link rel="stylesheet" href="../src/styles/navegacao.css" />
+    <link rel="stylesheet" href="../src/styles/area-de-entrega.css" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
@@ -26,6 +36,10 @@
     <!-- Conteúdo principal: os títulos e seções organizam a leitura da página. -->
     <main id="conteudo-principal" class="delivery-area">
       <h1>Área de Entrega</h1>
+      <noscript
+        >Ative o JavaScript para consultar os bairros e as taxas de
+        entrega.</noscript
+      >
 
       <!-- As cidades vêm da API de entrega, sem duplicar os dados neste HTML. -->
       <div class="delivery-city">
@@ -36,18 +50,40 @@
       <section aria-labelledby="titulo-bairros">
         <h2 id="titulo-bairros">Bairros Atendidos</h2>
 
-        <div class="delivery-search" role="search" aria-label="Buscar bairro atendido">
+        <div
+          class="delivery-search"
+          role="search"
+          aria-label="Buscar bairro atendido"
+        >
           <label for="buscar-bairro">Buscar bairro</label>
-          <input type="search" id="buscar-bairro" name="bairro" placeholder="Pesquisar bairro..." aria-controls="lista-bairros" autocomplete="off">
+          <input
+            type="search"
+            id="buscar-bairro"
+            name="bairro"
+            placeholder="Pesquisar bairro..."
+            aria-controls="lista-bairros"
+            autocomplete="off"
+            disabled
+          />
         </div>
 
         <!-- dl relaciona bairros às taxas; role status anuncia a contagem quando a busca muda. -->
-        <dl id="lista-bairros" class="delivery-neighborhoods" aria-label="Bairros e taxas de entrega"></dl>
-        <p id="resultado-bairros" class="delivery-results" role="status" aria-atomic="true"></p>
-        <button type="button" data-entrega-tentar hidden>Tentar novamente</button>
+        <dl
+          id="lista-bairros"
+          class="delivery-neighborhoods"
+          aria-label="Bairros e taxas de entrega"
+        ></dl>
+        <p
+          id="resultado-bairros"
+          class="delivery-results"
+          role="status"
+          aria-atomic="true"
+        ></p>
+        <button type="button" data-entrega-tentar hidden>
+          Tentar novamente
+        </button>
       </section>
     </main>
-    <noscript>Ative o JavaScript para consultar os bairros e as taxas de entrega.</noscript>
     <!-- O módulo conecta os comportamentos da página e permite importar código compartilhado. -->
     <script type="module" src="../src/scripts/area-de-entrega.js"></script>
   </body>
