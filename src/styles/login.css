@@ -1,27 +1,3 @@
-/* Mantém o cabeçalho compartilhado e reserva o espaço do futuro botão do menu. */
-.login-header [data-navigation] {
-  min-width: 2.5rem;
-}
-
-.login-header > p {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.login-header > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: var(--touch-target);
-  min-height: 2.75rem;
-  margin-left: auto;
-  padding: var(--space-sm);
-  border: 0;
-  background: transparent;
-  color: var(--color-content);
-}
-
 /* Limita a largura de leitura, sem fixar altura ou impedir a rolagem e o zoom. */
 .login {
   width: 100%;

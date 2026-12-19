@@ -164,6 +164,98 @@ summary {
   font-weight: 700;
 }
 
+/* Reserva do menu e títulos das páginas com cabeçalho personalizado. */
+:is(
+  .cadastro-cabecalho, .catalog-header, .cart-header, .finalizacao-header,
+  .login-header, .senha-header, .conta-header, .conta-interna-header,
+  .cupons-header, .pedidos-header
+) > [data-navigation] {
+  min-width: 2.5rem;
+}
+
+:is(.catalog-header, .login-header, .conta-header, .cupons-header, .pedidos-header) > p {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+:is(.cart-header, .finalizacao-header, .senha-header, .conta-interna-header) > p {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+:is(.senha-header, .conta-interna-header) > p {
+  min-width: 0;
+}
+
+/* O acesso ao carrinho pode ser um link ou um botão. */
+.site-header:where(:not(.cadastro-cabecalho)) > a,
+.catalog-header > [data-open-cart] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: var(--touch-target);
+  margin-inline-start: auto;
+}
+
+:is(.login-header, .senha-header) > a {
+  width: var(--touch-target);
+}
+
+:is(.conta-header, .conta-interna-header, .cupons-header, .pedidos-header, .cart-header, .finalizacao-header) > a,
+.catalog-header > [data-open-cart] {
+  min-width: var(--touch-target);
+}
+
+:is(.conta-header, .conta-interna-header, .cupons-header, .pedidos-header, .senha-header) > a {
+  border-radius: var(--radius-sm);
+}
+
+.login-header > a,
+.catalog-header > [data-open-cart] {
+  padding: var(--space-sm);
+  border: 0;
+  background: transparent;
+  color: var(--color-content);
+}
+
+.cart-header > a {
+  text-decoration: none;
+}
+
+.cart-header > a,
+.catalog-header > [data-open-cart] {
+  position: relative;
+}
+
+:is(.cart-header, .catalog-header) [data-cart-count] {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.125rem;
+  padding-inline: var(--space-xs);
+  border-radius: var(--radius-lg);
+  background: var(--color-danger);
+  color: var(--color-on-brand);
+  font: 800 0.75rem/1.5 var(--font-body);
+}
+
+@media (hover: hover) {
+  :is(.conta-header, .conta-interna-header, .cupons-header, .pedidos-header) > a:hover {
+    background: var(--color-field);
+  }
+}
+
+@media (max-width: 22rem) {
+  :is(.conta-header, .conta-interna-header, .cupons-header, .pedidos-header, .senha-header) {
+    gap: var(--space-sm);
+  }
+
+  :is(.senha-header, .conta-interna-header) > p {
+    font-size: 1.125rem;
+  }
+}
+
 /* Permite pular o cabeçalho com teclado, mantendo o link visível quando focado. */
 .skip-link { position: fixed; top: 0.5rem; left: 0.5rem; z-index: var(--z-skip-link); padding: var(--space-md) var(--space-lg); background: var(--color-content); color: var(--color-page); transform: translateY(-200%); }
 .skip-link:focus { transform: none; }

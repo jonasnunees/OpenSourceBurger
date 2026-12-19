@@ -1,21 +1,3 @@
-/* As três telas usam a mesma composição; o menu será conectado pelo JavaScript. */
-.conta-interna-header [data-navigation] { min-width: 2.5rem; }
-.conta-interna-header > p {
-  min-width: 0;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.conta-interna-header > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: var(--touch-target);
-  min-height: 2.75rem;
-  margin-left: auto;
-  border-radius: var(--radius-sm);
-}
-
 /* Uma coluna e altura livre permitem rolar o formulário mesmo com o celular deitado. */
 .conta-interna {
   display: flex;
@@ -192,14 +174,11 @@
   .conta-interna button:not(:disabled):hover { border-color: var(--color-brand); }
   .conta-formulario button[type="submit"]:not(:disabled):hover,
   .conta-acoes > a[href="editar-endereco.html"]:hover { background: var(--color-brand-hover); }
-  .conta-interna-header > a:hover { background: var(--color-field); }
 }
 
 /* Telas menores e zoom preservam os campos e a quebra natural das ações. */
 @media (max-width: 22rem) {
   .conta-formulario, .endereco-cartao { padding: var(--space-lg); }
-  .conta-interna-header { gap: var(--space-sm); }
-  .conta-interna-header > p { font-size: 1.125rem; }
 }
 @media (orientation: landscape) and (max-height: 32rem) {
   .conta-interna { padding-top: var(--space-lg); gap: 1.25rem; }

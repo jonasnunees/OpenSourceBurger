@@ -1,24 +1,3 @@
-/* Reserva espaço para o menu até a etapa de JavaScript e mantém o carrinho à direita. */
-.conta-header [data-navigation] {
-  min-width: 2.5rem;
-}
-
-.conta-header > p {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.conta-header > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: var(--touch-target);
-  min-height: var(--touch-target);
-  margin-left: auto;
-  border-radius: var(--radius-sm);
-}
-
 /* Uma coluna preserva a ordem de leitura nas duas orientações, sem altura fixa. */
 .minha-conta {
   display: flex;
@@ -133,10 +112,6 @@
   .minha-conta a[href]:hover {
     color: var(--color-warning);
   }
-
-  .conta-header > a:hover {
-    background: var(--color-field);
-  }
 }
 
 /* Em telas estreitas ou ampliadas, protege a área útil sem cortar os cartões. */
@@ -144,10 +119,6 @@
   .conta-perfil,
   .conta-acessos {
     padding: var(--space-lg);
-  }
-
-  .conta-header {
-    gap: var(--space-sm);
   }
 }
 

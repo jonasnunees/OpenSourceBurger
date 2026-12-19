@@ -1,24 +1,3 @@
-/* Reserva o lugar do menu até sua montagem na etapa de JavaScript. */
-.cupons-header [data-navigation] {
-  min-width: 2.5rem;
-}
-
-.cupons-header > p {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.cupons-header > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: var(--touch-target);
-  min-height: 2.75rem;
-  margin-left: auto;
-  border-radius: var(--radius-sm);
-}
-
 /* A coluna acompanha a largura do celular e permite rolagem livre em paisagem.
    As áreas seguras evitam que o recorte da tela encubra o conteúdo. */
 .meus-cupons {
@@ -173,18 +152,10 @@
   .meus-cupons a[href]:hover {
     color: var(--color-warning);
   }
-
-  .cupons-header > a:hover {
-    background: var(--color-field);
-  }
 }
 
 /* Reduz apenas os espaços em telas pequenas, preservando os alvos de toque. */
 @media (max-width: 22rem) {
-  .cupons-header {
-    gap: var(--space-sm);
-  }
-
   .meus-cupons {
     padding-inline: var(--safe-left-compact) var(--safe-right-compact);
   }

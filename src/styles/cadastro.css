@@ -4,10 +4,6 @@
   gap: var(--space-sm) var(--space-md);
 }
 
-.cadastro-cabecalho [data-navigation] {
-  min-width: 2.5rem;
-}
-
 .cadastro-cabecalho > p {
   min-width: 0;
   flex: 1;

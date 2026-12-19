@@ -1,24 +1,3 @@
-/* Reserva espaço para o menu compartilhado até a etapa de JavaScript. */
-.pedidos-header [data-navigation] {
-  min-width: 2.5rem;
-}
-
-.pedidos-header > p {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.pedidos-header > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  min-width: var(--touch-target);
-  min-height: var(--touch-target);
-  margin-left: auto;
-  border-radius: var(--radius-sm);
-}
-
 /* A coluna permanece fluida nas duas orientações e respeita os recortes da tela. */
 .meus-pedidos {
   width: 100%;
@@ -218,18 +197,10 @@
   .pedido-detalhes summary:hover {
     color: var(--color-warning);
   }
-
-  .pedidos-header > a:hover {
-    background: var(--color-field);
-  }
 }
 
 /* Reduz espaços em celulares estreitos sem diminuir os alvos de toque. */
 @media (max-width: 22rem) {
-  .pedidos-header {
-    gap: var(--space-sm);
-  }
-
   .meus-pedidos {
     padding-inline: var(--safe-left-compact) var(--safe-right-compact);
   }
