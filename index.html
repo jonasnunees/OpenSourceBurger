@@ -27,7 +27,7 @@
     </header>
 
     <!-- Conteúdo principal: os títulos e seções organizam a leitura da página. -->
-    <main id="conteudo-principal" class="home">
+    <main id="conteudo-principal" class="home" tabindex="-1">
       <h1 class="visually-hidden">Open Source Burger</h1>
       <img class="home-logo" src="src/assets/images/logo.webp" alt="" width="500" height="500" fetchpriority="high">
       <p class="home-tagline">Sabor que conecta!</p>
@@ -54,6 +54,9 @@
         <button type="button" class="hours-trigger" data-open-hours aria-haspopup="dialog" aria-controls="horarios">
           Confira os horários de atendimento
         </button>
+        <noscript>
+          <p>Ative o JavaScript para consultar os horários de atendimento.</p>
+        </noscript>
       </section>
     </main>
     <!-- O formulário fecha o modal nativo; a lista de horários é preenchida pelo JavaScript. -->
