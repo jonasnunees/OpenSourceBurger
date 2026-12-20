@@ -1,9 +1,19 @@
-/** Compartilha a seleção entre páginas e mantém uma cópia em memória quando a gravação falha. */
+/** @file Compartilha a seleção entre páginas e mantém uma cópia em memória quando a gravação falha. */
 import { prepareItem } from "./regras-cardapio.js";
 
 const storageKey = "open-source-burger:selecao:v1";
 let memorySelection = [];
 let unsaved = false;
+
+/**
+ * Soma as variantes do mesmo produto para aplicar o limite por produto.
+ * @param {Object[]} selection Itens atuais do pedido.
+ * @param {string} id Identificador do produto.
+ * @returns {number} Unidades selecionadas.
+ */
+export function quantityOf(selection, id) {
+  return selection.filter((item) => item.productId === id).reduce((sum, item) => sum + item.quantity, 0);
+}
 
 // Nunca confia nos preços salvos: revalida as opções e usa o preço atual do produto.
 /**

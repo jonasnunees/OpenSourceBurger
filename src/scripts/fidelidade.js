@@ -1,3 +1,5 @@
+/** @file Consulta de prêmios e saldo de fidelidade. */
+import { formatarPontos } from "./formatacao.js";
 import { solicitarAuth, verificarSessao, observarSessao } from "./sessao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { proximoLote } from "./paginacao.js";
@@ -37,25 +39,38 @@ const list = document.querySelector("#lista-premios");
 const template = document.querySelector("#modelo-premio");
 const results = document.querySelector("#resultado-premios");
 const moreButton = document.querySelector("[data-load-more]");
-const number = new Intl.NumberFormat("pt-BR");
 let loyaltyRewards = [];
 let filtered = [];
 let visibleCount = 0;
 let activePanel;
 // Só libera a escolha depois de consultar o saldo da sessão atual no servidor.
 let saldoDisponivel = null;
+/**
+ * @param {HTMLElement} link Controle de resgate.
+ * @param {Object} reward Prêmio do cartão.
+ * @returns {void}
+ */
 function atualizarEscolhaPremio(link, reward) {
   link.hidden = !(saldoDisponivel !== null && reward.available && reward.productIds?.length
     && !reward.demoPrice && Number.isSafeInteger(reward.requiredPoints)
     && reward.requiredPoints > 0 && saldoDisponivel >= BigInt(reward.requiredPoints));
 }
+/**
+ * Reavalia os resgates visíveis com o saldo da sessão.
+ * @returns {void}
+ */
 function atualizarEscolhas() {
   for (const link of list.querySelectorAll('[data-resgatar]')) {
     const reward = loyaltyRewards.find(item => item.id === link.dataset.rewardId);
     if (reward) atualizarEscolhaPremio(link, reward);
   }
 }
-// Acrescenta até um lote de prêmios, copiando o template (modelo HTML que não aparece sozinho na tela).
+/**
+ * Acrescenta até um lote de prêmios, copiando o template (modelo HTML que não aparece sozinho na tela).
+ * @param {Object} [options] Opções de apresentação do lote.
+ * @param {boolean} [options.animate] Anima os novos cartões.
+ * @returns {void}
+ */
 function appendRewards({ animate = false } = {}) {
   if (activePanel !== "premios") return;
 // Agrupa as novas linhas em memória antes de inseri-las juntas na lista.
@@ -73,7 +88,7 @@ function appendRewards({ animate = false } = {}) {
       resgatar.setAttribute('aria-label', `Escolher prêmio: ${reward.name}`);
     }
     row.querySelector(".loyalty-reward-points").textContent = reward.available
-      ? `${number.format(reward.requiredPoints)} pontos`
+      ? `${formatarPontos(reward.requiredPoints)} pontos`
       : "Temporariamente indisponível — valor pendente";
     if(reward.demoPrice || !reward.productIds?.length) row.querySelector('.loyalty-reward-points').textContent='Resgate indisponível — cadastro comercial pendente';
     const image = row.querySelector("[data-reward-image]");
@@ -97,7 +112,10 @@ function appendRewards({ animate = false } = {}) {
     : `${visibleCount} de ${filtered.length} prêmios exibidos.`;
 }
 
-// Uma nova busca considera todo o catálogo e reinicia a exibição no primeiro lote.
+/**
+ * Uma nova busca considera todo o catálogo e reinicia a exibição no primeiro lote.
+ * @returns {void}
+ */
 function resetSearch() {
   filtered = filterRewards(loyaltyRewards, search.value);
   visibleCount = 0;
@@ -105,7 +123,11 @@ function resetSearch() {
   appendRewards();
 }
 
-// Mantém apenas o painel escolhido visível e sincroniza seleção e foco para tecnologias assistivas.
+/**
+ * Mantém apenas o painel escolhido visível e sincroniza seleção e foco para tecnologias assistivas.
+ * @param {string} id Identificador.
+ * @returns {void}
+ */
 function selectTab(id) {
   activePanel = panels.some((panel) => panel.id === id) ? id : "premios";
   panels.forEach((panel, index) => {
@@ -117,12 +139,19 @@ function selectTab(id) {
   // A consulta autenticada de pontos é coordenada pelo observador da sessão.
 }
 
-// Lê a parte da URL após # para restaurar a aba indicada pelo endereço.
+/**
+ * Lê a parte da URL após # para restaurar a aba indicada pelo endereço.
+ * @returns {void}
+ */
 function readHash() {
   selectTab(location.hash.slice(1));
 }
 
-// Registra a troca de aba no histórico para permitir usar Voltar e Avançar no navegador.
+/**
+ * Registra a troca de aba no histórico para permitir usar Voltar e Avançar no navegador.
+ * @param {number} index Índice da aba.
+ * @returns {void}
+ */
 function activateTab(index) {
   const id = panels[index].id;
   if (location.hash !== `#${id}`) history.pushState(null, "", `#${id}`);
@@ -157,6 +186,9 @@ readHash();
 const notice = document.querySelector("[data-rewards-unavailable]");
 const retry = document.querySelector("[data-rewards-retry]");
 let loading = false;
+/**
+ * @returns {Promise<void>}
+ */
 async function loadRewards() {
   if (loading) return;
   loading = true;
@@ -196,6 +228,10 @@ const resumoPontos = document.querySelector('[data-points-summary]');
 const saldoPontos = document.querySelector('[data-points-balance]');
 const tentarPontos = document.querySelector('[data-pontos-tentar]');
 let versaoPontos = 0, sessaoPontos = 'verificando';
+/**
+ * Descarta o saldo da sessão anterior.
+ * @returns {void}
+ */
 function limparPontos() {
   versaoPontos++;
   saldoDisponivel = null;
@@ -204,6 +240,9 @@ function limparPontos() {
   saldoPontos.textContent = '';
   tentarPontos.hidden = true;
 }
+/**
+ * @returns {Promise<void>}
+ */
 async function carregarPontos() {
   limparPontos();
   const versao = versaoPontos;
@@ -214,7 +253,7 @@ async function carregarPontos() {
     if (!/^[0-9]+$/.test(resultado?.saldo)) throw new Error('Resposta de saldo inválida.');
     saldoDisponivel = BigInt(resultado.saldo);
     atualizarEscolhas();
-    saldoPontos.textContent = number.format(BigInt(resultado.saldo));
+    saldoPontos.textContent = formatarPontos(BigInt(resultado.saldo));
     resumoPontos.hidden = false;
     mensagemPontos.textContent = BigInt(resultado.saldo) === 0n ? 'Você ainda não tem pontos acumulados.' : 'Saldo consultado na sua conta.';
   } catch (erro) {

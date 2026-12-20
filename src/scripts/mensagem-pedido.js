@@ -1,8 +1,17 @@
+/** @file Resumo do pedido e mensagem para o WhatsApp. */
+import { dinheiro } from "./formatacao.js";
 import { whatsappPhone } from '../config/estabelecimento.js';
 import { situacaoRegistrado } from './regras-finalizacao.js';
 import { situacoesPedido } from './regras-administracao.js';
-export const dinheiro = centavos => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(centavos / 100);
-// A mensagem sempre parte do comprovante retornado pelo servidor, nunca dos preços do navegador.
+
+export { dinheiro };
+
+/**
+ * A mensagem sempre parte do comprovante retornado pelo servidor, nunca dos preços do navegador.
+ * @param {Object} pedido Dados da revisão ou comprovante.
+ * @param {boolean} [registrado] Indica registro confirmado.
+ * @returns {string} Resumo com quebras de linha.
+ */
 export function resumoPedido(pedido, registrado = true) {
   const d = pedido.dados;
   const situacao = pedido.situacao && pedido.situacao !== 'registrado' ? situacoesPedido[pedido.situacao] : situacaoRegistrado;
@@ -40,4 +49,8 @@ export function resumoPedido(pedido, registrado = true) {
   }
   return linhas.join('\n');
 }
+/**
+ * @param {Object} pedido Dados da revisão ou comprovante.
+ * @returns {string} URL com a mensagem codificada.
+ */
 export const linkPedido = pedido => `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(resumoPedido(pedido))}`;

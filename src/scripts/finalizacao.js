@@ -1,4 +1,5 @@
-/** Prepara a finalização, revisa os dados e acompanha o registro e a situação do pedido. */
+/** @file Revisão, registro e acompanhamento do pedido. */
+import { formatarPontos } from "./formatacao.js";
 import { mountNavigation } from '../components/navegacao.js';
 import { carregarProdutos } from './catalogo-remoto.js';
 import { readSelection, saveSelection } from './selecao-pedido.js';
@@ -38,11 +39,15 @@ const chaveLocal='osb:tentativa-pedido:v1';
 let tentativa, entrada, revisao, itens=[], enderecos=[], ocupado=false, geracao=0, cepGeracao=0, incerto=false;
 let sessao='verificando', identificacao, inicializado=false;
 let enderecosCarregados=false, cadastrandoEndereco=false, enderecoConfirmado;
+/**
+ * @returns {Object|null} Resgate escolhido ou ausência de seleção.
+ */
 let lerResgate=()=>null;
 let cupom='';
 /**
  * Atualiza a orientação principal.
  * @param {string} texto Mensagem ao cliente.
+ * @returns {void}
  */
 const aviso=texto=>{$('[data-aviso]').textContent=texto;};
 /**
@@ -110,6 +115,7 @@ function lerTentativa() {
 /**
  * Controla os campos conforme a operação e a sessão.
  * @param {boolean} valor Indica operação em curso.
+ * @returns {void}
  */
 function bloquear(valor) {
   ocupado=valor;
@@ -122,7 +128,10 @@ function bloquear(valor) {
   $('[data-retomar]').disabled=valor;
   form.setAttribute('aria-busy',String(valor));
 }
-/** Descarta uma revisão quando os dados mudam. */
+/**
+ * Descarta uma revisão quando os dados mudam.
+ * @returns {void}
+ */
 function invalidar() {
   entrada=null;
   revisao=null;
@@ -131,7 +140,10 @@ function invalidar() {
   avisoRevisao.textContent='';
   avisoRegistro.textContent='';
 }
-/** Ajusta os campos à modalidade e ao pagamento escolhidos. */
+/**
+ * Ajusta os campos à modalidade e ao pagamento escolhidos.
+ * @returns {void}
+ */
 function atualizarCampos() {
   const entrega=campo('modalidade').value==='entrega';
   const conta=identificacao==='conta';
@@ -157,7 +169,10 @@ function atualizarCampos() {
 for(const nome of bandeiras) campo('bandeira').add(new Option(nome,nome));
 form.addEventListener('input',()=>{cepGeracao++; invalidar(); atualizarCampos();});
 form.addEventListener('change',()=>{invalidar(); atualizarCampos();});
-/** Sugere o nome do cliente para a entrega. */
+/**
+ * Sugere o nome do cliente para a entrega.
+ * @returns {void}
+ */
 function sugerirDestinatario() {
   if(identificacao==='visitante' && campo('modalidade').value==='entrega' && !campo('destinatario').value.trim()) {
     campo('destinatario').value=campo('nome').value.trim();
@@ -194,6 +209,7 @@ async function carregarConta() {
  * Monta as opções e prioriza a escolha anterior.
  * @param {Object[]} lista Endereços disponíveis.
  * @param {string} [selecionado] Identificador escolhido.
+ * @returns {void}
  */
 function mostrarEnderecos(lista, selecionado) {
   enderecos=lista;
@@ -205,7 +221,10 @@ function mostrarEnderecos(lista, selecionado) {
   campo('salvo').value=selecionado ?? lista.find(e=>e.is_primary)?.id ?? lista[0]?.id ?? '';
   mostrarEnderecoSelecionado();
 }
-/** Apresenta os dados do endereço escolhido. */
+/**
+ * Apresenta os dados do endereço escolhido.
+ * @returns {void}
+ */
 function mostrarEnderecoSelecionado() {
   const dados=enderecos.find(e=>e.id===campo('salvo').value)?.data;
   $('[data-endereco-resumo]').textContent=dados ? [
@@ -293,7 +312,10 @@ $('[data-salvar-endereco]').addEventListener('click',async()=>{
     }
   }
 });
-/** Remove os dados de entrega da conta anterior. */
+/**
+ * Remove os dados de entrega da conta anterior.
+ * @returns {void}
+ */
 function limparEnderecos() {
   enderecos=[];
   enderecosCarregados=cadastrandoEndereco=false;
@@ -414,6 +436,7 @@ async function limparEnviados(pedido) {
 /**
  * Representa as etapas da modalidade escolhida.
  * @param {Object} pedido Pedido consultado.
+ * @returns {void}
  */
 function mostrarAndamento(pedido) {
   pedidoExibido=pedido;
@@ -443,6 +466,7 @@ function mostrarAndamento(pedido) {
 /**
  * Agenda a próxima consulta enquanto o acompanhamento estiver ativo.
  * @param {number} [atraso] Espera em milissegundos.
+ * @returns {void}
  */
 function agendarAndamento(atraso=intervaloAndamento) {
   clearTimeout(timerAndamento);
@@ -484,7 +508,10 @@ async function atualizarAndamento() {
     }
   }
 }
-/** Encerra o acompanhamento e descarta a referência ao pedido. */
+/**
+ * Encerra o acompanhamento e descarta a referência ao pedido.
+ * @returns {void}
+ */
 function limparAndamento() {
   clearTimeout(timerAndamento);
   consultaAndamento=null;
@@ -518,7 +545,7 @@ async function mostrarPedido(pedido, abrir=false) {
     try {
       const {resultado}=await solicitarAuth('pontos');
       if(pagina!==geracao) return;
-      $('[data-comprovante]').textContent+=`\nSaldo atual: ${new Intl.NumberFormat('pt-BR').format(BigInt(resultado.saldo))} pontos.`;
+      $('[data-comprovante]').textContent+=`\nSaldo atual: ${formatarPontos(BigInt(resultado.saldo))} pontos.`;
     } catch { if(pagina!==geracao) return; $('[data-comprovante]').textContent+='\nResgate registrado. Consulte o saldo atualizado em Meus pontos.'; }
   }
   $('[data-orientacao-visitante]').hidden=tentativa.identificacao!=='visitante';
@@ -645,7 +672,10 @@ async function prepararFormulario(produtos, visitanteEscolhido, atual) {
   else aviso('Preencha os dados e revise os valores.');
   return atual===geracao && !form.hidden;
 }
-/** Orienta a recarga quando o catálogo não está disponível. */
+/**
+ * Orienta a recarga quando o catálogo não está disponível.
+ * @returns {void}
+ */
 function mostrarFalhaCatalogo() {
   aviso('Não foi possível carregar o catálogo. Recarregue a página; sua seleção foi preservada.');
 }

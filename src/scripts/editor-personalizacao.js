@@ -1,9 +1,20 @@
+/** @file Editor de opções, quantidades e observações. */
+import { dinheiro } from "./formatacao.js";
 import { detalhesPersonalizacao } from "../config/personalizacao.js";
 import { catalogImages } from "../config/cardapio.js";
 import { criarGruposOpcoes } from "./opcoes-produto.js";
 
-// Preenche as seções do editor sem duplicar os eventos e regras do carrinho.
-// Todos os textos do catálogo são inseridos como texto, nunca como HTML.
+/**
+ * Preenche as seções do editor sem duplicar os eventos e regras do carrinho.
+ * Todos os textos do catálogo são inseridos como texto, nunca como HTML.
+ * @param {HTMLDialogElement} dialog Diálogo de personalização.
+ * @param {Object} product Produto atual.
+ * @param {Object} item Item em edição.
+ * @param {Object[]} catalog Produtos e quantidades selecionadas.
+ * @param {number} maximum Limite de unidades.
+ * @param {Function} onChange Atualização após alteração.
+ * @returns {Object} Leituras e controles do editor.
+ */
 export function prepararEditor(dialog, product, item, catalog, maximum, onChange) {
   const details = detalhesPersonalizacao[product.id] ?? {};
   const enriched = { ...product, ...details };
@@ -35,7 +46,14 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
     label.append(input, document.createTextNode(option.name)); return label;
   }));
   sections.push({ name: "Observações", panel: dialog.querySelector("[data-personalization-notes]") });
+  /**
+   * @returns {string} Observações combinadas.
+   */
   const readNotes = () => [...quickList.querySelectorAll("input:checked")].map((input) => input.value).concat(notes.value.trim() ? [notes.value.trim()] : []).join("; ");
+  /**
+   * Sincroniza as observações rápidas e o texto livre.
+   * @returns {void}
+   */
   function updateNotes() {
     const length = readNotes().length;
     notes.setCustomValidity(length > 500 ? "Use até 500 caracteres no total das observações." : "");
@@ -48,14 +66,13 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
 
   const companionSection = dialog.querySelector("[data-personalization-companions]");
   const companionList = dialog.querySelector("[data-personalization-companion-list]");
-  const money = (value) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value / 100);
   companionList.replaceChildren();
   for (const id of enriched.companionIds ?? []) {
     const companion = catalog.find((entry) => entry.id === id);
     if (!companion) continue;
     const row = dialog.ownerDocument.querySelector("#modelo-acompanhamento-personalizacao").content.firstElementChild.cloneNode(true);
     row.querySelector("[data-companion-name]").textContent = companion.name;
-    row.querySelector("[data-companion-price]").textContent = money(companion.price);
+    row.querySelector("[data-companion-price]").textContent = dinheiro(companion.price);
     const image = row.querySelector("img");
     if (catalogImages[id]) image.src = new URL(catalogImages[id].path, new URL("../config/cardapio.js", import.meta.url)).href;
     else image.hidden = true;
@@ -71,6 +88,10 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
     connectQuantity(row, input, "data-companion-decrease", "data-companion-increase");
     companionList.append(row);
   }
+  /**
+   * @param {string} id Identificador.
+   * @returns {number} Unidades já selecionadas.
+   */
   function catalogQuantity(id) {
     return catalog.find((entry) => entry.id === id)?.selectedQuantity ?? 0;
   }
@@ -82,9 +103,20 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
   quantity.disabled = false; quantity.max = maximum; quantity.value = item.quantity;
   connectQuantity(quantityField, quantity, "data-personalization-decrease", "data-personalization-increase");
 
+  /**
+   * @param {Element} container Contêiner dos controles.
+   * @param {HTMLInputElement} input Campo da opção ou quantidade.
+   * @param {string} decreaseAttribute Atributo do botão de diminuir.
+   * @param {string} increaseAttribute Atributo do botão de aumentar.
+   * @returns {void}
+   */
   function connectQuantity(container, input, decreaseAttribute, increaseAttribute) {
     const decrease = container.querySelector(`[${decreaseAttribute}]`);
     const increase = container.querySelector(`[${increaseAttribute}]`);
+    /**
+     * Sincroniza os controles com os limites de quantidade.
+     * @returns {void}
+     */
     const update = () => {
       decrease.disabled = input.disabled || input.valueAsNumber <= Number(input.min);
       increase.disabled = input.disabled || input.valueAsNumber >= Number(input.max);
@@ -112,6 +144,10 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
     };
     tabs.append(button);
   });
+  /**
+   * @param {number} active Índice do painel ativo.
+   * @returns {void}
+   */
   function activate(active) {
     sections.forEach(({ panel }, index) => {
       panel.hidden = index !== active;

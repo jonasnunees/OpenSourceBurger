@@ -1,3 +1,5 @@
+/** @file Perfil e benefícios da conta. */
+import { formatarPontos } from "./formatacao.js";
 import "../components/campo-senha.js";
 // A consulta do perfil só começa após validação da sessão no servidor.
 import { mountNavigation } from "../components/navegacao.js";
@@ -19,7 +21,10 @@ const pontos = document.querySelector('[data-conta-pontos]');
 const tentarPontos = document.querySelector('[data-conta-pontos-tentar]');
 let versaoPontos = 0;
 
-// Consulta o saldo oficial e descarta respostas de uma sessão anterior.
+/**
+ * Consulta o saldo oficial e descarta respostas de uma sessão anterior.
+ * @returns {Promise<void>}
+ */
 async function carregarPontos() {
   const versao = ++versaoPontos;
   pontos.textContent = 'Carregando seus pontos.';
@@ -32,7 +37,7 @@ async function carregarPontos() {
     const saldo = BigInt(resultado.saldo);
     pontos.textContent = saldo === 0n
       ? 'Você ainda não possui pontos disponíveis.'
-      : `Você possui ${new Intl.NumberFormat('pt-BR').format(saldo)} pontos.`;
+      : `Você possui ${formatarPontos(saldo)} pontos.`;
   } catch {
     if (versao !== versaoPontos) return;
     pontos.textContent = 'Não foi possível consultar seus pontos. Tente novamente.';
@@ -50,7 +55,10 @@ const linkCupons = document.querySelector('[data-conta-cupons-link]');
 const tentarCupons = document.querySelector('[data-conta-cupons-tentar]');
 let versaoCupons = 0;
 
-// A existência de cupons salvos vem da mesma consulta usada em Meus cupons.
+/**
+ * A existência de cupons salvos vem da mesma consulta usada em Meus cupons.
+ * @returns {Promise<void>}
+ */
 async function carregarCupons() {
   const versao = ++versaoCupons;
   cupons.hidden = false;

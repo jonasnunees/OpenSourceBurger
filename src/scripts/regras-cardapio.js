@@ -1,15 +1,23 @@
-// Regras independentes da tela: podem ser verificadas sem abrir um navegador.
-export function normalizeSearch(value) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
-}
+/** @file Pesquisa, preços e validação do cardápio. */
+import { normalizeSearch } from "./normalizacao.js";
 
+export { normalizeSearch };
+/**
+ * @param {Object[]} products Produtos do catálogo.
+ * @param {string} query Termo de pesquisa.
+ * @returns {Object[]} Produtos encontrados por nome ou descrição.
+ */
 export function filterProducts(products, query) {
   const term = normalizeSearch(query);
   return products.filter((product) => normalizeSearch(`${product.name} ${product.description}`).includes(term));
 }
 
-// Um tamanho que substitui o preço base define o menor preço realmente comprável.
-// Nunca transforma valores ausentes ou inválidos em produtos gratuitos.
+/**
+ * Um tamanho que substitui o preço base define o menor preço realmente comprável.
+ * Nunca transforma valores ausentes ou inválidos em produtos gratuitos.
+ * @param {Object} product Produto atual.
+ * @returns {number|null} Menor preço válido em centavos.
+ */
 export function startingPrice(product) {
   const size = product.optionGroups.find((group) => group.replacesBasePrice);
   const prices = size
@@ -19,8 +27,13 @@ export function startingPrice(product) {
   return valid.length ? Math.min(...valid) : null;
 }
 
-// Valida cada grupo, inclusive as escolhas exclusivas como "Sem cobertura".
-// Recebe identificadores, não preços informados pela interface ou pelo armazenamento.
+/**
+ * Valida cada grupo, inclusive as escolhas exclusivas como "Sem cobertura".
+ * Recebe identificadores, não preços informados pela interface ou pelo armazenamento.
+ * @param {Object} product Produto atual.
+ * @param {Record<string,string[]>} [selections] Opções por grupo.
+ * @returns {Object} Item validado com preço em centavos.
+ */
 export function prepareItem(product, selections = {}) {
   if (!product || product.available === false || startingPrice(product) === null) throw new Error("Produto indisponível.");
   // Não aceita escolhas de grupos removidos: isso mudaria a variante silenciosamente.

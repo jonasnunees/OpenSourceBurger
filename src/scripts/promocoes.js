@@ -1,10 +1,11 @@
-// Coordena os cartões; dados comerciais e armazenamento permanecem em módulos próprios.
+/** @file Cartões e seleção de promoções. */
+import { dinheiro } from "./formatacao.js";
 import { setupBackToTop } from "./voltar-ao-topo.js";
 import { condicaoPromocao } from './regras-promocoes.js';
 import { imagemProdutoValida } from './regras-produtos.js';
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { prepareItem } from "./regras-cardapio.js";
-import { readSelection, saveSelection } from "./selecao-pedido.js";
+import { quantityOf, readSelection, saveSelection } from "./selecao-pedido.js";
 import { mountNavigation } from "../components/navegacao.js";
 
 mountNavigation(document.querySelector("[data-navigation]"));
@@ -12,7 +13,6 @@ mountNavigation(document.querySelector("[data-navigation]"));
 const list = document.querySelector("[data-promotions-list]");
 const template = document.querySelector("#modelo-promocao");
 const imageTemplate = document.querySelector("#modelo-imagem-promocao");
-const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const buttons = new Map();
 let selection = [];
 let products = [];
@@ -20,11 +20,10 @@ let loading = false;
 const status = document.querySelector("#aviso-promocoes");
 const retry = document.querySelector("[data-promotions-retry]");
 
-function quantityOf(id) {
-  return selection.filter((item) => item.productId === id).reduce((sum, item) => sum + item.quantity, 0);
-}
-
-// Mantém os dois acessos ao carrinho sincronizados com toda a seleção.
+/**
+ * Mantém os dois acessos ao carrinho sincronizados com toda a seleção.
+ * @returns {void}
+ */
 function updateOrderSummary() {
   const count = selection.reduce((sum, item) => sum + item.quantity, 0);
   const unit = count === 1 ? "item" : "itens";
@@ -43,18 +42,27 @@ for (const trigger of document.querySelectorAll("[data-open-cart], [data-close-o
   trigger.addEventListener("click", () => { location.href = new URL("../../pages/carrinho.html", import.meta.url).href; });
 }
 
+/**
+ * Aplica o limite por produto aos botões das promoções.
+ * @returns {void}
+ */
 function updateButtons() {
   for (const [id, button] of buttons) {
-    button.disabled = quantityOf(id) >= 99;
+    button.disabled = quantityOf(selection, id) >= 99;
     button.textContent = button.disabled ? "Limite de 99 unidades atingido" : "Adicionar ao pedido";
   }
 }
 
-// O clique altera apenas a seleção local. Não envia nem confirma pedidos.
+/**
+ * O clique altera apenas a seleção local. Não envia nem confirma pedidos.
+ * @param {Object} product Produto atual.
+ * @param {HTMLElement} feedback Área de avisos.
+ * @returns {void}
+ */
 function addPromotion(product, feedback) {
   try {
     const prepared = prepareItem(product);
-    if (quantityOf(product.id) >= 99) return;
+    if (quantityOf(selection, product.id) >= 99) return;
     const existing = selection.find((item) => item.productId === product.id && !item.notes && JSON.stringify(item.selections) === JSON.stringify(prepared.selections));
     if (existing) existing.quantity += 1;
     else selection.push({ ...prepared, quantity: 1 });
@@ -68,7 +76,10 @@ function addPromotion(product, feedback) {
   }
 }
 
-// A seleção só é lida após o catálogo remoto; falhas preservam o armazenamento.
+/**
+ * A seleção só é lida após o catálogo remoto; falhas preservam o armazenamento.
+ * @returns {Promise<void>}
+ */
 async function load() {
   if (loading) return;
   loading = true;
@@ -109,7 +120,7 @@ async function load() {
       button.setAttribute("aria-label", `Adicionar ${offer.title} ao pedido`);
       try {
         const item = prepareItem(product);
-        card.querySelector("[data-promotion-price]").textContent = currency.format(item.price / 100);
+        card.querySelector("[data-promotion-price]").textContent = dinheiro(item.price);
         const feedback = card.querySelector("[data-promotion-feedback]");
         button.addEventListener("click", () => addPromotion(product, feedback));
         buttons.set(product.id, button);
@@ -138,9 +149,12 @@ async function load() {
 retry.addEventListener("click", load);
 window.addEventListener("pageshow", (event) => { if (event.persisted) load(); });
 
-// Observa a entrada de cada cartão sem executar código a cada movimento de rolagem.
-// Os mesmos limites da branch principal iniciam o efeito quando 15% do cartão
-// entram na área visível, descontando 50px da parte inferior da tela.
+/**
+ * Observa a entrada de cada cartão sem executar código a cada movimento de rolagem.
+ * Os mesmos limites da branch principal iniciam o efeito quando 15% do cartão
+ * entram na área visível, descontando 50px da parte inferior da tela.
+ * @returns {void}
+ */
 function enableScrollReveal() {
   if (!("IntersectionObserver" in window)) return;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");

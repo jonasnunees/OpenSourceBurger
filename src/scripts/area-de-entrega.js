@@ -1,4 +1,5 @@
-// Liga os dados de entrega aos campos da página e atualiza os resultados da pesquisa.
+/** @file Cidades, bairros e taxas de entrega. */
+import { dinheiro } from "./formatacao.js";
 import { validarArea, normalizarEntrega } from './regras-entrega.js';
 let deliveryCities=[];
 import { filterNeighborhoods } from "./filtro-de-entrega.js";
@@ -12,9 +13,11 @@ const citySelect = document.querySelector("#cidade");
 const searchInput = document.querySelector("#buscar-bairro");
 const list = document.querySelector("#lista-bairros");
 const results = document.querySelector("#resultado-bairros");
-const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
-// Cria as opções do seletor a partir da configuração, sem repetir cidades no HTML.
+/**
+ * Cria as opções do seletor a partir da configuração, sem repetir cidades no HTML.
+ * @returns {void}
+ */
 function preencherCidades() {
 citySelect.replaceChildren();
 for (const city of deliveryCities) {
@@ -25,7 +28,10 @@ for (const city of deliveryCities) {
 }
 }
 
-// Busca a cidade selecionada, filtra seus bairros e recria a lista com as taxas formatadas.
+/**
+ * Busca a cidade selecionada, filtra seus bairros e recria a lista com as taxas formatadas.
+ * @returns {void}
+ */
 function renderNeighborhoods() {
   const city = deliveryCities.find(({ id }) => id === citySelect.value);
   const neighborhoods = filterNeighborhoods(city?.neighborhoods ?? [], searchInput.value);
@@ -34,7 +40,7 @@ function renderNeighborhoods() {
     const neighborhood = document.createElement("dt");
     const price = document.createElement("dd");
     neighborhood.textContent = name;
-    price.textContent = currency.format(fee);
+    price.textContent = dinheiro(fee);
     row.append(neighborhood, price);
     return row;
   });
@@ -50,6 +56,9 @@ function renderNeighborhoods() {
 citySelect.addEventListener("change", renderNeighborhoods);
 searchInput.addEventListener("input", renderNeighborhoods);
 let consulta=0;
+/**
+ * @returns {Promise<void>}
+ */
 async function carregar() {
   const numero=++consulta;
   citySelect.disabled=true;searchInput.disabled=true;list.replaceChildren();
@@ -66,7 +75,7 @@ async function carregar() {
     for(const area of dados.filter(a=>a.disponivel)) {
       const id=JSON.stringify([normalizarEntrega(area.cidade),area.uf]);
       if(!cidades.has(id)) cidades.set(id,{id,name:`${area.cidade}/${area.uf}`,neighborhoods:[]});
-      cidades.get(id).neighborhoods.push({name:area.bairro,fee:area.taxa/100});
+      cidades.get(id).neighborhoods.push({name:area.bairro,fee:area.taxa});
     }
     deliveryCities=[...cidades.values()];preencherCidades();
     citySelect.disabled=false;searchInput.disabled=false;renderNeighborhoods();

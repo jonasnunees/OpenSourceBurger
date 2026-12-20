@@ -1,6 +1,11 @@
-// Monta opções sem interpretar nomes e descrições como HTML.
+/** @file Controles de personalização dos produtos. */
+import { dinheiro } from "./formatacao.js";
+/**
+ * @param {Object} product Produto atual.
+ * @param {Record<string,string[]>} [selections] Opções por grupo.
+ * @returns {HTMLFieldSetElement[]} Grupos de controles.
+ */
 export function criarGruposOpcoes(product, selections = {}) {
-  const money = (cents) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
   return product.optionGroups.map((group) => {
     const fieldset = document.createElement("fieldset");
     const legend = document.createElement("legend");
@@ -17,14 +22,20 @@ export function criarGruposOpcoes(product, selections = {}) {
       input.checked = option.id ? Boolean(selections[group.id]?.includes(option.id)) : !selections[group.id]?.length;
       input.disabled = !option.available;
       input.required = input.type === "radio" && group.minSelections > 0;
-      label.append(input, document.createTextNode(`${option.name}${option.price ? ` (${group.replacesBasePrice ? "" : "+ "}${money(option.price)})` : ""}${option.available ? "" : " - indisponível"}`));
+      label.append(input, document.createTextNode(`${option.name}${option.price ? ` (${group.replacesBasePrice ? "" : "+ "}${dinheiro(option.price)})` : ""}${option.available ? "" : " - indisponível"}`));
       fieldset.append(label);
     }
     return fieldset;
   });
 }
 
-// Aplica exclusividade e limite máximo; a validação final continua em prepareItem.
+/**
+ * Aplica exclusividade e limite máximo; a validação final continua em prepareItem.
+ * @param {Object} product Produto atual.
+ * @param {Element} container Contêiner dos controles.
+ * @param {HTMLInputElement} input Campo da opção ou quantidade.
+ * @returns {string} Aviso ou texto vazio.
+ */
 export function ajustarEscolha(product, container, input) {
   const group = product.optionGroups.find((entry) => entry.id === input.name);
   if (!group) return "";

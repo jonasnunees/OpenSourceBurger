@@ -1,6 +1,8 @@
+/** @file Navegação e seleção de produtos do cardápio. */
+import { dinheiro } from "./formatacao.js";
 import { criarGruposOpcoes, ajustarEscolha } from "./opcoes-produto.js";
 // Coordena a tela. Preços, apresentação e regras permanecem em módulos separados.
-import { readSelection, saveSelection } from "./selecao-pedido.js";
+import { quantityOf, readSelection, saveSelection } from "./selecao-pedido.js";
 import { carregarProdutos, prepararCatalogo } from "./catalogo-remoto.js";
 import { catalogImages } from "../config/cardapio.js";
 import { imagemPublicaProdutoValida } from './regras-produtos.js';
@@ -9,9 +11,17 @@ import { mountNavigation } from "../components/navegacao.js";
 
 mountNavigation(document.querySelector("[data-navigation]"));
 
+/**
+ * Libera os controles da montagem anterior ao restaurar a página.
+ * @returns {void}
+ */
 let limparCardapio = () => {};
 
-// Inicia os controles somente depois de receber os preços reais do banco.
+/**
+ * Inicia os controles somente depois de receber os preços reais do banco.
+ * @param {Object[]} products Produtos do catálogo.
+ * @returns {void}
+ */
 function iniciarCardapio(products) {
   limparCardapio();
   // Substitui controles para retirar eventos antigos ao revalidar pelo histórico.
@@ -20,8 +30,6 @@ function iniciarCardapio(products) {
   }
   document.querySelectorAll("[data-category]").forEach((list) => list.replaceChildren());
   const catalog = prepararCatalogo(products, [...document.querySelectorAll("[data-category]")].map((lista) => lista.dataset.category));
-  const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
-  const money = (cents) => currency.format(cents / 100);
   const search = document.querySelector("#buscar-produto");
   const tabs = [...document.querySelectorAll(".catalog-tabs a")];
   const panels = [...document.querySelectorAll(".catalog-panel")];
@@ -35,11 +43,10 @@ function iniciarCardapio(products) {
   let modalTrigger;
   let selection = readSelection(products);
 
-  function quantityOf(id) {
-    return selection.filter((item) => item.productId === id).reduce((sum, item) => sum + item.quantity, 0);
-  }
-
-  // Persiste apenas a seleção nesta aba, sem login, saldo fictício ou dados pessoais.
+  /**
+   * Persiste apenas a seleção nesta aba, sem login, saldo fictício ou dados pessoais.
+   * @returns {void}
+   */
   function updateSelection() {
     if (!saveSelection(selection)) {
       document.querySelector("[data-storage-feedback]").textContent = "Não foi possível salvar a seleção. Os itens podem ser perdidos ao sair desta página.";
@@ -47,7 +54,7 @@ function iniciarCardapio(products) {
     const count = selection.reduce((sum, item) => sum + item.quantity, 0);
     for (const product of catalog) {
       const card = cards.get(product.id);
-      const quantity = quantityOf(product.id);
+      const quantity = quantityOf(selection, product.id);
       card.querySelector("[data-product-quantity]").textContent = quantity;
       card.querySelector("[data-decrease]").disabled = quantity === 0;
       card.querySelector("[data-increase]").disabled = quantity >= 99 || startingPrice(product) === null;
@@ -66,8 +73,13 @@ function iniciarCardapio(products) {
     document.querySelector("[data-close-order]").disabled = count === 0;
   }
 
+  /**
+   * @param {Object} product Produto atual.
+   * @param {Object} [choices] Escolhas por grupo.
+   * @returns {void}
+   */
   function addProduct(product, choices = {}) {
-    if (quantityOf(product.id) >= 99) return;
+    if (quantityOf(selection, product.id) >= 99) return;
     const item = prepareItem(product, choices);
     const existing = selection.find((entry) => entry.productId === item.productId && !entry.notes && JSON.stringify(entry.selections) === JSON.stringify(item.selections));
     if (existing) existing.quantity += 1;
@@ -75,7 +87,11 @@ function iniciarCardapio(products) {
     updateSelection();
   }
 
-  // Remove a última variante adicionada, preservando as demais personalizações.
+  /**
+   * Remove a última variante adicionada, preservando as demais personalizações.
+   * @param {string} id Identificador.
+   * @returns {void}
+   */
   function removeProduct(id) {
     const index = selection.findLastIndex((item) => item.productId === id);
     if (index < 0) return;
@@ -84,6 +100,11 @@ function iniciarCardapio(products) {
     updateSelection();
   }
 
+  /**
+   * @param {HTMLDialogElement} dialog Diálogo de personalização.
+   * @param {HTMLElement} trigger Controle de abertura.
+   * @returns {void}
+   */
   function showDialog(dialog, trigger) {
     modalTrigger = trigger;
     dialog.showModal();
@@ -102,6 +123,9 @@ function iniciarCardapio(products) {
     });
   }
 
+  /**
+   * @returns {Record<string,string[]>} Escolhas por grupo.
+   */
   function readChoices() {
     return Object.fromEntries(currentProduct.optionGroups.map((group) => [
       group.id,
@@ -109,12 +133,21 @@ function iniciarCardapio(products) {
     ]));
   }
 
+  /**
+   * Exibe o preço da combinação ou o valor inicial enquanto faltam escolhas.
+   * @returns {void}
+   */
   function updateCustomizationPrice() {
     const display = document.querySelector("[data-customization-price]");
-    try { display.textContent = `Valor por unidade: ${money(prepareItem(currentProduct, readChoices()).price)}`; }
-    catch { display.textContent = `A partir de ${money(startingPrice(currentProduct))}. Complete as escolhas obrigatórias.`; }
+    try { display.textContent = `Valor por unidade: ${dinheiro(prepareItem(currentProduct, readChoices()).price)}`; }
+    catch { display.textContent = `A partir de ${dinheiro(startingPrice(currentProduct))}. Complete as escolhas obrigatórias.`; }
   }
 
+  /**
+   * @param {Object} product Produto atual.
+   * @param {HTMLElement} trigger Controle de abertura.
+   * @returns {void}
+   */
   function customizeProduct(product, trigger) {
     currentProduct = product;
     document.querySelector("#titulo-personalizacao").textContent = product.name;
@@ -143,7 +176,7 @@ function iniciarCardapio(products) {
     card.querySelector("[data-product-name]").textContent = product.name;
     card.querySelector("[data-product-description]").textContent = product.description;
     const price = startingPrice(product);
-    card.querySelector("[data-product-price]").textContent = price === null ? "Preço indisponível" : `${product.startingPrice ? "a partir de " : ""}${money(price)}`;
+    card.querySelector("[data-product-price]").textContent = price === null ? "Preço indisponível" : `${product.startingPrice ? "a partir de " : ""}${dinheiro(price)}`;
     card.querySelector("[data-product-unavailable]").hidden = price !== null;
     const image = card.querySelector("[data-product-image]");
     const asset = product.imageUrl === undefined ? catalogImages[product.id] : null;
@@ -182,7 +215,10 @@ function iniciarCardapio(products) {
     trigger.addEventListener("click", () => { location.href = new URL("../../pages/carrinho.html", import.meta.url).href; });
   }
 
-  // Sem termo de busca, mostra somente a categoria ativa. A pesquisa percorre todas.
+  /**
+   * Sem termo de busca, mostra somente a categoria ativa. A pesquisa percorre todas.
+   * @returns {void}
+   */
   function renderCatalog() {
     const searching = Boolean(normalizeSearch(search.value));
     const matching = new Set(filterProducts(catalog, search.value).map((product) => product.id));
@@ -212,6 +248,11 @@ function iniciarCardapio(products) {
     }
   }
 
+  /**
+   * @param {number} index Índice da aba.
+   * @param {boolean} [focus] Mover o foco para a aba.
+   * @returns {void}
+   */
   function activateTab(index, focus = false) {
     selectedCategory = panels[index].id;
     renderCatalog();
@@ -239,6 +280,10 @@ function iniciarCardapio(products) {
     });
   });
 
+  /**
+   * Restaura a categoria indicada pelo endereço.
+   * @returns {void}
+   */
   function restoreCategory() {
     const index = panels.findIndex((panel) => `#${panel.id}` === location.hash);
     activateTab(index < 0 ? 0 : index);
@@ -263,6 +308,9 @@ function iniciarCardapio(products) {
 const aviso = document.querySelector("[data-catalog-unavailable]");
 const tentarNovamente = document.querySelector("[data-retry-catalog]");
 let carregando = false;
+/**
+ * @returns {Promise<void>}
+ */
 async function carregarCardapio() {
   if (carregando) return;
   carregando = true;

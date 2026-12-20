@@ -1,7 +1,11 @@
-// Reúne cálculos e pesquisa de fidelidade sem acessar a página ou alterar saldos de clientes.
+/** @file Pesquisa e cálculos do programa de fidelidade. */
+import { normalizeSearch } from "./normalizacao.js";
 import { loyaltyPolicy } from "../config/politica-de-fidelidade.js";
 
-/** Recebe centavos inteiros para evitar imprecisão de valores monetários. */
+/**
+ * @param {number} amountCents Valor em centavos inteiros.
+ * @returns {number} Pontos acumulados.
+ */
 export function calculateLoyaltyPoints(amountCents) {
   if (!Number.isSafeInteger(amountCents) || amountCents < 0) {
     throw new RangeError("Informe um valor não negativo em centavos inteiros.");
@@ -12,18 +16,21 @@ export function calculateLoyaltyPoints(amountCents) {
   return Math.floor(roundedReais * 100 / loyaltyPolicy.earningUnitCents);
 }
 
-// Padroniza acentos, letras e espaços para que a busca aceite variações da mesma palavra.
-function normalize(value) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").trim();
-}
-
-// Filtra pelo nome em todo o catálogo recebido, inclusive itens ainda não exibidos na tela.
+/**
+ * @param {Object[]} rewards Prêmios disponíveis para pesquisa.
+ * @param {string} query Termo de pesquisa.
+ * @returns {Object[]} Prêmios encontrados pelo nome.
+ */
 export function filterRewards(rewards, query) {
-  const term = normalize(query);
-  return rewards.filter(({ name }) => normalize(name).includes(term));
+  const term = normalizeSearch(query);
+  return rewards.filter(({ name }) => normalizeSearch(name).includes(term));
 }
 
-/** Retorna null para preços ausentes ou inválidos; nunca cria resgates gratuitos. */
+/**
+ * @param {number} priceCents Preço em centavos.
+ * @param {Object} [policy] Regras de pontuação.
+ * @returns {number|null} Custo em pontos ou null para preço inválido.
+ */
 export function calculateRewardPoints(priceCents, policy = loyaltyPolicy) {
 // Valida os parâmetros antes da conta: todos devem ser inteiros positivos e o retorno não pode superar 100%.
   const { earningUnitCents, returnBasisPoints, pointsStep } = policy;
@@ -42,7 +49,12 @@ export function calculateRewardPoints(priceCents, policy = loyaltyPolicy) {
   return points <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(points) : null;
 }
 
-/** Recalcular com o catálogo atualizado mantém preços e pontos sincronizados. */
+/**
+ * @param {Object[]} definitions Definições de prêmios.
+ * @param {Object[]} products Produtos do catálogo.
+ * @param {Object} [policy] Regras de pontuação.
+ * @returns {Object[]} Prêmios com custo e disponibilidade atualizados.
+ */
 export function priceRewards(definitions, products, policy = loyaltyPolicy) {
 // Map cria uma consulta por identificador para localizar cada produto sem percorrer o catálogo inteiro.
   const byId = new Map(products.map((product) => [product.id, product]));
