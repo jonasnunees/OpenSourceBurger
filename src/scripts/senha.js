@@ -1,10 +1,22 @@
+/** @file Recuperação por e-mail e redefinição com token de uso único. */
+import { solicitarAuth } from "./sessao.js";
+import { atualizarFormulario, anunciar } from "./formulario-autenticacao.js";
 import "../components/campo-senha.js";
 // Retira o segredo da URL antes de montar componentes ou iniciar consultas.
 import { mountNavigation } from "../components/navegacao.js";
 import { validarSenha, normalizarEmail, emailValido } from "./regras-cadastro.js";
-const parametros = new URLSearchParams(location.search);
-let token = parametros.getAll("token").length === 1 ? parametros.get("token") : "";
-const erroLink = parametros.has("error");
+/**
+ * Aceita apenas um candidato. A validade real depende do servidor.
+ * @returns {string} Token em memória ou vazio.
+ */
+function lerToken() {
+  const parametros = new URLSearchParams(location.search);
+  const tokens = parametros.getAll("token");
+  return !parametros.has("error") && tokens.length === 1 && /^[A-Za-z0-9_-]{1,512}$/.test(tokens[0])
+    ? tokens[0]
+    : "";
+}
+let token = lerToken();
 if (location.search || location.hash) history.replaceState(null, "", location.pathname);
 mountNavigation(document.querySelector("[data-navigation]"));
 const recuperar = document.querySelector("#aviso-recuperacao")?.closest("form");
@@ -13,122 +25,147 @@ const invalido = document.querySelector("[data-link-invalido]");
 const formulario = recuperar || secao?.querySelector("form");
 let ocupado = false;
 let geracao = 0;
-const controles = (bloquear) => formulario.querySelectorAll("input, button").forEach(c => { c.disabled = bloquear; });
-const mostrarInvalido = () => { secao.hidden = true; invalido.hidden = false; controles(true); };
+const falha = formulario.querySelector("[data-senha-erro]");
+const espera = formulario.querySelector("[data-senha-processando]");
+const sucesso = formulario.querySelector("[data-recuperacao-concluida]");
+const final = document.querySelector("[data-senha-concluida]");
 
+/**
+ * Impede a reutilização após expiração, uso ou navegação.
+ * @param {boolean} [focar] Anuncia a recusa recebida durante o envio.
+ * @returns {void}
+ */
+function mostrarInvalido(focar = false) {
+  token = "";
+  formulario.reset();
+  final.hidden = true;
+  secao.hidden = true;
+  invalido.hidden = false;
+  atualizarFormulario(formulario, false, false);
+  if (focar) invalido.querySelector("h2").focus();
+}
+
+formulario.addEventListener("input", () => {
+  falha.hidden = true;
+});
 if (recuperar) {
-  document.querySelector("#aviso-recuperacao").textContent = "Informe seu e-mail. A resposta preserva a privacidade das contas.";
+  document.querySelector("#aviso-recuperacao").textContent =
+    "Informe seu e-mail. A resposta preserva a privacidade das contas.";
   // Ao corrigir o endereço, retirar o resultado anterior para não associá-lo
   // ao novo texto. O próximo envio terá sua própria confirmação.
   recuperar.elements.email.addEventListener("input", () => {
-    const mensagem = recuperar.querySelector("[data-recuperacao-concluida]");
-    mensagem.hidden = true;
-    mensagem.textContent = "";
+    sucesso.hidden = true;
+    sucesso.textContent = "";
   });
-  controles(false);
+  atualizarFormulario(formulario, false);
 } else if (secao) {
   // A presença do token permite preencher o formulário, mas não prova validade.
   // A operação oficial de redefinição confere validade, expiração e uso único.
-  const candidato = !erroLink && /^[A-Za-z0-9_-]{1,512}$/.test(token || "");
+  const candidato = Boolean(token);
   secao.hidden = !candidato;
   invalido.hidden = candidato;
-  controles(!candidato);
-  document.querySelector("#aviso-redefinicao").textContent = "O serviço verificará o link ao salvar a nova senha.";
+  atualizarFormulario(formulario, false, candidato);
+  document.querySelector("#aviso-redefinicao").textContent =
+    "O serviço verificará o link ao salvar a nova senha.";
 }
 
-formulario?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (ocupado) return;
-  const falha = formulario.querySelector("[data-senha-erro]");
-  const espera = formulario.querySelector("[data-senha-processando]");
-  const sucesso = formulario.querySelector("[data-recuperacao-concluida]");
-  falha.hidden = true;
-  if (sucesso) sucesso.hidden = true;
-  let dados;
+/**
+ * @returns {Object|undefined} Dados da operação quando válidos.
+ */
+function validarEntrada() {
   if (recuperar) {
     const email = normalizarEmail(formulario.elements.email.value);
-    if (!emailValido(email)) { falha.textContent = "Informe um e-mail válido."; falha.hidden = false; falha.focus(); return; }
-    dados = { email };
+    if (!emailValido(email)) {
+      anunciar(falha, "Informe um e-mail válido.");
+      return;
+    }
+    return { email };
   } else {
     const senha = document.querySelector("#nova-senha").value;
     const confirmacaoSenha = document.querySelector("#confirmar-senha").value;
     const erro = validarSenha(senha, confirmacaoSenha);
-    if (erro) { falha.textContent = erro; falha.hidden = false; falha.focus(); return; }
-    dados = { senha, confirmacaoSenha, token };
+    if (erro) {
+      anunciar(falha, erro);
+      return;
+    }
+    return { senha, confirmacaoSenha, token };
   }
+}
+
+formulario.addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  if (ocupado || (!recuperar && !token)) return;
+  falha.hidden = true;
+  if (sucesso) sucesso.hidden = true;
+  const dados = validarEntrada();
+  if (!dados) return;
   ocupado = true;
   const atual = geracao;
-  controles(true);
-  formulario.setAttribute("aria-busy", "true");
+  atualizarFormulario(formulario, true);
   espera.hidden = false;
-  let concluido = false;
   try {
-    const resposta = await fetch("/api/auth/" + (recuperar ? "recuperar-senha" : "redefinir-senha"), {
-      method: "POST", credentials: "same-origin", cache: "no-store",
-      headers: { "Content-Type": "application/json", "X-OSB-Request": "1" },
-      body: JSON.stringify(dados), signal: AbortSignal.timeout(20000),
-    });
-    const resultado = await resposta.json();
+    const resultado = await solicitarAuth(recuperar ? "recuperar-senha" : "redefinir-senha", dados);
     if (geracao !== atual) return;
-    if (!resposta.ok) {
-      if (!recuperar && resultado.campos?.token) { token = ""; mostrarInvalido(); concluido = true; return; }
-      throw new Error(resultado.mensagem || "Não foi possível concluir. Tente novamente.");
-    }
+    const esperado = recuperar ? "recuperacao-solicitada" : "senha-alterada";
+    if (resultado.etapa !== esperado) throw new Error("O serviço não confirmou a solicitação.");
     if (recuperar) {
       // Mostrar exatamente o endereço normalizado enviado, como texto simples.
       // Manter o campo preenchido facilita perceber e corrigir uma letra errada.
       formulario.elements.email.value = dados.email;
-      sucesso.textContent = `Solicitação recebida para ${dados.email}. Confira se digitou corretamente. Se houver uma conta com esse endereço, você receberá o link para redefinir a senha. Confira também o spam.`;
-      sucesso.hidden = false;
-      sucesso.focus();
+      anunciar(
+        sucesso,
+        `Solicitação recebida para ${dados.email}. Confira se digitou corretamente. Se houver uma conta com esse endereço, você receberá o link para redefinir a senha. Confira também o spam.`,
+      );
     } else {
       formulario.reset();
       token = "";
-      concluido = true;
       secao.hidden = true;
-      const final = document.querySelector("[data-senha-concluida]");
       final.hidden = false;
       final.querySelector("h2").focus();
       // Somente um aviso sem dados pessoais; outras abas consultam a sessão real.
       try {
-        const canal = typeof BroadcastChannel === "function" ? new BroadcastChannel("osb-sessao") : null;
+        const canal =
+          typeof BroadcastChannel === "function" ? new BroadcastChannel("osb-sessao") : null;
         canal?.postMessage("revalidar");
         canal?.close();
-      } catch { /* As outras abas também revalidam por foco e prazo. */ }
+      } catch {
+        /* As outras abas também revalidam por foco e prazo. */
+      }
     }
   } catch (erro) {
     if (geracao !== atual) return;
-    falha.textContent = erro.name === "TimeoutError" || erro.name === "TypeError" ? "Não foi possível confirmar a solicitação. Confira seu e-mail ou tente novamente; para redefinição, solicite outro link se necessário." : erro.message;
-    falha.hidden = false;
-    falha.focus();
+    if (!recuperar && erro.campos?.token) {
+      mostrarInvalido(true);
+      return;
+    }
+    anunciar(
+      falha,
+      erro.status && erro.status < 500
+        ? erro.message
+        : "Não foi possível confirmar a solicitação. Confira seu e-mail ou tente novamente. Para redefinição, solicite outro link se necessário.",
+    );
   } finally {
-    // Não persistir credenciais nem repetir automaticamente uma operação incerta.
-    dados = null;
     if (geracao === atual) {
       ocupado = false;
       espera.hidden = true;
-      formulario.removeAttribute("aria-busy");
-      controles(concluido);
+      atualizarFormulario(formulario, false, Boolean(recuperar || token));
     }
   }
 });
-
-
 
 // O token fica apenas na memória desta página e é descartado ao navegar.
 window.addEventListener("pagehide", () => {
   geracao++;
   token = "";
-  formulario?.reset();
-  const mensagem = recuperar?.querySelector("[data-recuperacao-concluida]");
-  if (mensagem) { mensagem.hidden = true; mensagem.textContent = ""; }
-  if (secao) mostrarInvalido();
-});
-window.addEventListener("pageshow", (evento) => {
-  if (!evento.persisted) return;
   ocupado = false;
-  formulario?.removeAttribute("aria-busy");
-  formulario?.querySelectorAll("[data-senha-processando], [data-senha-erro], [data-recuperacao-concluida]").forEach(e => { e.hidden = true; });
-  if (recuperar) controles(false);
-  else if (secao) mostrarInvalido();
+  espera.hidden = true;
+  falha.hidden = true;
+  if (recuperar) {
+    recuperar.reset();
+    sucesso.hidden = true;
+    sucesso.textContent = "";
+    atualizarFormulario(recuperar, false);
+  } else {
+    mostrarInvalido();
+  }
 });
