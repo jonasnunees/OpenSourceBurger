@@ -1,3 +1,23 @@
-import { consultarPremios } from '../server/premios.js';
-export function criarRotaPremios(consultar=consultarPremios){return async(req,res)=>{res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');if(req.method!=='GET'){res.statusCode=405;res.setHeader('Allow','GET');res.end('{}');return;}try{res.end(JSON.stringify({dados:await consultar()}));}catch{res.statusCode=503;res.end(JSON.stringify({erro:'Não foi possível consultar os prêmios.'}));}};}
+/** @module api/premios
+ * Consulta pública de prêmios.
+ */
+import { consultarPremios } from "../server/premios.js";
+import { criarConsultaPublica } from "../server/http-publico.js";
+/** Mantém o contrato público com consulta substituível em testes.
+ * @param {Function} [consultar] Consulta do servidor.
+ * @returns {Function}
+ */
+export function criarRotaPremios(consultar = consultarPremios) {
+  /** Envolve o resultado no campo esperado pelo cliente.
+   * @returns {Promise<object>}
+   * @throws {Error}
+   */
+  async function obterDados() {
+    return { dados: await consultar() };
+  }
+  return criarConsultaPublica({
+    consultar: obterDados,
+    indisponibilidade: "Não foi possível consultar os prêmios.",
+  });
+}
 export default criarRotaPremios();
