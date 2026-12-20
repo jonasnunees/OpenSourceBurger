@@ -1,7 +1,7 @@
 /** @file Seleção e resumo compartilhados pelo cardápio e pelas promoções. */
 import { MAX_UNIDADES_PRODUTO } from "../config/limites-comerciais.js";
 import { prepareItem } from "./regras-cardapio.js";
-import { quantityOf, readSelection, saveSelection } from "./selecao-pedido.js";
+import { chaveVariante, quantityOf, readSelection, saveSelection } from "./selecao-pedido.js";
 
 const counters = document.querySelectorAll("[data-cart-count], [data-order-count]");
 const unitLabel = document.querySelector("[data-order-unit]");
@@ -88,10 +88,8 @@ export function criarSelecao(products) {
   function adicionar(product, feedback, choices) {
     if (quantidade(product.id) >= MAX_UNIDADES_PRODUTO) return;
     const item = prepareItem(product, choices);
-    const key = JSON.stringify(item.selections);
-    const existing = selection.find(
-      (entry) => entry.productId === product.id && !entry.notes && JSON.stringify(entry.selections) === key,
-    );
+    const key = chaveVariante(item);
+    const existing = selection.find((entry) => chaveVariante(entry) === key);
     if (existing) existing.quantity += 1;
     else selection.push({ ...item, quantity: 1 });
     sincronizar(feedback);

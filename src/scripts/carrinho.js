@@ -4,12 +4,12 @@
  */
 import { MAX_UNIDADES_PRODUTO } from "../config/limites-comerciais.js";
 import { dinheiro } from "./formatacao.js";
-import { prepararEditor } from "./editor-personalizacao.js";
-import { alterarItem } from "./regras-personalizacao.js";
+import { montarEditor } from "./editor-personalizacao.js";
+import { prepararAlteracao } from "./regras-personalizacao.js";
 import { ajustarEscolha } from "./opcoes-produto.js";
 import { mountNavigation } from "../components/navegacao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
-import { quantityOf, readSelection, saveSelection } from "./selecao-pedido.js";
+import { readSelection, saveSelection } from "./selecao-pedido.js";
 import { montarCupomCarrinho } from "./cupom-carrinho.js";
 
 mountNavigation(document.querySelector("[data-navigation]"));
@@ -28,6 +28,7 @@ const editError = document.querySelector("[data-cart-edit-error]");
 const editPrice = document.querySelector("[data-cart-edit-price]");
 const atualizarCupom = montarCupomCarrinho(dinheiro);
 let products = [];
+let productsById = new Map();
 let selection = [];
 let editingIndex = -1;
 let returnFocus;
@@ -47,6 +48,30 @@ function persist(message) {
 }
 
 /**
+ * Evita percorrer todas as variantes a cada cartão ou acompanhamento.
+ * @returns {Map<string, number>} Totais válidos apenas para a seleção atual.
+ */
+function totaisPorProduto() {
+  const totals = new Map();
+  for (const { productId, quantity } of selection) {
+    totals.set(productId, (totals.get(productId) ?? 0) + quantity);
+  }
+  return totals;
+}
+
+/**
+ * @param {number} index Linha alterada.
+ * @param {number} quantity Quantidade validada pelo controle.
+ * @param {string} [focusSelector] Controle que deve recuperar o foco.
+ * @returns {void}
+ */
+function atualizarQuantidade(index, quantity, focusSelector) {
+  selection = selection.map((item, position) => position === index ? { ...item, quantity } : item);
+  persist("Quantidade atualizada.");
+  render(index, focusSelector);
+}
+
+/**
  * Reconstrói os cartões e recupera a posição do teclado após uma alteração.
  * @param {number} [focusIndex] Índice do cartão que deve receber o foco.
  * @param {string} [focusSelector] Seletor do controle dentro do cartão.
@@ -54,8 +79,9 @@ function persist(message) {
  * @returns {void}
  */
 function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCupom = false) {
+  const totals = totaisPorProduto();
   list.replaceChildren(...selection.map((item, index) => {
-    const product = products.find((entry) => entry.id === item.productId);
+    const product = productsById.get(item.productId);
     const row = template.content.firstElementChild.cloneNode(true);
     const title = row.querySelector("h2");
     title.id = `titulo-item-${index}`;
@@ -83,7 +109,7 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCup
     const input = row.querySelector("[data-cart-quantity]");
     input.disabled = false;
     input.value = item.quantity;
-    input.max = MAX_UNIDADES_PRODUTO - quantityOf(selection, item.productId) + item.quantity;
+    input.max = MAX_UNIDADES_PRODUTO - totals.get(item.productId) + item.quantity;
     input.setAttribute("aria-label", `Quantidade de ${product.name}, item ${index + 1}`);
     input.addEventListener("change", () => {
       if (!input.checkValidity() || !Number.isSafeInteger(input.valueAsNumber)) {
@@ -92,18 +118,14 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCup
         feedback.textContent = `Informe uma quantidade inteira de 1 a ${input.max}.`;
         return;
       }
-      item.quantity = input.valueAsNumber;
-      persist("Quantidade atualizada.");
-      render(index);
+      atualizarQuantidade(index, input.valueAsNumber);
     });
     for (const [attribute, delta] of [["data-cart-decrease", -1], ["data-cart-increase", 1]]) {
       const button = row.querySelector(`[${attribute}]`);
-      button.disabled = delta < 0 ? item.quantity <= 1 : quantityOf(selection, item.productId) >= MAX_UNIDADES_PRODUTO;
+      button.disabled = delta < 0 ? item.quantity <= 1 : totals.get(item.productId) >= MAX_UNIDADES_PRODUTO;
       button.setAttribute("aria-label", `${delta < 0 ? "Diminuir" : "Aumentar"} quantidade de ${product.name}, item ${index + 1}`);
       button.addEventListener("click", () => {
-        item.quantity += delta;
-        persist("Quantidade atualizada.");
-        render(index, `[${attribute}]`);
+        atualizarQuantidade(index, item.quantity + delta, `[${attribute}]`);
       });
     }
     const customize = row.querySelector("[data-cart-customize]");
@@ -114,7 +136,7 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCup
     remove.disabled = false;
     remove.setAttribute("aria-label", `Remover ${product.name}, item ${index + 1}`);
     remove.addEventListener("click", () => {
-      selection.splice(index, 1);
+      selection = selection.filter((_, position) => position !== index);
       persist(`${product.name} removido do carrinho.`);
       render(Math.min(index, selection.length - 1), "[data-cart-remove]");
     });
@@ -137,7 +159,7 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCup
  * @returns {Record<string, string[]>} Identificadores marcados por grupo, inclusive grupos vazios.
  */
 function readChoices() {
-  const product = products.find((entry) => entry.id === selection[editingIndex].productId);
+  const product = editor.product;
   return Object.fromEntries(product.optionGroups.map((group) => [group.id,
     [...groups.querySelectorAll("input")].filter((input) => input.name === group.id && input.checked && input.value).map((input) => input.value),
   ]));
@@ -145,10 +167,19 @@ function readChoices() {
 
 /**
  * Aplica as mesmas regras de quantidade e extras na prévia e na confirmação.
- * @returns {ReturnType<typeof alterarItem>} Seleção validada com as alterações do editor.
+ * @returns {ReturnType<typeof prepararAlteracao>} Seleção validada com as alterações do editor.
  */
 function updatedSelection() {
-  return alterarItem(selection, editingIndex, editor.product, readChoices(), editor.readQuantity(), editor.readNotes(), editor.readCompanions(), products);
+  return prepararAlteracao({
+    selection,
+    index: editingIndex,
+    product: editor.product,
+    choices: readChoices(),
+    quantity: editor.readQuantity(),
+    notes: editor.readNotes(),
+    companions: editor.readCompanions(),
+    catalog: products,
+  });
 }
 
 /**
@@ -180,11 +211,18 @@ function openEditor(index, trigger) {
   editingIndex = index;
   returnFocus = trigger;
   const item = selection[index];
-  const product = products.find((entry) => entry.id === item.productId);
+  const product = productsById.get(item.productId);
   document.querySelector("#titulo-edicao").textContent = product.name;
   editError.textContent = "";
-  editor = prepararEditor(dialog, product, item, products.map((entry) => ({ ...entry, selectedQuantity: quantityOf(selection, entry.id) })),
-    MAX_UNIDADES_PRODUTO - quantityOf(selection, item.productId) + item.quantity, updatePrice);
+  const totals = totaisPorProduto();
+  editor = montarEditor({
+    dialog,
+    product,
+    item,
+    catalog: products.map((entry) => ({ ...entry, selectedQuantity: totals.get(entry.id) ?? 0 })),
+    maximum: MAX_UNIDADES_PRODUTO - totals.get(item.productId) + item.quantity,
+    onChange: updatePrice,
+  });
   updatePrice();
   dialog.showModal();
   dialog.querySelector(".personalization-content").scrollTop = 0;
@@ -192,7 +230,7 @@ function openEditor(index, trigger) {
 
 // Aplica exclusividade e limites já definidos pelo catálogo, sem criar regras locais.
 groups.addEventListener("change", (event) => {
-  const product = products.find((entry) => entry.id === selection[editingIndex].productId);
+  const product = editor.product;
   editError.textContent = ajustarEscolha(product, groups, event.target);
   updatePrice();
 });
@@ -235,6 +273,7 @@ async function load() {
   status.textContent = "Carregando carrinho.";
   try {
     products = await carregarProdutos();
+    productsById = new Map(products.map((product) => [product.id, product]));
     selection = readSelection(products);
     persist("Os preços e as opções foram atualizados. Itens indisponíveis são removidos da seleção.");
     render(undefined, undefined, true);

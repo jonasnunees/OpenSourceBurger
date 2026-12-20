@@ -14,10 +14,47 @@ let unsaved = false;
  * @returns {number} Unidades selecionadas.
  */
 export function quantityOf(selection, id) {
-  return selection.filter((item) => item.productId === id).reduce((sum, item) => sum + item.quantity, 0);
+  let total = 0;
+  for (const item of selection) {
+    if (item.productId === id) total += item.quantity;
+  }
+  return total;
 }
 
-// Nunca confia nos preços salvos: revalida as opções e usa o preço atual do produto.
+/**
+ * A ordem dos grupos e opções vem de prepareItem. Preço e quantidade podem
+ * mudar sem criar outra variante, mas observações diferentes separam linhas.
+ * @param {Object} item Linha preparada com as escolhas na ordem do catálogo.
+ * @returns {string} Identificador local, nunca persistido.
+ */
+export function chaveVariante(item) {
+  return JSON.stringify([item.productId, item.selections, item.notes ?? ""]);
+}
+
+/**
+ * @param {unknown} notes Texto recebido da seleção ou da sessão.
+ * @returns {string} Observação no formato de armazenamento.
+ */
+function normalizarNotas(notes) {
+  return typeof notes === "string" ? notes.trim().slice(0, MAX_OBSERVACAO_ITEM) : "";
+}
+
+/**
+ * Uma gravação recusada deixa a memória mais recente que a sessão.
+ * @returns {Object[]} Dados ainda sujeitos à validação pelo catálogo.
+ */
+function lerDados() {
+  if (unsaved) return memorySelection;
+  try {
+    const raw = sessionStorage.getItem(storageKey);
+    const parsed = raw === null ? [] : JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+  } catch {
+    // Uma falha de leitura não deve descartar a última cópia desta página.
+  }
+  return memorySelection;
+}
+
 /**
  * Restaura itens válidos com preços atuais e sem expor a cópia interna.
  * @param {Object[]} catalog Catálogo atualizado.
@@ -25,34 +62,29 @@ export function quantityOf(selection, id) {
  */
 export function readSelection(catalog) {
   if (!Array.isArray(catalog)) throw new TypeError("Informe o catálogo atualizado para restaurar a seleção.");
-  let saved = memorySelection;
-  try {
-    if (!unsaved) {
-      const raw = sessionStorage.getItem(storageKey);
-      const parsed = raw === null ? memorySelection : JSON.parse(raw);
-      if (Array.isArray(parsed)) saved = parsed;
+  const products = new Map(catalog.map((product) => [product.id, product]));
+  const totals = new Map();
+  const variants = new Map();
+  for (const item of lerDados().slice(0, MAX_LINHAS_PEDIDO)) {
+    if (!quantidadeValida(item?.quantity)) continue;
+    const total = (totals.get(item.productId) ?? 0) + item.quantity;
+    if (total > MAX_UNIDADES_PRODUTO) continue;
+    let prepared;
+    try {
+      prepared = prepareItem(products.get(item.productId), item.selections);
+    } catch {
+      // Uma opção removida não consome o limite das demais variantes.
+      continue;
     }
+    totals.set(item.productId, total);
+    const line = { ...prepared, quantity: item.quantity, notes: normalizarNotas(item.notes) };
+    const key = chaveVariante(line);
+    const existing = variants.get(key);
+    if (existing) existing.quantity += line.quantity;
+    else variants.set(key, line);
   }
-  catch { /* Se o armazenamento falhar, conserva a seleção em memória nesta página. */ }
-  const restored = [];
-  if (Array.isArray(saved)) {
-    for (const item of saved.slice(0, MAX_LINHAS_PEDIDO)) {
-      try {
-        if (!quantidadeValida(item.quantity)) continue;
-        const product = catalog.find((product) => product.id === item.productId);
-        const prepared = prepareItem(product, item.selections);
-        // Observações são texto simples, limitado para não armazenar conteúdo excessivo.
-        const notes = typeof item.notes === "string" ? item.notes.trim().slice(0, MAX_OBSERVACAO_ITEM) : "";
-        // Agrupa variantes repetidas e aplica o limite ao produto inteiro.
-        const quantity = quantityOf(restored, item.productId);
-        if (quantity + item.quantity > MAX_UNIDADES_PRODUTO) continue;
-        const existing = restored.find((entry) => entry.productId === item.productId && (entry.notes ?? "") === notes && JSON.stringify(entry.selections) === JSON.stringify(prepared.selections));
-        if (existing) existing.quantity += item.quantity;
-        else restored.push({ ...prepared, quantity: item.quantity, notes });
-      } catch { /* Descarta apenas o item removido, inválido ou indisponível. */ }
-    }
-  }
-  // O carrinho pode editar quantidades e opções antes de salvar novamente.
+  // O Map conserva a posição da primeira ocorrência de cada variante.
+  const restored = [...variants.values()];
   memorySelection = structuredClone(restored);
   return restored;
 }
@@ -66,7 +98,7 @@ export function saveSelection(selection) {
   // Preços, nomes e descrições serão reconstruídos pelo catálogo ao restaurar.
   memorySelection = structuredClone(selection.map(({ productId, selections, quantity, notes }) => ({
     productId, selections, quantity,
-    notes: typeof notes === "string" ? notes.trim().slice(0, MAX_OBSERVACAO_ITEM) : "",
+    notes: normalizarNotas(notes),
   })));
   try {
     sessionStorage.setItem(storageKey, JSON.stringify(memorySelection));

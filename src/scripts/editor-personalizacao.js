@@ -17,6 +17,20 @@ import { criarGruposOpcoes } from "./opcoes-produto.js";
  * @returns {Object} Leituras e controles do editor.
  */
 export function prepararEditor(dialog, product, item, catalog, maximum, onChange) {
+  return montarEditor({ dialog, product, item, catalog, maximum, onChange });
+}
+
+/**
+ * @param {Object} dados Contexto da edição.
+ * @param {HTMLDialogElement} dados.dialog Diálogo de personalização.
+ * @param {Object} dados.product Produto do catálogo atual.
+ * @param {Object} dados.item Linha original.
+ * @param {Object[]} dados.catalog Produtos com quantidades já selecionadas.
+ * @param {number} dados.maximum Limite descontadas as outras variantes.
+ * @param {Function} dados.onChange Recalcula a prévia.
+ * @returns {Object} Leituras e controles do editor.
+ */
+export function montarEditor({ dialog, product, item, catalog, maximum, onChange }) {
   const details = detalhesPersonalizacao[product.id] ?? {};
   const enriched = { ...product, ...details };
   const tabs = dialog.querySelector("[data-personalization-tabs]");
@@ -82,19 +96,12 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
     row.querySelector("[data-companion-unavailable]").hidden = available;
     const input = row.querySelector("input");
     input.dataset.productId = id;
-    input.max = Math.max(0, MAX_UNIDADES_PRODUTO - catalogQuantity(id));
+    input.max = Math.max(0, MAX_UNIDADES_PRODUTO - (companion.selectedQuantity ?? 0));
     input.disabled = !available || Number(input.max) === 0;
     input.setAttribute("aria-label", `Quantidade de ${companion.name}`);
     row.querySelector('[role="group"]').setAttribute("aria-label", `Quantidade de ${companion.name}`);
     connectQuantity(row, input, "data-companion-decrease", "data-companion-increase");
     companionList.append(row);
-  }
-  /**
-   * @param {string} id Identificador.
-   * @returns {number} Unidades já selecionadas.
-   */
-  function catalogQuantity(id) {
-    return catalog.find((entry) => entry.id === id)?.selectedQuantity ?? 0;
   }
   if (companionList.children.length) sections.push({ name: "Leve Também", panel: companionSection });
   else companionSection.hidden = true;
@@ -162,7 +169,7 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
     product: enriched,
     readNotes,
     readQuantity: () => quantity.valueAsNumber,
-    readCompanions: () => [...companionList.querySelectorAll("input")].filter((input) => !input.disabled && input.value !== "0").map((input) => ({ productId: input.dataset.productId, quantity: input.valueAsNumber })),
+    readCompanions: () => [...companionList.querySelectorAll("input")].filter((input) => !input.disabled && input.valueAsNumber !== 0).map((input) => ({ productId: input.dataset.productId, quantity: input.valueAsNumber })),
     revealInvalid: () => {
       const index = sections.findIndex(({ panel }) => panel.querySelector(":invalid"));
       if (index >= 0) activate(index);
