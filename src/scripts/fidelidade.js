@@ -1,14 +1,14 @@
 /** @file Consulta de prêmios e saldo de fidelidade. */
 import { formatarPontos } from "./formatacao.js";
-import { solicitarAuth, verificarSessao, observarSessao } from "./sessao.js";
+import { verificarSessao, observarSessao } from "./sessao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { proximoLote } from "./paginacao.js";
 // Controla as abas, a pesquisa e a exibição dos prêmios; os cálculos ficam em outro módulo.
 import { setupBackToTop } from "./voltar-ao-topo.js";
 import { mountNavigation } from "../components/navegacao.js";
 import { prepararPremios, rewardsPageSize } from "../config/fidelidade.js";
-import { carregarPremios } from './premios-remotos.js';
-import { filterRewards } from "./regras-de-fidelidade.js";
+import { carregarPremios, consultarSaldo } from "./premios-remotos.js";
+import { filterRewards, premioDisponivel } from "./regras-de-fidelidade.js";
 
 // Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
 mountNavigation(document.querySelector("[data-navigation]"));
@@ -40,6 +40,7 @@ const template = document.querySelector("#modelo-premio");
 const results = document.querySelector("#resultado-premios");
 const moreButton = document.querySelector("[data-load-more]");
 let loyaltyRewards = [];
+let porId = new Map();
 let filtered = [];
 let visibleCount = 0;
 let activePanel;
@@ -51,20 +52,48 @@ let saldoDisponivel = null;
  * @returns {void}
  */
 function atualizarEscolhaPremio(link, reward) {
-  link.hidden = !(saldoDisponivel !== null && reward.available && reward.productIds?.length
-    && !reward.demoPrice && Number.isSafeInteger(reward.requiredPoints)
-    && reward.requiredPoints > 0 && saldoDisponivel >= BigInt(reward.requiredPoints));
+  link.hidden =
+    saldoDisponivel === null || saldoDisponivel < BigInt(reward.requiredPoints);
 }
 /**
  * Reavalia os resgates visíveis com o saldo da sessão.
  * @returns {void}
  */
 function atualizarEscolhas() {
-  for (const link of list.querySelectorAll('[data-resgatar]')) {
-    const reward = loyaltyRewards.find(item => item.id === link.dataset.rewardId);
+  for (const link of list.querySelectorAll("[data-resgatar]")) {
+    const reward = porId.get(link.dataset.rewardId);
     if (reward) atualizarEscolhaPremio(link, reward);
   }
 }
+/**
+ * @param {Object} reward Prêmio preparado com custo e imagem.
+ * @param {boolean} animate Indica se o cartão pertence ao próximo lote.
+ * @returns {{row: DocumentFragment, item: HTMLElement}} Cartão e referência para foco.
+ */
+function criarCartao(reward, animate) {
+  const row = template.content.cloneNode(true);
+  row.querySelector("[data-reward-name]").textContent = reward.name;
+  const resgatar = row.querySelector("[data-resgatar]");
+  if (premioDisponivel(reward)) {
+    resgatar.dataset.rewardId = reward.id;
+    atualizarEscolhaPremio(resgatar, reward);
+    resgatar.href = `finalizar-pedido.html?resgate=${encodeURIComponent(reward.id)}`;
+    resgatar.setAttribute("aria-label", `Escolher prêmio: ${reward.name}`);
+  }
+  row.querySelector(".loyalty-reward-points").textContent = reward.available
+    ? `${formatarPontos(reward.requiredPoints)} pontos`
+    : "Temporariamente indisponível — valor pendente";
+  if (reward.demoPrice || !reward.productIds?.length)
+    row.querySelector(".loyalty-reward-points").textContent =
+      "Resgate indisponível — cadastro comercial pendente";
+  const image = row.querySelector("[data-reward-image]");
+  image.src = reward.imageUrl;
+  const item = row.querySelector("li");
+  if (animate) item.classList.add("loyalty-reward-entering");
+
+  return { row, item };
+}
+
 /**
  * Acrescenta até um lote de prêmios, copiando o template (modelo HTML que não aparece sozinho na tela).
  * @param {Object} [options] Opções de apresentação do lote.
@@ -72,44 +101,36 @@ function atualizarEscolhas() {
  * @returns {void}
  */
 function appendRewards({ animate = false } = {}) {
-  if (activePanel !== "premios") return;
-// Agrupa as novas linhas em memória antes de inseri-las juntas na lista.
+  // Agrupa as novas linhas em memória antes de inseri-las juntas na lista.
   const fragment = document.createDocumentFragment();
-  const { lote: next, totalExibido, terminou: finished } = proximoLote(filtered, visibleCount, rewardsPageSize);
+  const {
+    lote: next,
+    totalExibido,
+    terminou: finished,
+  } = proximoLote(filtered, visibleCount, rewardsPageSize);
   let firstNewRow;
   for (const reward of next) {
-    const row = template.content.cloneNode(true);
-    row.querySelector("[data-reward-name]").textContent = reward.name;
-    const resgatar = row.querySelector('[data-resgatar]');
-    if (reward.available && reward.productIds?.length && !reward.demoPrice) {
-      resgatar.dataset.rewardId = reward.id;
-      atualizarEscolhaPremio(resgatar, reward);
-      resgatar.href = `finalizar-pedido.html?resgate=${encodeURIComponent(reward.id)}`;
-      resgatar.setAttribute('aria-label', `Escolher prêmio: ${reward.name}`);
-    }
-    row.querySelector(".loyalty-reward-points").textContent = reward.available
-      ? `${formatarPontos(reward.requiredPoints)} pontos`
-      : "Temporariamente indisponível — valor pendente";
-    if(reward.demoPrice || !reward.productIds?.length) row.querySelector('.loyalty-reward-points').textContent='Resgate indisponível — cadastro comercial pendente';
-    const image = row.querySelector("[data-reward-image]");
-    image.src = reward.imageUrl;
-    const item = row.querySelector("li");
-    if (animate) item.classList.add("loyalty-reward-entering");
+    const { row, item } = criarCartao(reward, animate);
     firstNewRow ??= item;
     fragment.append(row);
   }
   list.append(fragment);
   visibleCount = totalExibido;
-// Antes de ocultar o botão que está com foco, transfere o foco ao primeiro item novo, sem mover a página.
+  // Antes de ocultar o botão que está com foco, transfere o foco ao primeiro item novo, sem mover a página.
   if (finished && document.activeElement === moreButton && firstNewRow) {
     firstNewRow.tabIndex = -1;
     firstNewRow.focus({ preventScroll: true });
-    firstNewRow.addEventListener("blur", () => firstNewRow.removeAttribute("tabindex"), { once: true });
+    firstNewRow.addEventListener(
+      "blur",
+      () => firstNewRow.removeAttribute("tabindex"),
+      { once: true },
+    );
   }
   moreButton.hidden = finished;
-  results.textContent = filtered.length === 0
-    ? "Nenhum prêmio encontrado."
-    : `${visibleCount} de ${filtered.length} prêmios exibidos.`;
+  results.textContent =
+    filtered.length === 0
+      ? "Nenhum prêmio encontrado."
+      : `${visibleCount} de ${filtered.length} prêmios exibidos.`;
 }
 
 /**
@@ -129,7 +150,9 @@ function resetSearch() {
  * @returns {void}
  */
 function selectTab(id) {
-  activePanel = panels.some((panel) => panel.id === id) ? id : "premios";
+  const destino = panels.some((panel) => panel.id === id) ? id : "premios";
+  if (destino === activePanel) return;
+  activePanel = destino;
   panels.forEach((panel, index) => {
     const selected = panel.id === activePanel;
     panel.hidden = !selected;
@@ -162,9 +185,16 @@ function activateTab(index) {
 tabs.forEach((tab, index) => {
   tab.addEventListener("click", () => activateTab(index));
   tab.addEventListener("keydown", (event) => {
-    const next = event.key === "ArrowRight" ? (index + 1) % tabs.length
-      : event.key === "ArrowLeft" ? (index + tabs.length - 1) % tabs.length
-        : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
+    const next =
+      event.key === "ArrowRight"
+        ? (index + 1) % tabs.length
+        : event.key === "ArrowLeft"
+          ? (index + tabs.length - 1) % tabs.length
+          : event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? tabs.length - 1
+              : null;
     if (next === null) return;
     event.preventDefault();
     activateTab(next);
@@ -180,12 +210,20 @@ window.addEventListener("hashchange", readHash);
 window.addEventListener("popstate", readHash);
 
 // Restaura as abas e carrega o catálogo público independentemente da sessão.
-// Preenche o primeiro lote antes de restaurar a aba da URL, mesmo quando o link aponta para outra seção.
-selectTab("premios");
+
 readHash();
 const notice = document.querySelector("[data-rewards-unavailable]");
 const retry = document.querySelector("[data-rewards-retry]");
 let loading = false;
+
+/** @returns {Promise<Object[]>} Prêmios precificados a partir das duas fontes vigentes. */
+async function obterCatalogo() {
+  const [produtos, definicoes] = await Promise.all([
+    carregarProdutos(),
+    carregarPremios(),
+  ]);
+  return prepararPremios(produtos, definicoes);
+}
 /**
  * @returns {Promise<void>}
  */
@@ -198,18 +236,15 @@ async function loadRewards() {
   notice.textContent = "Carregando prêmios e preços atuais.";
   list.setAttribute("aria-busy", "true");
   try {
-    const [produtos,definicoes]=await Promise.all([carregarProdutos(),carregarPremios()]);
-    loyaltyRewards = prepararPremios(produtos,definicoes);
-    // Preenche os prêmios mesmo se a URL inicial abrir o regulamento ou Meus pontos.
-    const selected = activePanel;
-    activePanel = "premios";
+    loyaltyRewards = await obterCatalogo();
+    porId = new Map(loyaltyRewards.map((premio) => [premio.id, premio]));
     resetSearch();
-    activePanel = selected;
     search.disabled = false;
     notice.hidden = true;
     if (fromRetry) search.focus();
   } catch {
-    notice.textContent = "Não foi possível carregar os prêmios. Tente novamente.";
+    notice.textContent =
+      "Não foi possível carregar os prêmios. Tente novamente.";
     retry.hidden = false;
   } finally {
     loading = false;
@@ -217,27 +252,32 @@ async function loadRewards() {
   }
 }
 retry.addEventListener("click", loadRewards);
-window.addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) location.reload();
+});
 loadRewards();
 
 setupBackToTop({ targetSelector: "#loyalty-title" });
 
 // Invalida consultas antigas ao sair, ocultar a página ou mudar de sessão.
-const mensagemPontos = document.querySelector('[data-pontos-acesso]');
-const resumoPontos = document.querySelector('[data-points-summary]');
-const saldoPontos = document.querySelector('[data-points-balance]');
-const tentarPontos = document.querySelector('[data-pontos-tentar]');
-let versaoPontos = 0, sessaoPontos = 'verificando';
+const mensagemPontos = document.querySelector("[data-pontos-acesso]");
+const resumoPontos = document.querySelector("[data-points-summary]");
+const saldoPontos = document.querySelector("[data-points-balance]");
+const tentarPontos = document.querySelector("[data-pontos-tentar]");
+let versaoPontos = 0,
+  sessaoPontos = "verificando";
 /**
  * Descarta o saldo da sessão anterior.
  * @returns {void}
  */
 function limparPontos() {
   versaoPontos++;
-  saldoDisponivel = null;
-  atualizarEscolhas();
+  if (saldoDisponivel !== null) {
+    saldoDisponivel = null;
+    atualizarEscolhas();
+  }
   resumoPontos.hidden = true;
-  saldoPontos.textContent = '';
+  saldoPontos.textContent = "";
   tentarPontos.hidden = true;
 }
 /**
@@ -246,33 +286,42 @@ function limparPontos() {
 async function carregarPontos() {
   limparPontos();
   const versao = versaoPontos;
-  mensagemPontos.textContent = 'Carregando seus pontos.';
+  mensagemPontos.textContent = "Carregando seus pontos.";
   try {
-    const { resultado } = await solicitarAuth('pontos');
+    const saldo = await consultarSaldo();
     if (versao !== versaoPontos) return;
-    if (!/^[0-9]+$/.test(resultado?.saldo)) throw new Error('Resposta de saldo inválida.');
-    saldoDisponivel = BigInt(resultado.saldo);
+    saldoDisponivel = saldo;
     atualizarEscolhas();
-    saldoPontos.textContent = formatarPontos(BigInt(resultado.saldo));
+    saldoPontos.textContent = formatarPontos(saldo);
     resumoPontos.hidden = false;
-    mensagemPontos.textContent = BigInt(resultado.saldo) === 0n ? 'Você ainda não tem pontos acumulados.' : 'Saldo consultado na sua conta.';
+    mensagemPontos.textContent =
+      saldo === 0n
+        ? "Você ainda não tem pontos acumulados."
+        : "Saldo consultado na sua conta.";
   } catch (erro) {
     if (versao !== versaoPontos) return;
     mensagemPontos.textContent = erro.message;
     tentarPontos.hidden = false;
   }
 }
-tentarPontos.addEventListener('click', () => {
-  if (sessaoPontos === 'autenticado') void carregarPontos();
+tentarPontos.addEventListener("click", () => {
+  if (sessaoPontos === "autenticado") void carregarPontos();
   else void verificarSessao();
 });
-observarSessao(estado => {
-  limparPontos();
+observarSessao((estado) => {
   sessaoPontos = estado.tipo;
-  document.querySelector('[data-pontos-login]').hidden = estado.tipo === 'autenticado';
-  if (estado.tipo === 'autenticado' && !document.hidden) { void carregarPontos(); return; }
-  mensagemPontos.textContent = estado.tipo === 'verificando' ? 'Verificando o acesso à conta.' : estado.tipo === 'erro' ? 'Não foi possível verificar sua sessão.' : 'Entre e confirme seu e-mail para consultar seus pontos.';
-  tentarPontos.hidden = estado.tipo !== 'erro';
+  document.querySelector("[data-pontos-login]").hidden =
+    estado.tipo === "autenticado";
+  if (estado.tipo === "autenticado" && !document.hidden) {
+    void carregarPontos();
+    return;
+  }
+  limparPontos();
+  mensagemPontos.textContent =
+    estado.tipo === "verificando"
+      ? "Verificando o acesso à conta."
+      : estado.tipo === "erro"
+        ? "Não foi possível verificar sua sessão."
+        : "Entre e confirme seu e-mail para consultar seus pontos.";
+  tentarPontos.hidden = estado.tipo !== "erro";
 });
-window.addEventListener('pagehide', limparPontos);
-document.addEventListener('visibilitychange', () => { if (document.hidden) { limparPontos(); mensagemPontos.textContent = ''; } });

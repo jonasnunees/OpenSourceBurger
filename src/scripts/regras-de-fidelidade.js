@@ -97,3 +97,18 @@ export function priceRewards(definitions, products, policy = loyaltyPolicy) {
     return { ...reward, requiredPoints, available: requiredPoints !== null };
   });
 }
+
+/**
+ * O preço calculado sozinho não autoriza resgate de uma referência fictícia.
+ * @param {Object} premio Definição com custo calculado pelo catálogo atual.
+ * @returns {boolean} Se há vínculo comercial e custo utilizável.
+ */
+export function premioDisponivel(premio) {
+  return (
+    premio?.available === true &&
+    !premio.demoPrice &&
+    !!premio.productIds?.length &&
+    Number.isSafeInteger(premio.requiredPoints) &&
+    premio.requiredPoints > 0
+  );
+}
