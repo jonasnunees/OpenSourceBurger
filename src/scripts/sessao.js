@@ -1,4 +1,4 @@
-/** Coordena a sessão visual sem persistir credenciais ou dados do perfil. */
+/** @file Coordena a sessão visual sem persistir credenciais ou dados do perfil. */
 import { guardarCupomPedido } from "./cupom-pedido.js";
 import { destinoSeguro } from "./regras-sessao.js";
 
@@ -11,39 +11,81 @@ let consulta;
 let temporizador;
 let saindo = false;
 let canal;
-try { canal = new BroadcastChannel("osb-sessao"); } catch { /* Revalidação por foco continua disponível. */ }
+let controle;
+let suspensa = false;
+const intervaloRevalidacao = 60000;
+
+/** @returns {void} */
+function conectarCanal() {
+  if (canal) return;
+  try {
+    canal = new BroadcastChannel("osb-sessao");
+    canal.onmessage = ({ data }) => {
+      if (data !== "revalidar") return;
+      // A mensagem não concede acesso. Uma troca de conta invalida até a consulta em curso.
+      ocultarSessao();
+      revalidarVisivel();
+    };
+  } catch {
+    /* Sem canal, o foco e a visibilidade continuam revalidando. */
+  }
+}
+/** @returns {void} */
+function notificarAbas() {
+  try {
+    canal?.postMessage("revalidar");
+  } catch {
+    /* Falha local de comunicação não desfaz uma operação confirmada pela API. */
+  }
+}
+conectarCanal();
 
 /**
  * Envia dados apenas à API local.
  * @param {string} acao Rota da aplicação.
  * @param {Object} [dados] Corpo da operação.
+ * @param {AbortSignal} [sinal] Cancelamento de leitura obsoleta.
  * @returns {Promise<Object>} Resposta pública da API.
  */
-export async function solicitarAuth(acao, dados) {
+export async function solicitarAuth(acao, dados, sinal) {
   let resposta, resultado;
   try {
+    const limite = AbortSignal.timeout(20000);
     resposta = await fetch(`/api/auth/${acao}`, {
-      method: dados === undefined ? "GET" : "POST", credentials: "same-origin",
-      cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20000),
-      headers: dados === undefined ? {} : { "Content-Type": "application/json", "X-OSB-Request": "1" },
+      method: dados === undefined ? "GET" : "POST",
+      credentials: "same-origin",
+      cache: "no-store",
+      redirect: "error",
+      signal: sinal && AbortSignal.any ? AbortSignal.any([sinal, limite]) : limite,
+      headers:
+        dados === undefined ? {} : { "Content-Type": "application/json", "X-OSB-Request": "1" },
       ...(dados === undefined ? {} : { body: JSON.stringify(dados) }),
     });
     resultado = await resposta.json();
     if (!resultado || typeof resultado !== "object" || Array.isArray(resultado)) throw new Error();
   } catch {
     // Não encaminhar exceções do navegador, que podem incluir a URL da operação.
-    throw new Error("Não foi possível conferir o resultado. Verifique sua conexão e tente novamente.");
+    throw new Error(
+      "Não foi possível conferir o resultado. Verifique sua conexão e tente novamente.",
+    );
   }
   if (!resposta.ok) {
     const validacao = resposta.status >= 400 && resposta.status < 500;
-    const mensagem = validacao && typeof resultado.mensagem === "string" && resultado.mensagem.trim()
-      ? resultado.mensagem : "Não foi possível concluir a solicitação. Tente novamente mais tarde.";
+    const mensagem =
+      validacao && typeof resultado.mensagem === "string" && resultado.mensagem.trim()
+        ? resultado.mensagem
+        : "Não foi possível concluir a solicitação. Tente novamente mais tarde.";
     throw Object.assign(new Error(mensagem), {
       status: resposta.status,
       campos: validacao ? resultado.campos : undefined,
       confirmacaoPendente: validacao && resultado.confirmacaoPendente === true,
     });
   }
+  if (
+    (acao === "entrar" && resultado.autenticado === true) ||
+    (acao === "sair" && resultado.etapa === "saiu")
+  )
+    notificarAbas();
   return resultado;
 }
 
@@ -73,28 +115,46 @@ export function observarSessao(ouvir) {
  * @returns {Promise<void>} Conclui a consulta da sessão atual.
  */
 export function verificarSessao() {
-  if (saindo) return Promise.resolve();
+  if (saindo || suspensa || document.hidden) return Promise.resolve();
   if (consulta) return consulta;
   const atual = ++geracao;
   clearTimeout(temporizador);
-  publicar({ tipo: "verificando" });
+  controle = new AbortController();
   consulta = (async () => {
     try {
-      const resultado = await solicitarAuth("sessao");
+      const resultado = await solicitarAuth("sessao", undefined, controle.signal);
       if (atual !== geracao) return;
       const restante = Date.parse(resultado.expiraEm) - Date.now();
-      if (typeof resultado.expiraEm !== "string" || resultado.autenticado !== true || !Number.isFinite(restante) || restante <= 0) throw new Error("Não foi possível validar sua sessão. Tente novamente.");
-      publicar({ tipo: "autenticado", expiraEm: resultado.expiraEm });
+      if (
+        typeof resultado.expiraEm !== "string" ||
+        resultado.autenticado !== true ||
+        !Number.isFinite(restante) ||
+        restante <= 0
+      )
+        throw new Error("Não foi possível validar sua sessão. Tente novamente.");
       // Detecta expiração e revogação externa enquanto a página permanece aberta.
-      temporizador = setTimeout(() => void verificarSessao(), Math.min(restante, 60000));
+      temporizador = setTimeout(
+        () => void verificarSessao(),
+        Math.min(restante, intervaloRevalidacao),
+      );
+      publicar({ tipo: "autenticado", expiraEm: resultado.expiraEm });
     } catch (erro) {
       if (atual !== geracao) return;
-      publicar({ tipo: erro.status === 401 ? "visitante" : erro.confirmacaoPendente ? "pendente" : "erro", mensagem: erro.message });
+      publicar({
+        tipo: erro.status === 401 ? "visitante" : erro.confirmacaoPendente ? "pendente" : "erro",
+        mensagem: erro.message,
+      });
     } finally {
-      if (atual === geracao) consulta = undefined;
+      if (atual === geracao) {
+        consulta = undefined;
+        controle = undefined;
+      }
     }
   })();
-  return consulta;
+  // Registrar a promessa antes de avisar os consumidores evita consultas reentrantes.
+  const emCurso = consulta;
+  publicar({ tipo: "verificando" });
+  return emCurso;
 }
 
 /**
@@ -103,6 +163,8 @@ export function verificarSessao() {
  */
 function ocultarSessao() {
   geracao++;
+  controle?.abort();
+  controle = undefined;
   consulta = undefined;
   clearTimeout(temporizador);
   publicar({ tipo: "verificando" });
@@ -119,14 +181,16 @@ export async function encerrarSessao() {
   ocultarSessao();
   try {
     const resultado = await solicitarAuth("sair", {});
-    if (resultado.etapa !== "saiu") throw new Error("O serviço não confirmou a saída. Tente novamente.");
+    if (resultado.etapa !== "saiu")
+      throw new Error("O serviço não confirmou a saída. Tente novamente.");
     publicar({ tipo: "visitante" });
-    canal?.postMessage("revalidar");
     return true;
   } catch (erro) {
     publicar({ tipo: "erro", mensagem: erro.message });
     throw erro;
-  } finally { saindo = false; }
+  } finally {
+    saindo = false;
+  }
 }
 
 /**
@@ -144,15 +208,28 @@ export function urlLogin(destino = location.pathname + location.hash) {
  */
 export function confirmarExclusaoLocal() {
   ocultarSessao();
-  publicar({ tipo: 'visitante' });
-  canal?.postMessage('revalidar');
+  publicar({ tipo: "visitante" });
+  notificarAbas();
 }
 
-window.addEventListener("pageshow", () => void verificarSessao());
-window.addEventListener("pagehide", ocultarSessao);
-window.addEventListener("focus", () => { if (!document.hidden) void verificarSessao(); });
+/** @returns {void} */
+function revalidarVisivel() {
+  if (!suspensa && !document.hidden) void verificarSessao();
+}
+// O histórico pode restaurar o mesmo documento sem executar os módulos outra vez.
+window.addEventListener("pageshow", () => {
+  suspensa = false;
+  conectarCanal();
+  revalidarVisivel();
+});
+window.addEventListener("pagehide", () => {
+  suspensa = true;
+  ocultarSessao();
+  canal?.close?.();
+  canal = undefined;
+});
+window.addEventListener("focus", revalidarVisivel);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) ocultarSessao();
-  else void verificarSessao();
+  else revalidarVisivel();
 });
-if (canal) canal.onmessage = () => { ocultarSessao(); if (!document.hidden) void verificarSessao(); };

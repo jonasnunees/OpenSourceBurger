@@ -11,14 +11,14 @@ export function limparSenha(campo) {
   campo.dispatchEvent(new Event("ocultar-senha"));
 }
 
-for (const grupo of document.querySelectorAll(".campo-senha")) {
+/** @param {Element} grupo Contêiner do controle independente.
+ * @returns {void}
+ */
+function prepararCampo(grupo) {
   const campo = grupo.querySelector("input");
   const botao = grupo.querySelector("button");
-  const rotulo =
-    document
-      .querySelector('label[for="' + campo.id + '"]')
-      ?.textContent.trim()
-      .toLowerCase() || "senha";
+  if (!campo || !botao) return;
+  const rotulo = campo.labels?.[0]?.textContent.trim().toLowerCase() || "senha";
   /**
    * @param {boolean} [ocultar] Força a ocultação ao encerrar a interação.
    * @returns {void}
@@ -46,3 +46,6 @@ for (const grupo of document.querySelectorAll(".campo-senha")) {
   });
   atualizar(true);
 }
+
+// O módulo é executado uma vez por documento. O histórico mantém os controles e seus eventos.
+for (const grupo of document.querySelectorAll(".campo-senha")) prepararCampo(grupo);
