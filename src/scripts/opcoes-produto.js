@@ -11,18 +11,27 @@ export function criarGruposOpcoes(product, selections = {}) {
     const legend = document.createElement("legend");
     legend.textContent = `${group.name}: de ${group.minSelections} a ${group.maxSelections} escolha(s)`;
     fieldset.append(legend);
-    const options = group.maxSelections === 1 && group.minSelections === 0
-      ? [...group.options, { id: "", name: "Não selecionar", price: 0, available: true }] : group.options;
+    const options =
+      group.maxSelections === 1 && group.minSelections === 0
+        ? [...group.options, { id: "", name: "Não selecionar", price: 0, available: true }]
+        : group.options;
     for (const option of options) {
       const label = document.createElement("label");
       const input = document.createElement("input");
       input.type = group.maxSelections === 1 ? "radio" : "checkbox";
       input.name = group.id;
       input.value = option.id;
-      input.checked = option.id ? Boolean(selections[group.id]?.includes(option.id)) : !selections[group.id]?.length;
+      input.checked = option.id
+        ? Boolean(selections[group.id]?.includes(option.id))
+        : !selections[group.id]?.length;
       input.disabled = !option.available;
       input.required = input.type === "radio" && group.minSelections > 0;
-      label.append(input, document.createTextNode(`${option.name}${option.price ? ` (${group.replacesBasePrice ? "" : "+ "}${dinheiro(option.price)})` : ""}${option.available ? "" : " - indisponível"}`));
+      label.append(
+        input,
+        document.createTextNode(
+          `${option.name}${option.price ? ` (${group.replacesBasePrice ? "" : "+ "}${dinheiro(option.price)})` : ""}${option.available ? "" : " - indisponível"}`,
+        ),
+      );
       fieldset.append(label);
     }
     return fieldset;
@@ -39,11 +48,13 @@ export function criarGruposOpcoes(product, selections = {}) {
 export function ajustarEscolha(product, container, input) {
   const group = product.optionGroups.find((entry) => entry.id === input.name);
   if (!group) return "";
-  const controls = [...container.querySelectorAll("input")].filter((control) => control.name === group.id);
+  const scope = input.closest("fieldset") ?? container;
+  const controls = [...scope.querySelectorAll("input")].filter((control) => control.name === group.id);
   if (input.checked) {
-    const exclusive = group.options.find((option) => option.id === input.value)?.exclusive;
+    const exclusive = new Set(group.options.filter((option) => option.exclusive).map((option) => option.id));
     for (const control of controls) {
-      if (control !== input && (exclusive || group.options.find((option) => option.id === control.value)?.exclusive)) control.checked = false;
+      if (control !== input && (exclusive.has(input.value) || exclusive.has(control.value)))
+        control.checked = false;
     }
   }
   if (controls.filter((control) => control.checked && control.value).length > group.maxSelections) {
