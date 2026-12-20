@@ -16,7 +16,6 @@ export function criarConsultaPublica({
    * @param {object} res Resposta HTTP.
    * @returns {Promise<void>}
    */
-
   return async function consultarRecurso(req, res) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");

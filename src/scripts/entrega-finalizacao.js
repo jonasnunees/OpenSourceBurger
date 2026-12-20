@@ -256,7 +256,9 @@ export function montarEntrega({ $, campo, identificar, podeSalvar, bloquear, inv
         ? "Salve o endereço de entrega antes de revisar o pedido."
         : "Selecione e confirme o endereço de entrega antes de revisar o pedido.";
   }
-  /** @returns {Object} Cópia do endereço a revalidar no servidor, vazia na retirada. */
+  /** @returns {Object} Cópia do endereço a revalidar no servidor, vazia na retirada.
+   * @throws {Error} Se a entrega exigir um endereço ainda não confirmado.
+   */
   function lerEntrega() {
     if (campo("modalidade").value !== "entrega") return {};
     if (identificar() !== "conta") return { endereco: lerEnderecoManual() };

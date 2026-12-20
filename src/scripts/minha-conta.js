@@ -29,7 +29,9 @@ const linkCupons = document.querySelector("[data-conta-cupons-link]");
 const tentarCupons = document.querySelector("[data-conta-cupons-tentar]");
 
 /** @param {Object} resultado Saldo oficial em pontos.
- * @returns {void} Só apresenta zero após confirmação da API. */
+ * @returns {void} Só apresenta zero após confirmação da API.
+ * @throws {Error} Se a API não retornar um saldo inteiro não negativo.
+ */
 function mostrarPontos(resultado) {
   if (!/^[0-9]+$/.test(resultado?.saldo)) throw new Error("Saldo inválido.");
   const saldo = BigInt(resultado.saldo);
@@ -39,7 +41,9 @@ function mostrarPontos(resultado) {
       : `Você possui ${formatarPontos(saldo)} pontos.`;
 }
 /** @param {Object[]} resultado Todos os cupons salvos, inclusive inativos.
- * @returns {void} */
+ * @returns {void}
+ * @throws {Error} Se a resposta não for uma lista de cupons.
+ */
 function mostrarCupons(resultado) {
   if (!Array.isArray(resultado))
     throw new Error("Resposta de cupons inválida.");

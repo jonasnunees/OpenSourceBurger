@@ -32,6 +32,7 @@ const aviso = (t) => {
 /** Converte valores sem aceitar espaços externos na campanha.
  * @param {string} v Valor em reais.
  * @returns {number}
+ * @throws {Error} Se o valor monetário tiver formato ou precisão inválidos.
  */
 function centavos(v) {
   const valor = lerCentavos(v);

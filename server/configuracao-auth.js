@@ -1,4 +1,10 @@
-// O cadastro só é liberado depois de configurar e validar o serviço e a migração.
+/** @file Valida as origens e os requisitos de ativação do Neon Auth. */
+/**
+ * Admite HTTP apenas no desenvolvimento local.
+ * @param {Object} [ambiente] Variáveis do processo.
+ * @returns {Object} Origens normalizadas, modo local e segredo do servidor.
+ * @throws {Error} Se o serviço estiver desabilitado ou mal configurado.
+ */
 export function obterConfiguracaoAuth(ambiente = process.env) {
   const origem = new URL(ambiente.AUTH_ORIGIN);
   const servico = new URL(ambiente.NEON_AUTH_BASE_URL);

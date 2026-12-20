@@ -11,6 +11,7 @@ import {
  * Confere a identidade antes de reapresentar rascunhos. A autorização permanece no servidor.
  * @param {AbortSignal} [sinal] Cancelamento da consulta.
  * @returns {Promise<Object>} Perfil com e-mail confirmado.
+ * @throws {Error} Se a API não confirmar o perfil da conta.
  */
 export async function consultarPerfil(sinal) {
   const dados = await solicitarAuth("conta", undefined, sinal);

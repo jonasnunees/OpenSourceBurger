@@ -1,4 +1,4 @@
-/** Transporta somente o código do cupom. O servidor decide se há desconto. */
+/** @file Transporta somente o código do cupom. O servidor decide se há desconto. */
 import { normalizarCodigo } from './regras-cupons.js';
 
 const chave = 'osb:cupom-pedido:v1';

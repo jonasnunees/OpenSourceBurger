@@ -8,7 +8,6 @@ const campos = ["logradouro", "bairro", "localidade", "uf"];
  * @param {object} res Resposta HTTP.
  * @returns {Promise<void>}
  */
-
 export default async function cep(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");

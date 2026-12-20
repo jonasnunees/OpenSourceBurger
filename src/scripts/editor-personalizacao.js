@@ -168,8 +168,20 @@ export function montarEditor({ dialog, product, item, catalog, maximum, onChange
   return {
     product: enriched,
     readNotes,
+    /**
+     * Lê o valor no momento da confirmação.
+     * @returns {number} Quantidade ou NaN para campo vazio.
+     */
     readQuantity: () => quantity.valueAsNumber,
+    /**
+     * Ignora acompanhamentos desativados ou com quantidade zero.
+     * @returns {Object[]} Produtos escolhidos e respectivas quantidades.
+     */
     readCompanions: () => [...companionList.querySelectorAll("input")].filter((input) => !input.disabled && input.valueAsNumber !== 0).map((input) => ({ productId: input.dataset.productId, quantity: input.valueAsNumber })),
+    /**
+     * Torna visível a primeira seção com erro de validação.
+     * @returns {void} Mantém a aba atual se todos os campos forem válidos.
+     */
     revealInvalid: () => {
       const index = sections.findIndex(({ panel }) => panel.querySelector(":invalid"));
       if (index >= 0) activate(index);

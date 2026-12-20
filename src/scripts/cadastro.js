@@ -161,6 +161,7 @@ function limparSegredos() {
  * Apresenta a próxima ação após a resposta.
  * @param {Object} resultado Resposta da API.
  * @returns {void} Atualiza a interface.
+ * @throws {Error} Se a resposta não identificar o resultado do cadastro.
  */
 function mostrarResultado(resultado) {
   const pendente = resultado.etapa === "perfil-pendente";

@@ -1,8 +1,15 @@
+/** @file Coordena a exclusão transacional de uma conta reautenticada. */
 import { obterBanco } from './banco.js';
 import { ErroSessao } from './sessao.js';
 
 // A identidade é a da sessão e da nova conferência de senha, nunca do corpo.
 // A função restrita apaga identidade e cadastro na mesma transação.
+/**
+ * Distingue conflitos de pedidos e de administração.
+ * @param {Object} usuario Identidade confirmada pelo provedor.
+ * @returns {Promise<void>} Conclui após confirmação da exclusão.
+ * @throws {Error} Se houver impedimento ou faltar confirmação do banco.
+ */
 export async function excluirConta(usuario) {
   const sql = await obterBanco();
   try {

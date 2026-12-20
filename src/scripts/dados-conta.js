@@ -1,5 +1,5 @@
+/** @file Mantém a prévia legada dos formulários pessoais com gravação bloqueada. */
 import { protegerPaginaPessoal } from "./acesso-pessoal.js";
-// Compartilha o menu nas três telas sem duplicar a navegação ou simular uma sessão.
 import { mountNavigation } from "../components/navegacao.js";
 
 const formulario = document.querySelector(".conta-formulario");
@@ -18,6 +18,10 @@ if (formulario) {
 
 // Limpa a prévia ao sair e ao retornar pelo histórico, inclusive quando o navegador
 // restaura a página do cache. Não consulta nem persiste dados pessoais ou IDs da URL.
+/**
+ * Evita restaurar valores pessoais em controles da prévia.
+ * @returns {void} Mantém o formulário inativo.
+ */
 function limparPrevia() {
   if (formulario) {
     formulario.reset();

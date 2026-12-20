@@ -4,6 +4,7 @@
  * @param {number} exibidos Quantidade já apresentada.
  * @param {number} tamanho Limite do lote.
  * @returns {{lote:Array,totalExibido:number,terminou:boolean}}
+ * @throws {RangeError} Se os limites do lote forem inválidos.
  */
 export function proximoLote(itens, exibidos, tamanho) {
   if (

@@ -140,7 +140,9 @@ async function carregar() {
   }
 }
 /** @param {Object[]} enderecos Registros autorizados.
- * @returns {void} Prepara inclusão ou edição sem substituir o rascunho da própria conta. */
+ * @returns {void} Prepara inclusão ou edição sem substituir o rascunho da própria conta.
+ * @throws {Error} Se o endereço solicitado não estiver disponível para edição.
+ */
 function prepararFormulario(enderecos) {
   if (id !== null && !idEnderecoValido(id))
     throw new Error("Endereço inválido. Volte à lista.");
@@ -353,7 +355,9 @@ function cancelarCep() {
   $("[data-consultar-cep]").disabled = false;
 }
 /** @param {string} cep Código com oito dígitos.
- * @returns {Promise<Object>} Campos postais ou indicação de CEP inexistente. */
+ * @returns {Promise<Object>} Campos postais ou indicação de CEP inexistente.
+ * @throws {Error} Se a consulta falhar ou a resposta postal estiver incompleta.
+ */
 async function consultarCep(cep) {
   // A mesma rota da finalização consulta o ViaCEP sem encaminhar dados da conta.
   const resposta = await fetch("/api/cep?cep=" + cep, {

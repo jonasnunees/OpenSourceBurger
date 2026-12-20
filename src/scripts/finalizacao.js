@@ -80,7 +80,15 @@ const { avisoRevisao, avisoRegistro } = painel;
 const entrega = montarEntrega({
   $,
   campo,
+  /**
+   * Consulta a escolha atual sem fixá-la na montagem.
+   * @returns {string|undefined} Forma de identificação selecionada.
+   */
   identificar: () => identificacao,
+  /**
+   * Evita gravar endereços durante outra operação.
+   * @returns {boolean} Se a conta autenticada pode salvar agora.
+   */
   podeSalvar: () => !ocupado && sessao === "autenticado",
   bloquear,
   invalidar,
@@ -125,7 +133,6 @@ function bloquear(valor) {
  * Descarta uma revisão quando os dados mudam.
  * @returns {void}
  */
-
 function invalidar() {
   revisao = null;
   painel.invalidar();

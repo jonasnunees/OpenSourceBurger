@@ -1,3 +1,4 @@
+/** @file Preserva o catálogo de referência para compatibilidade, sem substituir a consulta comercial. */
 // Catálogo de dados: id identifica o produto, name é o nome e price é o preço em centavos (1000 = R$ 10).
 // optionGroups reúne escolhas como tamanho e adicionais; cada grupo contém sua lista options.
 // minSelections e maxSelections definem limites de escolhas; replacesBasePrice indica substituição do preço base.

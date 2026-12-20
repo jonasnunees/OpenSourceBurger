@@ -1,7 +1,16 @@
+/** @file Isola consultas e alterações de endereços por conta. */
 import { obterBanco } from './banco.js';
 import { ErroSessao } from './sessao.js';
 // Uma trava transacional por conta precede contagem e escrita. Requisições concorrentes
 // da mesma conta aguardam a transação, preservando limite e padrão único.
+/**
+ * Preserva o endereço padrão e o limite de cadastros.
+ * @param {Object} usuario Identidade confirmada pelo provedor.
+ * @param {string} acao Consulta, gravação ou exclusão.
+ * @param {Object} [entrada] Identificador, dados e preferência de entrega.
+ * @returns {Promise<Array|boolean>} Lista consultada ou confirmação da escrita.
+ * @throws {Error} Se houver conflito, ausência de recurso ou falha no banco.
+ */
 export async function operarEnderecos(usuario, acao, entrada = {}) {
   const sql = await obterBanco();
   const contexto = sql`SELECT set_config('osb.user_id', ${usuario.id}, true)`;

@@ -46,6 +46,7 @@ conectarCanal();
  * @param {Object} [dados] Corpo da operação.
  * @param {AbortSignal} [sinal] Cancelamento de leitura obsoleta.
  * @returns {Promise<Object>} Resposta pública da API.
+ * @throws {Error} Se o serviço recusar a operação ou não confirmar o resultado.
  */
 export async function solicitarAuth(acao, dados, sinal) {
   let resposta, resultado;
@@ -174,6 +175,7 @@ function ocultarSessao() {
 // limpeza de carrinho, anúncio de sucesso ou redirecionamento antes da resposta.
 /**
  * @returns {Promise<boolean>} Indica se a saída foi confirmada.
+ * @throws {Error} Se o provedor não confirmar a saída.
  */
 export async function encerrarSessao() {
   if (saindo) return false;

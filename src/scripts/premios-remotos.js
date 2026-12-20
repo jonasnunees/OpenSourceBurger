@@ -32,6 +32,7 @@ function definicaoValida(premio) {
 
 /**
  * @returns {Promise<Object[]>} Lista oficial, inclusive quando vazia.
+ * @throws {Error} Se o serviço falhar ou devolver prêmios inconsistentes.
  */
 export async function carregarPremios() {
   const resposta = await fetch("/api/premios", {
@@ -53,6 +54,7 @@ export async function carregarPremios() {
 
 /**
  * @returns {Promise<bigint>} Saldo confirmado, sem perda de precisão nem conversão de falha em zero.
+ * @throws {Error} Se a consulta falhar ou o saldo recebido for inválido.
  */
 export async function consultarSaldo() {
   const { resultado } = await solicitarAuth("pontos");

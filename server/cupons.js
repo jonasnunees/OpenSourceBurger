@@ -1,13 +1,27 @@
+/** @file Coordena cotação, recebimento e gestão de campanhas no servidor. */
 import { listarProdutos, obterBanco } from './banco.js';
 import { ErroSessao } from './sessao.js';
 import { validarCampanha, normalizarCodigo } from '../src/scripts/regras-cupons.js';
 import { calcularProdutos } from '../src/scripts/regras-finalizacao.js';
 
+/**
+ * Recalcula o subtotal pelo catálogo antes de aplicar o benefício.
+ * @param {Object} usuario Identidade confirmada pelo provedor.
+ * @param {Object} corpo Ação e dados enviados à API.
+ * @param {Object} [servicos] Consultas de produtos e cupons.
+ * @returns {Promise<Object>} Subtotal e cupom validado.
+ * @throws {Error} Se a conta, os itens ou o benefício não puderem ser validados.
+ */
 export async function cotarCupomCarrinho(usuario, corpo, { produtos = listarProdutos, cupons = operarCupons } = {}) {
   if (!usuario?.confirmado) throw new ErroSessao(401, 'Entre com uma conta confirmada para usar cupons.');
   const codigo = normalizarCodigo(corpo.codigo);
   if (!codigo) throw new ErroSessao(400, 'Informe um código válido.');
   const { subtotal } = calcularProdutos(corpo.itens, await produtos());
+  /**
+   * Permite repetir a validação após receber um novo cupom.
+   * @returns {Promise<Object>} Benefício para o subtotal atual.
+   * @throws {Error} Se o cupom não puder ser usado.
+   */
   const validar = () => cupons(usuario, { acao: 'validar', codigo, subtotal });
   let cupom;
   try {
@@ -22,6 +36,13 @@ export async function cotarCupomCarrinho(usuario, corpo, { produtos = listarProd
 }
 
 // As funções SQL filtram pelo usuário do provedor, nunca por um ID do formulário.
+/**
+ * Traduz recusas comerciais conhecidas em mensagens para o cliente.
+ * @param {Object} usuario Identidade confirmada pelo provedor.
+ * @param {Object} corpo Ação e dados enviados à API.
+ * @returns {Promise<*>} Resultado da operação autorizada.
+ * @throws {Error} Se faltar permissão ou a operação falhar.
+ */
 export async function operarCupons(usuario, corpo) {
   if (!usuario?.confirmado) throw new ErroSessao(401, 'Entre com uma conta confirmada para usar cupons.');
   if (!['listar','receber','validar','campanhas','criar'].includes(corpo?.acao)) throw new ErroSessao(400, 'Operação de cupom inválida.');

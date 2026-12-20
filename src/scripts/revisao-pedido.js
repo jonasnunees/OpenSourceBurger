@@ -5,6 +5,7 @@ import { bandeiras } from "./regras-finalizacao.js";
 
 /** @param {Function} campo Localiza controles pelo nome.
  * @returns {Object} Forma de pagamento e dados aplicáveis, com troco em centavos.
+ * @throws {Error} Se o valor informado para troco for inválido.
  */
 function lerPagamento(campo) {
   const pagamento = { forma: campo("forma").value };

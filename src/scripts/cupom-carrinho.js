@@ -11,6 +11,7 @@ import { observarSessao, solicitarAuth, urlLogin } from "./sessao.js";
  * @param {Document|Element} raiz Onde procurar.
  * @param {string} seletor Seletor do controle.
  * @returns {Element} Controle encontrado.
+ * @throws {Error} Se faltar um elemento obrigatório do carrinho.
  */
 function obrigatorio(raiz, seletor) {
   const elemento = raiz.querySelector(seletor);
@@ -23,6 +24,7 @@ function obrigatorio(raiz, seletor) {
  * Vincula o formulário ao resumo do carrinho.
  * @param {Function} money Formatador de centavos.
  * @returns {Function} Atualizador chamado quando a seleção muda.
+ * @throws {Error} Se faltar um controle obrigatório ou o destino da finalização.
  */
 export function montarCupomCarrinho(money) {
   const resumo = obrigatorio(document, ".cart-summary");

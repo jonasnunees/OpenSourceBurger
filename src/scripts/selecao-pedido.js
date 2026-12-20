@@ -106,6 +106,7 @@ function lerDados() {
  * Restaura itens válidos com preços atuais e sem expor a cópia interna.
  * @param {Object[]} catalog Catálogo atualizado.
  * @returns {Object[]} Itens editáveis do carrinho.
+ * @throws {TypeError} Se o catálogo necessário à restauração não for fornecido.
  */
 export function readSelection(catalog) {
   if (!Array.isArray(catalog)) throw new TypeError("Informe o catálogo atualizado para restaurar a seleção.");

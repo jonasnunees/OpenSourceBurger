@@ -1,5 +1,10 @@
-// Valida a configuração antes de abrir uma conexão. A aplicação usa o papel
-// restrito osb_api; a conta proprietária fica fora do ambiente da aplicação.
+/** @file Restringe a conexão ao papel da aplicação no Neon. */
+/**
+ * Impede o uso da conta proprietária pela aplicação.
+ * @param {string} [valor] Endereço de conexão do ambiente.
+ * @returns {string} URL validada com TLS.
+ * @throws {Error} Se a conexão não atender às restrições.
+ */
 export function obterUrlBanco(valor = process.env.DATABASE_URL) {
   try {
     const url = new URL(valor);

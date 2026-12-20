@@ -5,6 +5,7 @@ const endereco = new URL("../../api/produtos", import.meta.url);
 /**
  * @param {typeof fetch} [solicitar] Transporte HTTP.
  * @returns {Promise<Object[]>} Somente produtos disponíveis após validar toda a resposta.
+ * @throws {Error} Se a consulta falhar ou o catálogo estiver inconsistente.
  */
 export async function carregarProdutos(solicitar = fetch) {
   const resposta = await solicitar(endereco, {
@@ -36,6 +37,7 @@ export async function carregarProdutos(solicitar = fetch) {
  * Identificadores repetidos tornariam ambígua a restauração das escolhas.
  * @param {Object[]} grupos Grupos de um único produto.
  * @returns {void}
+ * @throws {Error} Se os grupos ou suas opções forem inválidos ou repetidos.
  */
 function validarGrupos(grupos) {
   const groups = new Set();

@@ -1,17 +1,26 @@
+/** @file Fornece o cliente SQL e as leituras públicas e de diagnóstico. */
 import { obterUrlBanco } from "./ambiente.js";
 
 // Cria o cliente somente no servidor. Cada operação recebe seu próprio prazo,
 // evitando reutilizar um sinal de cancelamento que já expirou.
+/**
+ * Adia o carregamento do driver até a primeira operação.
+ * @returns {Promise<Function>} Cliente SQL do Neon.
+ * @throws {Error} Se a configuração ou o carregamento falhar.
+ */
 export async function obterBanco() {
   const url = obterUrlBanco();
-  // Carrega o driver quando a conexão é solicitada. As páginas estáticas
-  // continuam acessíveis mesmo antes de configurar o ambiente do backend.
   const { neon } = await import("@neondatabase/serverless");
   return neon(url);
 }
 
 // Retorna somente dados comerciais públicos. A ordenação segue o cadastro;
 // itens indisponíveis não voltam para a seleção por meio de preços locais.
+/**
+ * Inclui modalidades permitidas para as promoções.
+ * @returns {Promise<Array>} Catálogo disponível com preços em centavos.
+ * @throws {Error} Se a consulta ao banco falhar.
+ */
 export async function listarProdutos() {
   const sql = await obterBanco();
   const [produtos] = await sql.transaction([sql`SELECT p.id, p.category_id AS "categoryId", p.name, p.description,
@@ -29,6 +38,11 @@ export async function listarProdutos() {
 
 // Confere acesso real ao catálogo em uma transação somente de leitura.
 // Não consulta clientes, pedidos, senhas ou sessões e não altera o banco.
+/**
+ * Permite conferir o papel efetivo da conexão.
+ * @returns {Promise<Object>} Papel, banco e contagem de produtos.
+ * @throws {Error} Se a consulta ao banco falhar.
+ */
 export async function verificarBanco() {
   const sql = await obterBanco();
   const [identidade, produtos] = await sql.transaction([

@@ -23,6 +23,11 @@ export function criarRotaProdutos(
     consultar: obterDados,
     indisponibilidade: "Não foi possível carregar os produtos. Tente novamente.",
     metodoInvalido: { erro: "Método não permitido." },
+    /**
+     * Restringe o diagnóstico à duração e ao tipo de falha.
+     * @param {number} duracaoMs Tempo da consulta em milissegundos.
+     * @returns {void} Encaminha o evento ao registro.
+     */
     registrarFalha: (duracaoMs) => registrar({ evento: "catalogo_indisponivel", duracaoMs }),
   });
 }
