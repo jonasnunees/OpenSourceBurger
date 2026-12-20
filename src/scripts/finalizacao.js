@@ -1,4 +1,5 @@
 /** @file Revisão, registro e acompanhamento do pedido. */
+import { MAX_ENDERECOS } from "../config/limites-comerciais.js";
 import { formatarPontos } from "./formatacao.js";
 import { mountNavigation } from '../components/navegacao.js';
 import { carregarProdutos } from './catalogo-remoto.js';
@@ -154,8 +155,8 @@ function atualizarCampos() {
   $('[data-endereco-visitante]').hidden=!manual || conta;
   $('[data-salvar-endereco]').hidden=!conta;
   $('[data-cancelar-endereco]').hidden=!enderecos.length;
-  $('[data-novo-endereco]').hidden=enderecos.length>=5;
-  $('[data-limite-enderecos]').hidden=enderecos.length<5;
+  $('[data-novo-endereco]').hidden=enderecos.length >= MAX_ENDERECOS;
+  $('[data-limite-enderecos]').hidden=enderecos.length < MAX_ENDERECOS;
   $('[data-confirmar-endereco]').disabled=Boolean(enderecoConfirmado);
   $('[data-confirmar-endereco]').textContent=enderecoConfirmado?'Endereço confirmado':'Entregar neste endereço';
   for(const nome of Object.keys(camposEndereco)) {

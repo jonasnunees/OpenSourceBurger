@@ -1,3 +1,5 @@
+/** @file Cadastro e confirmação de e-mail por etapas. */
+import { MIN_SENHA } from "../config/limites-comerciais.js";
 import "../components/campo-senha.js";
 import { mountNavigation } from "../components/navegacao.js";
 import { validarCadastro, validarSenha, destinoAposCadastro } from "./regras-cadastro.js";
@@ -25,9 +27,19 @@ let temporizador;
 // Os seis campos formam um único código para a API. Colar e autofill
 // distribuem os números; setas e Backspace permitem corrigir pelo teclado.
 const digitosCodigo = [...formulario.querySelectorAll('[data-digito-codigo]')];
+/**
+ * Reúne os dígitos da confirmação.
+ * @returns {void} Atualiza a interface.
+ */
 function sincronizarCodigo() {
   if (digitosCodigo.length) formulario.elements.codigo.value = digitosCodigo.map(campo => campo.value).join('');
 }
+/**
+ * Distribui os dígitos a partir da posição selecionada.
+ * @param {string} texto Código informado.
+ * @param {number} inicio Posição inicial.
+ * @returns {void} Atualiza a interface.
+ */
 function preencherCodigo(texto, inicio) {
   const numeros = texto.replace(/\D/g, '').slice(0, 6);
   if (!numeros) return;
@@ -67,6 +79,12 @@ digitosCodigo.forEach((campo, indice) => {
 // Só o cadastro usa etapas; a confirmação de e-mail mantém seu fluxo próprio.
 const etapas = [...formulario.querySelectorAll('[data-etapa]')];
 let etapaAtual = 0;
+/**
+ * Exibe a etapa e ajusta o progresso.
+ * @param {number} indice Posição da etapa.
+ * @param {boolean} [focar] Move o foco.
+ * @returns {void} Atualiza a interface.
+ */
 function mostrarEtapa(indice, focar = true) {
   if (!etapas.length) return;
   etapaAtual = indice;
@@ -80,6 +98,10 @@ function mostrarEtapa(indice, focar = true) {
   formulario.querySelector('[type="submit"]').hidden = indice !== etapas.length - 1;
   if (focar) etapas[indice].querySelector('h2').focus();
 }
+/**
+ * Confere os campos visíveis.
+ * @returns {boolean} Validade da etapa.
+ */
 function conferirEtapa() {
   limparErros();
   if (etapaAtual === 1) {
@@ -87,11 +109,15 @@ function conferirEtapa() {
   }
   return [...etapas[etapaAtual].querySelectorAll('input')].every(campo => campo.reportValidity());
 }
+/**
+ * Apresenta os requisitos da nova senha.
+ * @returns {void} Atualiza a interface.
+ */
 function atualizarRequisitos() {
   if (!etapas.length) return;
   const senha = formulario.elements.senha.value;
   for (const [id, atendido, texto] of [
-    ['requisito-tamanho', senha.length >= 8, 'Pelo menos 8 caracteres'],
+    ['requisito-tamanho', senha.length >= MIN_SENHA, `Pelo menos ${MIN_SENHA} caracteres`],
     ['requisito-maiuscula', /\p{Lu}/u.test(senha), 'Uma letra maiúscula'],
     ['requisito-minuscula', /\p{Ll}/u.test(senha), 'Uma letra minúscula'],
     ['requisito-numero', /[0-9]/.test(senha), 'Um número'],
@@ -103,6 +129,10 @@ function atualizarRequisitos() {
   }
 }
 // Consultar antes de avançar também pelo Enter. Falha nunca libera a etapa.
+/**
+ * Confere os dados antes de avançar.
+ * @returns {Promise<void>} Validação concluída.
+ */
 async function avancarEtapa() {
   if (!pronto || ocupado || !conferirEtapa()) return;
   if (etapaAtual !== 0) { mostrarEtapa(etapaAtual + 1); return; }
@@ -123,6 +153,13 @@ formulario.addEventListener('input', atualizarRequisitos);
 
 // JSON com credenciais somente em cookies HttpOnly. Não há autenticação ou
 // dados pessoais em localStorage/sessionStorage nem repetição automática de POST.
+/**
+ * Consulta a API de autenticação.
+ * @param {string} acao Operação solicitada.
+ * @param {Object} [dados] Corpo da requisição.
+ * @returns {Promise<Object>} Resposta da API.
+ * @throws {Error} Falha na solicitação.
+ */
 async function solicitar(acao, dados) {
   const resposta = await fetch(`/api/auth/${acao}`, {
     method: dados === undefined ? "GET" : "POST",
@@ -140,6 +177,10 @@ async function solicitar(acao, dados) {
   return resultado;
 }
 
+/**
+ * Sincroniza controles com a operação em curso.
+ * @returns {void} Atualiza a interface.
+ */
 function atualizarBloqueio() {
   campos.disabled = !pronto || ocupado;
   formulario.setAttribute("aria-busy", String(ocupado));
@@ -150,6 +191,10 @@ function atualizarBloqueio() {
   if (completarPerfil) completarPerfil.querySelector('fieldset').disabled = !pronto || ocupado;
 }
 
+/**
+ * Remove mensagens de validação anteriores.
+ * @returns {void} Atualiza a interface.
+ */
 function limparErros() {
   erro.hidden = true;
   erro.textContent = "";
@@ -157,6 +202,11 @@ function limparErros() {
   formulario.querySelectorAll("input").forEach((campo) => campo.setCustomValidity(""));
 }
 
+/**
+ * Apresenta a falha da operação.
+ * @param {Error} falha Erro recebido.
+ * @returns {void} Atualiza a interface.
+ */
 function mostrarErro(falha) {
   erro.textContent = falha.message || "Não foi possível conferir o resultado. Verifique sua conexão e tente novamente. Se já enviou o cadastro, confira seu e-mail antes de repetir.";
   erro.hidden = false;
@@ -175,6 +225,10 @@ function mostrarErro(falha) {
   erro.focus();
 }
 
+/**
+ * Coleta os dados do formulário.
+ * @returns {Object} Campos do cadastro.
+ */
 function dadosCadastro() {
   return {
     nome: formulario.elements.nome.value,
@@ -186,6 +240,10 @@ function dadosCadastro() {
   };
 }
 
+/**
+ * Limpa credenciais temporárias.
+ * @returns {void} Atualiza a interface.
+ */
 function limparSegredos() {
   formulario.querySelectorAll('input[type="password"], input[autocomplete="new-password"], input[autocomplete="one-time-code"], input[data-digito-codigo]').forEach((campo) => {
     campo.value = "";
@@ -196,6 +254,11 @@ function limparSegredos() {
 }
 
 // O resultado só aparece depois de o backend conferir o serviço e salvar o perfil.
+/**
+ * Apresenta a próxima ação após a resposta.
+ * @param {Object} resultado Resposta da API.
+ * @returns {void} Atualiza a interface.
+ */
 function mostrarResultado(resultado) {
   if (resultado.etapa === 'perfil-pendente') {
     emailPerfil = resultado.email;
@@ -229,6 +292,12 @@ function mostrarResultado(resultado) {
   document.querySelector('#titulo-confirmacao').focus();
 }
 
+/**
+ * Coordena bloqueio e tratamento do resultado.
+ * @param {Function} operacao Ação assíncrona.
+ * @param {boolean} [apagarSegredos] Limpa campos sensíveis.
+ * @returns {Promise<void>} Operação tratada.
+ */
 async function executar(operacao, apagarSegredos = true) {
   if (ocupado || !pronto) return;
   ocupado = true;
@@ -328,6 +397,10 @@ sair?.addEventListener("click", () => void executar(async (vigente) => {
   if (vigente()) location.replace("login.html");
 }));
 
+/**
+ * Consulta o estado atual do cadastro.
+ * @returns {Promise<void>} Consulta concluída.
+ */
 async function conferirEstado() {
   const atual = ++geracao;
   pronto = false;

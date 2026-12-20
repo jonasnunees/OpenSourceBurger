@@ -1,4 +1,5 @@
 /** @file Cartões e seleção de promoções. */
+import { MAX_UNIDADES_PRODUTO } from "../config/limites-comerciais.js";
 import { dinheiro } from "./formatacao.js";
 import { setupBackToTop } from "./voltar-ao-topo.js";
 import { condicaoPromocao } from './regras-promocoes.js';
@@ -48,8 +49,8 @@ for (const trigger of document.querySelectorAll("[data-open-cart], [data-close-o
  */
 function updateButtons() {
   for (const [id, button] of buttons) {
-    button.disabled = quantityOf(selection, id) >= 99;
-    button.textContent = button.disabled ? "Limite de 99 unidades atingido" : "Adicionar ao pedido";
+    button.disabled = quantityOf(selection, id) >= MAX_UNIDADES_PRODUTO;
+    button.textContent = button.disabled ? `Limite de ${MAX_UNIDADES_PRODUTO} unidades atingido` : "Adicionar ao pedido";
   }
 }
 
@@ -62,7 +63,7 @@ function updateButtons() {
 function addPromotion(product, feedback) {
   try {
     const prepared = prepareItem(product);
-    if (quantityOf(selection, product.id) >= 99) return;
+    if (quantityOf(selection, product.id) >= MAX_UNIDADES_PRODUTO) return;
     const existing = selection.find((item) => item.productId === product.id && !item.notes && JSON.stringify(item.selections) === JSON.stringify(prepared.selections));
     if (existing) existing.quantity += 1;
     else selection.push({ ...prepared, quantity: 1 });

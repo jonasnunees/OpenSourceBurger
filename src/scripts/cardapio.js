@@ -1,4 +1,5 @@
 /** @file Navegação e seleção de produtos do cardápio. */
+import { MAX_UNIDADES_PRODUTO } from "../config/limites-comerciais.js";
 import { dinheiro } from "./formatacao.js";
 import { criarGruposOpcoes, ajustarEscolha } from "./opcoes-produto.js";
 // Coordena a tela. Preços, apresentação e regras permanecem em módulos separados.
@@ -57,7 +58,7 @@ function iniciarCardapio(products) {
       const quantity = quantityOf(selection, product.id);
       card.querySelector("[data-product-quantity]").textContent = quantity;
       card.querySelector("[data-decrease]").disabled = quantity === 0;
-      card.querySelector("[data-increase]").disabled = quantity >= 99 || startingPrice(product) === null;
+      card.querySelector("[data-increase]").disabled = quantity >= MAX_UNIDADES_PRODUTO || startingPrice(product) === null;
     }
     for (const counter of document.querySelectorAll("[data-cart-count], [data-order-count]")) {
       counter.textContent = count;
@@ -79,7 +80,7 @@ function iniciarCardapio(products) {
    * @returns {void}
    */
   function addProduct(product, choices = {}) {
-    if (quantityOf(selection, product.id) >= 99) return;
+    if (quantityOf(selection, product.id) >= MAX_UNIDADES_PRODUTO) return;
     const item = prepareItem(product, choices);
     const existing = selection.find((entry) => entry.productId === item.productId && !entry.notes && JSON.stringify(entry.selections) === JSON.stringify(item.selections));
     if (existing) existing.quantity += 1;

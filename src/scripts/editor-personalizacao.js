@@ -1,4 +1,5 @@
 /** @file Editor de opções, quantidades e observações. */
+import { MAX_UNIDADES_PRODUTO, MAX_OBSERVACAO_ITEM } from "../config/limites-comerciais.js";
 import { dinheiro } from "./formatacao.js";
 import { detalhesPersonalizacao } from "../config/personalizacao.js";
 import { catalogImages } from "../config/cardapio.js";
@@ -56,8 +57,8 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
    */
   function updateNotes() {
     const length = readNotes().length;
-    notes.setCustomValidity(length > 500 ? "Use até 500 caracteres no total das observações." : "");
-    dialog.querySelector("#limite-observacoes-item").textContent = `${length} / 500 caracteres, incluindo observações rápidas.`;
+    notes.setCustomValidity(length > MAX_OBSERVACAO_ITEM ? `Use até ${MAX_OBSERVACAO_ITEM} caracteres no total das observações.` : "");
+    dialog.querySelector("#limite-observacoes-item").textContent = `${length} / ${MAX_OBSERVACAO_ITEM} caracteres, incluindo observações rápidas.`;
   }
   // As propriedades substituem os eventos da abertura anterior do editor.
   notes.oninput = () => { updateNotes(); onChange(); };
@@ -81,7 +82,7 @@ export function prepararEditor(dialog, product, item, catalog, maximum, onChange
     row.querySelector("[data-companion-unavailable]").hidden = available;
     const input = row.querySelector("input");
     input.dataset.productId = id;
-    input.max = Math.max(0, 99 - catalogQuantity(id));
+    input.max = Math.max(0, MAX_UNIDADES_PRODUTO - catalogQuantity(id));
     input.disabled = !available || Number(input.max) === 0;
     input.setAttribute("aria-label", `Quantidade de ${companion.name}`);
     row.querySelector('[role="group"]').setAttribute("aria-label", `Quantidade de ${companion.name}`);

@@ -1,4 +1,6 @@
 /** @file Compartilha a seleção entre páginas e mantém uma cópia em memória quando a gravação falha. */
+import { quantidadeValida } from "./validacoes-comerciais.js";
+import { MAX_LINHAS_PEDIDO, MAX_UNIDADES_PRODUTO, MAX_OBSERVACAO_ITEM } from "../config/limites-comerciais.js";
 import { prepareItem } from "./regras-cardapio.js";
 
 const storageKey = "open-source-burger:selecao:v1";
@@ -34,16 +36,16 @@ export function readSelection(catalog) {
   catch { /* Se o armazenamento falhar, conserva a seleção em memória nesta página. */ }
   const restored = [];
   if (Array.isArray(saved)) {
-    for (const item of saved.slice(0, 200)) {
+    for (const item of saved.slice(0, MAX_LINHAS_PEDIDO)) {
       try {
-        if (!Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) continue;
+        if (!quantidadeValida(item.quantity)) continue;
         const product = catalog.find((product) => product.id === item.productId);
         const prepared = prepareItem(product, item.selections);
         // Observações são texto simples, limitado para não armazenar conteúdo excessivo.
-        const notes = typeof item.notes === "string" ? item.notes.trim().slice(0, 500) : "";
+        const notes = typeof item.notes === "string" ? item.notes.trim().slice(0, MAX_OBSERVACAO_ITEM) : "";
         // Agrupa variantes repetidas e aplica o limite ao produto inteiro.
-        const quantity = restored.filter((entry) => entry.productId === item.productId).reduce((sum, entry) => sum + entry.quantity, 0);
-        if (quantity + item.quantity > 99) continue;
+        const quantity = quantityOf(restored, item.productId);
+        if (quantity + item.quantity > MAX_UNIDADES_PRODUTO) continue;
         const existing = restored.find((entry) => entry.productId === item.productId && (entry.notes ?? "") === notes && JSON.stringify(entry.selections) === JSON.stringify(prepared.selections));
         if (existing) existing.quantity += item.quantity;
         else restored.push({ ...prepared, quantity: item.quantity, notes });
@@ -64,7 +66,7 @@ export function saveSelection(selection) {
   // Preços, nomes e descrições serão reconstruídos pelo catálogo ao restaurar.
   memorySelection = structuredClone(selection.map(({ productId, selections, quantity, notes }) => ({
     productId, selections, quantity,
-    notes: typeof notes === "string" ? notes.trim().slice(0, 500) : "",
+    notes: typeof notes === "string" ? notes.trim().slice(0, MAX_OBSERVACAO_ITEM) : "",
   })));
   try {
     sessionStorage.setItem(storageKey, JSON.stringify(memorySelection));

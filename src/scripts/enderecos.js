@@ -1,21 +1,48 @@
+/** @file Lista e edição dos endereços da conta. */
+import { MAX_ENDERECOS } from "../config/limites-comerciais.js";
 import { mountNavigation } from '../components/navegacao.js';
 import { protegerPaginaPessoal } from './acesso-pessoal.js';
 import { observarSessao, solicitarAuth, verificarSessao } from './sessao.js';
 import { camposEndereco, validarEndereco, idEnderecoValido } from './regras-enderecos.js';
 mountNavigation(document.querySelector('[data-navigation]'));
 protegerPaginaPessoal({preservarFormulario:true});
+/**
+ * Busca um elemento.
+ * @param {string} seletor Seletor CSS.
+ * @returns {Element|null} Primeiro elemento.
+ */
 const $ = seletor => document.querySelector(seletor);
 const form = $('.conta-formulario');
 const lista = $('[data-enderecos-lista]');
 const dialogo = $('[data-excluir-endereco]');
 const id = new URLSearchParams(location.search).get('id');
 let versao = 0, autorizado = false, ocupado = false, editado = false, carregado = false, alvo;
+/**
+ * Localiza um campo.
+ * @param {string} nome Nome no formulário.
+ * @returns {Element|RadioNodeList|null} Controle encontrado.
+ */
 const campo = nome => form.elements.namedItem(nome);
+/**
+ * Mostra ou oculta uma mensagem.
+ * @param {string} seletor Destino.
+ * @param {string} [texto] Mensagem.
+ * @returns {void} Atualiza a interface.
+ */
 function aviso(seletor, texto='') { const el=$(seletor); if(el) {el.textContent=texto; el.hidden=!texto;} }
+/**
+ * Sincroniza a disponibilidade dos controles.
+ * @returns {void} Atualiza a interface.
+ */
 function bloquear() {
   if(form) form.querySelector('fieldset').disabled = !autorizado || !carregado || ocupado;
   document.querySelectorAll('[data-enderecos-lista] button').forEach(b => b.disabled = !autorizado || ocupado || b.dataset.bloqueado === 'true');
 }
+/**
+ * Revalida o acesso em caso de recusa.
+ * @param {Error} erro Falha da API.
+ * @returns {void} Atualiza a interface.
+ */
 function erroSessao(erro) { if([401,403].includes(erro.status)) void verificarSessao(); }
 // Cada mudança de sessão invalida respostas antigas. Rascunhos não saem da memória.
 observarSessao(estado => {
@@ -24,6 +51,10 @@ observarSessao(estado => {
   if(autorizado) void carregar();
   else if(['visitante','pendente'].includes(estado.tipo)) limpar();
 });
+/**
+ * Consulta a lista antes de permitir inclusão ou edição.
+ * @returns {Promise<void>} Carregamento concluído.
+ */
 async function carregar() {
   const atual = ++versao;
   aviso(form?'[data-endereco-carregando]':'[data-enderecos-carregando]','Carregando endereços.');
@@ -35,7 +66,7 @@ async function carregar() {
       if(id && !idEnderecoValido(id)) throw new Error('Endereço inválido. Volte à lista.');
       const endereco = enderecos.find(e => e.id === id);
       if(id && !endereco) throw new Error('Endereço não encontrado na sua conta.');
-      if(!id && enderecos.length >= 5) throw new Error('Limite de 5 endereços atingido. Volte à lista.');
+      if(!id && enderecos.length >= MAX_ENDERECOS) throw new Error(`Limite de ${MAX_ENDERECOS} endereços atingido. Volte à lista.`);
       if(!editado) {
         for(const [nome,[chave]] of Object.entries(camposEndereco)) campo(nome).value = endereco?.data[chave] || '';
         campo('padrao').checked = endereco?.is_primary || !enderecos.length;
@@ -54,11 +85,16 @@ async function carregar() {
     if(atual === versao) { aviso(form?'[data-endereco-carregando]':'[data-enderecos-carregando]'); bloquear(); }
   }
 }
+/**
+ * Exibe endereços e o limite de cadastro.
+ * @param {Object[]} enderecos Endereços atuais.
+ * @returns {void} Atualiza a interface.
+ */
 function renderizar(enderecos) {
   lista.replaceChildren(); lista.hidden=!enderecos.length;
   $('[data-enderecos-vazio]').hidden=Boolean(enderecos.length);
-  $('[data-enderecos-limite]').hidden=enderecos.length<5;
-  $('[data-endereco-novo]').hidden=enderecos.length>=5;
+  $('[data-enderecos-limite]').hidden=enderecos.length < MAX_ENDERECOS;
+  $('[data-endereco-novo]').hidden=enderecos.length >= MAX_ENDERECOS;
   for(const endereco of enderecos) {
     const item=$('#modelo-endereco').content.cloneNode(true);
     const preencher=(chave,texto) => { const el=item.querySelector(`[data-endereco-${chave}]`); el.textContent=texto; el.hidden=!texto; };
@@ -81,6 +117,12 @@ function renderizar(enderecos) {
     lista.append(item);
   }
 }
+/**
+ * Envia a operação e atualiza a lista.
+ * @param {string} acao Operação solicitada.
+ * @param {Object} dados Campos enviados.
+ * @returns {Promise<void>} Operação tratada.
+ */
 async function gravar(acao,dados) {
   if(!autorizado || ocupado) return;
   ocupado=true; const atual=versao; bloquear();
@@ -131,5 +173,9 @@ if(form) {
     finally {botao.disabled=false;}
   });
 }
+/**
+ * Descarta dados da sessão anterior.
+ * @returns {void} Atualiza a interface.
+ */
 function limpar() {++versao; $('[data-excluir-endereco-resumo]')?.replaceChildren(); alvo=undefined; form?.reset(); lista?.replaceChildren(); dialogo?.close(); editado=carregado=false; document.querySelectorAll('[data-sessao-conteudo] [role="status"], [data-sessao-conteudo] [role="alert"]').forEach(el=> {if(el.tagName==='P')el.textContent='';}); bloquear();}
 window.addEventListener('pagehide',limpar);

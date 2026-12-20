@@ -2,6 +2,7 @@
  * @file Coordena a seleção, a personalização e os cupons do carrinho.
  * O catálogo remoto fornece os preços usados para restaurar a seleção.
  */
+import { MAX_UNIDADES_PRODUTO } from "../config/limites-comerciais.js";
 import { dinheiro } from "./formatacao.js";
 import { prepararEditor } from "./editor-personalizacao.js";
 import { alterarItem } from "./regras-personalizacao.js";
@@ -82,7 +83,7 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCup
     const input = row.querySelector("[data-cart-quantity]");
     input.disabled = false;
     input.value = item.quantity;
-    input.max = 99 - quantityOf(selection, item.productId) + item.quantity;
+    input.max = MAX_UNIDADES_PRODUTO - quantityOf(selection, item.productId) + item.quantity;
     input.setAttribute("aria-label", `Quantidade de ${product.name}, item ${index + 1}`);
     input.addEventListener("change", () => {
       if (!input.checkValidity() || !Number.isSafeInteger(input.valueAsNumber)) {
@@ -97,7 +98,7 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCup
     });
     for (const [attribute, delta] of [["data-cart-decrease", -1], ["data-cart-increase", 1]]) {
       const button = row.querySelector(`[${attribute}]`);
-      button.disabled = delta < 0 ? item.quantity <= 1 : quantityOf(selection, item.productId) >= 99;
+      button.disabled = delta < 0 ? item.quantity <= 1 : quantityOf(selection, item.productId) >= MAX_UNIDADES_PRODUTO;
       button.setAttribute("aria-label", `${delta < 0 ? "Diminuir" : "Aumentar"} quantidade de ${product.name}, item ${index + 1}`);
       button.addEventListener("click", () => {
         item.quantity += delta;
@@ -183,7 +184,7 @@ function openEditor(index, trigger) {
   document.querySelector("#titulo-edicao").textContent = product.name;
   editError.textContent = "";
   editor = prepararEditor(dialog, product, item, products.map((entry) => ({ ...entry, selectedQuantity: quantityOf(selection, entry.id) })),
-    99 - quantityOf(selection, item.productId) + item.quantity, updatePrice);
+    MAX_UNIDADES_PRODUTO - quantityOf(selection, item.productId) + item.quantity, updatePrice);
   updatePrice();
   dialog.showModal();
   dialog.querySelector(".personalization-content").scrollTop = 0;
