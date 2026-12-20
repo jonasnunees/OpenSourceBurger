@@ -14,7 +14,7 @@ const MAX_ID_CONTA = 200;
 const MAX_REFERENCIA_PRECO = 200;
 const MAX_INTERVALO_DIAS = 366;
 const MS_POR_DIA = 86_400_000;
-const MAX_PAGINA = 10_000;
+export const MAX_PAGINA = 10_000;
 const MIN_MOTIVO = 3;
 const MAX_MOTIVO = 300;
 // A interface usa a mesma sequência do servidor. O banco repete a validação
@@ -85,7 +85,9 @@ function dataValida(valor) {
  * @throws {Error} Requisição inválida.
  */
 function erro() {
-  throw Object.assign(new Error("Confira os dados da operação."), { status: 400 });
+  throw Object.assign(new Error("Confira os dados da operação."), {
+    status: 400,
+  });
 }
 export const situacoesPedido = Object.freeze({
   registrado: "Aguardando confirmação",
