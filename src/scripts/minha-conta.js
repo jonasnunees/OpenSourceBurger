@@ -1,148 +1,197 @@
 /** @file Perfil e benefícios da conta. */
 import { formatarPontos } from "./formatacao.js";
-import "../components/campo-senha.js";
+import { limparSenha } from "../components/campo-senha.js";
 // A consulta do perfil só começa após validação da sessão no servidor.
 import { mountNavigation } from "../components/navegacao.js";
-import { protegerPaginaPessoal } from "./acesso-pessoal.js";
-import { observarSessao, solicitarAuth, confirmarExclusaoLocal } from './sessao.js';
+import { controleDeRecusa, protegerPaginaPessoal } from "./acesso-pessoal.js";
+import {
+  observarSessao,
+  solicitarAuth,
+  confirmarExclusaoLocal,
+} from "./sessao.js";
 mountNavigation(document.querySelector("[data-navigation]"));
 protegerPaginaPessoal({ perfil: true });
 
-const abrir = document.querySelector('[data-conta-excluir]');
-const dialogo = document.querySelector('[data-exclusao-dialogo]');
-const formulario = document.querySelector('[data-exclusao-formulario]');
-const cancelar = document.querySelector('[data-exclusao-cancelar]');
-const mensagem = document.querySelector('[data-exclusao-mensagem]');
+const abrir = document.querySelector("[data-conta-excluir]");
+const dialogo = document.querySelector("[data-exclusao-dialogo]");
+const formulario = document.querySelector("[data-exclusao-formulario]");
+const cancelar = document.querySelector("[data-exclusao-cancelar]");
+const mensagem = document.querySelector("[data-exclusao-mensagem]");
 let ocupado = false;
 let autenticado = false;
 let excluida = false;
 
-const pontos = document.querySelector('[data-conta-pontos]');
-const tentarPontos = document.querySelector('[data-conta-pontos-tentar]');
-let versaoPontos = 0;
+const pontos = document.querySelector("[data-conta-pontos]");
+const tentarPontos = document.querySelector("[data-conta-pontos-tentar]");
+let versao = 0;
+const cupons = document.querySelector("[data-conta-cupons]");
+const linkCupons = document.querySelector("[data-conta-cupons-link]");
+const tentarCupons = document.querySelector("[data-conta-cupons-tentar]");
 
-/**
- * Consulta o saldo oficial e descarta respostas de uma sessão anterior.
- * @returns {Promise<void>}
- */
-async function carregarPontos() {
-  const versao = ++versaoPontos;
-  pontos.textContent = 'Carregando seus pontos.';
-  pontos.setAttribute('aria-busy', 'true');
-  tentarPontos.hidden = true;
-  try {
-    const { resultado } = await solicitarAuth('pontos');
-    if (versao !== versaoPontos) return;
-    if (!/^[0-9]+$/.test(resultado?.saldo)) throw new Error('Saldo inválido.');
-    const saldo = BigInt(resultado.saldo);
-    pontos.textContent = saldo === 0n
-      ? 'Você ainda não possui pontos disponíveis.'
+/** @param {Object} resultado Saldo oficial em pontos.
+ * @returns {void} Só apresenta zero após confirmação da API. */
+function mostrarPontos(resultado) {
+  if (!/^[0-9]+$/.test(resultado?.saldo)) throw new Error("Saldo inválido.");
+  const saldo = BigInt(resultado.saldo);
+  pontos.textContent =
+    saldo === 0n
+      ? "Você ainda não possui pontos disponíveis."
       : `Você possui ${formatarPontos(saldo)} pontos.`;
-  } catch {
-    if (versao !== versaoPontos) return;
-    pontos.textContent = 'Não foi possível consultar seus pontos. Tente novamente.';
-    tentarPontos.hidden = false;
-  } finally {
-    if (versao === versaoPontos) pontos.removeAttribute('aria-busy');
-  }
 }
-tentarPontos.addEventListener('click', () => {
-  if (autenticado && !excluida) void carregarPontos();
-});
-
-const cupons = document.querySelector('[data-conta-cupons]');
-const linkCupons = document.querySelector('[data-conta-cupons-link]');
-const tentarCupons = document.querySelector('[data-conta-cupons-tentar]');
-let versaoCupons = 0;
-
-/**
- * A existência de cupons salvos vem da mesma consulta usada em Meus cupons.
- * @returns {Promise<void>}
- */
-async function carregarCupons() {
-  const versao = ++versaoCupons;
+/** @param {Object[]} resultado Todos os cupons salvos, inclusive inativos.
+ * @returns {void} */
+function mostrarCupons(resultado) {
+  if (!Array.isArray(resultado))
+    throw new Error("Resposta de cupons inválida.");
+  cupons.textContent = resultado.length ? "" : "Você não possui cupons.";
+  cupons.hidden = resultado.length > 0;
+  linkCupons.hidden = resultado.length === 0;
+}
+/** @param {string} acao Recurso consultado.
+ * @param {HTMLElement} aviso Região de estado.
+ * @param {HTMLButtonElement} tentar Botão de nova tentativa.
+ * @param {Function} mostrar Apresentação do resultado.
+ * @param {Object} [dados] Parâmetros da consulta.
+ * @returns {Function} Atualiza o benefício de forma independente. */
+function prepararBeneficio(acao, aviso, tentar, mostrar, dados) {
+  const recusa = controleDeRecusa();
+  tentar.addEventListener("click", () => {
+    recusa.reiniciar();
+    void carregar();
+  });
+  /** @returns {Promise<void>} Ignora respostas de outra sessão. */
+  async function carregar() {
+    if (!autenticado || aviso.hasAttribute("aria-busy")) return;
+    const atual = versao;
+    aviso.textContent = `Carregando seus ${acao}.`;
+    aviso.setAttribute("aria-busy", "true");
+    tentar.hidden = true;
+    try {
+      const { resultado } = await solicitarAuth(acao, dados);
+      if (atual !== versao) return;
+      mostrar(resultado);
+      recusa.reiniciar();
+    } catch (erro) {
+      if (atual !== versao) return;
+      aviso.textContent = `Não foi possível consultar seus ${acao}. Tente novamente.`;
+      tentar.hidden = false;
+      recusa.tratar(erro);
+    } finally {
+      if (atual === versao) aviso.removeAttribute("aria-busy");
+    }
+  }
+  return carregar;
+}
+const carregarPontos = prepararBeneficio(
+  "pontos",
+  pontos,
+  tentarPontos,
+  mostrarPontos,
+);
+const carregarCupons = prepararBeneficio(
+  "cupons",
+  cupons,
+  tentarCupons,
+  mostrarCupons,
+  { acao: "listar" },
+);
+observarSessao((estado) => {
+  // A mesma geração protege benefícios e o resultado destrutivo do modal.
+  ++versao;
+  autenticado = estado.tipo === "autenticado" && !excluida;
+  if (!autenticado) {
+    dialogo.close();
+    formulario.reset();
+    mensagem.textContent = "";
+    bloquearExclusao(false);
+  }
+  cupons.textContent = "";
   cupons.hidden = false;
-  cupons.textContent = 'Carregando seus cupons.';
-  cupons.setAttribute('aria-busy', 'true');
+  cupons.removeAttribute("aria-busy");
   linkCupons.hidden = true;
   tentarCupons.hidden = true;
-  try {
-    const { resultado } = await solicitarAuth('cupons', { acao: 'listar' });
-    if (versao !== versaoCupons) return;
-    if (!Array.isArray(resultado)) throw new Error('Resposta de cupons inválida.');
-    cupons.textContent = resultado.length ? '' : 'Você não possui cupons.';
-    cupons.hidden = resultado.length > 0;
-    linkCupons.hidden = resultado.length === 0;
-  } catch {
-    if (versao !== versaoCupons) return;
-    cupons.textContent = 'Não foi possível consultar seus cupons. Tente novamente.';
-    tentarCupons.hidden = false;
-  } finally {
-    if (versao === versaoCupons) cupons.removeAttribute('aria-busy');
-  }
-}
-tentarCupons.addEventListener('click', () => {
-  if (autenticado && !excluida) void carregarCupons();
-});
 
-observarSessao(estado => {
-  ++versaoCupons;
-  cupons.textContent = '';
-  cupons.hidden = false;
-  cupons.removeAttribute('aria-busy');
-  linkCupons.hidden = true;
-  tentarCupons.hidden = true;
-  ++versaoPontos;
-  pontos.textContent = '';
-  pontos.removeAttribute('aria-busy');
+  pontos.textContent = "";
+  pontos.removeAttribute("aria-busy");
   tentarPontos.hidden = true;
   if (excluida) {
-    document.querySelector('[data-sessao-estado]').hidden = true;
-    document.querySelector('[data-sessao-conteudo]').hidden = true;
+    document.querySelector("[data-sessao-estado]").hidden = true;
+    document.querySelector("[data-sessao-conteudo]").hidden = true;
     return;
   }
-  autenticado = estado.tipo === 'autenticado';
+
   if (autenticado) void carregarPontos();
   if (autenticado) void carregarCupons();
   abrir.disabled = !autenticado || ocupado || excluida;
-  if (!autenticado && !ocupado && dialogo.open) dialogo.close();
 });
-abrir.addEventListener('click', () => {
+abrir.addEventListener("click", () => {
   if (!autenticado || ocupado || excluida) return;
   formulario.reset();
-  mensagem.textContent = '';
+  mensagem.textContent = "";
   dialogo.showModal();
 });
-cancelar.addEventListener('click', () => dialogo.close());
-dialogo.addEventListener('cancel', evento => { if (ocupado) evento.preventDefault(); });
-dialogo.addEventListener('close', () => { formulario.reset(); if (!excluida) abrir.focus(); });
-formulario.addEventListener('submit', async evento => {
+cancelar.addEventListener("click", () => dialogo.close());
+dialogo.addEventListener("cancel", (evento) => {
+  if (ocupado) evento.preventDefault();
+});
+dialogo.addEventListener("close", () => {
+  formulario.reset();
+  if (autenticado && !excluida) abrir.focus();
+});
+/** @param {boolean} bloqueado Indica envio em andamento.
+ * @returns {void} */
+function bloquearExclusao(bloqueado) {
+  ocupado = bloqueado;
+  abrir.disabled = bloqueado || !autenticado || excluida;
+  formulario.setAttribute("aria-busy", String(bloqueado));
+  formulario.querySelectorAll("button, input").forEach((campo) => {
+    campo.disabled = bloqueado;
+  });
+}
+formulario.addEventListener("submit", excluirConta);
+/** @param {SubmitEvent} evento Confirmação explícita no diálogo.
+ * @returns {Promise<void>} Sucesso somente após resposta da API na mesma sessão. */
+async function excluirConta(evento) {
   evento.preventDefault();
-  if (ocupado || !autenticado || excluida || !formulario.reportValidity()) return;
+  if (
+    !dialogo.open ||
+    ocupado ||
+    !autenticado ||
+    excluida ||
+    !formulario.reportValidity()
+  )
+    return;
   const senha = formulario.elements.senha.value;
-  ocupado = true;
-  abrir.disabled = true;
-  formulario.setAttribute('aria-busy', 'true');
-  formulario.querySelectorAll('button, input').forEach(campo => { campo.disabled = true; });
-  mensagem.textContent = 'Conferindo sua senha e excluindo a conta. Aguarde.';
+  const atual = versao;
+  bloquearExclusao(true);
+  mensagem.textContent = "Conferindo sua senha e excluindo a conta. Aguarde.";
   try {
-    const resposta = await solicitarAuth('excluir-conta', { senha, confirmacao: true });
-    if (resposta.etapa !== 'conta-excluida') throw new Error('A exclusão não foi confirmada. Tente novamente.');
+    const resposta = await solicitarAuth("excluir-conta", {
+      senha,
+      confirmacao: true,
+    });
+    if (atual !== versao) return;
+    if (resposta.etapa !== "conta-excluida")
+      throw new Error("A exclusão não foi confirmada. Tente novamente.");
     excluida = true;
     confirmarExclusaoLocal();
     dialogo.close();
-    document.querySelector('[data-sessao-estado]').hidden = true;
-    document.querySelector('[data-sessao-conteudo]').hidden = true;
-    document.querySelector('[data-conta-excluida]').hidden = false;
-    document.querySelector('#titulo-conta-excluida').focus();
+    document.querySelector("[data-sessao-estado]").hidden = true;
+    document.querySelector("[data-sessao-conteudo]").hidden = true;
+    document.querySelector("[data-conta-excluida]").hidden = false;
+    document.querySelector("#titulo-conta-excluida").focus();
   } catch (erro) {
-    mensagem.textContent = erro.message + (erro.status ? '' : ' Se a conta já tiver sido excluída, seu acesso estará encerrado; confira antes de repetir.');
+    if (atual !== versao) return;
+    mensagem.textContent =
+      erro.message +
+      (erro.status
+        ? ""
+        : " Se a conta já tiver sido excluída, seu acesso estará encerrado. Confira antes de repetir.");
     mensagem.focus();
   } finally {
-    formulario.elements.senha.value = '';
-    ocupado = false;
-    formulario.removeAttribute('aria-busy');
-    formulario.querySelectorAll('button, input').forEach(campo => { campo.disabled = false; });
-    abrir.disabled = !autenticado || excluida;
+    if (atual === versao) {
+      bloquearExclusao(false);
+      limparSenha(formulario.elements.senha);
+    }
   }
-});
+}
