@@ -8,6 +8,53 @@ let memorySelection = [];
 let unsaved = false;
 
 /**
+ * O banco pode devolver grupos em outra ordem e o catálogo pode reordenar
+ * opções. Comparamos os identificadores sem alterar a seleção original.
+ * @param {Object} item Linha persistida ou confirmada.
+ * @returns {string} Variante comparável sem depender da ordem das chaves.
+ */
+function varianteRegistrada(item) {
+  const selections = Object.entries(item.selections ?? {})
+    .map(([grupo, ids]) => [grupo, ids.slice().sort()])
+    .filter(([, ids]) => ids.length)
+    .sort(([a], [b]) => a.localeCompare(b));
+  return chaveVariante({ ...item, selections, notes: normalizarNotas(item.notes) });
+}
+
+/**
+ * Trabalha na seleção original porque readSelection omite opções indisponíveis
+ * no catálogo atual. Essas linhas podem ter sido adicionadas depois do envio.
+ * Uma leitura incerta interrompe a limpeza em vez de gravar uma lista vazia.
+ * @param {Object[]} enviados Linhas do comprovante, inclusive em recuperações.
+ * @returns {void}
+ * @throws {Error} Quando não é seguro atualizar o armazenamento da aba.
+ */
+export function retirarRegistrados(enviados) {
+  if (!enviados.length) return;
+  if (unsaved) throw new Error();
+  const atual = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]");
+  if (!Array.isArray(atual)) throw new Error();
+  const quantidades = new Map();
+  for (const item of enviados) {
+    if (!quantidadeValida(item.quantity)) throw new Error();
+    const chave = varianteRegistrada(item);
+    quantidades.set(chave, (quantidades.get(chave) ?? 0) + item.quantity);
+  }
+  let mudou = false;
+  for (const item of atual) {
+    if (!quantidadeValida(item?.quantity)) throw new Error();
+    const chave = varianteRegistrada(item);
+    const restante = quantidades.get(chave);
+    if (!restante) continue;
+    const remover = Math.min(restante, item.quantity);
+    item.quantity -= remover;
+    quantidades.set(chave, restante - remover);
+    mudou = true;
+  }
+  if (mudou && !saveSelection(atual.filter(item => item.quantity > 0))) throw new Error();
+}
+
+/**
  * Soma as variantes do mesmo produto para aplicar o limite por produto.
  * @param {Object[]} selection Itens atuais do pedido.
  * @param {string} id Identificador do produto.
