@@ -8,7 +8,7 @@ import { bandeiras } from './regras-finalizacao.js';
 import { resumoPedido, linkPedido } from './mensagem-pedido.js';
 import { proximasSituacoes, situacoesPedido } from './regras-administracao.js';
 import { montarResgate } from './resgate-finalizacao.js';
-import { guardarCupomPedido, lerCupomPedido } from './cupom-pedido.js';
+import { guardarCupomPedido, lerCupomPedido, removerCupomDaUrl } from './cupom-pedido.js';
 import { normalizarCodigo } from './regras-cupons.js';
 import { consultarSituacaoAtendimento } from './aviso-loja-fechada.js';
 
@@ -45,6 +45,14 @@ let cupom='';
  * @param {string} texto Mensagem ao cliente.
  */
 const aviso=texto=>{$('[data-aviso]').textContent=texto;};
+/**
+ * Mantém orientações da aplicação sem exibir detalhes técnicos de leitura da resposta.
+ * @param {unknown} erro Falha durante a operação.
+ * @returns {string} Texto para o cliente.
+ */
+function mensagemPedido(erro) {
+  return erro?.constructor === Error ? erro.message : 'Não foi possível conferir o resultado. Tente novamente.';
+}
 const avisoRevisao=$('[data-aviso-revisao]');
 const avisoRegistro=$('[data-aviso-registro]');
 const avisoAtendimento=$('[data-aviso-atendimento]');
@@ -91,7 +99,12 @@ function guardarTentativa() {
 function lerTentativa() {
   try {
     const t=JSON.parse(sessionStorage.getItem(chaveLocal));
-    return /^[a-f0-9-]{36}$/.test(t?.chave) && /^[a-f0-9]{64}$/.test(t?.segredo) && ['conta','visitante'].includes(t?.identificacao) ? t : null;
+    if (typeof t?.chave !== 'string' || !/^[a-f0-9-]{36}$/.test(t.chave) ||
+        typeof t.segredo !== 'string' || !/^[a-f0-9]{64}$/.test(t.segredo) ||
+        !['conta','visitante'].includes(t.identificacao)) return null;
+    // Uma versão antiga pode ter outros campos. Nunca os repasse à API.
+    const { chave, segredo, identificacao } = t;
+    return { chave, segredo, identificacao, limpo: t.limpo === true, limpezaIniciada: t.limpezaIniciada === true };
   } catch { return null; }
 }
 /**
@@ -111,6 +124,7 @@ function bloquear(valor) {
 }
 /** Descarta uma revisão quando os dados mudam. */
 function invalidar() {
+  entrada=null;
   revisao=null;
   $('[data-revisao]').hidden=true;
   $('[data-resumo]').textContent='';
@@ -171,7 +185,7 @@ async function carregarConta() {
     if(atual===geracao) {
       $('[data-carregar-conta]').hidden=false;
       $('[data-endereco-aviso]').textContent='Não foi possível consultar seus endereços. Tente carregar os dados da conta novamente.';
-      aviso(e.message);
+      aviso(mensagemPedido(e));
     }
   }
   finally { if(atual===geracao) bloquear(false); }
@@ -271,7 +285,7 @@ $('[data-salvar-endereco]').addEventListener('click',async()=>{
     mensagem.textContent='Endereço salvo na sua conta e confirmado para entrega.';
     for(const nome of Object.keys(camposEndereco)) campo(nome).value='';
   } catch(e) {
-    if(atual===geracao) mensagem.textContent=e.message;
+    if(atual===geracao) mensagem.textContent=mensagemPedido(e);
   } finally {
     if(atual===geracao) {
       bloquear(false);
@@ -300,7 +314,7 @@ $('[data-cep]').addEventListener('click',async()=>{
     if(atual!==cepGeracao || pagina!==geracao) return;
     if(!resposta.ok) throw new Error();
     if(dados.erro) { mensagem.textContent='CEP não encontrado. Confira ou preencha manualmente.'; return; }
-    for(const [nome,chave] of Object.entries({rua:'logradouro',bairro:'bairro',cidade:'localidade',uf:'uf'})) campo(nome).value=dados[chave] || '';
+    for(const [nome,chave] of Object.entries({rua:'logradouro',bairro:'bairro',cidade:'localidade',uf:'uf'})) campo(nome).value=typeof dados[chave]==='string' ? dados[chave] : '';
     invalidar(); mensagem.textContent='Confira os dados. Você pode corrigir todos os campos.';
   } catch { if(atual===cepGeracao && pagina===geracao) mensagem.textContent='Consulta indisponível. Preencha o endereço manualmente.'; }
 });
@@ -355,7 +369,11 @@ form.addEventListener('submit',async event=>{
     $('[data-revisao]').hidden=false;
     aviso('');
     $('#titulo-revisao').focus();
-  } catch(e) { if(atual===geracao) avisoRevisao.textContent=e.message; }
+  } catch(e) {
+    if(atual!==geracao) return;
+    entrada=null;
+    avisoRevisao.textContent=mensagemPedido(e);
+  }
   finally { if(atual===geracao) bloquear(false); }
 });
 $('[data-editar-pedido]').addEventListener('click',()=>{
@@ -389,7 +407,6 @@ async function limparEnviados(pedido) {
       }
     }
     if(!saveSelection(atual.filter(i=>i.quantity>0))) throw new Error();
-    if (pedido.dados.cupom?.codigo === lerCupomPedido()) guardarCupomPedido('');
     tentativa.limpo=true; guardarTentativa();
     $('[data-limpeza]').textContent='Os itens registrados foram retirados do carrinho.';
   } catch { $('[data-limpeza]').textContent='O pedido está registrado, mas não foi possível atualizar o carrinho. Confira-o antes de fazer outro pedido.'; }
@@ -486,8 +503,17 @@ document.addEventListener('visibilitychange',()=>agendarAndamento(0));
  */
 async function mostrarPedido(pedido, abrir=false) {
   const pagina=geracao;
-  incerto=false; form.hidden=true; $('[data-revisao]').hidden=true; $('[data-retomar]').hidden=true;
-  $('[data-comprovante]').textContent=resumoPedido(pedido);
+  const comprovante = resumoPedido(pedido);
+  incerto=false; form.hidden=true; $('[data-retomar]').hidden=true;
+  $('[data-comprovante]').textContent=comprovante;
+  // O benefício já foi consumido mesmo se a atualização do catálogo falhar.
+  if (pedido.dados.cupom?.codigo === lerCupomPedido()) guardarCupomPedido('');
+  removerCupomDaUrl();
+  cupom='';
+  invalidar();
+  form.reset();
+  limparEnderecos();
+  itens=[];
   if(pedido.dados.resgate) {
     try {
       const {resultado}=await solicitarAuth('pontos');
@@ -520,8 +546,9 @@ $('[data-registrar]').addEventListener('click',async()=>{
     await mostrarPedido(r.pedido,true);
   } catch(e) {
     if(atual!==geracao) return;
-    aviso(e.message+' Consulte o resultado antes de tentar registrar novamente.');
-    avisoRegistro.textContent=e.message+' Use “Consultar resultado da tentativa” para conferir o registro.';
+    const motivo=mensagemPedido(e);
+    aviso(motivo+' Consulte o resultado antes de tentar registrar novamente.');
+    avisoRegistro.textContent=motivo+' Use “Consultar resultado da tentativa” para conferir o registro.';
     $('[data-retomar]').hidden=false;
     $('[data-retomar]').focus();
   } finally { if(atual===geracao) bloquear(false); }
@@ -548,7 +575,7 @@ async function retomar() {
       if (!(await preparar()) || atual !== geracao) return;
       if(identificacao==='visitante') aviso('Nenhum registro encontrado para esta tentativa. Confira os dados e revise novamente.');
     }
-  } catch(e) { if(atual===geracao) aviso(e.message+' Nenhum novo pedido será enviado. Se necessário, entre na mesma conta para consultar.'); }
+  } catch(e) { if(atual===geracao) aviso(mensagemPedido(e)+' Nenhum novo pedido será enviado. Se necessário, entre na mesma conta para consultar.'); }
   finally { if(atual===geracao) bloquear(false); }
 }
 $('[data-retomar]').addEventListener('click',retomar);
@@ -644,12 +671,8 @@ async function iniciar() {
   const codigoUrl=normalizarCodigo(new URLSearchParams(location.search).get('cupom'));
   const conta=sessao==='autenticado';
   cupom=conta ? codigoUrl || lerCupomPedido() : '';
-  if(!conta) guardarCupomPedido('');
-  if(codigoUrl && (!conta || guardarCupomPedido(codigoUrl))) {
-    const url=new URL(location.href);
-    url.searchParams.delete('cupom');
-    history.replaceState(null,'',url);
-  }
+  // Se não for possível salvar o código, a URL ainda permite recarregar a revisão.
+  if(!codigoUrl || !conta || guardarCupomPedido(codigoUrl)) removerCupomDaUrl();
   tentativa=lerTentativa();
   identificacao=tentativa?.identificacao;
   $('[data-entrar]').hidden=!tentativa || conta;
@@ -666,7 +689,7 @@ async function iniciar() {
 }
 // Oculta e limpa conteúdo pessoal no histórico. Respostas de uma visita anterior são ignoradas.
 window.addEventListener('pagehide',()=>{
-  geracao++; cepGeracao++; ocupado=false; entrada=null; invalidar(); itens=[]; enderecos=[];
+  geracao++; cepGeracao++; ocupado=false; cupom=''; tentativa=null; invalidar(); itens=[]; enderecos=[];
   inicializado=false; identificacao=undefined;
   escolha.hidden=true;
   $('[data-entrar]').hidden=true;
@@ -690,6 +713,7 @@ observarSessao(estado=>{
   $('[data-verificar-sessao]').hidden=estado.tipo!=='erro';
   const semConta=['visitante','pendente'].includes(sessao);
   $('[data-entrar]').hidden=!semConta || (!tentativa && identificacao!=='conta');
+  if(semConta) cupom='';
   if(!inicializado) {
     aviso(sessao==='erro'?estado.mensagem:'Preparando finalização.');
     return;

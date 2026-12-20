@@ -1,5 +1,12 @@
 # Diretrizes do OpenSourceBurger
 
+## Dados temporários do pedido (20/12/2026)
+
+- O aviso de loja fechada usa apenas o instante da exibição em localStorage. A seleção usa sessionStorage da aba com identificador, opções, quantidade e observação de até 500 caracteres por item. Reconstruir os preços pelo catálogo e manter a validação comercial no servidor.
+- Transportar o código normalizado do cupom pela aba, mantendo a sugestão de Meus cupons e a alternativa por URL quando a gravação falhar. Remover apenas o parâmetro cupom após o uso, preservando a recuperação por recarga enquanto necessária. A limpeza da URL não apaga requisições anteriores. Descartar o código aplicado ao confirmar ausência da conta ou consumo do benefício.
+- Manter chave, segredo, identificação e indicadores de limpeza da tentativa na aba para recuperar o resultado e acompanhar o pedido. Preservar o prazo vigente e o encerramento explícito ao voltar ao início. Não incluir o segredo em links, mensagens ou logs.
+- Após confirmação, limpar formulário, endereços e revisão, preservando o comprovante para acompanhamento. A mensagem do WhatsApp contém dados necessários ao atendimento e continua sendo montada a partir do pedido registrado. A autorização de consulta permanece no servidor.
+
 ## Mensagem da finalização do pedido (18/12/2026)
 
 - Usar linhas em branco entre identificação, contato, endereço, itens, totais, pagamento e observações. Listar os adicionais abaixo do item, um por linha com o preço unitário validado e registrado pelo servidor. O valor do item e o subtotal já incluem os adicionais. Para comprovantes anteriores, usar a descrição registrada quando não houver preços individuais.

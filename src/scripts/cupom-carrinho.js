@@ -1,5 +1,5 @@
 /** Controla a aplicação e a revalidação do cupom conforme a seleção e a sessão. */
-import { guardarCupomPedido, lerCupomPedido } from './cupom-pedido.js';
+import { guardarCupomPedido, lerCupomPedido, removerCupomDaUrl } from './cupom-pedido.js';
 import { normalizarCodigo } from './regras-cupons.js';
 import { observarSessao, solicitarAuth, urlLogin } from './sessao.js';
 
@@ -36,8 +36,8 @@ export function montarCupomCarrinho(money) {
   const valorTotal = obrigatorio(resumo, '[data-cart-total]');
   const destino = finalizar.getAttribute('href');
   if (!destino) throw new Error('Falta o destino da finalização no carrinho.');
-  const url = new URL(location.href);
-  let codigoSugerido = normalizarCodigo(url.searchParams.get('cupom'));
+  let codigoSugerido = normalizarCodigo(new URL(location.href).searchParams.get('cupom'));
+  if (!codigoSugerido) removerCupomDaUrl();
   let itens = [], subtotal = 0, codigo = '', versao = 0, acaoPendente;
   let semConta = false;
 
@@ -84,10 +84,15 @@ export function montarCupomCarrinho(money) {
     try {
       const { resultado } = await solicitarAuth('cupons', { acao, codigo: candidato, itens });
       if (atual !== versao) return;
+      const desconto = resultado?.cupom?.desconto;
+      if (!Number.isSafeInteger(resultado?.subtotal) || !Number.isSafeInteger(desconto) ||
+          desconto < 0 || desconto > resultado.subtotal || resultado.cupom.codigo !== candidato) {
+        throw new Error('Não foi possível conferir o cupom. Tente novamente.');
+      }
       subtotal = resultado.subtotal;
-      codigo = resultado.cupom.codigo;
+      codigo = candidato;
       if (!guardarCupomPedido(codigo)) finalizar.href = `${destino}?cupom=${encodeURIComponent(codigo)}`;
-      mostrarDesconto(resultado.cupom.desconto);
+      mostrarDesconto(desconto);
       campo.readOnly = true;
       remover.hidden = false;
       aviso.textContent = 'Cupom aplicado.';
@@ -165,8 +170,7 @@ export function montarCupomCarrinho(money) {
       if (!candidato) campo.value = codigoSugerido;
       painel.open = true;
       codigoSugerido = '';
-      url.searchParams.delete('cupom');
-      history.replaceState(null, '', url);
+      removerCupomDaUrl();
     }
   };
 }

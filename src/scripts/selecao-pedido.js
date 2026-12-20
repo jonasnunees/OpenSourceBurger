@@ -51,8 +51,11 @@ export function readSelection(catalog) {
  * @returns {boolean} Se a seleção foi gravada na sessão.
  */
 export function saveSelection(selection) {
-  // A cópia inclui as listas de opções e independe da disponibilidade do navegador para gravar.
-  memorySelection = structuredClone(selection);
+  // Preços, nomes e descrições serão reconstruídos pelo catálogo ao restaurar.
+  memorySelection = structuredClone(selection.map(({ productId, selections, quantity, notes }) => ({
+    productId, selections, quantity,
+    notes: typeof notes === "string" ? notes.trim().slice(0, 500) : "",
+  })));
   try {
     sessionStorage.setItem(storageKey, JSON.stringify(memorySelection));
     unsaved = false;

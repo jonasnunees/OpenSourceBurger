@@ -1,3 +1,4 @@
+/** Monta a navegação com texto simples e ícones locais. */
 import { observarSessao, verificarSessao, urlLogin } from "../scripts/sessao.js";
 import { avisarLojaFechada } from '../scripts/aviso-loja-fechada.js';
 // Cria o menu compartilhado com elementos HTML, evitando repetir sua estrutura nas páginas.
@@ -20,24 +21,50 @@ const items = [
 const paginasPessoais = { "Minha Conta": "minha-conta", "Meus Cupons": "meus-cupons", "Meus Pedidos": "meus-pedidos" };
 const accountLabels = ["Minha Conta", "Meus Cupons", "Meus Pedidos"];
 
-// Cria um link real quando há destino; caso contrário, comunica que a opção ainda está indisponível.
+/**
+ * @param {string} path Traçado definido neste módulo, sem interpretar HTML.
+ * @returns {SVGElement} Ícone decorativo.
+ */
+function criarIcone(path) {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("aria-hidden", "true");
+  const shape = document.createElementNS(icon.namespaceURI, "path");
+  shape.setAttribute("d", path);
+  icon.append(shape);
+  return icon;
+}
+
+/**
+ * @param {string} label Nome do link.
+ * @param {string} href Destino configurado.
+ * @param {string} className Classe de apresentação.
+ * @returns {HTMLAnchorElement} Atalho do menu.
+ */
 function createLink(label, href, className) {
   const link = document.createElement("a");
   link.className = className;
-  if (href) {
-    link.href = href;
+  let destino;
+  try { if (href) destino = new URL(href, location.href); }
+  catch { /* Um destino inválido mantém o atalho desativado. */ }
+  if (destino && (destino.origin === location.origin || destino.href === whatsappOrderUrl) && ["http:", "https:"].includes(destino.protocol)) {
+    link.href = destino.href;
     // Os três atalhos levam ao login, mas não representam a página pessoal atualmente aberta.
-    if (!accountLabels.includes(label) && new URL(href, location.href).href === location.href) link.setAttribute("aria-current", "page");
+    if (!accountLabels.includes(label) && destino.href === location.href) link.setAttribute("aria-current", "page");
   } else {
     link.setAttribute("role", "link");
     link.setAttribute("aria-disabled", "true");
     link.title = "Em breve";
   }
-  link.append(document.createTextNode(label));
+  link.textContent = label;
   return link;
 }
 
-/** Monta uma única instância por contêiner. Destinos relativos à página atual. */
+/** Monta uma única instância por contêiner.
+ * @param {?Element} container Área do menu.
+ * @param {Object} [opcoes] Destinos opcionais.
+ * @returns {void}
+ */
 export function mountNavigation(container, { destinations = {} } = {}) {
   void avisarLojaFechada();
   destinations = {
@@ -63,7 +90,7 @@ export function mountNavigation(container, { destinations = {} } = {}) {
   trigger.setAttribute("aria-label", "Abrir menu de navegação");
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.setAttribute("aria-expanded", "false");
-  trigger.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18 M3 12h18 M3 18h18"/></svg>';
+  trigger.append(criarIcone("M3 6h18 M3 12h18 M3 18h18"));
 
 // O diálogo nativo mantém o foco dentro do menu aberto e permite fechar com Esc.
   const dialog = document.createElement("dialog");
@@ -99,13 +126,8 @@ export function mountNavigation(container, { destinations = {} } = {}) {
   for (const [label, path] of items) {
     const row = document.createElement("li");
     const link = createLink(label, destinations[label], "navigation-link");
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    icon.setAttribute("viewBox", "0 0 24 24");
-    icon.setAttribute("aria-hidden", "true");
+    const icon = criarIcone(path);
     if (label === "Área de Entrega") icon.classList.add("navigation-area-icon");
-    const shape = document.createElementNS(icon.namespaceURI, "path");
-    shape.setAttribute("d", path);
-    icon.append(shape);
     link.prepend(icon);
     row.append(link);
     list.append(row);
