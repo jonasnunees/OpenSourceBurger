@@ -1,7 +1,10 @@
+/**
+ * @file Coordena a seleção, a personalização e os cupons do carrinho.
+ * O catálogo remoto fornece os preços usados para restaurar a seleção.
+ */
 import { prepararEditor } from "./editor-personalizacao.js";
 import { alterarItem } from "./regras-personalizacao.js";
-import { criarGruposOpcoes, ajustarEscolha } from "./opcoes-produto.js";
-// Coordena o carrinho; catálogo, validação e armazenamento são compartilhados.
+import { ajustarEscolha } from "./opcoes-produto.js";
 import { mountNavigation } from "../components/navegacao.js";
 import { carregarProdutos } from "./catalogo-remoto.js";
 import { readSelection, saveSelection } from "./selecao-pedido.js";
@@ -22,6 +25,10 @@ const groups = document.querySelector("[data-cart-groups]");
 const editError = document.querySelector("[data-cart-edit-error]");
 const editPrice = document.querySelector("[data-cart-edit-price]");
 const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+/**
+ * @param {number} cents Valor em centavos.
+ * @returns {string} Valor em reais no formato brasileiro.
+ */
 const money = (cents) => currency.format(cents / 100);
 const atualizarCupom = montarCupomCarrinho(money);
 let products = [];
@@ -33,18 +40,31 @@ let editor;
 // A validação manual revela a aba do campo inválido antes de dar foco nele.
 form.noValidate = true;
 
+/**
+ * @param {string} id Identificador do produto.
+ * @returns {number} Quantidade somada de todas as variantes do produto.
+ */
 function quantityOf(id) {
   return selection.filter((item) => item.productId === id).reduce((sum, item) => sum + item.quantity, 0);
 }
 
-// Grava toda alteração; uma falha de armazenamento não impede o uso nesta página.
+/**
+ * Avisa se a alteração ficou disponível apenas na memória da página.
+ * @param {string} message Confirmação da alteração feita no carrinho.
+ * @returns {void}
+ */
 function persist(message) {
   const saved = saveSelection(selection);
   feedback.textContent = message + (saved ? "" : " Não foi possível salvar a seleção. Ela pode ser perdida ao sair desta página.");
 }
 
-// Os cartões são reconstruídos após mudanças. Devolve o foco ao controle equivalente
-// para que teclado e leitor de tela não percam a posição na lista.
+/**
+ * Reconstrói os cartões e recupera a posição do teclado após uma alteração.
+ * @param {number} [focusIndex] Índice do cartão que deve receber o foco.
+ * @param {string} [focusSelector] Seletor do controle dentro do cartão.
+ * @param {boolean} [restaurarCupom=false] Indica se deve recuperar o cupom ao carregar.
+ * @returns {void}
+ */
 function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCupom = false) {
   list.replaceChildren(...selection.map((item, index) => {
     const product = products.find((entry) => entry.id === item.productId);
@@ -67,8 +87,10 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCup
     const observation = row.querySelector("[data-cart-item-notes]");
     observation.textContent = item.notes ?? "";
     observation.hidden = !item.notes;
-    if (!options.children.length && !item.notes) observation.hidden = false;
-    if (!options.children.length && !item.notes) observation.textContent = "Sem personalizações ou observações.";
+    if (!options.children.length && !item.notes) {
+      observation.hidden = false;
+      observation.textContent = "Sem personalizações ou observações.";
+    }
     row.querySelector(".cart-quantity").setAttribute("aria-label", `Quantidade de ${product.name}, item ${index + 1}`);
     const input = row.querySelector("[data-cart-quantity]");
     input.disabled = false;
@@ -123,6 +145,9 @@ function render(focusIndex, focusSelector = "[data-cart-quantity]", restaurarCup
   }
 }
 
+/**
+ * @returns {Record<string, string[]>} Identificadores marcados por grupo, inclusive grupos vazios.
+ */
 function readChoices() {
   const product = products.find((entry) => entry.id === selection[editingIndex].productId);
   return Object.fromEntries(product.optionGroups.map((group) => [group.id,
@@ -130,11 +155,18 @@ function readChoices() {
   ]));
 }
 
-// A prévia usa a mesma validação do salvamento, incluindo quantidades e extras.
+/**
+ * Aplica as mesmas regras de quantidade e extras na prévia e na confirmação.
+ * @returns {ReturnType<typeof alterarItem>} Seleção validada com as alterações do editor.
+ */
 function updatedSelection() {
   return alterarItem(selection, editingIndex, editor.product, readChoices(), editor.readQuantity(), editor.readNotes(), editor.readCompanions(), products);
 }
 
+/**
+ * Usa a diferença entre os totais para incluir acompanhamentos na prévia.
+ * @returns {void}
+ */
 function updatePrice() {
   if (!editor) return;
   try {
@@ -150,6 +182,12 @@ function updatePrice() {
   }
 }
 
+/**
+ * Desconta as outras variantes do limite de quantidade disponível no editor.
+ * @param {number} index Posição do item na seleção.
+ * @param {HTMLElement} trigger Controle que recupera o foco ao fechar o diálogo.
+ * @returns {void}
+ */
 function openEditor(index, trigger) {
   editingIndex = index;
   returnFocus = trigger;
@@ -176,8 +214,7 @@ form.addEventListener("submit", (event) => {
   editor.revealInvalid();
   if (!form.reportValidity()) return;
   try {
-    const next = updatedSelection();
-    selection = next;
+    selection = updatedSelection();
     persist("Personalização atualizada.");
     dialog.close();
     render();
@@ -194,8 +231,10 @@ dialog.addEventListener("click", (event) => {
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
 });
 
-// A seleção só é lida após receber o catálogo. Uma falha da API não apaga itens
-// nem troca os preços atuais por valores locais de demonstração.
+/**
+ * Aguarda o catálogo antes de ler a seleção para preservar os itens se a API falhar.
+ * @returns {Promise<void>} Conclui após atualizar a tela ou oferecer nova tentativa.
+ */
 async function load() {
   if (loading) return;
   loading = true;
