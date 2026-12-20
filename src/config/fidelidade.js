@@ -1,13 +1,13 @@
-// Relaciona os prêmios aos produtos e prepara o catálogo exibido na página de fidelidade.
+/** @file Paginação e apresentação dos prêmios. A loja fornece definições de /api/premios
+ * e produtos de /api/produtos. A política de pontos permanece em módulo próprio. */
 import { loyaltyPolicy } from "./politica-de-fidelidade.js";
 import { priceRewards } from "../scripts/regras-de-fidelidade.js";
 
 // Quantidade exibida inicialmente e a cada clique em Mostrar mais prêmios.
 export const rewardsPageSize = 10;
-export { loyaltyPolicy } from "./politica-de-fidelidade.js";
+export { loyaltyPolicy };
 
-// Valores marcados com demoPrice são fictícios, baseados em pesquisa de varejo.
-// Substituir pelos preços do cliente real. Sem valor válido, o item fica indisponível.
+// Coleção de referência para chamadas sem definições explícitas. demoPrice indica valor fictício.
 // id identifica o prêmio; quantity é a quantidade; productIds relaciona produtos elegíveis.
 // optionId seleciona uma opção do produto; referencePriceCents fornece preço de referência quando não há vínculo.
 export const rewardDefinitions = [
@@ -378,9 +378,13 @@ export const rewardDefinitions = [
   }
 ];
 
-// Calcula os pontos com os preços atuais, associa uma imagem por identificador e ordena pelos pontos.
-// ?? Infinity coloca itens sem pontos válidos ao final; import.meta.url resolve imagens a partir deste arquivo.
-export function prepararPremios(products, definitions=rewardDefinitions) {
+/**
+ * Calcula os custos e resolve as imagens relativas ao módulo.
+ * @param {Object[]} products Produtos com os preços de referência.
+ * @param {Object[]} [definitions] Prêmios a apresentar.
+ * @returns {Object[]} Prêmios em ordem de pontos, com custos ausentes ao final.
+ */
+export function prepararPremios(products, definitions = rewardDefinitions) {
   return priceRewards(definitions, products, loyaltyPolicy)
     .map((reward) => ({
       ...reward,

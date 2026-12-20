@@ -1,4 +1,4 @@
-// Informações recuperadas do catálogo anterior. Preços e disponibilidade vêm da API.
+/** @file Ingredientes e sugestões de observação por ID. A API define preços e opções disponíveis. */
 export const detalhesPersonalizacao = {
   'burguer-bacon-duplo-artesanal': {
     ingredients: [

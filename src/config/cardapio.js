@@ -1,5 +1,7 @@
-// Complementa os preços compartilhados com apresentação e categorias da branch principal.
-// Os preços e as opções continuam exclusivamente em produtos.js.
+/** @file Apresentação histórica por produto (categoria, descrição e indicadores de exibição).
+ * A vitrine usa /api/produtos para os dados atuais, inclusive preços e opções.
+ * catalogImages associa IDs a caminhos relativos a este módulo para o editor
+ * e para produtos sem o campo imageUrl. */
 export const catalogPresentation = [
   {
     "id": "acai-sorvete",

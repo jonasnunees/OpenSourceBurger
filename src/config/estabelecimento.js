@@ -1,5 +1,4 @@
-// Centraliza informações do estabelecimento; não acessa elementos da página.
-// Horários vigentes são consultados em /api/atendimento, sem cópia estática.
+/** @file Endereço e contato públicos. A agenda vigente vem de /api/atendimento. */
 export const storeLocation = {
   address: "Estr. do Boqueirão, Baleia, São Pedro da Aldeia - RJ",
 };

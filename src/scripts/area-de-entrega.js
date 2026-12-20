@@ -1,31 +1,54 @@
 /** @file Cidades, bairros e taxas de entrega. */
 import { dinheiro } from "./formatacao.js";
 import { validarArea, normalizarEntrega } from './regras-entrega.js';
-let deliveryCities=[];
 import { filterNeighborhoods } from "./filtro-de-entrega.js";
 import { mountNavigation } from "../components/navegacao.js";
 
-// Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
-mountNavigation(document.querySelector("[data-navigation]"));
-
-// Guarda referências aos campos e à lista para atualizar a tela sem recarregá-la.
+const tentar = document.querySelector("[data-entrega-tentar]");
 const citySelect = document.querySelector("#cidade");
 const searchInput = document.querySelector("#buscar-bairro");
 const list = document.querySelector("#lista-bairros");
 const results = document.querySelector("#resultado-bairros");
 
+if (!citySelect || !searchInput || !list || !results || !tentar) {
+  throw new Error("Controles da área de entrega incompletos.");
+}
+
+let deliveryCities = new Map();
+let consulta = 0;
+
 /**
- * Cria as opções do seletor a partir da configuração, sem repetir cidades no HTML.
+ * Agrupa bairros por município e UF sem alterar a ordem ou as taxas em centavos.
+ * @param {Object[]} areas Resposta da API pública.
+ * @returns {Map<string, {name:string, neighborhoods:Array<{name:string, fee:number}>}>} Cidades disponíveis.
+ * @throws {Error} Quando a resposta contém uma área inválida.
+ */
+function agruparCidades(areas) {
+  if (!Array.isArray(areas)) throw new Error("Lista de áreas inválida.");
+  const cidades = new Map();
+  for (const area of areas) {
+    validarArea(area);
+    if (!area.disponivel) continue;
+    const id = JSON.stringify([normalizarEntrega(area.cidade), area.uf]);
+    if (!cidades.has(id)) {
+      cidades.set(id, { name: `${area.cidade}/${area.uf}`, neighborhoods: [] });
+    }
+    cidades.get(id).neighborhoods.push({ name: area.bairro, fee: area.taxa });
+  }
+  return cidades;
+}
+
+/**
+ * Preserva a cidade selecionada ao retornar à aba se ainda houver cobertura.
  * @returns {void}
  */
 function preencherCidades() {
-citySelect.replaceChildren();
-for (const city of deliveryCities) {
-  const option = document.createElement("option");
-  option.value = city.id;
-  option.textContent = city.name;
-  citySelect.append(option);
-}
+  const anterior = citySelect.value;
+  citySelect.replaceChildren();
+  for (const [id, city] of deliveryCities) {
+    citySelect.append(new Option(city.name, id));
+  }
+  if (deliveryCities.has(anterior)) citySelect.value = anterior;
 }
 
 /**
@@ -33,7 +56,7 @@ for (const city of deliveryCities) {
  * @returns {void}
  */
 function renderNeighborhoods() {
-  const city = deliveryCities.find(({ id }) => id === citySelect.value);
+  const city = deliveryCities.get(citySelect.value);
   const neighborhoods = filterNeighborhoods(city?.neighborhoods ?? [], searchInput.value);
   const rows = neighborhoods.map(({ name, fee }) => {
     const row = document.createElement("div");
@@ -44,7 +67,7 @@ function renderNeighborhoods() {
     row.append(neighborhood, price);
     return row;
   });
-// Substitui os resultados anteriores para não acumular linhas a cada pesquisa.
+  // Substitui os resultados anteriores para não acumular linhas a cada pesquisa.
   list.replaceChildren(...rows);
   const count = neighborhoods.length;
   results.textContent = count === 0
@@ -52,40 +75,54 @@ function renderNeighborhoods() {
     : count === 1 ? "1 bairro encontrado." : `${count} bairros encontrados.`;
 }
 
-// Mudanças na cidade ou no texto refazem a consulta; a chamada final mostra a lista inicial.
-citySelect.addEventListener("change", renderNeighborhoods);
-searchInput.addEventListener("input", renderNeighborhoods);
-let consulta=0;
 /**
- * @returns {Promise<void>}
+ * Atualiza a cobertura. Apenas a consulta mais recente pode mudar a interface.
+ * @returns {Promise<void>} Conclui com resultados, vazio confirmado ou opção de repetir.
  */
-async function carregar() {
-  const numero=++consulta;
-  citySelect.disabled=true;searchInput.disabled=true;list.replaceChildren();
-  results.textContent='Consultando bairros e taxas.';
-  const tentar=document.querySelector('[data-entrega-tentar]');tentar.hidden=true;
+async function carregarAreas() {
+  const numero = ++consulta;
+  citySelect.disabled = true;
+  searchInput.disabled = true;
+  tentar.hidden = true;
+  list.replaceChildren();
+  results.textContent = "Consultando bairros e taxas.";
+
   try {
-    const resposta=await fetch('/api/entrega',{cache:'no-store',signal:AbortSignal.timeout(10000)});
-    if(!resposta.ok) throw new Error('consulta');
-    const {dados}=await resposta.json();
-    if(!Array.isArray(dados)) throw new Error('dados');
-    dados.forEach(validarArea);
-    if(numero!==consulta) return;
-    const cidades=new Map();
-    for(const area of dados.filter(a=>a.disponivel)) {
-      const id=JSON.stringify([normalizarEntrega(area.cidade),area.uf]);
-      if(!cidades.has(id)) cidades.set(id,{id,name:`${area.cidade}/${area.uf}`,neighborhoods:[]});
-      cidades.get(id).neighborhoods.push({name:area.bairro,fee:area.taxa});
+    const resposta = await fetch("/api/entrega", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!resposta.ok) throw new Error("Entrega indisponível.");
+    const { dados } = await resposta.json();
+    if (numero !== consulta) return;
+    deliveryCities = agruparCidades(dados);
+    preencherCidades();
+    if (!deliveryCities.size) {
+      results.textContent = "Nenhuma área de entrega disponível no momento. Você pode escolher retirada.";
+      return;
     }
-    deliveryCities=[...cidades.values()];preencherCidades();
-    citySelect.disabled=false;searchInput.disabled=false;renderNeighborhoods();
-    if(!deliveryCities.length) results.textContent='Nenhuma área de entrega disponível no momento. Você pode escolher retirada.';
+    citySelect.disabled = false;
+    searchInput.disabled = false;
+    renderNeighborhoods();
   } catch {
-    if(numero!==consulta) return;
-    deliveryCities=[];citySelect.replaceChildren();results.textContent='Não foi possível consultar os bairros e taxas.';tentar.hidden=false;
+    if (numero !== consulta) return;
+    deliveryCities.clear();
+    citySelect.replaceChildren();
+    results.textContent = "Não foi possível consultar os bairros e taxas.";
+    tentar.hidden = false;
   }
 }
-document.querySelector('[data-entrega-tentar]').addEventListener('click',()=>void carregar());
-window.addEventListener('pageshow',()=>void carregar());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)void carregar();else consulta++;});
-void carregar();
+
+mountNavigation(document.querySelector("[data-navigation]"));
+// A pesquisa usa a lista já validada, sem consultar a API a cada tecla.
+citySelect.addEventListener("change", renderNeighborhoods);
+searchInput.addEventListener("input", renderNeighborhoods);
+tentar.addEventListener("click", carregarAreas);
+window.addEventListener("pageshow", (evento) => {
+  if (evento.persisted) void carregarAreas();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) consulta++;
+  else void carregarAreas();
+});
+void carregarAreas();

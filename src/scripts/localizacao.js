@@ -1,15 +1,18 @@
-// Preenche endereço, rota e mapa a partir da configuração compartilhada.
+/** @file Preenche endereço, rota e mapa a partir da configuração compartilhada. */
 import { storeLocation, storeDirectionsUrl, storeMapUrl } from "../config/estabelecimento.js";
 import { mountNavigation } from "../components/navegacao.js";
 
-// Insere o menu no contêiner marcado no HTML. Os destinos comuns são resolvidos pelo componente.
-mountNavigation(document.querySelector("[data-navigation]"));
-
-// textContent insere o endereço como texto, sem interpretá-lo como código HTML.
-document.querySelector(".location-address").textContent = storeLocation.address;
-
-// Substitui o espaço reservado por um link de rota, preservando o texto e o aviso de nova aba.
+const endereco = document.querySelector(".location-address");
 const routeContainer = document.querySelector("[data-location-route]");
+const mapa = document.querySelector("[data-location-map]");
+if (!endereco || !routeContainer || !mapa) {
+  throw new Error("A página de localização exige endereço, rota e mapa.");
+}
+
+mountNavigation(document.querySelector("[data-navigation]"));
+endereco.textContent = storeLocation.address;
+
+// Preserva o texto da rota e o aviso acessível de abertura em nova aba.
 const routeLink = document.createElement("a");
 routeLink.className = "location-route";
 routeLink.href = storeDirectionsUrl;
@@ -26,4 +29,4 @@ map.src = storeMapUrl;
 map.loading = "lazy";
 map.referrerPolicy = "strict-origin-when-cross-origin";
 map.allowFullscreen = true;
-document.querySelector("[data-location-map]").replaceChildren(map);
+mapa.replaceChildren(map);

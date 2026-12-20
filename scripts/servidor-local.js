@@ -1,3 +1,4 @@
+/** @file Serve somente arquivos públicos e encaminha as APIs no endereço local. */
 import { securityHeaders } from "../server/cabecalhos.js";
 import { createServer } from "node:http";
 import { readFile, realpath } from "node:fs/promises";
@@ -10,7 +11,17 @@ import entrega from '../api/entrega.js';
 import premios from '../api/premios.js';
 import cep from '../api/cep.js';
 
-const raiz = await realpath(process.cwd());
+import { fileURLToPath } from "node:url";
+
+const raiz = await realpath(fileURLToPath(new URL("../", import.meta.url)));
+const rotas = new Map([
+  ["/api/atendimento", atendimento],
+  ["/api/entrega", entrega],
+  ["/api/premios", premios],
+  ["/api/cep", cep],
+  ["/api/produtos", listarProdutos],
+  ["/api/conexao", verificarConexao],
+]);
 const tipos = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8", ".json": "application/json",
@@ -20,24 +31,19 @@ const tipos = {
 
 // A mesma rota funciona localmente e como função na Vercel.
 // A lista de caminhos públicos impede baixar credenciais ou código do backend.
-const servidor = createServer(async (requisicao, resposta) => {
+/**
+ * Aguarda cada API para tratar também falhas assíncronas sem expor detalhes internos.
+ * @param {import("node:http").IncomingMessage} requisicao Pedido recebido.
+ * @param {import("node:http").ServerResponse} resposta Resposta HTTP local.
+ * @returns {Promise<void>} Conclusão do atendimento.
+ */
+async function responder(requisicao, resposta) {
   for (const [name, value] of Object.entries(securityHeaders)) resposta.setHeader(name, value);
   try {
     const caminho = decodeURIComponent(new URL(requisicao.url, "http://localhost").pathname);
-    if(caminho==='/api/atendimento') return atendimento(requisicao,resposta);
-    if(caminho==='/api/entrega') return entrega(requisicao,resposta);
-    if(caminho==='/api/premios') return premios(requisicao,resposta);
-    if(caminho==='/api/cep') return cep(requisicao,resposta);
-    if (caminho.startsWith("/api/auth/")) {
-      await cadastro(requisicao, resposta);
-      return;
-    }
-    if (caminho === "/api/produtos") {
-      await listarProdutos(requisicao, resposta);
-      return;
-    }
-    if (caminho === "/api/conexao") {
-      await verificarConexao(requisicao, resposta);
+    const api = caminho.startsWith("/api/auth/") ? cadastro : rotas.get(caminho);
+    if (api) {
+      await api(requisicao, resposta);
       return;
     }
     if (!["GET", "HEAD"].includes(requisicao.method)) {
@@ -64,9 +70,20 @@ const servidor = createServer(async (requisicao, resposta) => {
       "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store",
     });
     resposta.end(requisicao.method === "HEAD" ? undefined : dados);
-  } catch {
-    resposta.writeHead(404).end();
+  } catch (erro) {
+    if (resposta.headersSent) return resposta.destroy();
+    const ausente = erro instanceof URIError || ["ENOENT", "ENOTDIR", "EISDIR"].includes(erro?.code);
+    if (!ausente) console.error("Falha interna ao atender uma requisição local.");
+    resposta.writeHead(ausente ? 404 : 500).end();
   }
+}
+
+const servidor = createServer(responder);
+servidor.on("error", (erro) => {
+  console.error(erro.code === "EADDRINUSE"
+    ? "Porta em uso. Escolha outra porta em PORT."
+    : "Não foi possível iniciar o servidor local.");
+  process.exitCode = 1;
 });
 
 // O acesso fica no próprio computador; PORT permite evitar uma porta ocupada.
