@@ -1,3 +1,4 @@
+/** Prepara a finalização, revisa os dados e acompanha o registro e a situação do pedido. */
 import { mountNavigation } from '../components/navegacao.js';
 import { carregarProdutos } from './catalogo-remoto.js';
 import { readSelection, saveSelection } from './selecao-pedido.js';
@@ -12,8 +13,20 @@ import { normalizarCodigo } from './regras-cupons.js';
 import { consultarSituacaoAtendimento } from './aviso-loja-fechada.js';
 
 mountNavigation(document.querySelector('[data-navigation]'));
+/**
+ * Busca um elemento da finalização.
+ * @param {string} seletor Seletor CSS.
+ * @returns {?Element} Elemento encontrado.
+ */
 const $=seletor=>document.querySelector(seletor);
-const form=$('[data-formulario]'), campo=nome=>form.elements.namedItem(nome);
+const form=$('[data-formulario]');
+if (!form) throw new Error('Falta o formulário de finalização.');
+/**
+ * Localiza um campo pelo nome, inclusive grupos de opções.
+ * @param {string} nome Nome do campo.
+ * @returns {Element|RadioNodeList|null} Controle ou grupo encontrado.
+ */
+const campo=nome=>form.elements.namedItem(nome);
 const escolha=$('[data-identificar-pedido]');
 const resultado=$('[data-resultado]');
 const etapasPedido=$('[data-etapas-pedido]');
@@ -27,12 +40,26 @@ let sessao='verificando', identificacao, inicializado=false;
 let enderecosCarregados=false, cadastrandoEndereco=false, enderecoConfirmado;
 let lerResgate=()=>null;
 let cupom='';
+/**
+ * Atualiza a orientação principal.
+ * @param {string} texto Mensagem ao cliente.
+ */
 const aviso=texto=>{$('[data-aviso]').textContent=texto;};
 const avisoRevisao=$('[data-aviso-revisao]');
 const avisoRegistro=$('[data-aviso-registro]');
 const avisoAtendimento=$('[data-aviso-atendimento]');
+/**
+ * Compara dados serializáveis na ordem recebida.
+ * @param {*} a Primeiro valor.
+ * @param {*} b Segundo valor.
+ * @returns {boolean} Se as representações coincidem.
+ */
 const igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
+/**
+ * Informa fechamento sem impedir a consulta do pedido.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function atualizarAvisoAtendimento() {
   const atual=geracao;
   avisoAtendimento.textContent='';
@@ -49,16 +76,28 @@ async function atualizarAvisoAtendimento() {
 
 // Só guardamos a capacidade aleatória de consultar esta tentativa. Nome, endereço e
 // comprovante permanecem na memória; o segredo nunca entra em URL ou mensagem.
+/**
+ * Guarda a identificação necessária para retomar o envio.
+ * @returns {boolean} Se foi possível gravar.
+ */
 function guardarTentativa() {
   try { sessionStorage.setItem(chaveLocal,JSON.stringify(tentativa)); return true; }
   catch { return false; }
 }
+/**
+ * Descarta tentativas incompletas ou inválidas.
+ * @returns {?Object} Tentativa recuperável.
+ */
 function lerTentativa() {
   try {
     const t=JSON.parse(sessionStorage.getItem(chaveLocal));
     return /^[a-f0-9-]{36}$/.test(t?.chave) && /^[a-f0-9]{64}$/.test(t?.segredo) && ['conta','visitante'].includes(t?.identificacao) ? t : null;
   } catch { return null; }
 }
+/**
+ * Controla os campos conforme a operação e a sessão.
+ * @param {boolean} valor Indica operação em curso.
+ */
 function bloquear(valor) {
   ocupado=valor;
   const aguardaSessao=['verificando','erro'].includes(sessao)
@@ -70,6 +109,7 @@ function bloquear(valor) {
   $('[data-retomar]').disabled=valor;
   form.setAttribute('aria-busy',String(valor));
 }
+/** Descarta uma revisão quando os dados mudam. */
 function invalidar() {
   revisao=null;
   $('[data-revisao]').hidden=true;
@@ -77,6 +117,7 @@ function invalidar() {
   avisoRevisao.textContent='';
   avisoRegistro.textContent='';
 }
+/** Ajusta os campos à modalidade e ao pagamento escolhidos. */
 function atualizarCampos() {
   const entrega=campo('modalidade').value==='entrega';
   const conta=identificacao==='conta';
@@ -102,6 +143,7 @@ function atualizarCampos() {
 for(const nome of bandeiras) campo('bandeira').add(new Option(nome,nome));
 form.addEventListener('input',()=>{cepGeracao++; invalidar(); atualizarCampos();});
 form.addEventListener('change',()=>{invalidar(); atualizarCampos();});
+/** Sugere o nome do cliente para a entrega. */
 function sugerirDestinatario() {
   if(identificacao==='visitante' && campo('modalidade').value==='entrega' && !campo('destinatario').value.trim()) {
     campo('destinatario').value=campo('nome').value.trim();
@@ -110,6 +152,10 @@ function sugerirDestinatario() {
 campo('modalidade').addEventListener('change',sugerirDestinatario);
 campo('nome').addEventListener('change',sugerirDestinatario);
 
+/**
+ * Busca contato e endereços para a visita atual.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function carregarConta() {
   const atual=geracao;
   $('[data-carregar-conta]').hidden=true;
@@ -130,6 +176,11 @@ async function carregarConta() {
   }
   finally { if(atual===geracao) bloquear(false); }
 }
+/**
+ * Monta as opções e prioriza a escolha anterior.
+ * @param {Object[]} lista Endereços disponíveis.
+ * @param {string} [selecionado] Identificador escolhido.
+ */
 function mostrarEnderecos(lista, selecionado) {
   enderecos=lista;
   enderecosCarregados=true;
@@ -140,6 +191,7 @@ function mostrarEnderecos(lista, selecionado) {
   campo('salvo').value=selecionado ?? lista.find(e=>e.is_primary)?.id ?? lista[0]?.id ?? '';
   mostrarEnderecoSelecionado();
 }
+/** Apresenta os dados do endereço escolhido. */
 function mostrarEnderecoSelecionado() {
   const dados=enderecos.find(e=>e.id===campo('salvo').value)?.data;
   $('[data-endereco-resumo]').textContent=dados ? [
@@ -152,6 +204,10 @@ function mostrarEnderecoSelecionado() {
     : '';
   atualizarCampos();
 }
+/**
+ * Coleta os campos do endereço digitado.
+ * @returns {Object} Valores informados.
+ */
 const lerEnderecoManual=()=>Object.fromEntries(Object.keys(camposEndereco).map(nome=>[nome,campo(nome).value]));
 campo('salvo').addEventListener('change',()=>{
   enderecoConfirmado=undefined;
@@ -223,6 +279,7 @@ $('[data-salvar-endereco]').addEventListener('click',async()=>{
     }
   }
 });
+/** Remove os dados de entrega da conta anterior. */
 function limparEnderecos() {
   enderecos=[];
   enderecosCarregados=cadastrandoEndereco=false;
@@ -247,6 +304,10 @@ $('[data-cep]').addEventListener('click',async()=>{
     invalidar(); mensagem.textContent='Confira os dados. Você pode corrigir todos os campos.';
   } catch { if(atual===cepGeracao && pagina===geracao) mensagem.textContent='Consulta indisponível. Preencha o endereço manualmente.'; }
 });
+/**
+ * Reúne os dados que o servidor vai revisar.
+ * @returns {Object} Entrada do pedido.
+ */
 function lerEntrada() {
   const e={identificacao,nome:campo('nome').value,telefone:campo('telefone').value,modalidade:campo('modalidade').value,itens,observacoes:campo('observacoes').value,pagamento:{forma:campo('forma').value}};
   if(e.modalidade==='entrega') {
@@ -306,6 +367,11 @@ $('[data-editar-pedido]').addEventListener('click',()=>{
 
 // O carrinho pode ter recebido itens em outra página. Retira apenas as quantidades
 // comprovadamente enviadas; uma falha de catálogo ou armazenamento preserva a seleção.
+/**
+ * Remove apenas os itens enviados após a confirmação.
+ * @param {Object} pedido Pedido registrado.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function limparEnviados(pedido) {
   if(tentativa.limpo) { $('[data-limpeza]').textContent='Os itens registrados foram retirados do carrinho.'; return; }
   if(tentativa.limpezaIniciada) { $('[data-limpeza]').textContent='Confira o carrinho antes de outro pedido. A atualização anterior pode ter sido interrompida.'; return; }
@@ -328,6 +394,10 @@ async function limparEnviados(pedido) {
     $('[data-limpeza]').textContent='Os itens registrados foram retirados do carrinho.';
   } catch { $('[data-limpeza]').textContent='O pedido está registrado, mas não foi possível atualizar o carrinho. Confira-o antes de fazer outro pedido.'; }
 }
+/**
+ * Representa as etapas da modalidade escolhida.
+ * @param {Object} pedido Pedido consultado.
+ */
 function mostrarAndamento(pedido) {
   pedidoExibido=pedido;
   falhaAndamento.textContent='';
@@ -353,12 +423,20 @@ function mostrarAndamento(pedido) {
   situacaoPedido.textContent=texto;
   $('[data-orientacao-envio]').hidden=pedido.situacao!=='registrado';
 }
+/**
+ * Agenda a próxima consulta enquanto o acompanhamento estiver ativo.
+ * @param {number} [atraso] Espera em milissegundos.
+ */
 function agendarAndamento(atraso=intervaloAndamento) {
   clearTimeout(timerAndamento);
   if(document.hidden || resultado.hidden || !pedidoExibido || consultaAndamento
     || ['concluido','cancelado'].includes(pedidoExibido.situacao)) return;
   timerAndamento=setTimeout(atualizarAndamento,atraso);
 }
+/**
+ * Consulta a situação preservando o último resultado em falhas temporárias.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function atualizarAndamento() {
   if(document.hidden || resultado.hidden) return;
   if(tentativa.identificacao==='conta' && sessao!=='autenticado') {
@@ -389,6 +467,7 @@ async function atualizarAndamento() {
     }
   }
 }
+/** Encerra o acompanhamento e descarta a referência ao pedido. */
 function limparAndamento() {
   clearTimeout(timerAndamento);
   consultaAndamento=null;
@@ -399,6 +478,12 @@ function limparAndamento() {
 }
 document.addEventListener('visibilitychange',()=>agendarAndamento(0));
 
+/**
+ * Apresenta o comprovante após o registro.
+ * @param {Object} pedido Pedido confirmado pelo servidor.
+ * @param {boolean} [abrir] Indica abertura do WhatsApp.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function mostrarPedido(pedido, abrir=false) {
   const pagina=geracao;
   incerto=false; form.hidden=true; $('[data-revisao]').hidden=true; $('[data-retomar]').hidden=true;
@@ -441,6 +526,10 @@ $('[data-registrar]').addEventListener('click',async()=>{
     $('[data-retomar]').focus();
   } finally { if(atual===geracao) bloquear(false); }
 });
+/**
+ * Consulta a tentativa anterior antes de permitir novo envio.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function retomar() {
   if(ocupado || !tentativa) return;
   if(tentativa.identificacao==='conta' && sessao!=='autenticado') {
@@ -454,7 +543,9 @@ async function retomar() {
     if(r.pedido) await mostrarPedido(r.pedido);
     else {
       incerto=false;
-      invalidar(); await preparar();
+      invalidar();
+      // Só substitui o aviso se o formulário desta visita estiver pronto.
+      if (!(await preparar()) || atual !== geracao) return;
       if(identificacao==='visitante') aviso('Nenhum registro encontrado para esta tentativa. Confira os dados e revise novamente.');
     }
   } catch(e) { if(atual===geracao) aviso(e.message+' Nenhum novo pedido será enviado. Se necessário, entre na mesma conta para consultar.'); }
@@ -469,24 +560,55 @@ $('[data-voltar-inicio]').addEventListener('click',evento=>{
     aviso('Não foi possível encerrar o acesso a esta tentativa.');
   }
 });
+/**
+ * Separa erros da consulta do catálogo das falhas posteriores.
+ * @param {boolean} [visitanteEscolhido] Indica escolha explícita de visitante.
+ * @returns {Promise<boolean>} Se o formulário ficou disponível.
+ */
 async function preparar(visitanteEscolhido=false) {
   const atual=geracao;
-  const produtos=await carregarProdutos();
-  if(atual!==geracao) return;
+  let produtos;
+  // Só a consulta remota pode atribuir a falha ao catálogo.
+  try {
+    produtos=await carregarProdutos();
+  } catch {
+    if(atual===geracao) mostrarFalhaCatalogo();
+    return false;
+  }
+  if(atual!==geracao) return false;
+  try {
+    return await prepararFormulario(produtos, visitanteEscolhido, atual);
+  } catch {
+    if(atual===geracao) {
+      form.hidden=true;
+      aviso('Não foi possível preparar a finalização. Recarregue a página para tentar novamente.');
+    }
+    return false;
+  }
+}
+
+/**
+ * Restaura itens e prepara os campos conforme a identificação.
+ * @param {Object[]} produtos Catálogo atual.
+ * @param {boolean} visitanteEscolhido Escolha explícita.
+ * @param {number} atual Geração da visita.
+ * @returns {Promise<boolean>} Se a visita ainda pode exibir o formulário.
+ */
+async function prepararFormulario(produtos, visitanteEscolhido, atual) {
   itens=readSelection(produtos);
   if(sessao==='verificando') await verificarSessao();
-  if(atual!==geracao || !['autenticado','visitante','pendente'].includes(sessao)) return;
+  if(atual!==geracao || !['autenticado','visitante','pendente'].includes(sessao)) return false;
   if(!tentativa && sessao!=='autenticado' && !visitanteEscolhido) {
     cupom='';
     guardarCupomPedido('');
     aviso('');
     escolha.hidden=false;
-    return;
+    return false;
   }
   identificacao=tentativa?.identificacao ?? (sessao==='autenticado'?'conta':'visitante');
   const conta=identificacao==='conta';
   const prepararResgate=await montarResgate(form,produtos,conta);
-  if(atual!==geracao || (conta && sessao!=='autenticado')) return;
+  if(atual!==geracao || (conta && sessao!=='autenticado')) return false;
   lerResgate=prepararResgate();
   escolha.hidden=true;
   $('[data-identificacao]').textContent=conta?'Pedido vinculado à sua conta.':'Pedido como visitante.';
@@ -494,7 +616,9 @@ async function preparar(visitanteEscolhido=false) {
   form.hidden=false; atualizarCampos(); bloquear(false);
   if(conta) await carregarConta();
   else aviso('Preencha os dados e revise os valores.');
+  return atual===geracao && !form.hidden;
 }
+/** Orienta a recarga quando o catálogo não está disponível. */
 function mostrarFalhaCatalogo() {
   aviso('Não foi possível carregar o catálogo. Recarregue a página; sua seleção foi preservada.');
 }
@@ -503,13 +627,12 @@ $('[data-continuar-visitante]').addEventListener('click',async ()=>{
   escolha.hidden=true;
   aviso('Preparando finalização.');
   const atual=geracao;
-  try {
-    await preparar(true);
-    if(atual===geracao && identificacao==='visitante' && !form.hidden) campo('nome').focus();
-  } catch {
-    if(atual===geracao) mostrarFalhaCatalogo();
-  }
+  if(await preparar(true) && atual===geracao && identificacao==='visitante' && !form.hidden) campo('nome').focus();
 });
+/**
+ * Confere a sessão antes de retomar ou iniciar a finalização.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function iniciar() {
   inicializado=false;
   escolha.hidden=true;
@@ -535,7 +658,7 @@ async function iniciar() {
     await retomar();
   }
   else if(conta) {
-    try { await preparar(); } catch { if(atual===geracao) mostrarFalhaCatalogo(); }
+    await preparar();
   } else {
     aviso('');
     escolha.hidden=false;

@@ -1,4 +1,4 @@
-// Compartilha a seleção entre cardápio e promoções, sem depender dos elementos da tela.
+/** Compartilha a seleção entre páginas e mantém uma cópia em memória quando a gravação falha. */
 import { prepareItem } from "./regras-cardapio.js";
 
 const storageKey = "open-source-burger:selecao:v1";
@@ -6,6 +6,11 @@ let memorySelection = [];
 let unsaved = false;
 
 // Nunca confia nos preços salvos: revalida as opções e usa o preço atual do produto.
+/**
+ * Restaura itens válidos com preços atuais e sem expor a cópia interna.
+ * @param {Object[]} catalog Catálogo atualizado.
+ * @returns {Object[]} Itens editáveis do carrinho.
+ */
 export function readSelection(catalog) {
   if (!Array.isArray(catalog)) throw new TypeError("Informe o catálogo atualizado para restaurar a seleção.");
   let saved = memorySelection;
@@ -35,14 +40,21 @@ export function readSelection(catalog) {
       } catch { /* Descarta apenas o item removido, inválido ou indisponível. */ }
     }
   }
-  memorySelection = restored;
+  // O carrinho pode editar quantidades e opções antes de salvar novamente.
+  memorySelection = structuredClone(restored);
   return restored;
 }
 
+/**
+ * Preserva a seleção nesta página mesmo se a gravação falhar.
+ * @param {Object[]} selection Itens atuais.
+ * @returns {boolean} Se a seleção foi gravada na sessão.
+ */
 export function saveSelection(selection) {
-  memorySelection = selection;
+  // A cópia inclui as listas de opções e independe da disponibilidade do navegador para gravar.
+  memorySelection = structuredClone(selection);
   try {
-    sessionStorage.setItem(storageKey, JSON.stringify(selection));
+    sessionStorage.setItem(storageKey, JSON.stringify(memorySelection));
     unsaved = false;
     return true;
   } catch {

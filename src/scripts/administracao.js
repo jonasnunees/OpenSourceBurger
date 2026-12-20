@@ -1,3 +1,4 @@
+/** Coordena as abas, as consultas e as ações do painel administrativo. */
 import "../components/campo-senha.js";
 import { carregarCampanhas, limparCampanhas, iniciarSuspensaoCupons } from './campanhas.js';
 import { iniciarAtendimento, preencherAtendimento, limparAtendimento } from './atendimento-administrativo.js';
@@ -11,19 +12,46 @@ import { solicitarAuth, encerrarSessao } from './sessao.js';
 import { dinheiro } from './mensagem-pedido.js';
 import { situacoesPedido, proximasSituacoes, precoEmCentavos } from './regras-administracao.js';
 
+/**
+ * Busca um elemento do painel.
+ * @param {string} seletor Seletor CSS.
+ * @returns {?Element} Elemento encontrado.
+ */
 const $ = seletor => document.querySelector(seletor);
+/**
+ * Exibe texto simples no painel.
+ * @param {string} seletor Destino.
+ * @param {*} valor Conteúdo.
+ * @param {Node} [raiz] Raiz de busca.
+ */
 const texto = (seletor, valor, raiz = document) => { raiz.querySelector(seletor).textContent = valor ?? ''; };
+/**
+ * Formata um instante no fuso da loja.
+ * @param {string} valor Data do servidor.
+ * @returns {string} Data local.
+ */
 const data = valor => new Date(valor).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+/**
+ * Define a data inicial dos filtros.
+ * @returns {string} Dia da loja.
+ */
 const hoje = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
 const conteudo = $('[data-admin-conteudo]'), acesso = $('[data-admin-acesso]');
 const detalhes = $('[data-admin-detalhes]'), confirmacao = $('[data-admin-confirmacao]');
 const listaAbas = $('[data-admin-abas]');
+if (!listaAbas) throw new Error("Falta a lista de abas administrativas.");
 const abas = [...listaAbas.querySelectorAll('[role="tab"]')];
+if (!abas.length) throw new Error("Nenhuma aba administrativa encontrada.");
 let abaAtiva = abas[0];
+let verificandoAcesso = false;
 let geracao = 0, pagina = 0, paginaAuditoria = 0, papel, ocupado = false, pendente, produtos = [], equipe = [];
 let atualizando = false, inicializado = false;
 let maisPedidos = false, maisAuditoria = false;
 
+/**
+ * Sincroniza o painel visível e a navegação por teclado.
+ * @param {HTMLElement} aba Aba escolhida.
+ */
 function selecionarAba(aba) {
   abaAtiva = aba;
   for (const botao of abas) {
@@ -61,6 +89,7 @@ listaAbas.addEventListener('keydown', evento => {
 });
 
 // Dados pessoais ficam somente na memória e são removidos ao ocultar ou sair da página.
+/** Invalida consultas e remove dados pessoais ao abandonar a visita. */
 function limpar() {
   limparCampanhas();
   limparAtendimento();
@@ -69,7 +98,7 @@ function limpar() {
   limparCadastroProdutos();
   limparPromocoes();
   limparPremios();
-  geracao++; papel = null; inicializado = false; atualizando = false;
+  geracao++; verificandoAcesso = false; papel = null; inicializado = false; atualizando = false;
   ocupado = false;
   conteudo.hidden = true;
   detalhes.close(); confirmacao.close(); pendente = null;
@@ -85,12 +114,21 @@ function limpar() {
   $('#senha-equipe').type = 'password';
     for (const campo of ['cupom','situacao','data','modalidade','subtotal','taxa','total','pagamento','troco']) texto(`[data-detalhes-${campo}]`, '');
 }
+/**
+ * Limpa dados restritos e decide quais opções de recuperação mostrar.
+ * @param {Error} e Falha recebida.
+ * @param {Object} [opcoes] Preferências de aviso e nova tentativa.
+ */
 function erro(e, { silencioso = false, tentar = false } = {}) {
   limpar(); acesso.hidden = false; bloquear(false);
   $('[data-admin-erro]').hidden = silencioso;
   texto('[data-admin-erro]', silencioso ? '' : e.message);
   $('[data-admin-tentar]').hidden = !tentar;
 }
+/**
+ * Evita ações concorrentes e restaura os limites da paginação.
+ * @param {boolean} valor Indica operação em curso.
+ */
 function bloquear(valor) {
   ocupado = valor;
   for (const campo of document.querySelectorAll('fieldset, button:not([role="tab"]), [data-admin-busca-produtos], #situacao-produtos, [data-produto-precos] input, [data-opcoes-produto], [data-opcoes-grupo]')) campo.disabled = valor;
@@ -103,13 +141,33 @@ function bloquear(valor) {
     $('[data-auditoria-proxima]').disabled = !maisAuditoria;
   }
 }
+/**
+ * Extrai o resultado da ação administrativa.
+ * @param {string} acao Operação solicitada.
+ * @param {Object} [dados] Parâmetros da operação.
+ * @returns {Promise<*>} Resultado do servidor.
+ */
 async function api(acao, dados = {}) {
   const { resultado } = await solicitarAuth('administracao', { acao, ...dados });
   return resultado;
 }
+/**
+ * Lê o intervalo do filtro de pedidos.
+ * @returns {Object} Datas de início e fim.
+ */
 function periodo() { return { inicio: $('#pedidos-inicio').value, fim: $('#pedidos-fim').value }; }
+/**
+ * Mantém a data original disponível para leitura automática.
+ * @param {HTMLTimeElement} elemento Destino.
+ * @param {string} valor Instante original.
+ */
 function tempo(elemento, valor) { elemento.dateTime = valor; elemento.textContent = data(valor); }
 
+/**
+ * Atualiza pedidos e resumo da página vigente.
+ * @param {number} [versao] Geração da consulta.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function carregarPedidos(versao = geracao) {
   const pedidos = await api('pedidos', { ...periodo(), situacao: $('#pedidos-situacao').value, pagina });
   if (versao !== geracao) return;
@@ -141,6 +199,7 @@ async function carregarPedidos(versao = geracao) {
     }
   }
 }
+/** Filtra os produtos já carregados sem consultar o servidor. */
 function renderizarProdutos() {
   const busca = $('#busca-produtos').value.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
   const lista = $('[data-admin-produtos]'); lista.replaceChildren();
@@ -187,6 +246,11 @@ function renderizarProdutos() {
     ? `${visiveis.length} de ${produtos.length} produto(s) encontrado(s).${visiveis.length ? '' : ' Altere a busca ou a situação de venda.'}`
     : 'Nenhum produto cadastrado.');
 }
+/**
+ * Confere a geração após cada consulta antes de atualizar o painel.
+ * @param {number} versao Geração que iniciou a carga.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function carregarAdministracao(versao) {
   const [premios,catalogo]=await Promise.all([api('premios'),carregarProdutos()]);if(versao!==geracao)return;preencherPremios(premios,catalogo);
   const ofertas=await api('promocoes');if(versao!==geracao)return;preencherPromocoes(ofertas);
@@ -202,8 +266,10 @@ async function carregarAdministracao(versao) {
   const atendimento = await api('atendimento');
   if (versao !== geracao) return;
   preencherAtendimento(atendimento);
-  produtos = await api('produtos');
-  if (versao !== geracao) { produtos = []; return; }
+  // Uma resposta antiga não pode nem limpar os produtos de uma visita mais recente.
+  const novosProdutos = await api('produtos');
+  if (versao !== geracao) return;
+  produtos = novosProdutos;
   renderizarProdutos();
   const resultado = await api('equipe');
   if (versao !== geracao) return;
@@ -216,6 +282,11 @@ async function carregarAdministracao(versao) {
   }
   await carregarAuditoria(versao);
 }
+/**
+ * Exibe uma página de operações administrativas.
+ * @param {number} [versao] Geração da consulta.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function carregarAuditoria(versao = geracao) {
   const eventos = await api('auditoria', { pagina:paginaAuditoria });
   if (versao !== geracao) return;
@@ -230,10 +301,16 @@ async function carregarAuditoria(versao = geracao) {
   $('[data-auditoria-proxima]').disabled = eventos.length <= 50;
   texto('[data-auditoria-pagina]', `Página ${paginaAuditoria + 1}${eventos.length ? '' : ' · Nenhuma operação encontrada'}`);
 }
+/**
+ * Inicia uma nova geração para descartar respostas da carga anterior.
+ * @param {boolean} [aposLogin] Permite informar uma recusa após login explícito.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function carregar(aposLogin = false) {
   if (ocupado || atualizando || document.hidden) return;
   atualizando = true;
   const versao = ++geracao;
+  verificandoAcesso = false;
   $('[data-admin-erro]').hidden = true; $('[data-admin-tentar]').hidden = true;
   texto('[data-admin-mensagem]', 'Verificando acesso e consultando pedidos.');
   bloquear(true);
@@ -260,6 +337,11 @@ async function carregar(aposLogin = false) {
   }
   finally { if (versao === geracao) { if (ocupado) bloquear(false); atualizando = false; } }
 }
+/**
+ * Consulta os detalhes sem misturar visitas diferentes.
+ * @param {number} numero Número do pedido.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function abrirPedido(numero) {
   if (ocupado || atualizando) return;
   const versao = geracao; bloquear(true);
@@ -270,6 +352,10 @@ async function abrirPedido(numero) {
   } catch(e) { if (versao === geracao) erro(e); }
   finally { if (versao === geracao) { bloquear(false); $('[data-admin-anterior]').disabled = pagina === 0; } }
 }
+/**
+ * Monta os dados e as ações disponíveis do pedido.
+ * @param {Object} pedido Detalhes autorizados.
+ */
 function preencherDetalhes(pedido) {
   const d = pedido.dados;
   texto('[data-detalhes-cupom]', d.cupom ? `${d.cupom.codigo}: ${dinheiro(d.cupom.desconto)}` : 'Sem cupom');
@@ -312,6 +398,11 @@ function preencherDetalhes(pedido) {
     botao.addEventListener('click', () => preparar({ acao:'situacao', numero:pedido.numero, versao:pedido.versao, situacao, motivo:'' }, `Pedido #${pedido.numero}: ${situacoesPedido[situacao]}?`)); acoes.append(botao);
   }
 }
+/**
+ * Guarda a operação até a confirmação do usuário.
+ * @param {Object} operacao Dados da alteração.
+ * @param {string} resumo Explicação apresentada.
+ */
 function preparar(operacao, resumo) {
   if (ocupado || atualizando) return;
   pendente = { ...operacao, chave:crypto.randomUUID() };
@@ -372,9 +463,19 @@ $('[data-admin-login]').addEventListener('submit', async e => {
 $('[data-admin-sair]').addEventListener('click', async () => {
   if (ocupado) return;
   limpar(); acesso.hidden = false; bloquear(true);
-  try { await encerrarSessao(); $('[data-admin-erro]').hidden = true; $('[data-admin-tentar]').hidden = true; $('[data-admin-repetir-saida]').hidden = true; }
-  catch(e) { erro(e); $('[data-admin-repetir-saida]').hidden = false; }
-  finally { bloquear(false); }
+  const versao = geracao;
+  try {
+    await encerrarSessao();
+    if (versao !== geracao) return;
+    $('[data-admin-erro]').hidden = true;
+    $('[data-admin-tentar]').hidden = true;
+    $('[data-admin-repetir-saida]').hidden = true;
+  } catch(e) {
+    if (versao !== geracao) return;
+    erro(e);
+    $('[data-admin-repetir-saida]').hidden = false;
+  }
+  finally { if (versao === geracao) bloquear(false); }
 });
 $('[data-admin-repetir-saida]').addEventListener('click', () => $('[data-admin-sair]').click());
 $('[data-admin-filtros]').addEventListener('submit', e => { e.preventDefault(); pagina = 0; void carregar(); });
@@ -465,12 +566,22 @@ for (const dialogo of [detalhes,confirmacao]) dialogo.addEventListener('cancel',
 
 // Ao retornar pelo histórico, foco ou outra aba, conferir novamente a autorização.
 // Enquanto visível, a consulta de permissão detecta revogação sem carregar pedidos repetidamente.
+/**
+ * Revalida a permissão sem recarregar pedidos a cada foco.
+ * @returns {Promise<void>} Conclui a atualização.
+ */
 async function conferirAcesso() {
-  if (document.hidden) return;
+  // Foco e temporizador podem disparar juntos durante a mesma visita.
+  if (document.hidden || verificandoAcesso) return;
   if (!inicializado) { await carregar(); return; }
   const versao = geracao;
-  try { const sessao = await api('sessao'); if (versao !== geracao) return; if (papel && sessao.permissao !== papel) { limpar(); await carregar(); } }
-  catch(e) { if (versao === geracao) erro(e); }
+  verificandoAcesso = true;
+  try {
+    const sessao = await api('sessao');
+    if (versao !== geracao) return;
+    if (papel && sessao.permissao !== papel) { limpar(); await carregar(); }
+  } catch(e) { if (versao === geracao) erro(e); }
+  finally { if (versao === geracao) verificandoAcesso = false; }
 }
 window.addEventListener('pagehide',limpar);
 window.addEventListener('pageshow', () => { if (!inicializado) void carregar(); });

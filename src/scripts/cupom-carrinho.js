@@ -1,32 +1,60 @@
+/** Controla a aplicação e a revalidação do cupom conforme a seleção e a sessão. */
 import { guardarCupomPedido, lerCupomPedido } from './cupom-pedido.js';
 import { normalizarCodigo } from './regras-cupons.js';
 import { observarSessao, solicitarAuth, urlLogin } from './sessao.js';
 
+/** Localiza um controle obrigatório antes de instalar os eventos do cupom.
+ * @param {Document|Element} raiz Onde procurar.
+ * @param {string} seletor Seletor do controle.
+ * @returns {Element} Controle encontrado.
+ */
+function obrigatorio(raiz, seletor) {
+  const elemento = raiz.querySelector(seletor);
+  if (!elemento) throw new Error(`Elemento obrigatório do carrinho ausente: ${seletor}`);
+  return elemento;
+}
+
+/**
+ * Vincula o formulário ao resumo do carrinho.
+ * @param {Function} money Formatador de centavos.
+ * @returns {Function} Atualizador chamado quando a seleção muda.
+ */
 export function montarCupomCarrinho(money) {
-  const resumo = document.querySelector('.cart-summary');
-  const painel = resumo.querySelector('[data-cart-coupon]');
-  const form = painel.querySelector('form');
-  const campo = form.elements.cupom;
-  const aplicar = form.querySelector('[type="submit"]');
-  const remover = form.querySelector('[data-cart-coupon-remove]');
-  const aviso = form.querySelector('[role="status"]');
-  const login = form.querySelector('[data-cart-coupon-login]');
-  const linha = resumo.querySelector('[data-cart-discount-row]');
-  const finalizar = resumo.querySelector('.cart-action');
+  const resumo = obrigatorio(document, '.cart-summary');
+  const painel = obrigatorio(resumo, '[data-cart-coupon]');
+  const form = obrigatorio(painel, 'form');
+  const campo = obrigatorio(form, '[name="cupom"]');
+  const aplicar = obrigatorio(form, '[type="submit"]');
+  const remover = obrigatorio(form, '[data-cart-coupon-remove]');
+  const aviso = obrigatorio(form, '[role="status"]');
+  const login = obrigatorio(form, '[data-cart-coupon-login]');
+  const linha = obrigatorio(resumo, '[data-cart-discount-row]');
+  const finalizar = obrigatorio(resumo, '.cart-action');
+  // Mesmo ocultos, desconto e login são necessários quando o estado mudar.
+  const valorDesconto = obrigatorio(linha, 'dd');
+  const valorSubtotal = obrigatorio(resumo, '[data-cart-subtotal]');
+  const valorTotal = obrigatorio(resumo, '[data-cart-total]');
   const destino = finalizar.getAttribute('href');
+  if (!destino) throw new Error('Falta o destino da finalização no carrinho.');
   const url = new URL(location.href);
   let codigoSugerido = normalizarCodigo(url.searchParams.get('cupom'));
   let itens = [], subtotal = 0, codigo = '', versao = 0, acaoPendente;
   let semConta = false;
 
+  /**
+   * Recalcula o total exibido a partir do subtotal.
+   * @param {number} [desconto] Desconto em centavos.
+   */
   function mostrarDesconto(desconto = 0) {
     linha.hidden = desconto === 0;
-    linha.querySelector('dd').textContent = desconto ? `− ${money(desconto)}` : '';
-    resumo.querySelector('[data-cart-subtotal]').textContent = money(subtotal);
-    resumo.querySelector('[data-cart-total]').textContent = money(subtotal - desconto);
+    valorDesconto.textContent = desconto ? `− ${money(desconto)}` : '';
+    valorSubtotal.textContent = money(subtotal);
+    valorTotal.textContent = money(subtotal - desconto);
   }
 
+  /** Cancela a validação anterior e restaura o destino sem cupom. */
   function limparAplicacao() {
+    // Uma conferência anterior não pode reaplicar um desconto removido.
     versao++;
     acaoPendente = undefined;
     codigo = '';
@@ -38,6 +66,12 @@ export function montarCupomCarrinho(money) {
     mostrarDesconto();
   }
 
+  /**
+   * Aplica apenas o resultado da validação mais recente.
+   * @param {string} candidato Código informado.
+   * @param {string} acao Aplicação ou revalidação.
+   * @returns {Promise<void>} Conclui a atualização.
+   */
   async function conferir(candidato, acao) {
     limparAplicacao();
     const atual = versao;
@@ -105,6 +139,11 @@ export function montarCupomCarrinho(money) {
     aviso.textContent = '';
   });
 
+  /**
+   * Revalida o desconto quando o carrinho muda.
+   * @param {Object[]} selecao Itens atuais.
+   * @param {boolean} [restaurar] Indica a leitura do código salvo.
+   */
   return (selecao, restaurar) => {
     const candidato = restaurar ? lerCupomPedido() : codigo || (campo.readOnly ? campo.value : '');
     const acao = acaoPendente ?? 'validar-carrinho';
